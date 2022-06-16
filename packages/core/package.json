@@ -1,0 +1,19 @@
+{
+    "name": "@webdb/core",
+    "version": "1.0.0",
+    "main": "index.js",
+    "module": "dist/core.esm-bundler.js",
+    "unpkg": "dist/core.global.js",
+    "author": "lvxiaohui",
+    "buildOptions": {
+        "name": "webdbcore",
+        "formats": [
+            "esm-bundler",
+            "cjs",
+            "global"
+        ]
+    },
+    "dependencies": {
+        "@webdb/shared": "workspace:^1.0.0"
+    }
+}
