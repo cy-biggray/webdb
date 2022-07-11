@@ -1,0 +1,19 @@
+{
+    "name": "webdb",
+    "version": "1.0.0",
+    "main": "index.js",
+    "module": "dist/webdb.esm-bunder.js",
+    "unpkg": "dist/webdb.global.js",
+    "author": "lvxiaohui",
+    "buildOptions": {
+        "name": "webdb",
+        "formats": [
+            "esm-bundler",
+            "cjs",
+            "global"
+        ]
+    },
+    "dependencies": {
+        "@webdb/shared": "workspace:^1.0.0"
+    }
+}

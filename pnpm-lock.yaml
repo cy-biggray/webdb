@@ -28,6 +28,12 @@ importers:
     dependencies:
       '@webdb/shared': link:../shared
 
+  packages/webdb:
+    specifiers:
+      '@webdb/shared': workspace:^1.0.0
+    dependencies:
+      '@webdb/shared': link:../shared
+
 packages:
 
   /@rollup/plugin-commonjs/22.0.0_rollup@2.75.6:
