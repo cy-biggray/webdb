@@ -1,0 +1,16 @@
+{
+    "name": "@webdb/collection",
+    "version": "1.0.0",
+    "main": "index.js",
+    "module": "dist/shared.esm-bunder.js",
+    "unpkg":"dist/shared.global.js",
+    "author": "lvxiaohui",
+    "buildOptions":{
+        "name":"webdbshared",
+        "formats":[
+            "esm-bundler",
+            "cjs",
+            "global"
+        ]
+    }
+}
