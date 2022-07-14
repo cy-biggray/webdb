@@ -6,6 +6,8 @@
     "module": "ESNext", // 模块格式
     "moduleResolution": "node", //模块解析方式
     "strict": true,   
+    "experimentalDecorators": true,
+    "allowJs":true,
     "resolveJsonModule": true, //解析json模块
     "esModuleInterop": true,   // 允许通过es6语法引入commonjs模块
     "jsx": "preserve",  //jsx 不转义     

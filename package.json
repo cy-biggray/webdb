@@ -4,24 +4,51 @@
   "version": "1.0.0",
   "description": "",
   "scripts": {
-    "dev":"node ./scripts/dev.js  -f global -s",
-    "build":"node ./scripts/build.js",
+    "dev": "node ./scripts/dev.js  -f global -s",
+    "build": "node ./scripts/build.js",
+    "lint": "eslint --ext .ts packages/*/{src}/**.ts",
+    "format": "prettier --write --parser typescript \"packages/**/*.ts?(x)\"",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [
     "indexdb",
     "db",
     "javascript",
-    "js"
+    "js",
+    "ts"
   ],
   "author": "",
   "license": "ISC",
+  "gitHooks": {
+    "pre-commit": "lint-staged"
+  },
+  "engines": {
+    "node": ">=14.5.0",
+    "npm": ">=6.14.5"
+  },
+  "lint-staged": {
+    "*.js": [
+      "prettier --write"
+    ],
+    "*.ts?(x)": [
+      "eslint",
+      "prettier --parser=typescript --write"
+    ]
+  },
   "devDependencies": {
     "@rollup/plugin-commonjs": "^22.0.0",
     "@rollup/plugin-json": "^4.1.0",
     "@rollup/plugin-node-resolve": "^13.3.0",
+    "@typescript-eslint/eslint-plugin": "^5.30.5",
+    "@typescript-eslint/parser": "^5.30.6",
+    "eslint": "7.11.0",
+    "eslint-config-lx": "^1.0.31",
+    "eslint-config-prettier": "^8.5.0",
+    "eslint-plugin-lx": "^0.0.0",
+    "eslint-plugin-prettier": "3.1.4",
     "execa": "4",
     "minimist": "^1.2.6",
+    "prettier": "^2.7.1",
     "rollup": "^2.75.6",
     "rollup-plugin-typescript2": "^0.32.1",
     "typescript": "^4.7.3"
