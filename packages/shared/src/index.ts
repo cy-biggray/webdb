@@ -1,12 +1,39 @@
-export function f1(name: string): void {
-  console.log('this is shared fn f1 ' + name);
-}
+export * from './err';
+// export * from './utils';
+export * from './typeFlag';
+export * from './globalthis';
+export * from './global';
+export * from './promise';
 
-export const f2 = () => {
-  console.log('this is shared f1 fn');
+export type UN_EMPTY =
+  | string
+  | number
+  | Array<any>
+  | object
+  | boolean
+  | (() => any);
+export const isObject = (value: UN_EMPTY): boolean =>
+  Object.prototype.toString.call(value) === '[object Object]';
+
+export const isArray = (value: UN_EMPTY): boolean =>
+  Object.prototype.toString.call(value) === '[object Array]';
+
+export const isEmptyObj = (value: UN_EMPTY): boolean =>
+  !Object.keys(value).length;
+
+export const isEmptyArr = (value: UN_EMPTY): boolean =>
+  !(value as Array<any>).length;
+
+export const isBoole = (value: UN_EMPTY): boolean =>
+  Object.prototype.toString.call(value) === '[object Boolean]';
+
+export const isNull = (value: UN_EMPTY): boolean =>
+  Object.prototype.toString.call(value) === '[object Null]';
+
+export const isUnf = (value: UN_EMPTY): boolean =>
+  Object.prototype.toString.call(value) === '[object Undefined]';
+
+export const getKeys = (value: UN_EMPTY) => {
+  return Object.keys(value);
 };
-console.log('this is shared module');
-
-const cc = '3333';
-
-const aa = 'ddd';
+export const getLength = (value: UN_EMPTY) => getKeys(value).length;
