@@ -1,8 +1,8 @@
-import {f1} from '@webdb/shared'
+import { f1 } from '@webdb/shared';
 f1('张三');
 
 // fn('张三啊')
-console.log("lxh---this is core module")
+console.log('lxh---this is core module');
 
 /* webdb类:{
 //     1. 整体大小 size
@@ -30,7 +30,6 @@ console.log("lxh---this is core module")
 
 */
 
-
 // let db;
 //  db =  webdb.createDb('创建db')   //如果db存在，则返回已经存在的db。如果要修改已经存在的db，可以使用 modifyDb，或者先删除db，然后再创建
 //  db = webdb.modifyDb('修改db')   //修改已有db
@@ -44,5 +43,3 @@ console.log("lxh---this is core module")
 }
 
 */
-
- 

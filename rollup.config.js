@@ -1,70 +1,60 @@
 import path from 'path';
+// const formats = pkg.buildOptions.formats || [];
+
+import ts from 'rollup-plugin-typescript2';
+import json from '@rollup/plugin-json';
+import { nodeResolve } from '@rollup/plugin-node-resolve';
+import commonjs from '@rollup/plugin-commonjs';
 
 const packageFormats = process.env.FORMATS && process.env.FORMATS.split(',');
 const sourceMap = process.env.SOURCEMAP;
 const target = process.env.TARGET;
 
-const packagsDir = path.resolve(__dirname,'packages');
-const packageDir = path.resolve(packagsDir,target);   //入口
-const name = path.basename(packageDir)
+const packagsDir = path.resolve(__dirname, 'packages');
+const packageDir = path.resolve(packagsDir, target); // 入口
+const pkgName = path.basename(packageDir);
 
-const resolve = p => path.resolve(packageDir,p);
+const resolve = p => path.resolve(packageDir, p);
 
 const pkg = require(resolve('package.json'));
 
-
 const outputConfig = {
-    'esm-bundler':{
-        file:resolve(`dist/${name}.esm-bundler.js`),
-        format:'es'
-    },
-    'cjs':{
-        file:resolve(`dist/${name}.cjs.js`),
-        format:'cjs'
-    },
-    'global':{
-        file:resolve(`dist/${name}.global.js`),
-        format:'iife'
-    },
-}
+  'esm-bundler': {
+    file: resolve(`dist/${pkgName}.esm-bundler.js`),
+    format: 'es'
+  },
+  cjs: {
+    file: resolve(`dist/${pkgName}.cjs.js`),
+    format: 'cjs'
+  },
+  global: {
+    file: resolve(`dist/${pkgName}.global.js`),
+    format: 'iife'
+  }
+};
 
 const formats = packageFormats || pkg.buildOptions.format || [];
-// const formats = pkg.buildOptions.formats || [];
 
-import ts from 'rollup-plugin-typescript2';
-import json from '@rollup/plugin-json';
-import {nodeResolve} from '@rollup/plugin-node-resolve'
-import commonjs from '@rollup/plugin-commonjs'
+export default Array.isArray(formats) &&
+  formats.length &&
+  formats.map(format => createConfig(format, outputConfig[format]));
 
-
-export default Array.isArray(formats) && formats.length && formats.map(format=>createConfig(format,outputConfig[format]))
-
-function createConfig (format,output){
-    output.sourcemap = sourceMap || false;
-    output.exports = 'named'
-    let external = [];
-    if(format === 'global') {
-       output.name =  pkg.buildOptions.name
-    }else{
-        external = external.concat([...Object.keys(pkg.dependencies || {}), ...Object.keys(pkg.peerDependencies || {})])
-    }
-    return {
-        input: resolve(`src/index.ts`),
-        output,
-        external,
-        plugins:[
-            json(),
-            ts(),
-            commonjs(),
-            nodeResolve()
-        ]
-    }
+function createConfig(format, output) {
+  output.sourcemap = sourceMap || false;
+  output.exports = 'named';
+  let external = [];
+  if (format === 'global') {
+    output.name = pkg.buildOptions.name;
+  } else {
+    external = external.concat([
+      ...Object.keys(pkg.dependencies || {}),
+      ...Object.keys(pkg.peerDependencies || {})
+    ]);
+  }
+  return {
+    input: resolve(`src/index.ts`),
+    output,
+    external,
+    plugins: [json(), ts(), commonjs(), nodeResolve()]
+  };
 }
-
-
-
-
-
-
-
-
