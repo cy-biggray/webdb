@@ -54,7 +54,10 @@ importers:
     specifiers: {}
 
   packages/shared:
-    specifiers: {}
+    specifiers:
+      '@webdb/core': workspace:^1.0.0
+    dependencies:
+      '@webdb/core': link:../core
 
   packages/sql:
     specifiers: {}

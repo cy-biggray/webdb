@@ -1,8 +1,15 @@
-import { f1 } from '@webdb/shared';
-f1('张三');
+import { createDbApi, DataBase } from './constructor';
+export const version = __VERSION__;
 
-// fn('张三啊')
-console.log('lxh---this is core module');
+export const createDb = (dBase: DataBase): any => {
+  const app = createDbApi(dBase)();
+  app.exec = () => {
+    return app;
+  };
+  return app;
+};
+
+//
 
 /* webdb类:{
 //     1. 整体大小 size

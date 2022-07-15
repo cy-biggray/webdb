@@ -11,8 +11,9 @@
     "resolveJsonModule": true, //解析json模块
     "esModuleInterop": true,   // 允许通过es6语法引入commonjs模块
     "jsx": "preserve",  //jsx 不转义     
-    "lib": ["ESNext","DOM"], //支持的类库    
+    "lib": ["ESNext","DOM","ES2015"], //支持的类库    
     "baseUrl": ".",
+    "suppressImplicitAnyIndexErrors":true,  //是否抑制隐式any索引的错误，
     "paths": {
       "@webdb/*":["packages/*/src"],
     },
