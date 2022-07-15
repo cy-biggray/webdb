@@ -4,6 +4,7 @@ export * from './typeFlag';
 export * from './globalthis';
 export * from './global';
 export * from './promise';
+export * from './compose';
 
 export type UN_EMPTY =
   | string
@@ -18,6 +19,8 @@ export const isObject = (value: UN_EMPTY): boolean =>
 export const isArray = (value: UN_EMPTY): boolean =>
   Object.prototype.toString.call(value) === '[object Array]';
 
+export const isFunction = (value: UN_EMPTY): boolean =>
+  Object.prototype.toString.call(value) === '[object Function]';
 export const isEmptyObj = (value: UN_EMPTY): boolean =>
   !Object.keys(value).length;
 

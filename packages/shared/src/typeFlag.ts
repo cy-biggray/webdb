@@ -1,4 +1,3 @@
-/* eslint-disable */
 export const enum DQMLFlags {
   SELECT = 1,
   INSERT = 1 << 1,
