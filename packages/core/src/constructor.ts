@@ -73,7 +73,7 @@ export function createContext(): DbContext {
 export function createDbApi(dBase: DataBase) {
   return function createDb() {
     const context = createContext();
-    const db = (context.db = {
+    const db: any = (context.db = {
       version,
       _db: dBase,
       get config() {
