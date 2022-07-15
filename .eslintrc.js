@@ -6,6 +6,10 @@ module.exports = {
     'plugin:lx/normal',
     'prettier'
   ],
+  globals: {
+    __VERSION__: 'readonly',
+    __DEV__: 'readonly'
+  },
   plugins: ['@typescript-eslint', 'lx', 'prettier'],
   parserOptions: {
     ecmaVersion: 'esnext',
@@ -21,6 +25,7 @@ module.exports = {
   rules: {
     'prettier/prettier': ['error'],
     '@typescript-eslint/no-var-requires': 'off',
-    '@typescript-eslint/no-explicit-any': 'off'
+    '@typescript-eslint/no-explicit-any': 'off',
+    'no-unused-vars': 'off'
   }
 };
