@@ -5,6 +5,8 @@ import ts from 'rollup-plugin-typescript2';
 import json from '@rollup/plugin-json';
 import { nodeResolve } from '@rollup/plugin-node-resolve';
 import commonjs from '@rollup/plugin-commonjs';
+import replace from '@rollup/plugin-replace';
+const masterVersion = require('./package.json').version;
 
 const packageFormats = process.env.FORMATS && process.env.FORMATS.split(',');
 const sourceMap = process.env.SOURCEMAP;
@@ -35,6 +37,23 @@ const outputConfig = {
 
 const formats = packageFormats || pkg.buildOptions.format || [];
 
+function createReplacePlugin(Production, isBrowserBuild, isGlobalBuild) {
+  const replacements = {
+    __VERSION__: `"${masterVersion}"`,
+    __DEV__: Production,
+    __BROWSER__: isBrowserBuild,
+    __GLOBAL__: isGlobalBuild
+  };
+  Object.keys(replacements).forEach(item => {
+    if (item in process.env) {
+      replacements[item] = process.env[item];
+    }
+  });
+  return replace({
+    values: replacements,
+    preventAssignment: true
+  });
+}
 export default Array.isArray(formats) &&
   formats.length &&
   formats.map(format => createConfig(format, outputConfig[format]));
@@ -55,6 +74,6 @@ function createConfig(format, output) {
     input: resolve(`src/index.ts`),
     output,
     external,
-    plugins: [json(), ts(), commonjs(), nodeResolve()]
+    plugins: [createReplacePlugin(), json(), ts(), commonjs(), nodeResolve()]
   };
 }
