@@ -98,7 +98,7 @@ export function createDbApi(dBase: DataBase) {
         const isExistMiddle = context.middles.filter(
           middle => middle.name === middle?.name
         );
-        if (isExistMiddle) __DEV__ && warn(`middle ${middle} exist `);
+        if (isExistMiddle) __DEV__ && warn(`middle ${middle.name || ''} exist `);
         context.middles.push(middle);
         return this;
       }
