@@ -7,6 +7,7 @@ export const createDb = (dBase: DataBase): any => {
   const createApp = createDbApi(dBase);
   createApp.exec = () => {
     createMiddleware(createApp);
+    // 返回的应该是一个方法查询的集合。
     return createApp;
   };
 
