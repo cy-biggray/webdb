@@ -71,38 +71,38 @@ export function createContext(): DbContext {
   };
 }
 export function createDbApi(dBase: DataBase) {
-  return function createDb() {
-    const context = createContext();
-    const db: any = (context.db = {
-      version,
-      _db: dBase,
-      get config() {
-        return context.config;
-      },
-      set config(v) {
-        if (__DEV__) {
-          // todo... 添加i18n
-          warn('不能去修改config对象');
-        }
-      },
-      _context: context,
-      use(plugin: PluginObj) {
-        if (!validPlugin(plugin)) return this;
-        if (plugin.type === PluginType.OPERATION) {
-          context.operationPlugins.set(plugin.name, plugin);
-        }
-        return this;
-      },
-      applyMiddle(middle: Middle) {
-        if (!validMiddle(middle)) return this;
-        const isExistMiddle = context.middles.filter(
-          middle => middle.name === middle?.name
-        );
-        if (isExistMiddle) __DEV__ && warn(`middle ${middle.name || ''} exist `);
-        context.middles.push(middle);
-        return this;
+  // return function createDb() {
+  const context = createContext();
+  const db: any = (context.db = {
+    version,
+    _db: dBase,
+    get config() {
+      return context.config;
+    },
+    set config(v) {
+      if (__DEV__) {
+        // todo... 添加i18n
+        warn('不能去修改config对象');
       }
-    });
-    return db;
-  };
+    },
+    _context: context,
+    use(plugin: PluginObj) {
+      if (!validPlugin(plugin)) return this;
+      if (plugin.type === PluginType.OPERATION) {
+        context.operationPlugins.set(plugin.name, plugin);
+      }
+      return this;
+    },
+    applyMiddle(middle: Middle) {
+      if (!validMiddle(middle)) return this;
+      const isExistMiddle = context.middles.filter(
+        middle => middle.name === middle?.name
+      );
+      if (isExistMiddle) __DEV__ && warn(`middle ${middle.name || ''} exist `);
+      context.middles.push(middle);
+      return this;
+    }
+  });
+  return db;
+  // };
 }

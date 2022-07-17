@@ -5,6 +5,7 @@ export * from './globalthis';
 export * from './global';
 export * from './promise';
 export * from './compose';
+export * from './noop';
 
 export type UN_EMPTY =
   | string

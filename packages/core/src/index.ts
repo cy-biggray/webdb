@@ -1,12 +1,16 @@
 import { createDbApi, DataBase } from './constructor';
+import { createMiddleware } from './utils';
 export const version = __VERSION__;
 
+// abstract class ddl {}
 export const createDb = (dBase: DataBase): any => {
-  const app = createDbApi(dBase)();
-  app.exec = () => {
-    return app;
+  const createApp = createDbApi(dBase);
+  createApp.exec = () => {
+    createMiddleware(createApp);
+    return createApp;
   };
-  return app;
+
+  return createApp;
 };
 
 //
@@ -28,11 +32,11 @@ export const createDb = (dBase: DataBase): any => {
        5. 有一个公共设置属性  staticCollection {
              1. 是否选择底层的存储类型   比如：  indexDb,localstorerage ,自己设置的插件存储方式等等. 默认是  indexDb > localstorage > 自己加进去的插件(按照优先级来加载判断)
              2。 是否使用worker，默认不使用，或者可以选择自动 ，如果选择自动，则可以配置条件，在什么条件下去使用worker
-             3. 可以选择查询类型，比如，强制使用sql查询，或者直接使用方法去查询。默认是  
+             3. 可以选择查询类型，比如，强制使用sql查询，或者直接使用方法去查询。默认是
        }
 
        6. 给定当前所使用的存储类型是什么，比如当前使用的是indexDb的存储方式
-       7. 
+       7.
 // }
 
 */
@@ -46,7 +50,7 @@ export const createDb = (dBase: DataBase): any => {
 // 其中包括属性  {
     1.  tables:  表的列表
     2. db名称
-    3. 
+    3.
 }
 
 */
