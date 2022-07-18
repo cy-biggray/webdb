@@ -6,8 +6,8 @@ import json from '@rollup/plugin-json';
 import { nodeResolve } from '@rollup/plugin-node-resolve';
 import commonjs from '@rollup/plugin-commonjs';
 import replace from '@rollup/plugin-replace';
+import babel from '@rollup/plugin-babel';
 const masterVersion = require('./package.json').version;
-
 const packageFormats = process.env.FORMATS && process.env.FORMATS.split(',');
 const sourceMap = process.env.SOURCEMAP;
 const target = process.env.TARGET;
@@ -34,7 +34,13 @@ const outputConfig = {
     format: 'iife'
   }
 };
-
+const plugins = [
+  createReplacePlugin(),
+  json(),
+  ts(),
+  commonjs(),
+  nodeResolve()
+];
 const formats = packageFormats || pkg.buildOptions.format || [];
 
 function createReplacePlugin(Production, isBrowserBuild, isGlobalBuild) {
@@ -62,6 +68,16 @@ function createConfig(format, output) {
   output.sourcemap = sourceMap || false;
   output.exports = 'named';
   let external = [];
+  if (format !== 'esm-bundler') {
+    console.log('lxh---format:::::', format);
+    plugins.push(
+      babel({
+        babelHelpers: 'runtime',
+        exclude: 'node_modules/**'
+      })
+    );
+    console.log('lxh---plugins:::', plugins);
+  }
   if (format === 'global') {
     output.name = pkg.buildOptions.name;
   } else {
@@ -74,6 +90,6 @@ function createConfig(format, output) {
     input: resolve(`src/index.ts`),
     output,
     external,
-    plugins: [createReplacePlugin(), json(), ts(), commonjs(), nodeResolve()]
+    plugins
   };
 }
