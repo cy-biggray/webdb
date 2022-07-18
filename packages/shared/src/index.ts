@@ -1,11 +1,11 @@
 export * from './err';
-// export * from './utils';
 export * from './typeFlag';
 export * from './globalthis';
 export * from './global';
 export * from './promise';
 export * from './compose';
 export * from './noop';
+// export * from './utils';
 
 export type UN_EMPTY =
   | string
@@ -41,3 +41,12 @@ export const getKeys = (value: UN_EMPTY) => {
   return Object.keys(value);
 };
 export const getLength = (value: UN_EMPTY) => getKeys(value).length;
+
+export const def = (obj: object, key: string | symbol, value: any) => {
+  Object.defineProperty(obj, key, {
+    configurable: true,
+    enumerable: false,
+    value
+  });
+  return obj;
+};

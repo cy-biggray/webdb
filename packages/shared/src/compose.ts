@@ -13,10 +13,12 @@ export const compose = (middleware: Array<Middle>): any => {
   return function (context: any, next: () => any | undefined) {
     let index = -1;
     return dispatch(0);
+    // function dispatch(t:any | null,i:number):any;
     function dispatch(i: number): Promise<any> {
       if (i < index) return Promise.reject(err('next() called multiple times'));
       index = i;
-      let fn: middleFn = middleware[i];
+      // todo...fn的类型待补充
+      let fn: any = middleware[i];
       if (i === middleware.length) (fn as middleFn) = next;
       if (!fn) return Promise.resolve();
       try {

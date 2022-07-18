@@ -1,17 +1,96 @@
+import { def } from '@webdb/shared';
 import { createDbApi, DataBase } from './constructor';
 import { createMiddleware } from './utils';
 export const version = __VERSION__;
 
+function createExecuteManager(app: any) {
+  const qryManager = (app.exeManager = {
+    _qryApp: app,
+    // common
+    useSize() {
+      const result: Array<any> = [];
+      return def(result, 'app', this);
+    },
+    unuseSize() {
+      const result: Array<any> = [];
+      return def(result, 'app', this);
+    },
+    dbList() {
+      const result: Array<any> = [];
+      return def(result, 'app', this);
+    },
+    isExistDb() {
+      const result: Array<any> = [];
+      return def(result, 'app', this);
+    },
+    // ddl
+    delDb() {
+      const result: Array<any> = [];
+      return def(result, 'app', this);
+    },
+    createDb() {
+      const result: Array<any> = [];
+      return def(result, 'app', this);
+    },
+    updateDb() {
+      const result: Array<any> = [];
+      return def(result, 'app', this);
+    },
+    openDb() {
+      const result: Array<any> = [];
+      return def(result, 'app', this);
+    },
+    // dql
+    select() {
+      const result: Array<any> = [];
+      return def(result, 'app', this);
+    },
+    // dml
+    insert() {
+      const result: Array<any> = [];
+      return def(result, 'app', this);
+    },
+    update() {
+      const result: Array<any> = [];
+      return def(result, 'app', this);
+    },
+    delete() {
+      const result: Array<any> = [];
+      return def(result, 'app', this);
+    },
+    // dcl....(todo...)
+    // todo...
+
+    // collect fn
+    qry() {
+      const result: Array<any> = [];
+      return def(result, 'app', this);
+    },
+    get() {
+      const result: Array<any> = [];
+      return def(result, 'app', this);
+    },
+    set() {
+      const result: Array<any> = [];
+      return def(result, 'app', this);
+    },
+    // sql
+    sql(sql: string) {
+      const result: Array<any> = [];
+      return def(result, 'app', this);
+    }
+  });
+  return qryManager;
+}
 // abstract class ddl {}
 export const createDb = (dBase: DataBase): any => {
-  const createApp = createDbApi(dBase);
-  createApp.exec = () => {
-    createMiddleware(createApp);
-    // 返回的应该是一个方法查询的集合。
-    return createApp;
+  const app = createDbApi(dBase);
+  app.exec = () => {
+    createMiddleware(app);
+    const exeManager = createExecuteManager(app);
+    return exeManager;
   };
-
-  return createApp;
+  return app;
 };
 
 //

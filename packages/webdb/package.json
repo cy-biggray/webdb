@@ -14,6 +14,7 @@
         ]
     },
     "dependencies": {
+        "@webdb/core": "workspace:^1.0.0",
         "@webdb/shared": "workspace:^1.0.0"
     }
 }
