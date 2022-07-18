@@ -1,12 +1,14 @@
 import path from 'path';
 // const formats = pkg.buildOptions.formats || [];
 
-import ts from 'rollup-plugin-typescript2';
+import typescript from 'rollup-plugin-typescript2';
 import json from '@rollup/plugin-json';
 import { nodeResolve } from '@rollup/plugin-node-resolve';
 import commonjs from '@rollup/plugin-commonjs';
 import replace from '@rollup/plugin-replace';
 import babel from '@rollup/plugin-babel';
+import webWorkerLoader from 'rollup-plugin-web-worker-loader';
+
 const masterVersion = require('./package.json').version;
 const packageFormats = process.env.FORMATS && process.env.FORMATS.split(',');
 const sourceMap = process.env.SOURCEMAP;
@@ -35,9 +37,10 @@ const outputConfig = {
   }
 };
 const plugins = [
+  webWorkerLoader(),
   createReplacePlugin(),
   json(),
-  ts(),
+  typescript(),
   commonjs(),
   nodeResolve()
 ];
