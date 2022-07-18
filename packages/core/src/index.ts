@@ -1,4 +1,4 @@
-import { def } from '@webdb/shared';
+import { def, proto } from '@webdb/shared';
 import { createDbApi, DataBase } from './constructor';
 import { createMiddleware } from './utils';
 import { initWorker } from './normal';
@@ -8,54 +8,54 @@ function createExecuteManager(app: any) {
   const qryManager = (app.exeManager = {
     _qryApp: app,
     // common
-    useSize() {
+    async useSize() {
       const result: Array<any> = [];
       return def(result, 'app', this);
     },
-    unuseSize() {
+    async unuseSize() {
       const result: Array<any> = [];
       return def(result, 'app', this);
     },
-    dbList() {
+    async isExistDb() {
       const result: Array<any> = [];
       return def(result, 'app', this);
     },
-    isExistDb() {
+    async dbList() {
       const result: Array<any> = [];
       return def(result, 'app', this);
     },
     // ddl
-    delDb() {
+    async delDb() {
       const result: Array<any> = [];
       return def(result, 'app', this);
     },
-    createDb() {
+    async createDb() {
       const result: Array<any> = [];
       return def(result, 'app', this);
     },
-    updateDb() {
+    async updateDb() {
       const result: Array<any> = [];
       return def(result, 'app', this);
     },
-    openDb() {
+    async openDb() {
       const result: Array<any> = [];
       return def(result, 'app', this);
     },
     // dql
-    select() {
+    async select() {
       const result: Array<any> = [];
       return def(result, 'app', this);
     },
     // dml
-    insert() {
+    async insert() {
       const result: Array<any> = [];
       return def(result, 'app', this);
     },
-    update() {
+    async update() {
       const result: Array<any> = [];
       return def(result, 'app', this);
     },
-    delete() {
+    async delete() {
       const result: Array<any> = [];
       return def(result, 'app', this);
     },
@@ -63,23 +63,23 @@ function createExecuteManager(app: any) {
     // todo...
 
     // collect fn
-    qry() {
+    async qry() {
       const result: Array<any> = [];
       return def(result, 'app', this);
     },
-    get() {
+    async get() {
       const result: Array<any> = [];
       return def(result, 'app', this);
     },
-    set() {
+    async set() {
       const result: Array<any> = [];
       return def(result, 'app', this);
     },
     // sql
-    sql(sql: string) {
-      const result: Array<any> = [];
+    async sql(sql: string) {
+      const result: object = {};
       initWorker();
-      return def(result, 'app', this);
+      return def(proto(result), 'app', this);
     }
   });
   // const init = () => {};
