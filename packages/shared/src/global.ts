@@ -1,15 +1,18 @@
+import { globalthis } from './globalthis';
 const indexedDB =
-  window.indexedDB ||
-  ((window as any).mozIndexedDB as any) ||
-  (window as any).webkitIndexedDB ||
-  (window as any).msIndexedDB;
-const IDBTransaction = (window.IDBTransaction =
-  window.IDBTransaction ||
-  (window as any).webkitIDBTransaction ||
-  (window as any).msIDBTransaction);
-const IDBKeyRange = (window.IDBKeyRange =
-  window.IDBKeyRange ||
-  (window as any).webkitIDBKeyRange ||
-  (window as any).msIDBKeyRange);
+  globalthis.indexedDB ||
+  ((globalthis as any).mozIndexedDB as any) ||
+  (globalthis as any).webkitIndexedDB ||
+  (globalthis as any).msIndexedDB;
+
+const IDBTransaction = (globalthis.IDBTransaction =
+  globalthis.IDBTransaction ||
+  globalthis.webkitIDBTransaction ||
+  globalthis.msIDBTransaction);
+
+const IDBKeyRange = (globalthis.IDBKeyRange =
+  globalthis.IDBKeyRange ||
+  globalthis.webkitIDBKeyRange ||
+  globalthis.msIDBKeyRange);
 
 export { indexedDB, IDBTransaction, IDBKeyRange };

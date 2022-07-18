@@ -44,9 +44,14 @@ export const getLength = (value: UN_EMPTY) => getKeys(value).length;
 
 export const def = (obj: object, key: string | symbol, value: any) => {
   Object.defineProperty(obj, key, {
-    configurable: true,
+    configurable: false,
     enumerable: false,
+    writable: false,
     value
   });
   return obj;
+};
+
+export const proto = (obj: object) => {
+  return Object.getPrototypeOf(obj);
 };

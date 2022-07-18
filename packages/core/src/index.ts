@@ -1,6 +1,7 @@
 import { def } from '@webdb/shared';
 import { createDbApi, DataBase } from './constructor';
 import { createMiddleware } from './utils';
+import { initWorker } from './normal';
 export const version = __VERSION__;
 
 function createExecuteManager(app: any) {
@@ -77,9 +78,11 @@ function createExecuteManager(app: any) {
     // sql
     sql(sql: string) {
       const result: Array<any> = [];
+      initWorker();
       return def(result, 'app', this);
     }
   });
+  // const init = () => {};
   return qryManager;
 }
 // abstract class ddl {}
