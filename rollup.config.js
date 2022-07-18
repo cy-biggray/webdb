@@ -72,14 +72,12 @@ function createConfig(format, output) {
   output.exports = 'named';
   let external = [];
   if (format !== 'esm-bundler') {
-    console.log('lxh---format:::::', format);
     plugins.push(
       babel({
         babelHelpers: 'runtime',
         exclude: 'node_modules/**'
       })
     );
-    console.log('lxh---plugins:::', plugins);
   }
   if (format === 'global') {
     output.name = pkg.buildOptions.name;

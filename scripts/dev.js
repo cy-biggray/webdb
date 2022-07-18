@@ -1,7 +1,6 @@
 const minimist = require('minimist');
 const execa = require('execa');
 const args = minimist(process.argv.slice(2));
-console.log('vvv', args);
 const target = args._.length ? args._[0] : 'webdb';
 const formats = args.f;
 const sourceMap = args.s || false;
@@ -9,7 +8,7 @@ const sourceMap = args.s || false;
 execa(
   'rollup',
   [
-    '-wc', // --watch --config
+    '-wc',
     '--environment',
     [`TARGET:${target}`, `FORMATS:${formats}`, `SOURCEMAP:${!!sourceMap}`]
       .filter(Boolean)
