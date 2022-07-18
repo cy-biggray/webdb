@@ -26,6 +26,7 @@ module.exports = {
     'prettier/prettier': ['error'],
     '@typescript-eslint/no-var-requires': 'off',
     '@typescript-eslint/no-explicit-any': 'off',
-    'no-unused-vars': 'off'
+    'no-unused-vars': 'off',
+    'no-proto': 'off'
   }
 };
