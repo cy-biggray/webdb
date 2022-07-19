@@ -5,6 +5,7 @@ export * from './global';
 export * from './promise';
 export * from './compose';
 export * from './noop';
+export * from './extend';
 // export * from './utils';
 
 export type UN_EMPTY =
