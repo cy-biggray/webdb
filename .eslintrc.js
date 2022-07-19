@@ -27,6 +27,7 @@ module.exports = {
     '@typescript-eslint/no-var-requires': 'off',
     '@typescript-eslint/no-explicit-any': 'off',
     'no-unused-vars': 'off',
-    'no-proto': 'off'
+    'no-proto': 'off',
+    '@typescript-eslint/ban-ts-comment': 'off'
   }
 };
