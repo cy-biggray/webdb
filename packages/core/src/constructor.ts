@@ -79,6 +79,9 @@ export function createDbApi(dBase: DataBase) {
     get config() {
       return context.config;
     },
+    get useModel() {
+      return this.config;
+    },
     set config(v) {
       if (__DEV__) {
         // todo... 添加i18n

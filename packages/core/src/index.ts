@@ -2,10 +2,19 @@ import { def, proto } from '@webdb/shared';
 import { createDbApi, DataBase } from './constructor';
 import { createMiddleware } from './utils';
 import { initWorker } from './normal';
+import { executeProxyHandle } from './executeProxyHandle';
 export const version = __VERSION__;
 
+export enum ModelType {
+  WORKER = 1,
+  NORMAL = 2,
+  AUTO = 3 // TODO...
+}
+export interface qryManagerInstance {
+  [key: string]: any;
+}
 function createExecuteManager(app: any) {
-  const qryManager = (app.exeManager = {
+  const qryManager: qryManagerInstance = (app.exeManager = {
     _qryApp: app,
     // common
     async useSize() {
@@ -82,8 +91,9 @@ function createExecuteManager(app: any) {
       return def(proto(result), 'app', this);
     }
   });
+  const executeProxy = new Proxy(qryManager, executeProxyHandle);
   // const init = () => {};
-  return qryManager;
+  return executeProxy;
 }
 // abstract class ddl {}
 export const createDb = (dBase: DataBase): any => {
