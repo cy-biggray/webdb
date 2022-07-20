@@ -6,6 +6,7 @@ export * from './promise';
 export * from './compose';
 export * from './noop';
 export * from './extend';
+export * from './lru';
 // export * from './utils';
 
 export type UN_EMPTY =
@@ -17,6 +18,9 @@ export type UN_EMPTY =
   | (() => any);
 export const isObject = (value: UN_EMPTY): boolean =>
   Object.prototype.toString.call(value) === '[object Object]';
+
+export const isNum = (value: UN_EMPTY): boolean =>
+  Object.prototype.toString.call(value) === '[object Number]';
 
 export const isArray = (value: UN_EMPTY): boolean =>
   Object.prototype.toString.call(value) === '[object Array]';
