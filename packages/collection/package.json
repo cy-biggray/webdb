@@ -3,11 +3,11 @@
     "version": "1.0.0",
     "main": "index.js",
     "module": "dist/shared.esm-bunder.js",
-    "unpkg":"dist/shared.global.js",
+    "unpkg": "dist/shared.global.js",
     "author": "lvxiaohui",
-    "buildOptions":{
-        "name":"webdbshared",
-        "formats":[
+    "buildOptions": {
+        "name": "webdbshared",
+        "formats": [
             "esm-bundler",
             "cjs",
             "global"
