@@ -1,9 +1,8 @@
 import { version } from '.';
 import { warn } from './warning';
-import { validMiddle, validPlugin } from './help';
+import { validMiddle, validPlugin, validStore } from './help';
 import { UseModel } from './enum';
-
-export const DEFAULT_STORE = 'indexdb';
+import { DEFAULT_STORE } from './builtInStore';
 
 export interface IColumnOption {
   primaryKey?: boolean;
@@ -23,6 +22,10 @@ export interface Table {
   name: string;
   columns: Record<string, TColumns>;
 }
+export type StoreMeta = {
+  name: string;
+  instance: object; // 一个class实例或者是一个对象方法的集合
+};
 export interface DataBase {
   name: string; // db name
   tables: Array<Table>;
@@ -55,7 +58,7 @@ export interface DbContext {
   middles: Array<Middle>;
   plugins: Map<string, DbPlugin>;
   operationPlugins: Map<string, DbPlugin>;
-  DBPlugins: Map<string, DbPlugin>;
+  storePlugins: Map<string, StoreMeta>;
   db: any;
 }
 
@@ -69,7 +72,7 @@ export function createContext(): DbContext {
     plugins: new Map(),
     db: undefined,
     operationPlugins: new Map(),
-    DBPlugins: new Map()
+    storePlugins: new Map()
   };
 }
 export function createDbApi(dBase: DataBase) {
@@ -92,6 +95,13 @@ export function createDbApi(dBase: DataBase) {
         context.operationPlugins.set(plugin.name, plugin);
       }
       return this;
+    },
+    useStore(store: StoreMeta) {
+      if (!validStore(store)) {
+        __DEV__ && warn('store plugin 缺少name或者instance');
+        return this;
+      }
+      context.storePlugins.set(store.name, store);
     },
     applyMiddle(middle: Middle) {
       if (!validMiddle(middle)) return this;

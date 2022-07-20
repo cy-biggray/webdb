@@ -1,7 +1,13 @@
-import { Middle, PluginObj } from './constructor';
+import { Middle, PluginObj, StoreMeta } from './constructor';
 import { isObject, isFunction } from '@webdb/shared';
 import { warn } from './warning';
 
+export function validStore(store: StoreMeta) {
+  if (!isObject(store)) return false;
+  if (!store?.name) return false;
+  if (!isObject(store?.instance)) return false;
+  return true;
+}
 export function validMiddle(middle: Middle): boolean {
   if (!isObject(middle)) {
     __DEV__ && warn('middle 格式不正确');

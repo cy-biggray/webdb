@@ -1,5 +1,6 @@
 import { select } from './dql';
 import { update, insert, del } from './dml';
+import { OperationType } from '@webdb/core';
 export * from './dql';
 export * from './dcl';
 export * from './ddl';
@@ -11,6 +12,7 @@ export enum QRYType {
   UPDATE = 'update',
   SELECT = 'select'
 }
+
 export const qry = (qry: object) => {
   const { type } = qry as { type: string };
   switch (type) {

@@ -1,15 +1,20 @@
-import { def, proto, LRU, promise } from '@webdb/shared';
-import { createDbApi, DataBase } from './constructor';
+import { def, proto, LRU, arrayIsExistItem } from '@webdb/shared';
+import { createDbApi, DataBase, StoreMeta } from './constructor';
 import { createMiddleware } from './utils';
 // import { initWorker } from './normal';
 import { executeProxyHandle } from './executeProxyHandle';
 import { OperationType, UseModel } from './enum';
 import WebWorker from 'web-worker:./worker.ts';
+import { registerBuiltInStore, DEFAULT_STORE } from './builtInStore';
 
 let worker: Worker;
 
+export const storeCollection: Map<string, object> = new Map();
+export const storeCollectionKeys: Array<any> = [];
+
+export * from './enum';
 export const version = __VERSION__;
-export let activeDb: object | string | null = null;
+export let avtiveStore: object | string | null = null;
 // todo... 4
 export const stageDb = new LRU(4);
 
@@ -34,11 +39,56 @@ function initWorker(app: Record<string, object>) {
   };
 }
 
-export const executeDb(type: OperationType, data: any){
-  
+function createStoreInstance(app: Record<string, object>) {
+  const { storeType, config } = app;
+  console.log(
+    'lxh---config:::',
+    config,
+    storeType,
+    Object.prototype.toString.call(storeType)
+  );
+  const index = storeCollectionKeys.indexOf(storeType);
+  const storeInstace = (app.active = {
+    active:
+      index > -1
+        ? // @ts-ignore
+          storeCollection.get(storeType)
+        : storeCollection.get(DEFAULT_STORE)
+    // _app: app
+  });
 
+  return storeInstace;
 }
 
+export const registerStore = (app: Record<string, object>) => {
+  const { _context, storeType } = app;
+  // @ts-ignore
+  const { storePlugins, config } = _context;
+  // 加载顺序要保证内置store优先进入，放置注册的store重名
+  registerBuiltInStore();
+  storePlugins.forEach((value: StoreMeta, key: string) => {
+    if (!arrayIsExistItem(storeCollectionKeys, key)) {
+      storeCollection.set(key, value.instance);
+      storeCollectionKeys.push(key);
+    }
+  });
+  app.storeKeys = storeCollectionKeys;
+  const activeInstance = createStoreInstance(app);
+  console.log(
+    'lxh---storeCollection::::',
+    storeType,
+    config,
+    storeCollection,
+    storeCollectionKeys,
+    app.config,
+    app
+  );
+  return activeInstance;
+};
+
+export const executeDb = (type: OperationType, data: any) => {
+  console.log(type, data);
+};
 
 export const processWorker = (type: OperationType, data: any) => {
   console.log('ff', type, data);
@@ -46,19 +96,20 @@ export const processWorker = (type: OperationType, data: any) => {
 };
 
 export const processNormal = (type: OperationType, data: any) => {
-  console.log('ff', type, data);
+  console.log('ff', type, data, avtiveStore);
+  console.log('999999999999', avtiveStore);
   // 直接执行db
-  executeDb(type,data);
+  executeDb(type, data);
 };
 
 export const setCurrentActive = (db: object | any) => {
-  activeDb = db;
+  avtiveStore = db;
 };
 export const addStageInstance = (db: any) => {
   stageDb.put(db.type, db);
 };
 export const cleanActiveDb = () => {
-  activeDb = null;
+  avtiveStore = null;
 };
 
 export const createOptionLogic = (app: Record<string, object>) => {
@@ -172,17 +223,19 @@ function processDbLogic(qryManager: qryManagerInstance) {
   return qryManager;
 }
 function createExecuteManager(app: Record<string, object>) {
+  const activeInstance = registerStore(app);
   const qryManager = createQryManager(app);
-  addStageInstance(4);
-  setCurrentActive(4);
+  addStageInstance(activeInstance);
+  setCurrentActive(activeInstance);
   // const executeProxy = new Proxy(qryManager, executeProxyHandle);
   // return executeProxy;
-  return processDbLogic(qryManager);
+  // return processDbLogic(qryManager);
+  return qryManager;
 }
 export const createDb = (dBase: DataBase): Record<string, object> => {
   const app = createDbApi(dBase);
+  createMiddleware(app);
   app.exec = () => {
-    createMiddleware(app);
     const exeManager = createExecuteManager(app);
     return exeManager;
   };

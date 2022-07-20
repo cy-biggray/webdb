@@ -45,6 +45,10 @@ export const isUnf = (value: UN_EMPTY): boolean =>
 export const getKeys = (value: UN_EMPTY) => {
   return Object.keys(value);
 };
+export const arrayIsExistItem = (array: Array<any>, item: any) => {
+  const index = array.indexOf(item);
+  return index > -1;
+};
 export const getLength = (value: UN_EMPTY) => getKeys(value).length;
 
 export const def = (obj: object, key: string | symbol, value: any) => {

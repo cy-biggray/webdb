@@ -2,10 +2,12 @@ import { isObject, isNum } from '.';
 type optType = {
   maxSize?: number;
 };
+// 默认最大的缓存个数
+const DEFAULT_MAX_SIZE = 5;
 export class LRU {
   private keys: Array<string> = [];
   private stage: Map<string, object> = new Map();
-  private options: optType = {};
+  private options: optType = { maxSize: DEFAULT_MAX_SIZE };
 
   constructor(opt: number | object) {
     this.normalizeOpt(opt);
