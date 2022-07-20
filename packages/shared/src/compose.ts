@@ -8,15 +8,19 @@ export const compose = (middleware: Array<Middle>): any => {
   }
 
   type middleFn = Middle | undefined;
-  // todo... context 是工作(crud等) 时的上下文
-  return function (context: any, next: () => any | undefined) {
+  return function (
+    context: Record<string, object>,
+    next: () => any | undefined
+  ) {
     let index = -1;
     return dispatch(0);
     function dispatch(i: number): Promise<any> {
       if (i < index) return Promise.reject(err('next() called multiple times'));
       index = i;
-      let fn: (context: any, fn?: () => Promise<any> | undefined) => any =
-        middleware[i];
+      let fn: (
+        context: Record<string, object>,
+        fn?: () => Promise<any> | undefined
+      ) => any = middleware[i];
       if (i === middleware.length) (fn as middleFn) = next;
       if (!fn) return Promise.resolve();
       try {

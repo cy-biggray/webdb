@@ -1,13 +1,9 @@
 import { version } from '.';
 import { warn } from './warning';
 import { validMiddle, validPlugin } from './help';
+import { UseModel } from './enum';
 
-// 使用模式
-export enum useModel {
-  WORKER = 1,
-  NOMAL = 2,
-  AUTO = 3
-}
+export const DEFAULT_STORE = 'indexdb';
 
 export interface IColumnOption {
   primaryKey?: boolean;
@@ -47,12 +43,15 @@ export type DbPlugin = PluginObj;
 // todo...context类型
 export type Middle = (context: any) => any;
 export interface DbConfig {
-  model: useModel; //
+  model?: UseModel; //
+  errhandle?: () => void;
+  warnHandle?: () => void;
+  storeType?: string;
 }
 
 // todo... db应该是一个上下文
 export interface DbContext {
-  config: Record<string, DbConfig>;
+  config: DbConfig;
   middles: Array<Middle>;
   plugins: Map<string, DbPlugin>;
   operationPlugins: Map<string, DbPlugin>;
@@ -62,7 +61,10 @@ export interface DbContext {
 
 export function createContext(): DbContext {
   return {
-    config: {},
+    config: {
+      model: UseModel.NORMAL,
+      storeType: DEFAULT_STORE
+    },
     middles: [],
     plugins: new Map(),
     db: undefined,
@@ -73,20 +75,15 @@ export function createContext(): DbContext {
 export function createDbApi(dBase: DataBase) {
   // return function createDb() {
   const context = createContext();
-  const db: any = (context.db = {
+  const db: Record<string, any> = (context.db = {
     version,
+    config: Object.create(context.config),
     _db: dBase,
-    get config() {
-      return context.config;
+    get model() {
+      return this.config.model! || UseModel.WORKER;
     },
-    get useModel() {
-      return this.config;
-    },
-    set config(v) {
-      if (__DEV__) {
-        // todo... 添加i18n
-        warn('不能去修改config对象');
-      }
+    get storeType() {
+      return this.config.storeType;
     },
     _context: context,
     use(plugin: PluginObj) {
@@ -104,6 +101,9 @@ export function createDbApi(dBase: DataBase) {
       if (isExistMiddle) __DEV__ && warn(`middle ${middle.name || ''} exist `);
       context.middles.push(middle);
       return this;
+    },
+    switchOrigin() {
+      console.log('lxh---switch db type');
     }
   });
   return db;

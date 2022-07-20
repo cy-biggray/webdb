@@ -1,23 +1,94 @@
-import { def, proto } from '@webdb/shared';
+import { def, proto, LRU, promise } from '@webdb/shared';
 import { createDbApi, DataBase } from './constructor';
 import { createMiddleware } from './utils';
-import { initWorker } from './normal';
+// import { initWorker } from './normal';
 import { executeProxyHandle } from './executeProxyHandle';
-export const version = __VERSION__;
+import { OperationType, UseModel } from './enum';
+import WebWorker from 'web-worker:./worker.ts';
 
-export enum ModelType {
-  WORKER = 1,
-  NORMAL = 2,
-  AUTO = 3 // TODO...
-}
+let worker: Worker;
+
+export const version = __VERSION__;
+export let activeDb: object | string | null = null;
+// todo... 4
+export const stageDb = new LRU(4);
+
 export interface qryManagerInstance {
   [key: string]: any;
 }
-function createExecuteManager(app: any) {
+function initWorker(app: Record<string, object>) {
+  worker = new WebWorker();
+  app.worker = worker;
+  return function createWorkerCtx() {
+    // worker.onmessage = function (e) {};
+    const workerCtx = {
+      send(data: any) {
+        worker.postMessage(data);
+        // return
+      },
+      clear() {
+        worker.terminate();
+      }
+    };
+    return workerCtx;
+  };
+}
+
+export const executeDb(type: OperationType, data: any){
+  
+
+}
+
+
+export const processWorker = (type: OperationType, data: any) => {
+  console.log('ff', type, data);
+  // initWorker() 初始化worker然后再执行db
+};
+
+export const processNormal = (type: OperationType, data: any) => {
+  console.log('ff', type, data);
+  // 直接执行db
+  executeDb(type,data);
+};
+
+export const setCurrentActive = (db: object | any) => {
+  activeDb = db;
+};
+export const addStageInstance = (db: any) => {
+  stageDb.put(db.type, db);
+};
+export const cleanActiveDb = () => {
+  activeDb = null;
+};
+
+export const createOptionLogic = (app: Record<string, object>) => {
+  return function optionLogin(type: OperationType, data?: any) {
+    const { config } = app;
+    // @ts-ignore
+    console.log('lxh---config', config, config.model);
+    // @ts-ignore
+    switch (config.model) {
+      case UseModel.WORKER:
+        break;
+      case UseModel.NORMAL:
+        processNormal(type, data);
+        break;
+      case UseModel.AUTO:
+        break;
+      default:
+        break;
+    }
+    return type;
+  };
+};
+
+function createQryManager(app: Record<string, object>) {
+  const optionLogic = createOptionLogic(app);
   const qryManager: qryManagerInstance = (app.exeManager = {
     _qryApp: app,
     // common
     async useSize() {
+      const size = optionLogic(OperationType.USE_SIZE, app);
       const result: Array<any> = [];
       return def(result, 'app', this);
     },
@@ -43,6 +114,10 @@ function createExecuteManager(app: any) {
       return def(result, 'app', this);
     },
     async updateDb() {
+      const result: Array<any> = [];
+      return def(result, 'app', this);
+    },
+    initDb() {
       const result: Array<any> = [];
       return def(result, 'app', this);
     },
@@ -87,16 +162,24 @@ function createExecuteManager(app: any) {
     // sql
     async sql(sql: string) {
       const result: object = {};
-      initWorker();
       return def(proto(result), 'app', this);
     }
   });
-  const executeProxy = new Proxy(qryManager, executeProxyHandle);
-  // const init = () => {};
-  return executeProxy;
+  return qryManager;
 }
-// abstract class ddl {}
-export const createDb = (dBase: DataBase): any => {
+
+function processDbLogic(qryManager: qryManagerInstance) {
+  return qryManager;
+}
+function createExecuteManager(app: Record<string, object>) {
+  const qryManager = createQryManager(app);
+  addStageInstance(4);
+  setCurrentActive(4);
+  // const executeProxy = new Proxy(qryManager, executeProxyHandle);
+  // return executeProxy;
+  return processDbLogic(qryManager);
+}
+export const createDb = (dBase: DataBase): Record<string, object> => {
   const app = createDbApi(dBase);
   app.exec = () => {
     createMiddleware(app);

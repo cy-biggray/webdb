@@ -42,3 +42,38 @@ limit:{
 },
 }
 
+/*************middle data type**************************************/
+// 1. middle抛出req和res方法
+ctx:{
+  req:{},
+  res:{}
+}
+function f1(ctx,next){
+  return {
+    req(req){
+
+    },
+    res(req){
+
+    }
+  }
+  
+}
+let {req,res} = f1();
+
+// 2. req,res middle自行判断
+  function f2(ctx) {
+    let {req,res} = ctx;
+    if(req){
+        executeReqMethod()
+    }
+    if(res){
+        executeResMethod()
+    }
+  }
+
+
+
+
+
+
