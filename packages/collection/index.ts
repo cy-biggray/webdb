@@ -10,8 +10,14 @@ export enum QRYType {
   INSERT = 'insert',
   DELETE = 'delete',
   UPDATE = 'update',
-  SELECT = 'select'
+  SELECT = 'select',
+  INIT_DB = 'initDB'
 }
+
+export const initDB = (qry: object | undefined) => {
+  console.log('initdb....', qry);
+  return 11111;
+};
 
 export const qry = (qry: object) => {
   const { type } = qry as { type: string };
@@ -28,5 +34,6 @@ export const qry = (qry: object) => {
     case QRYType.SELECT:
       select(qry);
       break;
+    case QRYType.INIT_DB:
   }
 };

@@ -11,7 +11,18 @@
   <script>
     let {initDb} = webdb
     console.log('initDb....',initDb)
-    let app = initDb();
+    let qry = {
+      dbname:'db1',
+      tables:[
+        {
+          fields:[{
+
+          }],
+          key:'id'
+        }
+      ]
+    }
+    let app = initDb(qry);
     console.log('app::::',app)
     // app.config.model = 'teststore1'
     app.config.warnHandle = function(err){
@@ -21,6 +32,100 @@
     let manager = app.exec();
     window.manager  = manager;
     console.log('manager::::',manager)
+
+
+
+
+
+//     window.addEventListener('load', () => {
+//     if ('serviceWorker' in navigator) {
+//         // register service worker
+//         navigator.serviceWorker.register('./sw-worker.js').then(
+//             () => {
+//                 console.log('SW registration succesful  ');
+//             },
+//             err => {
+//                 console.error('SW registration failed  ', err)
+//             });
+//     } else {
+//         // Not supported  
+//     }
+// });
+// class MD5Pool {
+//     // worker用于存储线程
+//     worker = []
+//     // status是线程池状态
+//     status = "Idle"
+//     // 阻塞请求队列
+//     blockRequestQueue = []
+//     // size为用户希望的线程池的容量
+//     constructor(size) {
+//         for(let i = 0; i < size; i ++)
+//             this.worker.push({
+//                 worker: new Worker("worker.js"),
+//                 status: "Idle"
+//             })
+//     }
+    
+//     // 线程池状态更新函数
+//     statusUpdate() {
+//         let sum = 0
+//         this.worker.forEach(({ status }) => {
+//             if(status === "Busy")
+//                 sum ++
+//         })
+//         if(sum === this.worker.length)
+//             this.status = "Busy"
+//          else
+//             this.status = "Idle"
+//     }
+    
+//     // 线程请求方法
+//     assign() {
+//         if(this.status !== "Busy") {
+//             // 此时线程池不满，遍历线程，寻找一个空闲线程
+//             for (let i = 0; i < this.worker.length; i++)
+//                 if (this.worker[i].status === "Idle") {
+//                     // 该线程空闲，更新状态为忙碌
+//                     this.worker[i].status = "Busy"
+//                     // 更新线程池状态，如果这是最后一个空闲线程，那么线程池状态变为满
+//                     this.statusUpdate()
+//                     // 返回给用户该线程，和该线程的标识，标识用数组下标表示
+//                     return {
+//                         worker: this.worker[i].worker,
+//                         index: i
+//                     }
+//                 }
+//         }
+//         else {
+//             // 此时线程池满
+//             let resolve = null
+//             // 创建一个通知对象
+//             let promise = new Promise(res => {
+//                 // 取得通知对象的状态改变方法
+//                 resolve = res
+//             })
+//             // 通知对象的状态改变方法加入阻塞请求队列
+//             this.blockRequestQueue.push(resolve)
+//             // 返回给请求者线程池已满信息和通知对象
+//             return {
+//                 info: "full",
+//                 wait: promise
+//             }
+//         }
+//     }
+    
+//     // 线程释放方法，接收一个参数为线程标识
+//     release(index) {
+//         this.worker[index].status = "Idle"
+//         // 阻塞请求队列中的第一个请求出队，队列中存储的是promise的resolve方法，此时执行，通知请求者已经有可用的线程了
+//         if(this.blockRequestQueue.length)
+//             // 阻塞请求队列队首出列，并执行通知对象的状态改变方法
+//             this.blockRequestQueue.shift()()
+//         // 更新线程池状态，此时一定空闲
+//         this.status = "Idle"
+//     }
+// }
 
   </script>
 

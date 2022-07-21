@@ -27,7 +27,7 @@ export type StoreMeta = {
   instance: object; // 一个class实例或者是一个对象方法的集合
 };
 export interface DataBase {
-  name: string; // db name
+  dbName: string; // db name
   tables: Array<Table>;
   version?: number;
 }
@@ -81,7 +81,7 @@ export function createDbApi(dBase: DataBase) {
   const db: Record<string, any> = (context.db = {
     version,
     config: Object.create(context.config),
-    _db: dBase,
+    _dbConstructor: dBase,
     get model() {
       return this.config.model! || UseModel.WORKER;
     },
