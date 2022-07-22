@@ -12,26 +12,53 @@
     let {initDb} = webdb
     console.log('initDb....',initDb)
     let qry = {
-      dbname:'db1',
+      dname:'db3',
       tables:[
         {
+          name:'tb1',
+          primaryKey:'id',
           fields:[{
-
+            name:'id',
+            unique:false,
+          },{
+            name:'name',
+            unique:true,
+            type:'string',
+          },{
+            name:'age',
+            unique:true,
+            type:'string'
           }],
-          key:'id'
+        },
+        {
+          name:'tb2',
+          primaryKey:'id',
+          fields:[{
+            name:'id',
+            unique:false,
+          },{
+            name:'name',
+            unique:true,
+            type:'string',
+          },{
+            name:'age',
+            unique:true,
+            type:'string'
+          }],
         }
-      ]
+      ],
+      version:1
     }
     let app = initDb(qry);
     console.log('app::::',app)
+    app.useStore({name:'testStore1',default:true,instance:{get(){}}})
+    let manager = app.exec();
     // app.config.model = 'teststore1'
+    window.manager  = manager;
+    console.log('manager::::',manager);
     app.config.warnHandle = function(err){
       console.log('全局警告回调',err)
     }
-    app.useStore({name:'testStore1',instance:{get(){}}})
-    let manager = app.exec();
-    window.manager  = manager;
-    console.log('manager::::',manager)
 
 
 
