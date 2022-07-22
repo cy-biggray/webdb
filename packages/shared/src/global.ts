@@ -1,18 +1,18 @@
 import { globalthis } from './globalthis';
-const indexedDB =
+const indexedDB: IDBFactory =
   globalthis.indexedDB ||
   ((globalthis as any).mozIndexedDB as any) ||
   (globalthis as any).webkitIndexedDB ||
   (globalthis as any).msIndexedDB;
 
-const IDBTransaction = (globalthis.IDBTransaction =
+const transaction: IDBTransaction = (globalthis.IDBTransaction =
   globalthis.IDBTransaction ||
   globalthis.webkitIDBTransaction ||
   globalthis.msIDBTransaction);
 
-const IDBKeyRange = (globalthis.IDBKeyRange =
+const keyRange: IDBKeyRange = (globalthis.IDBKeyRange =
   globalthis.IDBKeyRange ||
   globalthis.webkitIDBKeyRange ||
   globalthis.msIDBKeyRange);
 
-export { indexedDB, IDBTransaction, IDBKeyRange };
+export { indexedDB, transaction, keyRange };
