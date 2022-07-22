@@ -1,0 +1,17 @@
+import { Table, DataBase } from '@webdb/core';
+/**
+ * @param tables Table
+ * @returns
+ * 1. 判断表格是否存在，不存在则创建，
+ * 2. 判断表结构是否一致，不一致删除老数据，添加新的表结构
+ */
+export const validTableExist = (tables: Array<Table> | undefined) => {
+  console.log('lxh---validTableExist', tables);
+  return tables;
+};
+
+export const validParams = (qry: DataBase) => {
+  // todo...
+  console.log('1. 验证是否有传参 2. 验证db是否存在 3. 验证table是否存在', qry);
+  return true;
+};

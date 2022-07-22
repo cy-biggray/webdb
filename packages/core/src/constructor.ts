@@ -5,6 +5,7 @@ import { UseModel } from './enum';
 import { DEFAULT_STORE } from './builtInStore';
 
 export interface IColumnOption {
+  name: string;
   primaryKey?: boolean;
   autoIncrement?: boolean;
   unique?: boolean;
@@ -18,17 +19,25 @@ export interface IColumnOption {
 export interface TColumns {
   [columnName: string]: IColumnOption;
 }
+// export type FieldMeta = Record<string, TColumns>;
+export type FieldMeta = IColumnOption;
+export type FieldArray = Array<IColumnOption>;
+export type ColumnMeta = {
+  name: string;
+  unique: boolean;
+};
 export interface Table {
   name: string;
-  columns: Record<string, TColumns>;
+  fields?: FieldArray;
+  primaryKey?: string;
 }
 export type StoreMeta = {
   name: string;
   instance: object; // 一个class实例或者是一个对象方法的集合
 };
 export interface DataBase {
-  dbName: string; // db name
-  tables: Array<Table>;
+  dname: string; // db name
+  tables?: Array<Table>;
   version?: number;
 }
 

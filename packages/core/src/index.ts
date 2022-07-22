@@ -11,6 +11,7 @@ import { createQryManager } from './manager';
 // let worker: Worker;
 let worker: any;
 
+export { DataBase, Table, FieldArray, FieldMeta } from './constructor';
 export const storeCollection: Map<string, object> = new Map();
 export const storeCollectionKeys: Array<any> = [];
 
