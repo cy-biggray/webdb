@@ -1,4 +1,5 @@
 import { Table, DataBase } from '@webdb/core';
+
 /**
  * @param tables Table
  * @returns
@@ -15,3 +16,9 @@ export const validParams = (qry: DataBase) => {
   console.log('1. 验证是否有传参 2. 验证db是否存在 3. 验证table是否存在', qry);
   return true;
 };
+
+export function normalizeParm(qry: DataBase) {
+  if (!qry || qry.dname) return false;
+}
+
+export const noop = () => {};

@@ -1,17 +1,29 @@
 import { select } from './dql';
 import { update, insert, del } from './dml';
 import { OperationType, DataBase, Table } from '@webdb/core';
-import { QRYType } from './enum';
-import { indexedDB } from '@webdb/shared';
-import { validTableExist } from './help';
-import { createStore } from './dbase';
+import { QRYType, ResultType } from './enum';
+import { indexedDB, promise } from '@webdb/shared';
+import { validTableExist, normalizeParm } from './help';
+import { closeDB, createStore } from './defination/index';
+import {
+  resultDDLType,
+  resultDMLType,
+  resultDQLType,
+  resultFactory
+} from './result';
+import { errHandle } from './errHandle';
 
 export let dbReq: IDBOpenDBRequest;
-export let db: IDBDatabase;
+export let db: IDBDatabase; // 数据库实例
+export let result: resultDDLType | resultDMLType | resultDQLType;
 
-function normalizeParm(qry: DataBase) {
-  if (!qry || qry.dname) return false;
-}
+/**
+ * 打开数据库
+ * @param name
+ * @param version
+ * @param tables
+ * @returns
+ */
 const openDb = (name: string, version?: number, tables?: Array<Table>) => {
   const idbOpenRequest = (dbReq = indexedDB.open(name, version));
   idbOpenRequest.onsuccess = function () {
@@ -27,21 +39,45 @@ const openDb = (name: string, version?: number, tables?: Array<Table>) => {
   };
   idbOpenRequest.onerror = function (event) {
     console.log('lxh---onerror:::', event);
+    result.error();
   };
   idbOpenRequest.onblocked = function (event) {
+    errHandle(event);
     console.log('lxh---onblocked:::', event);
+    result.error();
   };
-  return idbOpenRequest;
+  idbOpenRequest.onsuccess = function (event) {
+    console.log('lxh---onsuccess:::', event);
+    result.data.result = db;
+    result.success();
+  };
+  return result.promise;
 };
+
+export const useSize = (data: any) => {
+  result = resultFactory(ResultType.DQL);
+  result.data.result = [{ a: 1 }];
+  console.log('lxh---usesize::', data, result);
+  return result.promise;
+};
+
+/**
+ * 初始化db，并打开
+ * @param qry
+ * @returns
+ */
 export const initDB = (qry: DataBase) => {
   console.log('initdb....', qry);
+  result = resultFactory(ResultType.DDL);
+  // 如果当前有连接，则强制关闭
+  if (isConn()) closeDB();
   if (!qry) return false;
   const { dname, tables, version } = qry;
-  // validParams(qry);
   normalizeParm(qry);
   if (!tables) openDb(dname, version);
   const tb = validTableExist(tables);
   if (tb) openDb(dname, version, tb);
+  return result.promise;
 };
 
 export const qry = (qry: object) => {
@@ -63,7 +99,13 @@ export const qry = (qry: object) => {
   }
 };
 
+// 是否有db连接
+export function isConn() {
+  return !!db;
+}
+
 export * from './dql';
 export * from './dcl';
-export * from './ddl';
+export * from './defination';
 export * from './dml';
+export { registerErrhandle, registerWarnhandle } from './errHandle';

@@ -1,4 +1,11 @@
-import { def, proto, LRU, arrayIsExistItem, WorkPool } from '@webdb/shared';
+import {
+  def,
+  proto,
+  LRU,
+  arrayIsExistItem,
+  WorkPool,
+  promise
+} from '@webdb/shared';
 import { createDbApi, DataBase, StoreMeta } from './constructor';
 import { createMiddleware } from './utils';
 // import { initWorker } from './normal';
@@ -7,6 +14,7 @@ import { OperationType, UseModel } from './enum';
 import WebWorker from 'web-worker:./worker.ts';
 import { registerBuiltInStore, DEFAULT_STORE } from './builtInStore';
 import { createQryManager } from './manager';
+import { noop } from 'packages/collection/help';
 
 // let worker: Worker;
 let worker: any;
@@ -96,12 +104,18 @@ export const registerStore = (app: Record<string, object>) => {
 
 export const executeDb = (type: OperationType, data: any) => {
   console.log('lxh--executedb', activeStore, type, data);
-  // @ts-ignore
-  window.abc = activeStore;
-  if (activeStore) {
-    const result = activeStore[type](data);
-    console.log('lxh---result:::', result);
+  try {
+    if (activeStore) {
+      const result = activeStore[type](data);
+      console.log('lxh---result:::', result);
+      return result;
+    }
+  } catch (error) {
+    console.log('lxh---err', error);
+    return promise(noop);
   }
+
+  return promise(noop);
 };
 
 export const processWorker = (type: OperationType, data: any) => {
@@ -111,7 +125,7 @@ export const processWorker = (type: OperationType, data: any) => {
 
 export const processNormal = (type: OperationType, data: any) => {
   // 直接执行db
-  executeDb(type, data);
+  return executeDb(type, data);
 };
 
 export const setCurrentActive = (db: object | any) => {
@@ -142,7 +156,8 @@ export const createDb = (dBase: DataBase): Record<string, object> => {
   createMiddleware(app);
   const exeManager = createExecuteManager(app);
   app.exec = () => {
-    exeManager.initDb(dBase);
+    const p = exeManager.initDb(dBase);
+    console.log('pppp', p);
     return exeManager;
   };
   return app;

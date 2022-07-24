@@ -1,4 +1,6 @@
-export const promise = (cb: () => any): Promise<any> => new Promise(cb);
+export const promise = (
+  cb: (resolve?: (value?: any) => void, reject?: (reason?: any) => void) => any
+): Promise<any> => new Promise(cb);
 
 export const promiseAll = (promises: Array<Promise<any>>): Promise<any> =>
   Promise.all(promises);

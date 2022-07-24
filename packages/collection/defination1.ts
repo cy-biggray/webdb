@@ -1,10 +1,27 @@
 import { Table, FieldArray, FieldMeta } from '@webdb/core';
 import { db } from '.';
 
-// 清除store和索引
-export const clear = (store: IDBObjectStore): IDBRequest => {
-  return store.clear();
+export function closeDB() {
+  db.close();
+}
+export function delDB(dbName: string) {
+  db.deleteObjectStore(dbName);
+}
+export const dbName = () => {
+  return db.name;
 };
+export function storeList() {
+  return db.objectStoreNames;
+}
+
+export function dbVersion() {
+  return db.version;
+}
+
+// 清除store和索引
+function clear(store: IDBObjectStore): IDBRequest {
+  return store.clear();
+}
 export const storeCount = (store: IDBObjectStore): IDBRequest => {
   return store.count();
 };
@@ -25,6 +42,9 @@ export const addField = (store: IDBObjectStore, field: FieldMeta) => {
   const { name, unique } = field;
   store.createIndex(name, name, { unique: !!unique });
 };
+export const diffStore = (table: Table, db?: IDBDatabase) => {
+  console.log('lxh---table::', table, db);
+};
 export const createBaseStore = (table: Table) => {
   const { name, fields, primaryKey } = table;
   const key: object | undefined = primaryKey
@@ -32,6 +52,7 @@ export const createBaseStore = (table: Table) => {
     : undefined;
   // 判断是否存在store
   // if(isExistTable(db,table))
+  diffStore(table, db);
 
   const store = key
     ? db.createObjectStore(name)
@@ -43,3 +64,5 @@ export const createStore = (tables: Array<Table>) => {
     createBaseStore(table as Table);
   });
 };
+
+export function createTransition() {}

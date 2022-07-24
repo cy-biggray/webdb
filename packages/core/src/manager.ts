@@ -36,9 +36,14 @@ export const createQryManager = (app: Record<string, object>) => {
     _qryApp: app,
     // common
     async useSize() {
-      const size = optionLogic(OperationType.USE_SIZE, app);
-      const result: Array<any> = [];
-      return def(result, 'app', this);
+      const aa = optionLogic(OperationType.USE_SIZE, app);
+      aa.then((data: any) => {
+        console.log('``11111', data);
+      });
+      // @ts-ignore
+      window.aaa = aa;
+      console.log('aaa', aa);
+      // return def(result, 'app', this);
     },
     async unuseSize() {
       const result: Array<any> = [];
@@ -66,9 +71,11 @@ export const createQryManager = (app: Record<string, object>) => {
       return def(result, 'app', this);
     },
     initDb(qry: any) {
-      optionLogic(OperationType.INIT_DB, qry);
-      const result: Array<any> = [];
-      return def(result, 'app', this);
+      const result = optionLogic(OperationType.INIT_DB, qry);
+      // const result: Array<any> = [];
+      console.log('lxh--result::----:', result);
+      // return def(result, 'app', this);
+      return result;
     },
     async openDb() {
       const result: Array<any> = [];
