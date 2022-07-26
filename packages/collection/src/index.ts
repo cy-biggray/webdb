@@ -1,5 +1,5 @@
-import { select } from './dql';
-import { update, insert, del } from './dml';
+import { select } from './dql/index';
+import { update, insert, del } from './dml/index';
 import { OperationType, DataBase, Table } from '@webdb/core';
 import { QRYType, ResultType } from './enum';
 import { indexedDB, promise } from '@webdb/shared';

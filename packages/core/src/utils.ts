@@ -8,3 +8,5 @@ export const createMiddleware = (app: any) => {
 };
 
 export const SUPPORT_WORER = typeof Worker !== 'undefined';
+
+export const noop = () => {};

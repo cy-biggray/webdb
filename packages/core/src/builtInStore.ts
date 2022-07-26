@@ -1,4 +1,4 @@
-import * as Indexdb from '../../collection';
+import * as Indexdb from '@webdb/collection';
 import { storeCollection, storeCollectionKeys } from '.';
 import { arrayIsExistItem } from '@webdb/shared';
 

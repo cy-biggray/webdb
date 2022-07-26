@@ -7,14 +7,13 @@ import {
   promise
 } from '@webdb/shared';
 import { createDbApi, DataBase, StoreMeta } from './constructor';
-import { createMiddleware } from './utils';
+import { createMiddleware, noop } from './utils';
 // import { initWorker } from './normal';
 // import { executeProxyHandle } from './executeProxyHandle';
 import { OperationType, UseModel } from './enum';
 import WebWorker from 'web-worker:./worker.ts';
 import { registerBuiltInStore, DEFAULT_STORE } from './builtInStore';
 import { createQryManager } from './manager';
-import { noop } from 'packages/collection/help';
 
 // let worker: Worker;
 let worker: any;
