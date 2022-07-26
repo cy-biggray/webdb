@@ -6,19 +6,20 @@ import { indexedDB, promise } from '@webdb/shared';
 import { validTableExist, normalizeParm } from './help';
 import { closeDB, createStore } from './defination/index';
 import {
+  resultCB,
   resultDDLType,
   resultDMLType,
   resultDQLType,
   resultFactory
 } from './result';
+
 import { errHandle } from './errHandle';
 
 export let dbReq: IDBOpenDBRequest;
-export let db: IDBDatabase; // 数据库实例
+export let db: IDBDatabase;
 export let result: resultDDLType | resultDMLType | resultDQLType;
 
 /**
- * 打开数据库
  * @param name
  * @param version
  * @param tables
@@ -30,7 +31,6 @@ const openDb = (name: string, version?: number, tables?: Array<Table>) => {
     db = idbOpenRequest.result;
   };
   idbOpenRequest.onupgradeneeded = function (event: IDBVersionChangeEvent) {
-    console.log('lxh---onupgradeneeded:::', event, tables);
     const { result } = event.target as any;
     db = result;
     if (tables) {
@@ -38,16 +38,13 @@ const openDb = (name: string, version?: number, tables?: Array<Table>) => {
     }
   };
   idbOpenRequest.onerror = function (event) {
-    console.log('lxh---onerror:::', event);
-    result.error();
+    result.error(event);
   };
   idbOpenRequest.onblocked = function (event) {
     errHandle(event);
-    console.log('lxh---onblocked:::', event);
     result.error();
   };
-  idbOpenRequest.onsuccess = function (event) {
-    console.log('lxh---onsuccess:::', event);
+  idbOpenRequest.onsuccess = function () {
     result.data.result = db;
     result.success();
   };
@@ -62,22 +59,22 @@ export const useSize = (data: any) => {
 };
 
 /**
- * 初始化db，并打开
  * @param qry
  * @returns
  */
 export const initDB = (qry: DataBase) => {
-  console.log('initdb....', qry);
-  result = resultFactory(ResultType.DDL);
-  // 如果当前有连接，则强制关闭
-  if (isConn()) closeDB();
-  if (!qry) return false;
-  const { dname, tables, version } = qry;
-  normalizeParm(qry);
-  if (!tables) openDb(dname, version);
-  const tb = validTableExist(tables);
-  if (tb) openDb(dname, version, tb);
-  return result.promise;
+  return resultCB(ResultType.DDL, data => {
+    // 如果当前有连接，则强制关闭
+    if (isConn()) closeDB();
+    if (!qry) return false;
+    const { dname, tables, version } = qry;
+    normalizeParm(qry);
+    if (!tables) openDb(dname, version);
+    const tb = validTableExist(tables);
+    if (tb) openDb(dname, version, tb);
+    result = data!;
+    result.success();
+  });
 };
 
 export const qry = (qry: object) => {

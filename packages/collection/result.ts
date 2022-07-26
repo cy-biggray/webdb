@@ -1,7 +1,8 @@
 import { ResultType, ResultCode } from './enum';
 import { db } from '.';
-import { promise } from '@webdb/shared';
+import { isFunction, promise, promiseNoop } from '@webdb/shared';
 import { noop } from './help';
+import { modifyeResult } from './decorator';
 
 export type resultDDLType = {
   data: {
@@ -76,6 +77,7 @@ export function resultFactory(type: ResultType) {
       result = resultDML;
       break;
   }
+
   // return promise((res, rej) => {
   //   fn();
   //   result.success = function () {
@@ -85,13 +87,32 @@ export function resultFactory(type: ResultType) {
   //     rej!(result.data);
   //   };
   // });
-  result.promise = promise((res, rej) => {
+  // result.promise = promise((res, rej) => {
+  //   result.success = function () {
+  //     res!(result.data);
+  //   };
+  //   result.error = function () {
+  //     rej!(result.data);
+  //   };
+  // });
+  return result;
+}
+
+// @modifyeResult
+export const resultCB = (
+  type: ResultType,
+  fn: (prm?: resultDDLType | resultDMLType | resultDQLType) => any
+) => {
+  if (!isFunction(fn)) return promiseNoop();
+  const result = resultFactory(type);
+
+  return promise((res, rej) => {
     result.success = function () {
       res!(result.data);
     };
     result.error = function () {
       rej!(result.data);
     };
+    fn(result);
   });
-  return result;
-}
+};
