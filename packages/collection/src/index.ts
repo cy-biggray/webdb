@@ -14,10 +14,11 @@ import {
 } from './result';
 
 import { errHandle } from './errHandle';
+import { initDb } from '@webdb/webdb';
 
 export let dbReq: IDBOpenDBRequest;
 export let db: IDBDatabase;
-export let result: resultDDLType | resultDMLType | resultDQLType;
+export let resultCollect: resultDDLType | resultDMLType | resultDQLType;
 
 /**
  * @param name
@@ -26,36 +27,63 @@ export let result: resultDDLType | resultDMLType | resultDQLType;
  * @returns
  */
 const openDb = (name: string, version?: number, tables?: Array<Table>) => {
-  const idbOpenRequest = (dbReq = indexedDB.open(name, version));
-  idbOpenRequest.onsuccess = function () {
-    db = idbOpenRequest.result;
-  };
-  idbOpenRequest.onupgradeneeded = function (event: IDBVersionChangeEvent) {
-    const { result } = event.target as any;
-    db = result;
-    if (tables) {
-      createStore(tables);
-    }
-  };
-  idbOpenRequest.onerror = function (event) {
-    result.error(event);
-  };
-  idbOpenRequest.onblocked = function (event) {
-    errHandle(event);
-    result.error();
-  };
-  idbOpenRequest.onsuccess = function () {
-    result.data.result = db;
-    result.success();
-  };
-  return result.promise;
+  return resultCB(ResultType.DDL, data => {
+    resultCollect = data!;
+    const idbOpenRequest = (dbReq = indexedDB.open(name, version));
+    idbOpenRequest.onsuccess = function () {
+      db = idbOpenRequest.result;
+    };
+    idbOpenRequest.onupgradeneeded = function (event: IDBVersionChangeEvent) {
+      const { result } = event.target as any;
+      db = result;
+      if (tables) {
+        createStore(tables);
+      }
+    };
+    idbOpenRequest.onerror = function (event) {
+      resultCollect.error(event);
+    };
+    idbOpenRequest.onblocked = function (event) {
+      errHandle(event);
+      resultCollect.error();
+    };
+    idbOpenRequest.onsuccess = function () {
+      resultCollect.data.result = db;
+      resultCollect.success();
+    };
+  });
 };
 
-export const useSize = (data: any) => {
-  result = resultFactory(ResultType.DQL);
-  result.data.result = [{ a: 1 }];
-  console.log('lxh---usesize::', data, result);
-  return result.promise;
+export const useSize = () => {
+  return resultCB(ResultType.DDL, data => {
+    resultCollect = data!;
+    resultCollect.data.result = [{ a: 1 }];
+    resultCollect.success();
+  });
+};
+export const residueSize = () => {
+  return resultCB(ResultType.DDL, data => {
+    resultCollect = data!;
+    resultCollect.data.result = [{ aa: 1, ab: 22 }];
+    resultCollect.success();
+  });
+};
+
+export const delDB = (name: string) => {
+  return resultCB(ResultType.DDL, data => {
+    resultCollect = data!;
+    const delResult = indexedDB.deleteDatabase(name);
+    delResult.onerror = function (event) {
+      resultCollect.error(event);
+    };
+    delResult.onsuccess = function () {
+      resultCollect.success();
+    };
+  });
+};
+export const createDB = (qry: DataBase) => {
+  // todo...有问题。 见问题1
+  return initDb(qry);
 };
 
 /**
@@ -72,8 +100,8 @@ export const initDB = (qry: DataBase) => {
     if (!tables) openDb(dname, version);
     const tb = validTableExist(tables);
     if (tb) openDb(dname, version, tb);
-    result = data!;
-    result.success();
+    resultCollect = data!;
+    resultCollect.success();
   });
 };
 

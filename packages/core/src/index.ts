@@ -106,11 +106,9 @@ export const executeDb = (type: OperationType, data: any) => {
   try {
     if (activeStore) {
       const result = activeStore[type](data);
-      console.log('lxh---result:::', result);
       return result;
     }
   } catch (error) {
-    console.log('lxh---err', error);
     return promise(noop);
   }
 
@@ -118,7 +116,6 @@ export const executeDb = (type: OperationType, data: any) => {
 };
 
 export const processWorker = (type: OperationType, data: any) => {
-  console.log('ff', type, data);
   // initWorker() 初始化worker然后再执行db
 };
 
@@ -156,7 +153,6 @@ export const createDb = (dBase: DataBase): Record<string, object> => {
   const exeManager = createExecuteManager(app);
   app.exec = () => {
     const p = exeManager.initDb(dBase);
-    console.log('pppp', p);
     return exeManager;
   };
   return app;

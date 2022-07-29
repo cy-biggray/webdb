@@ -77,24 +77,6 @@ export function resultFactory(type: ResultType) {
       result = resultDML;
       break;
   }
-
-  // return promise((res, rej) => {
-  //   fn();
-  //   result.success = function () {
-  //     res!(result.data);
-  //   };
-  //   result.error = function () {
-  //     rej!(result.data);
-  //   };
-  // });
-  // result.promise = promise((res, rej) => {
-  //   result.success = function () {
-  //     res!(result.data);
-  //   };
-  //   result.error = function () {
-  //     rej!(result.data);
-  //   };
-  // });
   return result;
 }
 
@@ -107,11 +89,11 @@ export const resultCB = (
   const result = resultFactory(type);
 
   return promise((res, rej) => {
-    result.success = function () {
-      res!(result.data);
+    result.success = function (data) {
+      res!(data || result.data);
     };
-    result.error = function () {
-      rej!(result.data);
+    result.error = function (data) {
+      rej!(data || result.data);
     };
     fn(result);
   });

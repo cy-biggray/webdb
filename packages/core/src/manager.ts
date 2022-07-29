@@ -7,7 +7,6 @@ import {
   processWorker
 } from '.';
 import { def, proto } from '@webdb/shared';
-
 export const createOptionLogic = (app: Record<string, object>) => {
   const { config } = app;
   let executeFn: any;
@@ -36,50 +35,40 @@ export const createQryManager = (app: Record<string, object>) => {
     _qryApp: app,
     // common
     async useSize() {
-      const aa = optionLogic(OperationType.USE_SIZE, app);
-      aa.then((data: any) => {
-        console.log('``11111', data);
-      });
-      // @ts-ignore
-      window.aaa = aa;
-      console.log('aaa', aa);
-      // return def(result, 'app', this);
+      return optionLogic(OperationType.USE_SIZE);
     },
-    async unuseSize() {
-      const result: Array<any> = [];
-      return def(result, 'app', this);
+    async residueSize() {
+      return optionLogic(OperationType.RESUDUE_SIZE);
     },
+    // todo...index no exist fn
     async isExistDb() {
       const result: Array<any> = [];
       return def(result, 'app', this);
     },
+    // todo...index no exist fn
     async dbList() {
       const result: Array<any> = [];
       return def(result, 'app', this);
     },
     // ddl
-    async delDb() {
-      const result: Array<any> = [];
-      return def(result, 'app', this);
+    async delDb(name: string) {
+      return optionLogic(OperationType.DEL_DB, name);
     },
-    async createDb() {
-      const result: Array<any> = [];
-      return def(result, 'app', this);
-    },
+
     async updateDb() {
       const result: Array<any> = [];
       return def(result, 'app', this);
     },
     initDb(qry: any) {
       const result = optionLogic(OperationType.INIT_DB, qry);
-      // const result: Array<any> = [];
-      console.log('lxh--result::----:', result);
-      // return def(result, 'app', this);
       return result;
     },
-    async openDb() {
-      const result: Array<any> = [];
-      return def(result, 'app', this);
+    async createDb(qry: any) {
+      const result = optionLogic(OperationType.CREATE_DB, qry);
+      return result;
+    },
+    async openDb(name: string, version: number | undefined) {
+      return optionLogic(OperationType.OPEN_DB, { name, version });
     },
     // dql
     async select() {

@@ -7,10 +7,10 @@ export * from './dql';
 export interface db {
   name: string;
   useSize(): any;
-  unuseSize(): any;
+  residueSize(): any;
 }
 export interface finalDb extends ddl, dcl, dml, dql {
   name: string;
   useSize(): any;
-  unuseSize(): any;
+  residueSize(): any;
 }
