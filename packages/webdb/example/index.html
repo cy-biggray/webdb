@@ -11,8 +11,49 @@
   <script>
     let {initDb} = webdb
     console.log('initDb....',initDb)
+    let cDB = (dbname)=>{
+      return    {
+      dname:dbname,
+      tables:[
+        {
+          name:'tb1',
+          primaryKey:'id',
+          fields:[{
+            name:'id',
+            unique:false,
+          },{
+            name:'name',
+            unique:true,
+            type:'string',
+          },{
+            name:'age',
+            unique:true,
+            type:'string'
+          }],
+        },
+        {
+          name:'tb2',
+          primaryKey:'id',
+          fields:[{
+            name:'id',
+            unique:false,
+          },{
+            name:'name',
+            unique:true,
+            type:'string',
+          },{
+            name:'age',
+            unique:true,
+            type:'string'
+          }],
+        }
+      ],
+      version:1
+    }
+   
+    }
     let qry = {
-      dname:'db3',
+      dname:'db4',
       tables:[
         {
           name:'tb1',
@@ -50,6 +91,7 @@
       version:1
     }
     let app = initDb(qry);
+ 
     console.log('app::::',app)
     app.useStore({name:'testStore1',default:true,instance:{get(){}}})
     let manager = app.exec();
@@ -59,6 +101,11 @@
     app.config.warnHandle = function(err){
       console.log('全局警告回调',err)
     }
+    setTimeout(() => {
+      console.log("lxh--创建db")
+      manager.createDb(cDB('a11'))
+      // qry
+    }, 6000);
 
 
 
