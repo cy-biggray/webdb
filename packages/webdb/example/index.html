@@ -10,80 +10,80 @@
 <body>
   <script>
     let {initDb} = webdb
-    console.log('initDb....',initDb)
+    // console.log('initDb....',initDb)
     let cDB = (dbname)=>{
       return    {
       dname:dbname,
       tables:[
         {
           name:'tb1',
-          primaryKey:'id',
+          primaryKey:'id1',
           fields:[{
             name:'id',
             unique:false,
           },{
             name:'name',
-            unique:true,
+            unique:false,
             type:'string',
           },{
             name:'age',
-            unique:true,
+            unique:false,
             type:'string'
           }],
         },
         {
           name:'tb2',
-          primaryKey:'id',
+          primaryKey:'id1',
           fields:[{
             name:'id',
             unique:false,
           },{
             name:'name',
-            unique:true,
+            unique:false,
             type:'string',
           },{
             name:'age',
-            unique:true,
+            unique:false,
             type:'string'
           }],
         }
       ],
       version:1
     }
-   
+
     }
     let qry = {
       dname:'db4',
       tables:[
         {
           name:'tb1',
-          primaryKey:'id',
+          primaryKey:'id1',
           fields:[{
             name:'id',
             unique:false,
           },{
             name:'name',
-            unique:true,
+            unique:false,
             type:'string',
           },{
             name:'age',
-            unique:true,
+            unique:false,
             type:'string'
           }],
         },
         {
           name:'tb2',
-          primaryKey:'id',
+          primaryKey:'id1',
           fields:[{
             name:'id',
             unique:false,
           },{
             name:'name',
-            unique:true,
+            unique:false,
             type:'string',
           },{
             name:'age',
-            unique:true,
+            unique:false,
             type:'string'
           }],
         }
@@ -91,7 +91,7 @@
       version:1
     }
     let app = initDb(qry);
- 
+
     console.log('app::::',app)
     app.useStore({name:'testStore1',default:true,instance:{get(){}}})
     let manager = app.exec();
@@ -122,7 +122,7 @@
 //                 console.error('SW registration failed  ', err)
 //             });
 //     } else {
-//         // Not supported  
+//         // Not supported
 //     }
 // });
 // class MD5Pool {
@@ -140,7 +140,7 @@
 //                 status: "Idle"
 //             })
 //     }
-    
+
 //     // 线程池状态更新函数
 //     statusUpdate() {
 //         let sum = 0
@@ -153,7 +153,7 @@
 //          else
 //             this.status = "Idle"
 //     }
-    
+
 //     // 线程请求方法
 //     assign() {
 //         if(this.status !== "Busy") {
@@ -188,7 +188,7 @@
 //             }
 //         }
 //     }
-    
+
 //     // 线程释放方法，接收一个参数为线程标识
 //     release(index) {
 //         this.worker[index].status = "Idle"

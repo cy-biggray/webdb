@@ -18,10 +18,28 @@ export function storeList(): Array<unknown> {
   return list;
 }
 export function storeContainer(): DOMStringList {
+  console.log('lxh----db', db);
   return db.objectStoreNames;
 }
 export function getStore(name: string): boolean {
   return storeContainer().contains(name);
+}
+export function putStore(store: IDBObjectStore, key: string, value: any) {
+  store.add(value, key);
+}
+export function addStore(store: IDBObjectStore, key: string, value: any) {
+  store.add(value, key);
+}
+export function addStoreList(
+  store: IDBObjectStore,
+  list: Array<object>
+): boolean {
+  list.forEach(storeMeta => {
+    for (const key in storeMeta) {
+      addStore(store, key, storeMeta[key]);
+    }
+  });
+  return true;
 }
 
 export function dbVersion() {

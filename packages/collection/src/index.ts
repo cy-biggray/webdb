@@ -52,8 +52,9 @@ const openDb = (name: string, version?: number, tables?: Array<Table>) => {
       errHandle(event);
       resultCollect.error();
     };
-    idbOpenRequest.onsuccess = function () {
-      resultCollect.data.result = db;
+    idbOpenRequest.onsuccess = function (event) {
+      console.log('lxh----onsccess', event, dbReq);
+      resultCollect.data.result = db = dbReq.result;
       resultCollect.success();
     };
   });

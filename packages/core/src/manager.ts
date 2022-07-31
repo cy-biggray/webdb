@@ -7,6 +7,17 @@ import {
   processWorker
 } from '.';
 import { def, proto } from '@webdb/shared';
+
+export type InsertTypeMeta = {
+  age?: number;
+  id?: number;
+  name?: string;
+};
+export type InsertType = {
+  into: string;
+  values?: Array<InsertTypeMeta>;
+};
+
 export const createOptionLogic = (app: Record<string, object>) => {
   const { config } = app;
   let executeFn: any;
@@ -75,9 +86,9 @@ export const createQryManager = (app: Record<string, object>) => {
       return optionLogic(OperationType.SELECT);
     },
     // dml
-    async insert() {
-      const result: Array<any> = [];
-      return def(result, 'app', this);
+    async insert(parm: InsertType) {
+      parm = { into: 'tb1', values: [{ age: 1, id: 1, name: '章三11166' }] };
+      return optionLogic(OperationType.INSERT, parm);
     },
     async update() {
       const result: Array<any> = [];

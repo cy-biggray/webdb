@@ -66,25 +66,6 @@ export const createStore = (tables: Array<Table>) => {
   });
 };
 
-/**
- * 创建事务
- * @param store
- * @param model 打开模式
- * @returns
- */
-export function createTra(
-  store: Array<string> | string,
-  model: IDBTransactionMode = IDBTransactionMode.READONLY
-) {
-  const storeList = isArray(store) ? store : [store];
-  const transaction = db.transaction(storeList as Array<string>, model);
-  transaction.oncomplete = function (event) {
-    errHandle(event);
-  };
-  transaction.onerror = function (event) {
-    errHandle(event);
-  };
-  return transaction;
-}
 
 export * from './collect';
+export * from './transaction'
