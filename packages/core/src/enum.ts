@@ -7,7 +7,7 @@ export enum OperationType {
   UPDATE_DB = 'updateDB',
   OPEN_DB = 'openDB',
   INIT_DB = 'initDB',
-  SELE = 'sele',
+  SELECT = 'select', // select
   INSERT = 'insert',
   UPDATE = 'update',
   DELETE = 'delete',

@@ -1,24 +1,29 @@
 import { select } from './dql/index';
-import { update, insert, del } from './dml/index';
-import { OperationType, DataBase, Table } from '@webdb/core';
+import { update, del } from './dml/index';
+import { DataBase, Table } from '@webdb/core';
 import { QRYType, ResultType } from './enum';
-import { indexedDB, promise } from '@webdb/shared';
+import { indexedDB } from '@webdb/shared';
 import { validTableExist, normalizeParm } from './help';
 import { closeDB, createStore } from './defination/index';
 import {
   resultCB,
   resultDDLType,
   resultDMLType,
-  resultDQLType,
-  resultFactory
+  resultDQLType
 } from './result';
 
 import { errHandle } from './errHandle';
 import { initDb } from '@webdb/webdb';
+import { insert, InsertType } from './operation';
 
 export let dbReq: IDBOpenDBRequest;
 export let db: IDBDatabase;
 export let resultCollect: resultDDLType | resultDMLType | resultDQLType;
+
+// insert({
+//   into: 'tb1',
+//   values: [{}]
+// });
 
 /**
  * @param name
@@ -109,7 +114,7 @@ export const qry = (qry: object) => {
   const { type } = qry as { type: string };
   switch (type) {
     case QRYType.INSERT:
-      insert(qry);
+      // insert(qry);
       break;
     case QRYType.DELETE:
       del(qry);
@@ -134,3 +139,4 @@ export * from './dcl';
 export * from './defination';
 export * from './dml';
 export { registerErrhandle, registerWarnhandle } from './errHandle';
+export { insert } from './operation';

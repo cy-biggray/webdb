@@ -29,7 +29,7 @@ export function dbVersion() {
 }
 
 // 清除store和索引
-function clear(store: IDBObjectStore): IDBRequest {
+export function clear(store: IDBObjectStore): IDBRequest {
   return store.clear();
 }
 export const storeCount = (store: IDBObjectStore): IDBRequest => {

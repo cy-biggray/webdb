@@ -13,6 +13,11 @@ select * from tb where 条件1 and 条件2 or 条件3 and 条件4 or 条件5 and
     ...(select|insert update| delete)方法
    }
 
+
+insert:{
+  table:'table1',
+
+}
 select:{
   field:[],
   from:'table',
@@ -57,7 +62,7 @@ function f1(ctx,next){
 
     }
   }
-  
+
 }
 let {req,res} = f1();
 

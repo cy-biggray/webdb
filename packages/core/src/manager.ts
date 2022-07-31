@@ -72,8 +72,7 @@ export const createQryManager = (app: Record<string, object>) => {
     },
     // dql
     async select() {
-      const result: Array<any> = [];
-      return def(result, 'app', this);
+      return optionLogic(OperationType.SELECT);
     },
     // dml
     async insert() {
