@@ -17,8 +17,6 @@ export function createTra(
     const storeList = isArray(storeName) ? storeName : [storeName];
     const transaction = db.transaction(storeList as Array<string>, model);
     transaction.oncomplete = function (event) {
-      console.log('lxh----oncomplete', event);
-      errHandle(event);
       rej!(event);
     };
     transaction.onerror = function (event) {

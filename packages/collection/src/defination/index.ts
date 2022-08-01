@@ -46,13 +46,13 @@ export const createBaseStore = (table: Table) => {
   if (!diffTable) {
     return;
   }
-  const { name, fields, primaryKey } = diffTable;
+  const { name, fields, primaryKey, auto = false } = diffTable;
   const key: object | undefined = primaryKey
     ? { keyPath: primaryKey }
     : undefined;
   const store = key
-    ? db.createObjectStore(name)
-    : db.createObjectStore(name, { keyPath: key });
+    ? db.createObjectStore(name, { autoIncrement: !!auto })
+    : db.createObjectStore(name, { keyPath: key, autoIncrement: !!auto });
   addFields(store, fields as FieldArray);
 };
 
@@ -66,6 +66,5 @@ export const createStore = (tables: Array<Table>) => {
   });
 };
 
-
 export * from './collect';
-export * from './transaction'
+export * from './transaction';

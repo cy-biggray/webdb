@@ -30,6 +30,7 @@ export interface Table {
   name: string;
   fields?: FieldArray;
   primaryKey?: string;
+  auto?: boolean; // 主键是否自动递增
 }
 export type StoreMeta = {
   name: string;

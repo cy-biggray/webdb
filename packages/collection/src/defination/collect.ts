@@ -1,3 +1,4 @@
+import { promise, promiseAll } from '@webdb/shared';
 import { db } from '..';
 
 export function closeDB() {
@@ -27,19 +28,26 @@ export function getStore(name: string): boolean {
 export function putStore(store: IDBObjectStore, key: string, value: any) {
   store.add(value, key);
 }
-export function addStore(store: IDBObjectStore, key: string, value: any) {
-  store.add(value, key);
+export function addStore(store: IDBObjectStore, meta: object) {
+  return promise((res, rej) => {
+    const result = store.add(meta);
+    result.onsuccess = function (event) {
+      res!((event.target! as any).result);
+    };
+    result.onerror = function (event) {
+      rej!();
+    };
+  });
 }
 export function addStoreList(
   store: IDBObjectStore,
   list: Array<object>
-): boolean {
+): Promise<any> {
+  const pList: Array<Promise<any>> = [];
   list.forEach(storeMeta => {
-    for (const key in storeMeta) {
-      addStore(store, key, storeMeta[key]);
-    }
+    pList.push(addStore(store, storeMeta));
   });
-  return true;
+  return promiseAll(pList);
 }
 
 export function dbVersion() {
