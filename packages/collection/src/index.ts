@@ -1,5 +1,4 @@
 import { select } from './dql/index';
-import { update, del } from './dml/index';
 import { DataBase, Table } from '@webdb/core';
 import { QRYType, ResultType } from './enum';
 import { indexedDB } from '@webdb/shared';
@@ -14,7 +13,6 @@ import {
 
 import { errHandle } from './errHandle';
 import { initDb } from '@webdb/webdb';
-import { insert, InsertType } from './operation';
 
 export let dbReq: IDBOpenDBRequest;
 export let db: IDBDatabase;
@@ -119,10 +117,10 @@ export const qry = (qry: object) => {
       break;
     case QRYType.DELETE:
       // delete是保留关键字
-      del(qry);
+      // del(qry);
       break;
     case QRYType.UPDATE:
-      update(qry);
+      // update(qry);
       break;
     case QRYType.SELECT:
       select(qry);
