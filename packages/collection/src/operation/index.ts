@@ -1,7 +1,7 @@
-import { ResultType, IDBTransactionMode } from '../enum';
+import { ResultType, IDBTransactionMode, DELETE_TYPE } from '../enum';
 import { resultCB } from '../result';
 import { getStore, createTra, addStoreList } from '../defination';
-import { qry } from '..';
+import { validDeleteParam } from '../help';
 
 export type InsertTypeMeta = {
   [key: string]: string;
@@ -12,18 +12,9 @@ export type InsertType = {
 };
 
 export type deleteType = {
-  from?: string;
+  into?: string;
   where?: object;
 };
-
-// delete from tb1 where a=1 and b=2
-// delete({
-//   from:'tb1',
-//   where:{
-//     a:1
-
-//   }
-// })
 
 export function addStore(qry: InsertType): Promise<boolean> {
   const { into, values } = qry;
@@ -48,8 +39,16 @@ export const insert = (qry: InsertType) => {
 export function del(qry?: deleteType): Promise<any> {
   return resultCB(ResultType.DML, data => {
     console.log('lxh---delete::', qry);
-
-    // switch (qry) {
-    // }
+    const obj = validDeleteParam(qry);
+    switch (obj.type) {
+      case DELETE_TYPE.UNDEF:
+        console.log(111);
+        break;
+      case DELETE_TYPE.PARAM:
+        console.log(222);
+        break;
+      default:
+      // todo... 意外情况，什么都不做
+    }
   });
 }

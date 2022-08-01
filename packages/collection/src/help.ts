@@ -1,4 +1,7 @@
 import { Table, DataBase } from '@webdb/core';
+import { isNull, isObject, isUnf } from '@webdb/shared';
+import { deleteType } from './operation';
+import { DELETE_TYPE } from './enum';
 
 /**
  * @param tables Table
@@ -19,6 +22,49 @@ export const validParams = (qry: DataBase) => {
 
 export function normalizeParm(qry: DataBase) {
   if (!qry || qry.dname) return false;
+}
+
+type deleteParm = {
+  type?: DELETE_TYPE;
+  data?: any;
+};
+/**
+ * {
+ * into:'tb1',
+ * where:{
+ * }
+ * }
+ * @param qry
+ * @returns
+ */
+export function validDeleteParam(qry?: deleteType) {
+  let obj: deleteParm = {};
+  if (isUnf(qry)) {
+    obj = {
+      type: DELETE_TYPE.UNDEF,
+      data: {}
+    };
+    return obj;
+  }
+  if (!isObject(qry!) || !qry!.into) {
+    obj = {
+      type: DELETE_TYPE.UNDEF,
+      data: {}
+    };
+    return obj;
+  }
+  if (isUnf(qry?.where) || !isObject(qry!.where!)) {
+    obj = {
+      type: DELETE_TYPE.UNDEF,
+      data: {}
+    };
+    return obj;
+  }
+  // todo... 判断where层级是否大于1级?? 如果大于1级，则递归了
+  return (obj = {
+    type: DELETE_TYPE.PARAM,
+    data: qry
+  });
 }
 
 export const noop = () => {};

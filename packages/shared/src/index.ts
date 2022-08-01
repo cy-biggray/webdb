@@ -43,7 +43,7 @@ export const isBoole = (value: UN_EMPTY): boolean =>
 export const isNull = (value: UN_EMPTY): boolean =>
   Object.prototype.toString.call(value) === '[object Null]';
 
-export const isUnf = (value: UN_EMPTY): boolean =>
+export const isUnf = (value: UN_EMPTY | undefined): boolean =>
   Object.prototype.toString.call(value) === '[object Undefined]';
 
 export const getKeys = (value: UN_EMPTY) => {
