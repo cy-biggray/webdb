@@ -27,7 +27,5 @@ export const insert = (qry: InsertType) => {
       data!.data.result = res;
       data?.success();
     });
-
-    console.log('lxh---data', data, qry);
   });
 };
