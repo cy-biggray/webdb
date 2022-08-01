@@ -118,6 +118,7 @@ export const qry = (qry: object) => {
       // insert(qry);
       break;
     case QRYType.DELETE:
+      // delete是保留关键字
       del(qry);
       break;
     case QRYType.UPDATE:
@@ -140,4 +141,4 @@ export * from './dcl';
 export * from './defination';
 export * from './dml';
 export { registerErrhandle, registerWarnhandle } from './errHandle';
-export { insert } from './operation';
+export { insert, del } from './operation';

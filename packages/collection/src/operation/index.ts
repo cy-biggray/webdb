@@ -1,6 +1,7 @@
 import { ResultType, IDBTransactionMode } from '../enum';
 import { resultCB } from '../result';
 import { getStore, createTra, addStoreList } from '../defination';
+import { qry } from '..';
 
 export type InsertTypeMeta = {
   [key: string]: string;
@@ -9,6 +10,20 @@ export type InsertType = {
   into: string;
   values?: Array<InsertTypeMeta>;
 };
+
+export type deleteType = {
+  from?: string;
+  where?: object;
+};
+
+// delete from tb1 where a=1 and b=2
+// delete({
+//   from:'tb1',
+//   where:{
+//     a:1
+
+//   }
+// })
 
 export function addStore(qry: InsertType): Promise<boolean> {
   const { into, values } = qry;
@@ -29,3 +44,12 @@ export const insert = (qry: InsertType) => {
     });
   });
 };
+
+export function del(qry?: deleteType): Promise<any> {
+  return resultCB(ResultType.DML, data => {
+    console.log('lxh---delete::', qry);
+
+    // switch (qry) {
+    // }
+  });
+}

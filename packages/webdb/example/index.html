@@ -58,6 +58,7 @@
         {
           name:'tb1',
           primaryKey:'id1',
+          auto:true,
           fields:[{
             name:'id',
             unique:false,
@@ -74,6 +75,7 @@
         {
           name:'tb2',
           primaryKey:'id1',
+           auto:true,
           fields:[{
             name:'id',
             unique:false,
@@ -101,11 +103,11 @@
     app.config.warnHandle = function(err){
       console.log('全局警告回调',err)
     }
-    setTimeout(() => {
-      console.log("lxh--创建db")
-      manager.createDb(cDB('a11'))
-      // qry
-    }, 6000);
+    // setTimeout(() => {
+    //   console.log("lxh--创建db")
+    //   manager.createDb(cDB('a11'))
+    //   // qry
+    // }, 6000);
 
 
 
@@ -202,6 +204,6 @@
 // }
 
   </script>
-
+  
 </body>
 </html>
