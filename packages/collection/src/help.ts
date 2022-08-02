@@ -1,5 +1,5 @@
 import { Table, DataBase } from '@webdb/core';
-import { isNull, isObject, isUnf } from '@webdb/shared';
+import { isObject, isString, isUnf } from '@webdb/shared';
 import { deleteType } from './operation';
 import { DELETE_TYPE } from './enum';
 
@@ -37,23 +37,35 @@ type deleteParm = {
  * @param qry
  * @returns
  */
-export function validDeleteParam(qry?: deleteType) {
+export function validDeleteParam(qry?: deleteType | string) {
   let obj: deleteParm = {};
   if (isUnf(qry)) {
     obj = {
-      type: DELETE_TYPE.UNDEF,
+      type: DELETE_TYPE.ERR,
       data: {}
     };
     return obj;
   }
-  if (!isObject(qry!) || !qry!.into) {
+  if (isString(qry)) {
+    obj = {
+      type: DELETE_TYPE.UNDEF,
+      data: {
+        info: qry
+      }
+    };
+    return obj;
+  }
+  if (!isObject(qry!) || !(qry as deleteType)!.into) {
     obj = {
       type: DELETE_TYPE.UNDEF,
       data: {}
     };
     return obj;
   }
-  if (isUnf(qry?.where) || !isObject(qry!.where!)) {
+  if (
+    isUnf((qry as deleteType)?.where) ||
+    !isObject((qry as deleteType)!.where!)
+  ) {
     obj = {
       type: DELETE_TYPE.UNDEF,
       data: {}

@@ -1,5 +1,3 @@
-// import { f1, f2 } from '@webdb/shared';
-// import { createDb } from '@webdb/';
 import { createDb } from '@webdb/core';
 
 export const testfn = () => {

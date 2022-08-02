@@ -2,6 +2,9 @@ import { ResultType, IDBTransactionMode, DELETE_TYPE } from '../enum';
 import { resultCB } from '../result';
 import { getStore, createTra, addStoreList } from '../defination';
 import { validDeleteParam } from '../help';
+import { deleteAll } from './delete';
+import { openStore } from '../defination/store';
+import { initWhere } from './where';
 
 export type InsertTypeMeta = {
   [key: string]: string;
@@ -18,7 +21,7 @@ export type deleteType = {
 
 export function addStore(qry: InsertType): Promise<boolean> {
   const { into, values } = qry;
-  return createTra(qry.into, IDBTransactionMode.READWRITE).then(res => {
+  return createTra(into, IDBTransactionMode.READWRITE).then(res => {
     const objectStore: IDBObjectStore = res.objectStore(into);
     return addStoreList(objectStore, values!);
   });
@@ -36,19 +39,41 @@ export const insert = (qry: InsertType) => {
   });
 };
 
-export function del(qry?: deleteType): Promise<any> {
-  return resultCB(ResultType.DML, data => {
-    console.log('lxh---delete::', qry);
+export function executeWhereLogin(qry?: deleteType) {
+  // initWhere(qry);
+  console.log(qry);
+}
+export function del(qry?: deleteType | string): Promise<any> {
+  return resultCB(ResultType.DML, cbData => {
+    console.log('lxh---delete::', qry, cbData);
     const obj = validDeleteParam(qry);
-    switch (obj.type) {
-      case DELETE_TYPE.UNDEF:
-        console.log(111);
-        break;
-      case DELETE_TYPE.PARAM:
-        console.log(222);
-        break;
-      default:
-      // todo... 意外情况，什么都不做
+    const { type, data } = obj;
+    if (type === DELETE_TYPE.ERR) {
+      cbData?.error('store name is undefined');
+      return;
     }
+    openStore(data.info, IDBTransactionMode.READWRITE)
+      .then(store => {
+        switch (type) {
+          case DELETE_TYPE.UNDEF:
+            deleteAll(store)
+              .then(res => {
+                cbData?.success(res);
+              })
+              .catch(err => {
+                cbData?.error(err);
+              });
+            break;
+          case DELETE_TYPE.PARAM:
+            executeWhereLogin(qry as deleteType);
+            break;
+          default:
+            cbData?.success();
+            break;
+        }
+      })
+      .catch(err => {
+        cbData?.error(err);
+      });
   });
 }

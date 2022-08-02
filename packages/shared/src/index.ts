@@ -16,6 +16,7 @@ export type UN_EMPTY =
   | Array<any>
   | object
   | boolean
+  | undefined
   | (() => any);
 export const isObject = (value: UN_EMPTY): boolean =>
   Object.prototype.toString.call(value) === '[object Object]';
@@ -32,7 +33,7 @@ export const isArray = (value: UN_EMPTY): boolean =>
 export const isFunction = (value: UN_EMPTY): boolean =>
   Object.prototype.toString.call(value) === '[object Function]';
 export const isEmptyObj = (value: UN_EMPTY): boolean =>
-  !Object.keys(value).length;
+  !Object.keys(value!).length;
 
 export const isEmptyArr = (value: UN_EMPTY): boolean =>
   !(value as Array<any>).length;
@@ -47,7 +48,7 @@ export const isUnf = (value: UN_EMPTY | undefined): boolean =>
   Object.prototype.toString.call(value) === '[object Undefined]';
 
 export const getKeys = (value: UN_EMPTY) => {
-  return Object.keys(value);
+  return Object.keys(value!);
 };
 export const arrayIsExistItem = (array: Array<any>, item: any) => {
   const index = array.indexOf(item);

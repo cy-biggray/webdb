@@ -1,5 +1,15 @@
 select * from tb where 条件1 and 条件2 or 条件3 and 条件4 or 条件5 and 条件6 and 条件7
 
+<!--
+ 执行顺序：  
+ from(from->on->join(left join|inner join | right join) ?v2) -> where -> (group by -> having ?v2)-> select 的字段 -> distinct -> order by -> limit
+ 
+   where:
+      or分割(拍平)
+-->
+
+# idb 顺序  
+
 # methods:
    # qry
    # select

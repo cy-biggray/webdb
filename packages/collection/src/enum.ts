@@ -27,5 +27,6 @@ export enum ResultCode {
 // 删除参数的类型
 export enum DELETE_TYPE {
   UNDEF = 0, // 无参数
-  PARAM = 1 // 有参数
+  PARAM = 1, // 有参数
+  ERR = 2 // 异常
 }

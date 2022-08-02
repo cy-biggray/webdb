@@ -1,8 +1,6 @@
 import { ResultType, ResultCode } from './enum';
-import { db } from '.';
 import { isFunction, promise, promiseNoop } from '@webdb/shared';
 import { noop } from './help';
-import { modifyeResult } from './decorator';
 
 export type resultDDLType = {
   data: {
