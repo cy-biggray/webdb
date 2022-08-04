@@ -8,6 +8,81 @@ select * from tb where 条件1 and 条件2 or 条件3 and 条件4 or 条件5 and
       or分割(拍平)
 -->
 
+
+# where写法
+
+  # 1 (只能全是and) where {
+    key1:'ggggg',
+    key2:{
+      attr:'=',
+      value:1
+    }
+  }
+
+  # 2 (只能一个or) where {
+    and:{
+      key1:'3333',
+      key2:{
+        attr:'=',
+        value:'333'
+      }
+
+     }
+     or:{
+         key1:'3333',
+        key2:{
+          attr:'=',
+          value:'333'
+        }
+
+     }
+  }
+
+  # 3 where (每一个对象就是一个and) [
+      { key1:1,
+        key2:{
+            attr:'=',
+            value:222
+           }
+      },
+      {
+        and:{
+          key1:1,
+          key2:{
+            
+
+          }
+        }
+      }
+]
+ <!-- where:{
+           and:{
+            // 两种写法
+            // a:' like 2 '
+            // a:{
+            //     attr:">",
+            //     value:'2'
+            // }
+
+           },
+           or:{
+
+           },
+           and:{
+
+           }
+         1.  in:[1,2,3]
+        2. in:{
+          
+        }
+
+        } -->
+
+
+
+
+
+
 # idb 顺序  
 
 # methods:
