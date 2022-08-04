@@ -1,10 +1,10 @@
 import { ResultType, IDBTransactionMode, DELETE_TYPE } from '../enum';
-import { resultCB } from '../result';
+import { resultCB, resultCollectType } from '../result';
 import { getStore, createTra, addStoreList } from '../defination';
 import { validDeleteParam } from '../help';
-import { deleteAll } from './delete';
+import { deleteAll, executeDeleteParamLogin, DeleteType } from './delete';
 import { openStore } from '../defination/store';
-import { initWhere } from './where';
+import { WhereQry } from './where';
 
 export type InsertTypeMeta = {
   [key: string]: string;
@@ -14,9 +14,34 @@ export type InsertType = {
   values?: Array<InsertTypeMeta>;
 };
 
-export type deleteType = {
-  into?: string;
-  where?: object;
+export interface BaseQry {
+  order?: 'asc' | 'desc';
+  groupBy?: string | Array<string>;
+  limit?: number | Array<number>;
+  having?: object;
+  where?: WhereQry;
+}
+
+export interface SelectType extends BaseQry {
+  from?: string;
+}
+export interface UpdateType extends BaseQry {
+  from?: string;
+  where?: WhereQry;
+}
+
+export type ContextType = DeleteType | SelectType | UpdateType;
+
+export interface CTXType extends BaseQry {
+  table: string | undefined;
+}
+export const _ctxQry: CTXType = {
+  table: undefined,
+  order: 'asc',
+  groupBy: undefined,
+  limit: undefined,
+  having: undefined,
+  where: undefined
 };
 
 export function addStore(qry: InsertType): Promise<boolean> {
@@ -39,33 +64,33 @@ export const insert = (qry: InsertType) => {
   });
 };
 
-export function executeWhereLogin(qry?: deleteType) {
-  // initWhere(qry);
-  console.log(qry);
+function processDeleteAll(store: IDBObjectStore, cbData: resultCollectType) {
+  deleteAll(store)
+    .then(res => {
+      cbData?.success(res);
+    })
+    .catch(err => {
+      cbData?.error(err);
+    });
 }
-export function del(qry?: deleteType | string): Promise<any> {
+export function del(qry?: DeleteType | string): Promise<any> {
   return resultCB(ResultType.DML, cbData => {
     console.log('lxh---delete::', qry, cbData);
-    const obj = validDeleteParam(qry);
-    const { type, data } = obj;
+    const { type, data } = validDeleteParam(qry);
+    console.log('lxh---111', type, data);
     if (type === DELETE_TYPE.ERR) {
-      cbData?.error('store name is undefined');
+      cbData?.error('store  is undefined or  unexistence');
       return;
     }
-    openStore(data.info, IDBTransactionMode.READWRITE)
+    openStore(data.from, IDBTransactionMode.READWRITE)
       .then(store => {
+        console.log('lxh---store::::', store);
         switch (type) {
           case DELETE_TYPE.UNDEF:
-            deleteAll(store)
-              .then(res => {
-                cbData?.success(res);
-              })
-              .catch(err => {
-                cbData?.error(err);
-              });
+            processDeleteAll(store, cbData!);
             break;
           case DELETE_TYPE.PARAM:
-            executeWhereLogin(qry as deleteType);
+            executeDeleteParamLogin(data as DeleteType);
             break;
           default:
             cbData?.success();
@@ -77,3 +102,5 @@ export function del(qry?: deleteType | string): Promise<any> {
       });
   });
 }
+
+export { DeleteType } from './delete';

@@ -10,6 +10,7 @@ import {
   resultDMLType,
   resultDQLType
 } from './result';
+import { del } from './operation';
 
 import { errHandle } from './errHandle';
 import { initDb } from '@webdb/webdb';
@@ -17,11 +18,6 @@ import { initDb } from '@webdb/webdb';
 export let dbReq: IDBOpenDBRequest;
 export let db: IDBDatabase;
 export let resultCollect: resultDDLType | resultDMLType | resultDQLType;
-
-// insert({
-//   into: 'tb1',
-//   values: [{}]
-// });
 
 /**
  * @param name

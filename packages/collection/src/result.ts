@@ -81,7 +81,7 @@ export function resultFactory(type: ResultType) {
 // @modifyeResult
 export const resultCB = (
   type: ResultType,
-  fn: (prm?: resultDDLType | resultDMLType | resultDQLType) => any
+  fn: (prm?: resultCollectType) => any
 ): Promise<any> => {
   if (!isFunction(fn)) return promiseNoop();
   const result = resultFactory(type);

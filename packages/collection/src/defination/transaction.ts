@@ -20,6 +20,7 @@ export function createTra(
       rej!(event);
     };
     transaction.onerror = function (event) {
+      // todo... transaction报错，这儿方法居然抓不到。eg: 给一个不存在的storename
       errHandle(event);
       rej!(event);
     };

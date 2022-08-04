@@ -1,15 +1,27 @@
 import { promise } from '@webdb/shared';
+import { createWhereManager, WhereQry } from './where';
+import { BaseQry } from '.';
+
+export interface DeleteType extends BaseQry {
+  from?: string;
+  where?: WhereQry;
+}
 
 export function deleteAll(store: IDBObjectStore) {
   return promise((res, rej) => {
     const objectStoreRequest = store.clear();
     objectStoreRequest.onsuccess = function () {
-      console.log('lxh---clear:::success', objectStoreRequest);
       res!(objectStoreRequest.result);
     };
     objectStoreRequest.onerror = function (event) {
-      console.log('lxh---clear:::onerror', event);
       rej!(event.target);
     };
   });
+}
+export function executeDeleteParamLogin(qry?: DeleteType) {
+  const deleteScheduler = (curson: any) => {
+    console.log('lxh---deleteScheduler:::', curson);
+  };
+  const where = createWhereManager(qry?.where as WhereQry, deleteScheduler);
+  console.log(qry);
 }

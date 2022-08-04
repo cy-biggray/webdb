@@ -94,9 +94,8 @@ export const createQryManager = (app: Record<string, object>) => {
       const result: Array<any> = [];
       return def(result, 'app', this);
     },
-    async delete() {
-      const result: Array<any> = [];
-      return def(result, 'app', this);
+    async delete(qry: any) {
+      return optionLogic(OperationType.DELETE, qry);
     },
     // dcl....(todo...)
     // todo...

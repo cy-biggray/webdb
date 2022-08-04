@@ -1,6 +1,6 @@
 import { Table, DataBase } from '@webdb/core';
-import { isObject, isString, isUnf } from '@webdb/shared';
-import { deleteType } from './operation';
+import { isArray, isObject, isString, isUnf } from '@webdb/shared';
+import { DeleteType } from './operation';
 import { DELETE_TYPE } from './enum';
 
 /**
@@ -29,15 +29,10 @@ type deleteParm = {
   data?: any;
 };
 /**
- * {
- * into:'tb1',
- * where:{
- * }
- * }
  * @param qry
  * @returns
  */
-export function validDeleteParam(qry?: deleteType | string) {
+export function validDeleteParam(qry?: DeleteType | string) {
   let obj: deleteParm = {};
   if (isUnf(qry)) {
     obj = {
@@ -50,12 +45,12 @@ export function validDeleteParam(qry?: deleteType | string) {
     obj = {
       type: DELETE_TYPE.UNDEF,
       data: {
-        info: qry
+        from: qry
       }
     };
     return obj;
   }
-  if (!isObject(qry!) || !(qry as deleteType)!.into) {
+  if (!isObject(qry!) || !(qry as DeleteType)!.from) {
     obj = {
       type: DELETE_TYPE.UNDEF,
       data: {}
@@ -63,8 +58,8 @@ export function validDeleteParam(qry?: deleteType | string) {
     return obj;
   }
   if (
-    isUnf((qry as deleteType)?.where) ||
-    !isObject((qry as deleteType)!.where!)
+    isUnf((qry as DeleteType)?.where) ||
+    !isObject((qry as DeleteType)!.where!)
   ) {
     obj = {
       type: DELETE_TYPE.UNDEF,
@@ -72,7 +67,6 @@ export function validDeleteParam(qry?: deleteType | string) {
     };
     return obj;
   }
-  // todo... 判断where层级是否大于1级?? 如果大于1级，则递归了
   return (obj = {
     type: DELETE_TYPE.PARAM,
     data: qry
@@ -80,3 +74,13 @@ export function validDeleteParam(qry?: deleteType | string) {
 }
 
 export const noop = () => {};
+
+export function validWhereFields(value: Array<any> | string | undefined) {
+  return isUnf(value)
+    ? []
+    : isString(value)
+    ? [value]
+    : isArray(value)
+    ? value
+    : [];
+}

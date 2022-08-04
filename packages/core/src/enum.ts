@@ -10,7 +10,7 @@ export enum OperationType {
   SELECT = 'select', // select
   INSERT = 'insert',
   UPDATE = 'update',
-  DELETE = 'delete',
+  DELETE = 'del',
   QRY = 'qry',
   GET = 'get',
   SET = 'set',
