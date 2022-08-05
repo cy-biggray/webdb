@@ -9,6 +9,8 @@ export const promiseAll = (promises: Array<Promise<any>>): Promise<any> =>
 export const promiseResolve = (value: any): Promise<any> =>
   Promise.resolve(value);
 
+export const promiseReject = (value: any): Promise<any> =>
+  Promise.reject(value);
 export const promiseNoop = () => {
   return promise(Noop);
 };

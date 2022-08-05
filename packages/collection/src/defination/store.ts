@@ -6,7 +6,6 @@ export function clearStore(store: IDBObjectStore) {
 }
 
 /**
- * 打开一个store
  * @param name
  * @param model
  * @returns

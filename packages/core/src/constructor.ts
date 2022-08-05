@@ -1,6 +1,6 @@
 import { version } from '.';
 import { warn } from './warning';
-import { validMiddle, validPlugin, validStore } from './help';
+import { validateMiddle, validatePlugin, validateStore } from './help';
 import { UseModel } from './enum';
 import { DEFAULT_STORE } from './builtInStore';
 
@@ -100,21 +100,21 @@ export function createDbApi(dBase: DataBase) {
     },
     _context: context,
     use(plugin: PluginObj) {
-      if (!validPlugin(plugin)) return this;
+      if (!validatePlugin(plugin)) return this;
       if (plugin.type === PluginType.OPERATION) {
         context.operationPlugins.set(plugin.name, plugin);
       }
       return this;
     },
     useStore(store: StoreMeta) {
-      if (!validStore(store)) {
+      if (!validateStore(store)) {
         __DEV__ && warn('store plugin 缺少name或者instance');
         return this;
       }
       context.storePlugins.set(store.name, store);
     },
     applyMiddle(middle: Middle) {
-      if (!validMiddle(middle)) return this;
+      if (!validateMiddle(middle)) return this;
       const isExistMiddle = context.middles.filter(
         middle => middle.name === middle?.name
       );

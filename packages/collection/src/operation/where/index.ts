@@ -1,6 +1,12 @@
-import { getLength, isArray, isObject, isString } from '@webdb/shared';
-import { validWhereFields } from '../../help';
-import { _ctxQry } from '..';
+import {
+  getLength,
+  hasOwn,
+  isArray,
+  isBaseType,
+  isObject,
+  isString
+} from '@webdb/shared';
+import { noop } from '../../help';
 
 export enum OrderType {
   DESC = 0,
@@ -13,10 +19,14 @@ export const WHERE_FIELD_OPRATION = {
   '>=': '>=',
   '<': '<=',
   '=': '=',
-  LIKE: 'like',
-  IN: 'in',
-  BETWEEN: 'between'
+  like: 'like',
+  in: 'in',
+  between: 'between'
 };
+
+// export const BASE_INNER_WHERE_FIELD = ['like', 'in', 'group_by', 'having'];
+export const BASE_INNER_WHERE_FIELD = ['group_by', 'having', 'order', 'limit'];
+export const INNER_WHERE_FIELD = ['and', 'or'];
 
 export type WhereQryValueObj = {
   attr: string;
@@ -42,10 +52,16 @@ export type WhereQryObj = {
 export type WhereQryArray = Array<WhereQryObj>;
 export type WhereQry = WhereQryObj | WhereQryArray | string;
 
-function optStringToObj(parm: string) {
-  const value = parm.trim();
-  if (!value) return false;
-  const parmList = parm.split(' ').filter(Boolean);
+function optStringToObj(parm: string | number | boolean) {
+  if (!parm) return false;
+  if (!isString(parm)) {
+    return {
+      attr: WHERE_FIELD_OPRATION['='],
+      value: parm
+    };
+  }
+  const value: string = (parm as string).trim();
+  const parmList = value.split(' ').filter(Boolean);
   if (!parmList.length) return false;
   if (parmList.length <= 1) {
     return {
@@ -53,7 +69,7 @@ function optStringToObj(parm: string) {
       value: parmList[0]
     };
   } else {
-    const opt = WHERE_FIELD_OPRATION[parmList[0]];
+    const opt = WHERE_FIELD_OPRATION[String(parmList[0]).toLowerCase()];
     return !opt
       ? false
       : {
@@ -68,9 +84,10 @@ function normalizeWhereAttr(qry: WhereQryAnd) {
   if (!isObject(qry)) {
     return obj;
   }
+  // debugger;
   for (const key in qry) {
     const value = qry[key];
-    if (isString(value)) {
+    if (isBaseType(value)) {
       const v = optStringToObj(value as string);
       if (v) {
         obj[key] = value;
@@ -79,15 +96,33 @@ function normalizeWhereAttr(qry: WhereQryAnd) {
       obj[key] = value;
     }
   }
+  return obj;
 }
-function normalizeWhereParamObject(qry: WhereQryObj): Array<any> {
+
+function normalizeWhereObject(qry: WhereQryObj): Array<any> {
   const arr: Array<any> = [];
-  if (!getLength(qry)) return [];
+  if (!getLength(qry)) return arr;
   if (getLength(qry) === 1) {
     for (const key in qry) {
-      console.log('lxh---4444', arr, qry, key);
-      // todo.... 没有考虑到单个参数，，，，，
-      arr.push(qry[key]);
+      const value = qry[key];
+      if (!value) continue;
+      if (BASE_INNER_WHERE_FIELD.indexOf(key) > -1) continue;
+      if (INNER_WHERE_FIELD.indexOf(key) > -1) {
+        arr.push(normalizeWhereAttr(qry[key]));
+      } else if (isObject(value)) {
+        // 需要判断是 name:{arrr:'=',value:"333"}还是值本身就是对象
+        if (hasOwn(value, 'attr') && hasOwn(value, 'value')) {
+          arr.push({ [key]: value });
+        } else {
+          arr.push({ [key]: { attr: '=', value } });
+        }
+      } else if (isString(value)) {
+        arr.push({
+          [key]: { attr: '=', value: optStringToObj(value as string) }
+        });
+      } else {
+        arr.push({ [key]: { attr: '=', value } });
+      }
     }
   } else {
     if (qry.and) {
@@ -101,36 +136,37 @@ function normalizeWhereParamObject(qry: WhereQryObj): Array<any> {
 }
 function normalizeWhere(qry: WhereQry) {
   if (isArray(qry)) {
-    return (qry as Array<WhereQryObj>).map(
-      item => normalizeWhereParamObject(item)[0]
+    const arr = (qry as Array<WhereQryObj>).map(item =>
+      normalizeWhereObject(item)
     );
+    return arr;
   }
   if (isObject(qry)) {
-    return normalizeWhereParamObject(qry as WhereQryObj);
+    return normalizeWhereObject(qry as WhereQryObj);
   }
   if (isString(qry)) {
     // todo... 解析字符串  eg: where='a=1 and b=2 or c=3'
-    console.log('lxh---todo...');
     return [];
   }
   return [];
 }
 
-function executeWhereLogic(qry: any, scheduler?: () => void) {
-  // todo... 执行
-  console.log('lxh---executeWhereLogic:::', qry, scheduler);
-}
-
-export function createWhereManager(
-  qry: WhereQry,
-  scheduler?: (value?: any) => void
-) {
-  // const fields = validWhereFields(value);
-  const whereList = normalizeWhere(qry);
-  console.log('lxh---wherlist', whereList, qry);
-  const result = [];
-  for (let index = 0; index < whereList.length; index++) {
-    const data = executeWhereLogic(whereList[index], scheduler);
-    console.log('lxh---data', data);
+export class WhereManager {
+  scheduler = noop;
+  _qryCtx: any;
+  constructor(public qry?: WhereQry, scheduler?: (value?: any) => void) {
+    console.log('lxh---constructor:::', qry, scheduler);
   }
+
+  setCtx(qry: any) {
+    this._qryCtx = qry;
+    return this;
+  }
+
+  execute() {
+    this._qryCtx.whereList = normalizeWhere(this.qry!);
+    this.executeWhereLogic();
+  }
+
+  executeWhereLogic() {}
 }

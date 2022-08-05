@@ -1,10 +1,13 @@
-import { ResultType, IDBTransactionMode, DELETE_TYPE } from '../enum';
+import { ResultType, IDBTransactionMode, VALID_RETURN_TYPE } from '../enum';
 import { resultCB, resultCollectType } from '../result';
 import { getStore, createTra, addStoreList } from '../defination';
-import { validDeleteParam } from '../help';
-import { deleteAll, executeDeleteParamLogin, DeleteType } from './delete';
+import { validateDelete, validateSelect } from '../help';
+import { deleteAll, processDeleteLogic, DeleteType } from './delete';
 import { openStore } from '../defination/store';
 import { WhereQry } from './where';
+import { processSelectAll, processSelect } from './select';
+
+// todo... 需要加一个执行锁，来统一处理；考虑是放到core还是plugin下各自处理
 
 export type InsertTypeMeta = {
   [key: string]: string;
@@ -22,27 +25,17 @@ export interface BaseQry {
   where?: WhereQry;
 }
 
-export interface SelectType extends BaseQry {
-  from?: string;
-}
 export interface UpdateType extends BaseQry {
   from?: string;
   where?: WhereQry;
 }
 
-export type ContextType = DeleteType | SelectType | UpdateType;
-
-export interface CTXType extends BaseQry {
-  table: string | undefined;
+export interface OprationContext extends BaseQry {
+  table?: string;
 }
-export const _ctxQry: CTXType = {
-  table: undefined,
-  order: 'asc',
-  groupBy: undefined,
-  limit: undefined,
-  having: undefined,
-  where: undefined
-};
+
+// 创建操作上下文
+function createContext() {}
 
 export function addStore(qry: InsertType): Promise<boolean> {
   const { into, values } = qry;
@@ -73,24 +66,51 @@ function processDeleteAll(store: IDBObjectStore, cbData: resultCollectType) {
       cbData?.error(err);
     });
 }
+
+export async function select(qry: any): Promise<any> {
+  return resultCB(ResultType.DQL, cbData => {
+    const { type, data } = validateSelect(qry);
+    // todo... 这种判断可以用装饰器统一处理
+    if (type === VALID_RETURN_TYPE.ERR) {
+      cbData?.error('store  is undefined or  unexistence');
+      return;
+    }
+    console.log('lxh---ggg', type, data);
+    openStore(data.from, IDBTransactionMode.READONLY).then(store => {
+      console.log('lxh---stpre::::', store);
+      switch (type) {
+        case VALID_RETURN_TYPE.UNDEF:
+          processSelectAll(store)
+            .then(res => {
+              cbData?.success(res);
+            })
+            .catch(err => cbData?.error(err));
+          break;
+        case VALID_RETURN_TYPE.PARAM:
+          processSelect(store, data);
+          break;
+        default:
+          cbData?.success();
+          break;
+      }
+    });
+  });
+}
 export function del(qry?: DeleteType | string): Promise<any> {
   return resultCB(ResultType.DML, cbData => {
-    console.log('lxh---delete::', qry, cbData);
-    const { type, data } = validDeleteParam(qry);
-    console.log('lxh---111', type, data);
-    if (type === DELETE_TYPE.ERR) {
+    const { type, data } = validateDelete(qry);
+    if (type === VALID_RETURN_TYPE.ERR) {
       cbData?.error('store  is undefined or  unexistence');
       return;
     }
     openStore(data.from, IDBTransactionMode.READWRITE)
       .then(store => {
-        console.log('lxh---store::::', store);
         switch (type) {
-          case DELETE_TYPE.UNDEF:
+          case VALID_RETURN_TYPE.UNDEF:
             processDeleteAll(store, cbData!);
             break;
-          case DELETE_TYPE.PARAM:
-            executeDeleteParamLogin(data as DeleteType);
+          case VALID_RETURN_TYPE.PARAM:
+            processDeleteLogic(data as DeleteType);
             break;
           default:
             cbData?.success();
@@ -104,3 +124,4 @@ export function del(qry?: DeleteType | string): Promise<any> {
 }
 
 export { DeleteType } from './delete';
+export { SelectType } from './select';

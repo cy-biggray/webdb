@@ -24,6 +24,9 @@ export const isObject = (value: UN_EMPTY): boolean =>
 export const isString = (value: UN_EMPTY): boolean =>
   Object.prototype.toString.call(value) === '[object String]';
 
+export const isBaseType = (value: UN_EMPTY): boolean =>
+  typeof value !== 'object';
+
 export const isNum = (value: UN_EMPTY): boolean =>
   Object.prototype.toString.call(value) === '[object Number]';
 
@@ -47,6 +50,9 @@ export const isNull = (value: UN_EMPTY): boolean =>
 export const isUnf = (value: UN_EMPTY | undefined): boolean =>
   Object.prototype.toString.call(value) === '[object Undefined]';
 
+export const hasOwn = (obj: object, key: PropertyKey) => {
+  return Object.prototype.hasOwnProperty.call(obj, key);
+};
 export const getKeys = (value: UN_EMPTY) => {
   return Object.keys(value!);
 };

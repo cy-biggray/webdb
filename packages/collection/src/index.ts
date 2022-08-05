@@ -2,7 +2,7 @@ import { select } from './dql/index';
 import { DataBase, Table } from '@webdb/core';
 import { QRYType, ResultType } from './enum';
 import { indexedDB } from '@webdb/shared';
-import { validTableExist, normalizeParm } from './help';
+import { validateTableExist, normalizeParm } from './help';
 import { closeDB, createStore } from './defination/index';
 import {
   resultCB,
@@ -46,8 +46,7 @@ const openDb = (name: string, version?: number, tables?: Array<Table>) => {
       errHandle(event);
       resultCollect.error();
     };
-    idbOpenRequest.onsuccess = function (event) {
-      console.log('lxh----onsccess', event, dbReq);
+    idbOpenRequest.onsuccess = function () {
       resultCollect.data.result = db = dbReq.result;
       resultCollect.success();
     };
@@ -98,7 +97,7 @@ export const initDB = (qry: DataBase) => {
     const { dname, tables, version } = qry;
     normalizeParm(qry);
     if (!tables) openDb(dname, version);
-    const tb = validTableExist(tables);
+    const tb = validateTableExist(tables);
     if (tb) openDb(dname, version, tb);
     resultCollect = data!;
     resultCollect.success();
@@ -135,4 +134,4 @@ export * from './dcl';
 export * from './defination';
 export * from './dml';
 export { registerErrhandle, registerWarnhandle } from './errHandle';
-export { insert, del } from './operation';
+export { insert, del, select } from './operation';

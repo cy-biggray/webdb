@@ -88,10 +88,13 @@ export const resultCB = (
 
   return promise((res, rej) => {
     result.success = function (data) {
-      res!(data || result.data);
+      result.data.result = data;
+      res!(result.data);
     };
     result.error = function (data) {
-      rej!(data || result.data);
+      result.data.result = data;
+
+      rej!(result.data);
     };
     fn(result);
   });

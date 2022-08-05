@@ -8,7 +8,8 @@ const sourceMap = args.s || false;
 execa(
   'rollup',
   [
-    '-wc',
+    // '-wc',
+    '-c',
     '--environment',
     [`TARGET:${target}`, `FORMATS:${formats}`, `SOURCEMAP:${!!sourceMap}`]
       .filter(Boolean)

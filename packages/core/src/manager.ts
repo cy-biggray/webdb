@@ -81,9 +81,9 @@ export const createQryManager = (app: Record<string, object>) => {
     async openDb(name: string, version: number | undefined) {
       return optionLogic(OperationType.OPEN_DB, { name, version });
     },
-    // dql
-    async select() {
-      return optionLogic(OperationType.SELECT);
+    // dql 暂时使用any
+    async select(qry: any) {
+      return optionLogic(OperationType.SELECT, qry);
     },
     // dml
     async insert(parm: InsertType) {
