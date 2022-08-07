@@ -1,13 +1,24 @@
 select * from tb where 条件1 and 条件2 or 条件3 and 条件4 or 条件5 and 条件6 and 条件7
 
 <!--
- 执行顺序：  
+ 执行顺序：
  from(from->on->join(left join|inner join | right join) ?v2) -> where -> (group by -> having ?v2)-> select 的字段 -> distinct -> order by -> limit
- 
+
    where:
       or分割(拍平)
 -->
 
+<!-- manager.select({
+  from:"tb1",
+  field:['age'],
+  where:{
+    age:1,
+    name:'张三'
+  },
+  limit:3
+}).then(res=>{
+  console.log('lxh---select::::',res)
+}) -->
 
 # where写法
 
@@ -36,6 +47,10 @@ select * from tb where 条件1 and 条件2 or 条件3 and 条件4 or 条件5 and
         }
 
      }
+     order:{},
+     group_by:{},
+     having:{}
+
   }
 
   # 3 where (每一个对象就是一个and) [
@@ -49,7 +64,7 @@ select * from tb where 条件1 and 条件2 or 条件3 and 条件4 or 条件5 and
         and:{
           key1:1,
           key2:{
-            
+
 
           }
         }
@@ -73,7 +88,7 @@ select * from tb where 条件1 and 条件2 or 条件3 and 条件4 or 条件5 and
            }
          1.  in:[1,2,3]
         2. in:{
-          
+
         }
 
         } -->
@@ -83,7 +98,7 @@ select * from tb where 条件1 and 条件2 or 条件3 and 条件4 or 条件5 and
 
 
 
-# idb 顺序  
+# idb 顺序
 
 # methods:
    # qry

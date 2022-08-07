@@ -17,7 +17,7 @@
       tables:[
         {
           name:'tb1',
-          primaryKey:'id1',
+          primaryKey:'id',
           fields:[{
             name:'id',
             unique:false,
@@ -33,7 +33,7 @@
         },
         {
           name:'tb2',
-          primaryKey:'id1',
+          primaryKey:'id',
           fields:[{
             name:'id',
             unique:false,
@@ -57,7 +57,7 @@
       tables:[
         {
           name:'tb1',
-          primaryKey:'id1',
+          primaryKey:'id',
           auto:true,
           fields:[{
             name:'id',
@@ -74,7 +74,7 @@
         },
         {
           name:'tb2',
-          primaryKey:'id1',
+          primaryKey:'id',
            auto:true,
           fields:[{
             name:'id',
@@ -92,6 +92,18 @@
       ],
       version:1
     }
+    function add(manager){
+      // var transaction = db.transaction([""], "readwrite");
+      manager.insert({
+         into:"tb1",
+         values:[{
+          age:1,
+          name:'张三'
+         }]
+
+      })
+
+    }
     let app = initDb(qry);
 
     console.log('app::::',app)
@@ -99,7 +111,9 @@
     let manager = app.exec();
     // app.config.model = 'teststore1'
     window.manager  = manager;
+
     console.log('manager::::',manager);
+
     app.config.warnHandle = function(err){
       console.log('全局警告回调',err)
     }
@@ -204,6 +218,6 @@
 // }
 
   </script>
-  
+
 </body>
 </html>

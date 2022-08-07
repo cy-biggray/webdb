@@ -2,9 +2,6 @@ import { Table, FieldArray, FieldMeta } from '@webdb/core';
 import { db } from '..';
 import { diffStore } from './utils';
 import { storeList } from './collect';
-import { isArray } from '@webdb/shared';
-import { IDBTransactionMode } from '../enum';
-import { errHandle, warnHandle } from '../errHandle';
 
 /**
  * 删除索引(在版本升级期间使用,那么就是删除索引必须升级版本)
@@ -50,6 +47,7 @@ export const createBaseStore = (table: Table) => {
   const key: object | undefined = primaryKey
     ? { keyPath: primaryKey }
     : undefined;
+  console.log('lxh---key:::', key);
   const store = key
     ? db.createObjectStore(name, { autoIncrement: !!auto })
     : db.createObjectStore(name, { keyPath: key, autoIncrement: !!auto });

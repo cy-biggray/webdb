@@ -4,10 +4,14 @@ import {
   isArray,
   isBaseType,
   isObject,
-  isString
+  isString,
+  promise
 } from '@webdb/shared';
+import {
+  openStoreCurson,
+  IDBCursorDirectionType
+} from '../../defination/store';
 import { noop } from '../../help';
-
 export enum OrderType {
   DESC = 0,
   ASC = 1
@@ -125,12 +129,16 @@ function normalizeWhereObject(qry: WhereQryObj): Array<any> {
       }
     }
   } else {
-    if (qry.and) {
-      arr.push(normalizeWhereAttr(qry.and));
+    const cloneQry = Object.assign({}, qry);
+    if (cloneQry.and) {
+      arr.push(normalizeWhereAttr(cloneQry.and));
+      delete cloneQry.and;
     }
-    if (qry.or) {
-      arr.push(normalizeWhereAttr(qry.or));
+    if (cloneQry.or) {
+      arr.push(normalizeWhereAttr(cloneQry.or));
+      delete cloneQry.or;
     }
+    arr.push(normalizeWhereAttr(cloneQry as WhereQryAnd));
   }
   return arr.filter(item => Object.keys(item).length);
 }
@@ -151,6 +159,13 @@ function normalizeWhere(qry: WhereQry) {
   return [];
 }
 
+export type WhereOperation = {
+  [key: string]: {
+    attr: string;
+    value: string;
+  };
+};
+
 export class WhereManager {
   scheduler = noop;
   _qryCtx: any;
@@ -164,9 +179,46 @@ export class WhereManager {
   }
 
   execute() {
-    this._qryCtx.whereList = normalizeWhere(this.qry!);
-    this.executeWhereLogic();
+    const whereList = (this._qryCtx.whereList = normalizeWhere(this.qry!));
+    console.log(
+      'lxh---wherelist::::',
+      whereList,
+      this._qryCtx,
+      this._qryCtx.field
+    );
+    this.executeWhereListLogic();
   }
 
-  executeWhereLogic() {}
+  executeWhereListLogic() {
+    const { whereList } = this._qryCtx;
+    const resultList = [];
+    for (let index = 0; index < whereList.length; index++) {
+      const where = whereList[index];
+      this.processWhereLogic(where);
+    }
+  }
+
+  processWhereLogic(where: WhereOperation) {
+    console.log('lxh---where:::', where, this._qryCtx.field);
+    this.openCurson(where);
+  }
+
+  openCurson(where: WhereOperation) {
+    // let {} = where;
+    return promise((res, rej) => {
+      const { field } = this._qryCtx;
+      console.log('lxh--fieeld', field);
+      if (!field.length) {
+        openStoreCurson(this._qryCtx.store).then(curson => {
+          console.log('lxh---curson', curson);
+        });
+      } else {
+        openStoreCurson(this._qryCtx.store).then(curson => {
+          console.log('lxh---curson', curson);
+        });
+      }
+      // if (field.length === 1) {
+      // }
+    });
+  }
 }

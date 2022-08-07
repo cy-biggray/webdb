@@ -11,7 +11,7 @@ export function processSelect(store: IDBObjectStore, qry: OprationContext) {
     console.log('lxh---deleteScheduler:::', curson);
   };
   const whereInstance = new WhereManager(qry.where, selectScheduler);
-  const result = whereInstance.setCtx(qry).execute();
+  const result = whereInstance.setCtx({ ...qry, store }).execute();
   return result;
 }
 export function processSelectAll(store: IDBObjectStore): Promise<void> {
