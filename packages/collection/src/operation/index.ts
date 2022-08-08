@@ -1,11 +1,12 @@
 import { ResultType, IDBTransactionMode, VALID_RETURN_TYPE } from '../enum';
 import { resultCB, resultCollectType } from '../result';
 import { getStore, createTra, addStoreList } from '../defination';
-import { validateDelete, validateSelect } from '../help';
+import { validateDelete, validateSelect, validateUpdate } from '../help';
 import { deleteAll, processDeleteLogic, DeleteType } from './delete';
 import { openStore } from '../defination/store';
 import { WhereQry } from './where';
 import { processSelectAll, processSelect } from './select';
+import { processUpdateAll, processUpdateLogic } from './update';
 
 // todo... 需要加一个执行锁，来统一处理；考虑是放到core还是plugin下各自处理
 
@@ -25,8 +26,13 @@ export interface BaseQry {
   where?: WhereQry;
 }
 
+export type SetMeta = {
+  [key: string]: any;
+};
+
 export interface UpdateType extends BaseQry {
-  from?: string;
+  from: string;
+  set: SetMeta;
   where?: WhereQry;
 }
 
@@ -115,6 +121,32 @@ export function del(qry?: DeleteType | string): Promise<any> {
             break;
         }
       })
+      .catch(err => {
+        cbData?.error(err);
+      });
+  });
+}
+export function update(qry: UpdateType): Promise<any> {
+  return resultCB(ResultType.DML, cbData => {
+    const { type, data } = validateUpdate(qry);
+    if (type === VALID_RETURN_TYPE.ERR) {
+      cbData?.error('from or set is undefined');
+    }
+    const handleOpenStore = (store: IDBObjectStore) => {
+      switch (type) {
+        case VALID_RETURN_TYPE.UNDEF:
+          processUpdateAll(store);
+          break;
+        case VALID_RETURN_TYPE.PARAM:
+          processUpdateLogic(store, data as DeleteType);
+          break;
+        default:
+          cbData?.success();
+          break;
+      }
+    };
+    openStore(data.from, IDBTransactionMode.READWRITE)
+      .then(handleOpenStore)
       .catch(err => {
         cbData?.error(err);
       });

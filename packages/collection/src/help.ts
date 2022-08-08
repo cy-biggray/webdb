@@ -1,6 +1,6 @@
 import { Table, DataBase } from '@webdb/core';
 import { getLength, isArray, isObject, isString, isUnf } from '@webdb/shared';
-import { DeleteType, SelectType } from './operation';
+import { DeleteType, SelectType, UpdateType } from './operation';
 import { VALID_RETURN_TYPE } from './enum';
 
 /**
@@ -57,6 +57,29 @@ export function validateSelect(qry?: SelectType | string) {
     data: isObject(qry) ? qry : {}
   };
 }
+
+export function validateUpdate(qry: UpdateType) {
+  let obj: validType = {};
+  if (!qry.from || !qry.set || !isObject(qry.set)) {
+    obj = {
+      type: VALID_RETURN_TYPE.ERR,
+      data: {}
+    };
+    return obj;
+  }
+  if (!qry.where) {
+    obj = {
+      type: VALID_RETURN_TYPE.UNDEF,
+      data: {}
+    };
+    return obj;
+  }
+  return (obj = {
+    type: VALID_RETURN_TYPE.PARAM,
+    data: qry
+  });
+}
+
 /**
  * @param qry
  * @returns

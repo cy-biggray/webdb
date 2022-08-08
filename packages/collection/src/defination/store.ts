@@ -41,18 +41,18 @@ export function openStore(
 
 export function openCurson(
   this: IDBObjectStore | IDBIndex,
-  validateCursonData: (value: unknown) => boolean
+  validateCursonData: (value: unknown, curson?: any) => boolean
 ): Promise<any>;
 
 export function openCurson(
   this: IDBObjectStore | IDBIndex,
-  validateCursonData: (value: unknown) => boolean,
+  validateCursonData: (value: unknown, curson?: any) => boolean,
   range?: IDBValidKey | IDBKeyRange | null
 ): Promise<any>;
 
 export function openCurson(
   this: IDBObjectStore | IDBIndex,
-  validateCursonData: (value: unknown) => boolean,
+  validateCursonData: (value: unknown, curson?: any) => boolean,
   range?: IDBValidKey | IDBKeyRange | null,
   direction?: IDBCursorDirection
 ): Promise<any>;
@@ -66,7 +66,7 @@ export function openCurson(
  */
 export function openCurson(
   this: IDBObjectStore | IDBIndex,
-  validateCursonData: (value: unknown) => boolean,
+  validateCursonData: (value: unknown, curson?: any) => boolean,
   range?: IDBValidKey | IDBKeyRange | null,
   direction?: IDBCursorDirection
 ): Promise<any> | void {
@@ -79,7 +79,7 @@ export function openCurson(
     cursonResult.onsuccess = function (event: any) {
       const cursor: any = event.target.result;
       if (cursor) {
-        if (validateCursonData(cursor.value)) {
+        if (validateCursonData(cursor.value, cursor)) {
           result.push(cursor.value);
         }
         cursor.continue();

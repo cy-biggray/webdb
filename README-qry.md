@@ -7,7 +7,19 @@ select * from tb where 条件1 and 条件2 or 条件3 and 条件4 or 条件5 and
    where:
       or分割(拍平)
 -->
+# update
+<!-- manager.update({
+  from:'tb1',
+  set:{
+    a:1,
+    b:2
 
+  },
+  where:{}
+
+}) -->
+
+# select
 <!-- manager.select({
   from:"tb1",
   field:['age'],

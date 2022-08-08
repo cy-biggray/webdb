@@ -190,50 +190,13 @@ export class WhereManager {
     where: WhereOperation,
     direction: IDBCursorDirection = IDBCursorDirectionType.NEXT
   ) {
-    // this.openCurson(where);
     return promise((res, rej) => {
       let range = null;
       // todo...没有校验字段是否是store的name。判定是在入参时校验还是当前校验??
       const firstRow = getObjectFirst(where, true);
-      const validateCursonData = (value: any) => {
+      const validateCursonData = (value: any, curson: any) => {
         if (!value) return false;
-        const status = this.validateCursonData(value, where);
-        return status;
-      };
-      if (firstRow.k) {
-        range = createRange(firstRow.v as WhereMeta);
-        if (!range) {
-          // 如果fist的attr为特殊操作符，则无法创建range，那么就要再加进来,在validateCursonData中继续判断
-          where = extend(where, { [String(firstRow.k)]: firstRow.v });
-        }
-        openCurson
-          .call(
-            openIndex(this._qryCtx.store, firstRow.k as string),
-            validateCursonData,
-            range,
-            direction
-          )
-          .then(this.handleCursorResult.bind(this))
-          .then(res)
-          .catch(rej);
-      } else {
-        // 没有where,全部查询
-        processSelectAll(this._qryCtx.store).then(res).catch(rej);
-      }
-    });
-  }
-
-  openCurson(
-    where: WhereOperation,
-    direction: IDBCursorDirection = IDBCursorDirectionType.NEXT
-  ) {
-    return promise((res, rej) => {
-      let range = null;
-      // todo...没有校验字段是否是store的name。判定是在入参时校验还是当前校验??
-      const firstRow = getObjectFirst(where, true);
-      const validateCursonData = (value: any) => {
-        if (!value) return false;
-        const status = this.validateCursonData(value, where);
+        const status = this.validateCursonData(value, where, curson);
         return status;
       };
       if (firstRow.k) {
@@ -328,7 +291,11 @@ export class WhereManager {
    * 2. 验证and的where条件
    * @param value
    */
-  private validateCursonData(value: unknown, where: WhereOperation) {
+  private validateCursonData(
+    value: unknown,
+    where: WhereOperation,
+    curson: any
+  ) {
     let status = true;
     // debugger;
 

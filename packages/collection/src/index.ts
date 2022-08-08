@@ -134,4 +134,4 @@ export * from './dcl';
 export * from './defination';
 export * from './dml';
 export { registerErrhandle, registerWarnhandle } from './errHandle';
-export { insert, del, select } from './operation';
+export { insert, del, select, update } from './operation';
