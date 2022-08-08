@@ -13,7 +13,6 @@ export function initWorker() {
   }
 
   setTimeout(() => {
-    console.log('lxh---发送数据')
     worker.postMessage([{a:1}])
 
   }, 4000);

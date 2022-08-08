@@ -15,6 +15,10 @@
 
 # 5  需要加一个执行锁，来统一处理；考虑是放到core还是plugin下各自处理
 
+# 6 where:{name:"like 1"} 这种写法，name的值统一会转换成string，不再区分其他类型。后期可考虑加一个其他类型 比如: where:{name:['like',1]} 
+
+
+
 
   
 

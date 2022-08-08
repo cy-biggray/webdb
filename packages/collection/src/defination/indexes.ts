@@ -1,9 +1,5 @@
 import { promise } from '@webdb/shared';
-import {
-  IDBValidKey,
-  IDBCursorDirection,
-  IDBCursorDirectionType
-} from './store';
+import { IDBValidKey, IDBCursorDirection } from './store';
 
 export function openIndex(store: IDBObjectStore, name: string) {
   return store.index(name);
@@ -39,8 +35,25 @@ export function indexGetAll(this: IDBIndex) {
   return promise(cb);
 }
 
+export function indexOpenCurson(
+  this: IDBIndex,
+  validateCursonData: (value: unknown) => boolean
+): Promise<any>;
+
+export function indexOpenCurson(
+  this: IDBIndex,
+  validateCursonData: (value: unknown) => boolean,
+  range: IDBValidKey | IDBKeyRange | null
+): Promise<any>;
+
+export function indexOpenCurson(
+  this: IDBIndex,
+  validateCursonData: (value: unknown) => boolean,
+  range: IDBValidKey | IDBKeyRange | null,
+  direction: IDBCursorDirection
+): Promise<any>;
+
 /**
- * 索引打开游标
  * @param this index
  * @param range
  * @param direction
@@ -48,16 +61,25 @@ export function indexGetAll(this: IDBIndex) {
  */
 export function indexOpenCurson(
   this: IDBIndex,
-  range: IDBValidKey | IDBKeyRange | null = null,
-  direction: IDBCursorDirection = IDBCursorDirectionType.NEXT
+  validateCursonData: (value: unknown) => boolean,
+  range?: IDBValidKey | IDBKeyRange | null,
+  direction?: IDBCursorDirection
 ) {
   const cb = (res?: (value?: any) => void, rej?: (reason?: any) => void) => {
+    const result: Array<unknown> = [];
     const cursonResult = this.openCursor(range, direction);
     cursonResult.onerror = function (event) {
       rej!(event);
     };
-    cursonResult.onsuccess = function (event) {
-      console.log('lxh---indexOpenCurson::onscueess', event, cursonResult);
+    cursonResult.onsuccess = function () {
+      const curson: any = cursonResult.result?.value;
+      if (curson) {
+        if (validateCursonData(curson)) {
+          result.push(curson);
+        }
+      } else {
+        res!(result);
+      }
       res!(cursonResult.result);
     };
   };

@@ -19,7 +19,6 @@ export function storeList(): Array<unknown> {
   return list;
 }
 export function storeContainer(): DOMStringList {
-  console.log('lxh----db', db);
   return db.objectStoreNames;
 }
 export function getStore(name: string): boolean {

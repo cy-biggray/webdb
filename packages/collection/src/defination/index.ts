@@ -47,7 +47,6 @@ export const createBaseStore = (table: Table) => {
   const key: object | undefined = primaryKey
     ? { keyPath: primaryKey }
     : undefined;
-  console.log('lxh---key:::', key);
   const store = key
     ? db.createObjectStore(name, { autoIncrement: !!auto })
     : db.createObjectStore(name, { keyPath: key, autoIncrement: !!auto });

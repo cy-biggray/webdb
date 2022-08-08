@@ -18,7 +18,7 @@ export type UN_EMPTY =
   | boolean
   | undefined
   | (() => any);
-export const isObject = (value: UN_EMPTY): boolean =>
+export const isObject = (value: UN_EMPTY | unknown): boolean =>
   Object.prototype.toString.call(value) === '[object Object]';
 
 export const isString = (value: UN_EMPTY): boolean =>

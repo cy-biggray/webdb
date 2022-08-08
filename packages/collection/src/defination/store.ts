@@ -39,45 +39,53 @@ export function openStore(
   });
 }
 
-export function openStoreCurson(store: IDBObjectStore): Promise<any>;
-
-export function openStoreCurson(
-  store: IDBObjectStore,
-  range: IDBValidKey | IDBKeyRange | null
+export function openCurson(
+  this: IDBObjectStore | IDBIndex,
+  validateCursonData: (value: unknown) => boolean
 ): Promise<any>;
 
-export function openStoreCurson(
-  store: IDBObjectStore,
-  range: IDBValidKey | IDBKeyRange | null,
-  direction: IDBCursorDirection
+export function openCurson(
+  this: IDBObjectStore | IDBIndex,
+  validateCursonData: (value: unknown) => boolean,
+  range?: IDBValidKey | IDBKeyRange | null
+): Promise<any>;
+
+export function openCurson(
+  this: IDBObjectStore | IDBIndex,
+  validateCursonData: (value: unknown) => boolean,
+  range?: IDBValidKey | IDBKeyRange | null,
+  direction?: IDBCursorDirection
 ): Promise<any>;
 
 /**
  * store打开游标
- * @param store
+ * @param this
  * @param range
  * @param direction
  * @returns
  */
-export function openStoreCurson(
-  store: IDBObjectStore,
+export function openCurson(
+  this: IDBObjectStore | IDBIndex,
+  validateCursonData: (value: unknown) => boolean,
   range?: IDBValidKey | IDBKeyRange | null,
   direction?: IDBCursorDirection
 ): Promise<any> | void {
   const cb = (res?: (value?: any) => void, rej?: (reason?: any) => void) => {
-    if (range) {
-      console.log(range);
-    }
-    if (direction) {
-      console.log(direction);
-    }
-    const cursonResult = store.openCursor(range, direction);
+    const result: Array<unknown> = [];
+    const cursonResult = this.openCursor(range, direction);
     cursonResult.onerror = function (event) {
       rej!(event);
     };
-    cursonResult.onsuccess = function (event) {
-      console.log('lxh---openStoreIndex::onscueess', event, cursonResult);
-      res!(cursonResult.result);
+    cursonResult.onsuccess = function (event: any) {
+      const cursor: any = event.target.result;
+      if (cursor) {
+        if (validateCursonData(cursor.value)) {
+          result.push(cursor.value);
+        }
+        cursor.continue();
+      } else {
+        res!(result);
+      }
     };
   };
   return promise(cb);

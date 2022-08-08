@@ -87,7 +87,6 @@ export const createQryManager = (app: Record<string, object>) => {
     },
     // dml
     async insert(parm: InsertType) {
-      parm = { into: 'tb1', values: [{ age: 1, id: 1, name: '章三11166' }] };
       return optionLogic(OperationType.INSERT, parm);
     },
     async update() {

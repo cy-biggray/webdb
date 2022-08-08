@@ -75,9 +75,7 @@ export async function select(qry: any): Promise<any> {
       cbData?.error('store  is undefined or  unexistence');
       return;
     }
-    console.log('lxh---ggg', type, data);
     openStore(data.from, IDBTransactionMode.READONLY).then(store => {
-      console.log('lxh---stpre::::', store);
       switch (type) {
         case VALID_RETURN_TYPE.UNDEF:
           processSelectAll(store)
@@ -87,7 +85,7 @@ export async function select(qry: any): Promise<any> {
             .catch(err => cbData?.error(err));
           break;
         case VALID_RETURN_TYPE.PARAM:
-          processSelect(store, data);
+          processSelect(store, data).then(cbData?.success);
           break;
         default:
           cbData?.success();
