@@ -6,7 +6,8 @@ import {
   isObject,
   isString,
   promise,
-  extend
+  extend,
+  isFunction
 } from '@webdb/shared';
 import {
   IDBCursorDirection,
@@ -159,11 +160,16 @@ export type WhereOperation = {
 };
 
 export class WhereManager {
-  scheduler = noop;
+  scheduler = (cursor: any) => cursor;
   _qryCtx: any;
 
-  constructor(public qry?: WhereQry, scheduler?: (value?: any) => void) {
-    console.log('lxh---constructor:::', qry, scheduler);
+  constructor(
+    public qry?: WhereQry,
+    scheduler?: <T>(this: T, value?: any) => void
+  ) {
+    scheduler &&
+      isFunction(scheduler) &&
+      (this.scheduler = scheduler.bind(this));
   }
 
   setCtx(qry: any) {
@@ -194,9 +200,11 @@ export class WhereManager {
       let range = null;
       // todo...没有校验字段是否是store的name。判定是在入参时校验还是当前校验??
       const firstRow = getObjectFirst(where, true);
-      const validateCursonData = (value: any, curson: any) => {
+      const validateCursonData = (value: any, cursor: any) => {
         if (!value) return false;
-        const status = this.validateCursonData(value, where, curson);
+        const status = this.validateCursonData(value, where, cursor);
+        console.log('lxh--status', this.scheduler(cursor));
+        status && this.scheduler(cursor);
         return status;
       };
       if (firstRow.k) {

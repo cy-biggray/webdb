@@ -127,6 +127,7 @@ export function del(qry?: DeleteType | string): Promise<any> {
   });
 }
 export function update(qry: UpdateType): Promise<any> {
+  console.log('lxh---update:::', qry);
   return resultCB(ResultType.DML, cbData => {
     const { type, data } = validateUpdate(qry);
     if (type === VALID_RETURN_TYPE.ERR) {
@@ -138,7 +139,7 @@ export function update(qry: UpdateType): Promise<any> {
           processUpdateAll(store);
           break;
         case VALID_RETURN_TYPE.PARAM:
-          processUpdateLogic(store, data as DeleteType);
+          processUpdateLogic(store, data as UpdateType);
           break;
         default:
           cbData?.success();

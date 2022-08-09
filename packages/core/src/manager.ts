@@ -66,9 +66,8 @@ export const createQryManager = (app: Record<string, object>) => {
       return optionLogic(OperationType.DEL_DB, name);
     },
 
-    async updateDb() {
-      const result: Array<any> = [];
-      return def(result, 'app', this);
+    async updateDb(qry: any) {
+      return optionLogic(OperationType.UPDATE_DB, qry);
     },
     initDb(qry: any) {
       const result = optionLogic(OperationType.INIT_DB, qry);
@@ -89,9 +88,8 @@ export const createQryManager = (app: Record<string, object>) => {
     async insert(parm: InsertType) {
       return optionLogic(OperationType.INSERT, parm);
     },
-    async update() {
-      const result: Array<any> = [];
-      return def(result, 'app', this);
+    async update(qry: any) {
+      return optionLogic(OperationType.UPDATE, qry);
     },
     async delete(qry: any) {
       return optionLogic(OperationType.DELETE, qry);

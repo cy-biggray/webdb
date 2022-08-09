@@ -1,6 +1,6 @@
-import { promise } from '@webdb/shared';
+import { promise, extend } from '@webdb/shared';
 import { WhereManager } from './where';
-import { OprationContext } from '.';
+import { OprationContext, UpdateType } from '.';
 
 export function processUpdateAll(
   store: IDBObjectStore,
@@ -11,12 +11,17 @@ export function processUpdateAll(
     res!();
   });
 }
+
 export function processUpdateLogic(
   store: IDBObjectStore,
-  qry: OprationContext
+  qry: UpdateType
 ): Promise<any> {
-  const updateScheduler = (curson: any) => {
-    console.log('lxh---updateScheduler:::', curson);
+  const updateScheduler = function <T>(this: T, cursor: any) {
+    return promise((res, rej) => {
+      const request = cursor.update(extend({}, cursor.value, qry.set));
+      request.onsccess = res;
+      request.onerror = rej;
+    });
   };
   const whereInstance = new WhereManager(qry.where, updateScheduler);
   const result = whereInstance.setCtx({ ...qry, store }).execute();
