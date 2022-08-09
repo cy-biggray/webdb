@@ -18,14 +18,17 @@ export function deleteAll(store: IDBObjectStore) {
     };
   });
 }
-export function processDeleteLogic(qry?: DeleteType) {
-  const deleteScheduler = (curson: any) => {
-    console.log('lxh---deleteScheduler:::', curson);
+export function processDeleteLogic(store: IDBObjectStore, qry?: DeleteType) {
+  const deleteScheduler = function <T>(this: T, cursor: any) {
+    return promise((res, rej) => {
+      const request = cursor.delete();
+      request.onsccess = res;
+      request.onerror = rej;
+    });
   };
-  // const where = createWhereManager(qry?.where as WhereQry, deleteScheduler);
   const whereInstance = new WhereManager(
     qry?.where as WhereQry,
     deleteScheduler
   );
-  whereInstance.setCtx(qry).execute();
+  whereInstance.setCtx({ ...qry, store }).execute();
 }
