@@ -33,9 +33,7 @@ export function openStore(
         const objectStore: IDBObjectStore = transition.objectStore(name);
         res!(objectStore);
       })
-      .catch(err => {
-        rej!(err);
-      });
+      .catch(rej!);
   });
 }
 

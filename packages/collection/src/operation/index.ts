@@ -1,7 +1,7 @@
 import { ResultType, IDBTransactionMode, VALID_RETURN_TYPE } from '../enum';
 import { resultCB, resultCollectType } from '../result';
 import { getStore, createTra, addStoreList } from '../defination';
-import { validateDelete, validateSelect, validateUpdate } from '../help';
+import { noop, validateDelete, validateSelect, validateUpdate } from '../help';
 import { deleteAll, processDeleteLogic, DeleteType } from './delete';
 import { openStore } from '../defination/store';
 import { WhereQry } from './where';
@@ -68,9 +68,7 @@ function processDeleteAll(store: IDBObjectStore, cbData: resultCollectType) {
     .then(res => {
       cbData?.success(res);
     })
-    .catch(err => {
-      cbData?.error(err);
-    });
+    .catch(cbData?.error || noop);
 }
 
 export async function select(qry: any): Promise<any> {
@@ -88,7 +86,7 @@ export async function select(qry: any): Promise<any> {
             .then(res => {
               cbData?.success(res);
             })
-            .catch(err => cbData?.error(err));
+            .catch(cbData?.error || noop);
           break;
         case VALID_RETURN_TYPE.PARAM:
           processSelect(store, data).then(cbData?.success);
@@ -122,9 +120,7 @@ export function del(qry?: DeleteType | string): Promise<any> {
             break;
         }
       })
-      .catch(err => {
-        cbData?.error(err);
-      });
+      .catch(cbData?.error || noop);
   });
 }
 
@@ -150,9 +146,7 @@ export function update(qry: UpdateType): Promise<any> {
     };
     openStore(data.from, IDBTransactionMode.READWRITE)
       .then(handleOpenStore)
-      .catch(err => {
-        cbData?.error(err);
-      });
+      .catch(cbData?.error || noop);
   });
 }
 
