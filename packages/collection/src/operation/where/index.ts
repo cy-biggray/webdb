@@ -30,9 +30,11 @@ export type WhereQryValueObj = {
   type?: 'and' | 'or'; // 预留字段
   in?: Array<any> | object; // 预留字段   eg: where a = 1 and b in (select * from table)
 };
+
 export type WhereQryAnd = {
   [key: string]: string | WhereQryValueObj;
 };
+
 export type WhereQryOr = { [key: string]: string | WhereQryValueObj };
 export type WhereQryIn = Array<unknown> | any;
 export type WhereQryLimit = string | Array<number>;
@@ -134,6 +136,7 @@ function normalizeWhereObject(qry: WhereQryObj): Array<any> {
   }
   return arr.filter(item => Object.keys(item).length);
 }
+
 function normalizeWhere(qry: WhereQry) {
   if (isArray(qry)) {
     const arr = (qry as Array<WhereQryObj>).map(item =>
@@ -155,6 +158,7 @@ export type WhereMeta = {
   attr: unknown;
   value: any;
 };
+
 export type WhereOperation = {
   [key: string]: WhereMeta;
 };

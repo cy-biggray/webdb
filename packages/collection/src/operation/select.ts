@@ -14,6 +14,7 @@ export function processSelect(store: IDBObjectStore, qry: OprationContext) {
   const result = whereInstance.setCtx({ ...qry, store }).execute();
   return result;
 }
+
 export function processSelectAll(store: IDBObjectStore): Promise<void> {
   return promise((res, rej) => {
     const request = store.openCursor();

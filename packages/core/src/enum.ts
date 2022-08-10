@@ -1,4 +1,4 @@
-export enum OperationType {
+export enum SUPPORT_CAPACITY {
   USE_SIZE = 'useSize',
   RESUDUE_SIZE = 'residueSize',
   DB_LIST = 'DBList',
@@ -20,5 +20,5 @@ export enum OperationType {
 export enum UseModel {
   WORKER = 'worker',
   NORMAL = 'normal',
-  AUTO = 'auto' // TODO...
+  AUTO = 'auto'
 }

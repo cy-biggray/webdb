@@ -11,6 +11,7 @@ export type resultDDLType = {
   error: (prm?: any) => any;
   promise: Promise<any>;
 };
+
 export type resultDMLType = {
   data: {
     type: ResultCode;
@@ -21,6 +22,7 @@ export type resultDMLType = {
   error: (prm?: any) => any;
   promise: Promise<any>;
 };
+
 export type resultDQLType = {
   data: {
     type: ResultCode;
@@ -42,6 +44,7 @@ const resultDDL: resultDDLType = {
   error: noop,
   promise: promise(noop)
 };
+
 const resultDQL: resultDQLType = {
   data: {
     type: ResultCode.SUCCESS,
@@ -62,6 +65,7 @@ const resultDML = {
   error: noop,
   promise: promise(noop)
 };
+
 export function resultFactory(type: ResultType) {
   let result: resultCollectType;
   switch (type) {

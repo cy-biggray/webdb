@@ -4,12 +4,15 @@ import { db } from '..';
 export function closeDB() {
   db.close();
 }
+
 export function delDB(dbName: string) {
   db.deleteObjectStore(dbName);
 }
+
 export const dbName = () => {
   return db.name;
 };
+
 export function storeList(): Array<unknown> {
   const list = [];
   const container = storeContainer();
@@ -18,26 +21,31 @@ export function storeList(): Array<unknown> {
   }
   return list;
 }
+
 export function storeContainer(): DOMStringList {
   return db.objectStoreNames;
 }
+
 export function getStore(name: string): boolean {
   return storeContainer().contains(name);
 }
+
 export function putStore(store: IDBObjectStore, key: string, value: any) {
   store.add(value, key);
 }
+
 export function addStore(store: IDBObjectStore, meta: object) {
   return promise((res, rej) => {
     const result = store.add(meta);
     result.onsuccess = function (event) {
       res!((event.target! as any).result);
     };
-    result.onerror = function (event) {
+    result.onerror = function () {
       rej!();
     };
   });
 }
+
 export function addStoreList(
   store: IDBObjectStore,
   list: Array<object>
@@ -57,6 +65,7 @@ export function dbVersion() {
 export function clear(store: IDBObjectStore): IDBRequest {
   return store.clear();
 }
+
 export const storeCount = (store: IDBObjectStore): IDBRequest => {
   return store.count();
 };

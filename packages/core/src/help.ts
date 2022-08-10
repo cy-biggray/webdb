@@ -8,6 +8,7 @@ export function validateStore(store: StoreMeta) {
   if (!isObject(store?.instance)) return false;
   return true;
 }
+
 export function validateMiddle(middle: Middle): boolean {
   if (!isObject(middle)) {
     __DEV__ && warn('middle 格式不正确');

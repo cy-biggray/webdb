@@ -1,16 +1,9 @@
-import {
-  def,
-  proto,
-  LRU,
-  arrayIsExistItem,
-  WorkPool,
-  promise
-} from '@webdb/shared';
+import { LRU, arrayIsExistItem, promise } from '@webdb/shared';
 import { createDbApi, DataBase, StoreMeta } from './constructor';
 import { createMiddleware, noop } from './utils';
 // import { initWorker } from './normal';
 // import { executeProxyHandle } from './executeProxyHandle';
-import { OperationType, UseModel } from './enum';
+import { SUPPORT_CAPACITY } from './enum';
 import WebWorker from 'web-worker:./worker.ts';
 import { registerBuiltInStore, DEFAULT_STORE } from './builtInStore';
 import { createQryManager } from './manager';
@@ -25,11 +18,10 @@ export const storeCollectionKeys: Array<any> = [];
 export * from './enum';
 export const version = __VERSION__;
 export let activeStore: object | string | null = null;
-// todo... 4
 export const stageDb = new LRU(4);
 
 export function createWorkerResultFactory() {
-  return function workResultCollect(name: OperationType) {
+  return function workResultCollect(name: SUPPORT_CAPACITY) {
     return {
       name,
       qry: {},
@@ -41,6 +33,7 @@ export function createWorkerResultFactory() {
 export interface qryManagerInstance {
   [key: string]: any;
 }
+
 function initWorker(app: Record<string, object>) {
   // const resultFn = createWorkerResultFactory();
   // const workPool = new WorkPool(2);
@@ -65,6 +58,11 @@ function initWorker(app: Record<string, object>) {
   };
 }
 
+export const processWorker = (type: SUPPORT_CAPACITY, data: any) => {
+  // initWorker() 初始化worker然后再执行db
+  // todo...  1. 做请求队列管理  2. 加一个db锁
+};
+
 function createStoreInstance(app: Record<string, object>) {
   const { storeType, config } = app;
   const index = storeCollectionKeys.indexOf(storeType);
@@ -85,9 +83,9 @@ function createStoreInstance(app: Record<string, object>) {
 }
 
 export const registerStore = (app: Record<string, object>) => {
-  const { _context, storeType } = app;
+  const { _context } = app;
   // @ts-ignore
-  const { storePlugins, config } = _context;
+  const { storePlugins } = _context;
   // 加载顺序要保证内置store优先进入，放置注册的store重名
   registerBuiltInStore();
   storePlugins.forEach((value: StoreMeta, key: string) => {
@@ -101,7 +99,7 @@ export const registerStore = (app: Record<string, object>) => {
   return activeInstance;
 };
 
-export const executeDb = (type: OperationType, data: any) => {
+export const executeDb = (type: SUPPORT_CAPACITY, data: any) => {
   console.log('lxh--executedb', activeStore, type, data);
   try {
     if (activeStore) {
@@ -115,11 +113,7 @@ export const executeDb = (type: OperationType, data: any) => {
   return promise(noop);
 };
 
-export const processWorker = (type: OperationType, data: any) => {
-  // initWorker() 初始化worker然后再执行db
-};
-
-export const processNormal = (type: OperationType, data: any) => {
+export const processNormal = (type: SUPPORT_CAPACITY, data: any) => {
   // 直接执行db
   return executeDb(type, data);
 };
@@ -137,6 +131,7 @@ export const cleanActiveDb = () => {
 function processDbLogic(qryManager: qryManagerInstance) {
   return qryManager;
 }
+
 function createExecuteManager(app: Record<string, object>) {
   const activeInstance = registerStore(app);
   const qryManager = createQryManager(app);
@@ -147,6 +142,7 @@ function createExecuteManager(app: Record<string, object>) {
   // return processDbLogic(qryManager);
   return qryManager;
 }
+
 export const createDb = (dBase: DataBase): Record<string, object> => {
   const app = createDbApi(dBase);
   createMiddleware(app);

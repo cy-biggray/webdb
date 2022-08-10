@@ -11,6 +11,7 @@ export const initIndexDb = function () {
     instance: Indexdb
   };
 };
+
 export const buildInArr = [initIndexDb()];
 
 export const registerBuiltInStore = () => {

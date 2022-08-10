@@ -16,6 +16,7 @@ export interface IColumnOption {
   enableSearch?: boolean;
   keyPath?: string[];
 }
+
 export interface TColumns {
   [columnName: string]: IColumnOption;
 }
@@ -32,6 +33,7 @@ export interface Table {
   primaryKey?: string;
   auto?: boolean; // 主键是否自动递增
 }
+
 export type StoreMeta = {
   name: string;
   instance: object; // 一个class实例或者是一个对象方法的集合
@@ -47,11 +49,13 @@ export enum PluginType {
   OPERATION = 1,
   DB = 2
 }
+
 export type PluginObj = {
   type: PluginType;
   name: string;
   instance: () => any;
 };
+
 export type DbPlugin = PluginObj;
 // todo...context类型
 export type Middle = (context: any) => any;
@@ -85,6 +89,7 @@ export function createContext(): DbContext {
     storePlugins: new Map()
   };
 }
+
 export function createDbApi(dBase: DataBase) {
   // return function createDb() {
   const context = createContext();

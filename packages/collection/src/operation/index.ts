@@ -13,6 +13,7 @@ import { processUpdateAll, processUpdateLogic } from './update';
 export type InsertTypeMeta = {
   [key: string]: string;
 };
+
 export type InsertType = {
   into: string;
   values?: Array<InsertTypeMeta>;
@@ -29,13 +30,11 @@ export interface BaseQry {
 export type SetMeta = {
   [key: string]: any;
 };
-
 export interface UpdateType extends BaseQry {
   from: string;
   set: SetMeta;
   where?: WhereQry;
 }
-
 export interface OprationContext extends BaseQry {
   table?: string;
 }
@@ -50,6 +49,7 @@ export function addStore(qry: InsertType): Promise<boolean> {
     return addStoreList(objectStore, values!);
   });
 }
+
 export const insert = (qry: InsertType) => {
   return resultCB(ResultType.DML, data => {
     if (!getStore(qry.into)) {
@@ -100,6 +100,7 @@ export async function select(qry: any): Promise<any> {
     });
   });
 }
+
 export function del(qry?: DeleteType | string): Promise<any> {
   return resultCB(ResultType.DML, cbData => {
     const { type, data } = validateDelete(qry);
@@ -126,6 +127,7 @@ export function del(qry?: DeleteType | string): Promise<any> {
       });
   });
 }
+
 export function update(qry: UpdateType): Promise<any> {
   console.log('lxh---update:::', qry);
   return resultCB(ResultType.DML, cbData => {

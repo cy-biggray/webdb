@@ -1,4 +1,3 @@
-import { select } from './dql/index';
 import { DataBase, Table } from '@webdb/core';
 import { QRYType, ResultType } from './enum';
 import { indexedDB } from '@webdb/shared';
@@ -10,7 +9,6 @@ import {
   resultDMLType,
   resultDQLType
 } from './result';
-import { del } from './operation';
 
 import { errHandle } from './errHandle';
 import { initDb } from '@webdb/webdb';
@@ -118,7 +116,7 @@ export const qry = (qry: object) => {
       // update(qry);
       break;
     case QRYType.SELECT:
-      select(qry);
+      // select(qry);
       break;
     case QRYType.INIT_DB:
   }
@@ -129,9 +127,7 @@ export function isConn() {
   return !!db;
 }
 
-export * from './dql';
 export * from './dcl';
 export * from './defination';
-export * from './dml';
 export { registerErrhandle, registerWarnhandle } from './errHandle';
 export { insert, del, select, update } from './operation';

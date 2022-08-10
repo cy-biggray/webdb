@@ -1,6 +1,6 @@
 import {
   qryManagerInstance,
-  OperationType,
+  SUPPORT_CAPACITY,
   activeStore,
   UseModel,
   processNormal,
@@ -13,6 +13,7 @@ export type InsertTypeMeta = {
   id?: number;
   name?: string;
 };
+
 export type InsertType = {
   into: string;
   values?: Array<InsertTypeMeta>;
@@ -27,8 +28,6 @@ export const createOptionLogic = (app: Record<string, object>) => {
       executeFn = processWorker;
       break;
     case UseModel.NORMAL:
-      executeFn = processNormal;
-      break;
     case UseModel.AUTO:
       executeFn = processNormal;
       break;
@@ -36,81 +35,88 @@ export const createOptionLogic = (app: Record<string, object>) => {
       executeFn = processNormal;
       break;
   }
-  return function optionLogin(type: OperationType, data?: any) {
+  return function optionLogin(type: SUPPORT_CAPACITY, data?: any) {
     return executeFn(type, data);
   };
 };
+
 export const createQryManager = (app: Record<string, object>) => {
   const optionLogic = createOptionLogic(app);
   const qryManager: qryManagerInstance = (app.qryManager = {
     _qryApp: app,
-    // common
     async useSize() {
-      return optionLogic(OperationType.USE_SIZE);
+      return optionLogic(SUPPORT_CAPACITY.USE_SIZE);
     },
+
     async residueSize() {
-      return optionLogic(OperationType.RESUDUE_SIZE);
+      return optionLogic(SUPPORT_CAPACITY.RESUDUE_SIZE);
     },
-    // todo...index no exist fn
+
     async isExistDb() {
       const result: Array<any> = [];
       return def(result, 'app', this);
     },
-    // todo...index no exist fn
+
     async dbList() {
       const result: Array<any> = [];
       return def(result, 'app', this);
     },
-    // ddl
+
     async delDb(name: string) {
-      return optionLogic(OperationType.DEL_DB, name);
+      return optionLogic(SUPPORT_CAPACITY.DEL_DB, name);
     },
 
     async updateDb(qry: any) {
-      return optionLogic(OperationType.UPDATE_DB, qry);
+      return optionLogic(SUPPORT_CAPACITY.UPDATE_DB, qry);
     },
+
     initDb(qry: any) {
-      const result = optionLogic(OperationType.INIT_DB, qry);
+      const result = optionLogic(SUPPORT_CAPACITY.INIT_DB, qry);
       return result;
     },
+
     async createDb(qry: any) {
-      const result = optionLogic(OperationType.CREATE_DB, qry);
+      const result = optionLogic(SUPPORT_CAPACITY.CREATE_DB, qry);
       return result;
     },
+
     async openDb(name: string, version: number | undefined) {
-      return optionLogic(OperationType.OPEN_DB, { name, version });
+      return optionLogic(SUPPORT_CAPACITY.OPEN_DB, { name, version });
     },
-    // dql 暂时使用any
+
     async select(qry: any) {
-      return optionLogic(OperationType.SELECT, qry);
+      return optionLogic(SUPPORT_CAPACITY.SELECT, qry);
     },
-    // dml
+
     async insert(parm: InsertType) {
-      return optionLogic(OperationType.INSERT, parm);
+      return optionLogic(SUPPORT_CAPACITY.INSERT, parm);
     },
+
     async update(qry: any) {
-      return optionLogic(OperationType.UPDATE, qry);
+      return optionLogic(SUPPORT_CAPACITY.UPDATE, qry);
     },
+
     async delete(qry: any) {
-      return optionLogic(OperationType.DELETE, qry);
+      return optionLogic(SUPPORT_CAPACITY.DELETE, qry);
     },
     // dcl....(todo...)
     // todo...
 
-    // collect fn
     async qry() {
       const result: Array<any> = [];
       return def(result, 'app', this);
     },
+
     async get() {
       const result: Array<any> = [];
       return def(result, 'app', this);
     },
+
     async set() {
       const result: Array<any> = [];
       return def(result, 'app', this);
     },
-    // sql
+
     async sql(sql: string) {
       const result: object = {};
       return def(proto(result), 'app', this);
