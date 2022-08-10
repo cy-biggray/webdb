@@ -10,57 +10,49 @@ export * from './lru';
 export * from './workpool';
 // export * from './utils';
 
-export type UN_EMPTY =
-  | string
-  | number
-  | Array<any>
-  | object
-  | boolean
-  | undefined
-  | (() => any);
-export const isObject = (value: UN_EMPTY | unknown): boolean =>
+export const isObject = <T>(value: T): boolean =>
   Object.prototype.toString.call(value) === '[object Object]';
 
-export const isString = (value: UN_EMPTY): boolean =>
+export const isString = <T>(value: T): boolean =>
   Object.prototype.toString.call(value) === '[object String]';
 
-export const isBaseType = (value: UN_EMPTY): boolean =>
-  typeof value !== 'object';
+export const isBaseType = <T>(value: T): boolean => typeof value !== 'object';
 
-export const isNum = (value: UN_EMPTY): boolean =>
+export const isNum = <T>(value: T): boolean =>
   Object.prototype.toString.call(value) === '[object Number]';
 
-export const isArray = (value: UN_EMPTY): boolean =>
+export const isArray = <T>(value: T): boolean =>
   Object.prototype.toString.call(value) === '[object Array]';
 
-export const isFunction = (value: UN_EMPTY): boolean =>
+export const isFunction = <T>(value: T): boolean =>
   Object.prototype.toString.call(value) === '[object Function]';
-export const isEmptyObj = (value: UN_EMPTY): boolean =>
-  !Object.keys(value!).length;
+export const isEmptyObj = <T>(value: T): boolean => !Object.keys(value!).length;
 
-export const isEmptyArr = (value: UN_EMPTY): boolean =>
+export const isEmptyArr = <T extends Array<any>>(value: T): boolean =>
   !(value as Array<any>).length;
 
-export const isBoole = (value: UN_EMPTY): boolean =>
+export const isBoole = <T>(value: T): boolean =>
   Object.prototype.toString.call(value) === '[object Boolean]';
 
-export const isNull = (value: UN_EMPTY): boolean =>
+export const isNull = <T>(value: T): boolean =>
   Object.prototype.toString.call(value) === '[object Null]';
 
-export const isUnf = (value: UN_EMPTY | undefined): boolean =>
+export const isUnf = <T>(value: T): boolean =>
   Object.prototype.toString.call(value) === '[object Undefined]';
 
 export const hasOwn = (obj: object, key: PropertyKey) => {
   return Object.prototype.hasOwnProperty.call(obj, key);
 };
-export const getKeys = (value: UN_EMPTY) => {
+export const getKeys = <T extends { toString: () => string }>(value: T) => {
   return Object.keys(value!);
 };
 export const arrayIsExistItem = (array: Array<any>, item: any) => {
   const index = array.indexOf(item);
   return index > -1;
 };
-export const getLength = (value: UN_EMPTY): number => getKeys(value).length;
+export const getLength = <T extends { toString: () => string }>(
+  value: T
+): number => getKeys(value).length;
 
 export const def = (obj: object, key: string | symbol, value: any) => {
   Object.defineProperty(obj, key, {
