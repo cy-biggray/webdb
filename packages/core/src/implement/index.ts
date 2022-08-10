@@ -1,3 +1,16 @@
+// kv结构的
+export interface KVDB {
+  name: string;
+  get(): any;
+  set(): any;
+}
+
+export abstract class AbstractKVDB implements KVDB {
+  abstract name: string;
+  abstract get(): any;
+  abstract set(): any;
+}
+
 // 必须实现
 export interface DB {
   name: string;
