@@ -2,11 +2,45 @@ import { LRU, arrayIsExistItem, promise } from '@webdb/shared';
 import { createDbApi, DataBase, StoreMeta } from './constructor';
 import { createMiddleware, noop } from './utils';
 // import { initWorker } from './normal';
-// import { executeProxyHandle } from './executeProxyHandle';
+import { executeProxyHandle } from './executeProxyHandle';
 import { SUPPORT_CAPACITY } from './enum';
-import WebWorker from 'web-worker:./worker.ts';
+// import WebWorker from 'web-worker:./worker.ts';
+import WebWorker from './worker';
+
 import { registerBuiltInStore, DEFAULT_STORE } from './builtInStore';
 import { createQryManager } from './manager';
+import ReadWriteLock from './lock';
+
+const lock = ReadWriteLock.getLock();
+const arr = [
+  'select',
+  'select',
+  'update',
+  'select',
+  'update',
+  'update',
+  'insert'
+];
+async function test(name: string, i: number) {
+  await lock.lock(name);
+  console.log('this is 1111---name is::: ', name, ' index is ::', i);
+  // setTimeout(() => {
+  lock.unLock(name);
+  console.log('lxh---执行完成::::', name);
+  // }, 2000);
+}
+for (let index = 0; index < arr.length; index++) {
+  test(arr[index], index);
+}
+
+setTimeout(async () => {
+  console.log('lxh---执行:::新的一轮:::');
+  await lock.lock('select');
+  setTimeout(() => {
+    lock.unLock('select');
+    console.log('lxh---执行完成::::', 'select');
+  }, 2000);
+}, 14000);
 
 // let worker: Worker;
 let worker: any;
@@ -48,7 +82,6 @@ function initWorker(app: Record<string, object>) {
     const workerCtx = {
       send(data: any) {
         worker.postMessage(data);
-        // return
       },
       clear() {
         worker.terminate();
@@ -64,21 +97,13 @@ export const processWorker = (type: SUPPORT_CAPACITY, data: any) => {
 };
 
 function createStoreInstance(app: Record<string, object>) {
-  const { storeType, config } = app;
+  const { storeType } = app;
   const index = storeCollectionKeys.indexOf(storeType);
   const storeInstace =
     index > -1
       ? // @ts-ignore
         storeCollection.get(storeType)
       : storeCollection.get(DEFAULT_STORE);
-  // const storeInstace = (app.active = {
-  //   active:
-  //     index > -1
-  //       ? // @ts-ignore
-  //         storeCollection.get(storeType)
-  //       : storeCollection.get(DEFAULT_STORE)
-  // });
-
   return storeInstace;
 }
 
@@ -100,7 +125,6 @@ export const registerStore = (app: Record<string, object>) => {
 };
 
 export const executeDb = (type: SUPPORT_CAPACITY, data: any) => {
-  console.log('lxh--executedb', activeStore, type, data);
   try {
     if (activeStore) {
       const result = activeStore[type](data);
@@ -128,19 +152,14 @@ export const cleanActiveDb = () => {
   activeStore = null;
 };
 
-function processDbLogic(qryManager: qryManagerInstance) {
-  return qryManager;
-}
-
 function createExecuteManager(app: Record<string, object>) {
   const activeInstance = registerStore(app);
   const qryManager = createQryManager(app);
   addStageInstance(activeInstance);
   setCurrentActive(activeInstance);
-  // const executeProxy = new Proxy(qryManager, executeProxyHandle);
-  // return executeProxy;
-  // return processDbLogic(qryManager);
-  return qryManager;
+  return new Proxy(qryManager, executeProxyHandle);
+
+  // return qryManager;
 }
 
 export const createDb = (dBase: DataBase): Record<string, object> => {

@@ -60,7 +60,7 @@ export type DbPlugin = PluginObj;
 // todo...context类型
 export type Middle = (context: any) => any;
 export interface DbConfig {
-  model?: UseModel; //
+  model?: UseModel;
   errhandle?: () => void;
   warnHandle?: () => void;
   storeType?: string;
@@ -73,7 +73,7 @@ export interface DbContext {
   plugins: Map<string, DbPlugin>;
   operationPlugins: Map<string, DbPlugin>;
   storePlugins: Map<string, StoreMeta>;
-  db: any;
+  db: Record<string, any>;
 }
 
 export function createContext(): DbContext {
@@ -84,7 +84,7 @@ export function createContext(): DbContext {
     },
     middles: [],
     plugins: new Map(),
-    db: undefined,
+    db: {},
     operationPlugins: new Map(),
     storePlugins: new Map()
   };

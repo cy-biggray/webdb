@@ -4,6 +4,7 @@ const minimist = require('minimist');
 const args = minimist(process.argv.slice(2));
 const target = args._.length ? args._[0] : 'webdb';
 const format = args.f || 'global';
+// const { webWorkerPlugin } = require('./esbuild-plugin-webworker');
 // const sourceMap = args.s || false;
 const nodePolyfills = require('@esbuild-plugins/node-modules-polyfill');
 const outputFormat = format.startsWith('global')
@@ -33,7 +34,7 @@ if (format === 'cjs' || format.includes('esm-bundler')) {
     'stream'
   ];
 }
-
+// console.log('lxh---11111', webWorkerPlugin);
 build({
   entryPoints: [path.resolve(__dirname, `../packages/${target}/src/index.ts`)],
   outfile,
@@ -44,10 +45,10 @@ build({
   globalName: pkg.buildOptions?.name,
   platform: format === 'cjs' ? 'node' : 'browser',
   plugins:
+    //    webWorkerPlugin
     format === 'cjs' || pkg.buildOptions?.enableNonBrowserBranches
       ? [nodePolyfills.default()]
       : undefined,
-
   define: {
     __COMMIT__: `"dev"`,
     __VERSION__: `"${pkg.version}"`,

@@ -1,4 +1,5 @@
-import WebWorker from 'web-worker:./worker.ts';
+// import WebWorker from 'web-worker:./worker.ts';
+import WebWorker from '@webdb/core/src/worker';
 
 enum WORK_STATUS {
   'IDLE' = 1,

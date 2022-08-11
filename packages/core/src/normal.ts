@@ -1,4 +1,5 @@
-import webWorker from 'web-worker:./worker.ts';
+// import webWorker from 'web-worker:./worker.ts';
+import webWorker from './worker';
 
 let worker: Worker;
 

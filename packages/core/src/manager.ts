@@ -7,6 +7,7 @@ import {
   processWorker
 } from '.';
 import { def, proto } from '@webdb/shared';
+import { select } from '@webdb/collection';
 
 export type InsertTypeMeta = {
   age?: number;
@@ -85,6 +86,7 @@ export const createQryManager = (app: Record<string, object>) => {
     },
 
     async select(qry: any) {
+      console.log('lxh---select::::', qry);
       return optionLogic(SUPPORT_CAPACITY.SELECT, qry);
     },
 

@@ -2,20 +2,14 @@ import { qryManagerInstance } from '.';
 import { warn } from './warning';
 export const executeProxyHandle = {
   get(target: qryManagerInstance, key: string, receiver: any) {
-    const { _qryApp } = target;
-    const { config } = _qryApp;
-    // switch (config.mddel) {
-    //   case ModelType.WORKER:
-    //     break;
-    //   case ModelType.NORMAL:
-    //     break;
-    //   default:
-    //   // normal
-    // }
+    // todo...1. 收集请求 2.workerPool分发
+    if (key === '_qryApp') return {};
     return Reflect.get(target, key, receiver);
   },
   set(target: qryManagerInstance, key: string, value: any) {
-    __DEV__ && warn('不能修改方法');
+    __DEV__ && target[key]
+      ? warn(`${key}无法修改为${value}`)
+      : warn(`不能自定义方法`);
     return false;
   },
   has() {
