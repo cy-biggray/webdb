@@ -15,7 +15,6 @@ import {
   openCurson,
   openIndex
 } from '../../defination/store';
-import { noop } from '../../help';
 import { getObjectFirst } from './help';
 import { WHERE_FIELD_OPRATION, FieldStringOperation } from './enum';
 import { createRange } from '../../defination/range';
