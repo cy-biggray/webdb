@@ -1,5 +1,5 @@
-// import webWorker from 'web-worker:./worker.ts';
-import webWorker from './worker';
+// import WebWorker from 'web-worker:./worker.ts';
+import WebWorker from './worker';
 
 let worker: Worker;
 
@@ -9,7 +9,7 @@ export const processNormal = () => {};
 
 export function initWorker() {
   /*eslint-disable */
-   worker = new webWorker();
+   worker = new WebWorker();
   worker.onmessage = function(e) {
   }
 
