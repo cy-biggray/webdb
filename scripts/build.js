@@ -8,14 +8,13 @@ const sourceMap = args.s || false;
 execa(
   'rollup',
   [
-    // '-wc',
-    '-c',
+    '-wc',
     '--environment',
     [`TARGET:${target}`, `FORMATS:${formats}`, `SOURCEMAP:${!!sourceMap}`]
       .filter(Boolean)
       .join(',')
   ],
   {
-    stdio: 'inherit' // 这个子进程的输出，是在我们命令行中输出
+    stdio: 'inherit'
   }
 );

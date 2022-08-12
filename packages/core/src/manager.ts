@@ -30,8 +30,6 @@ export const createOptionLogic = (app: Record<string, object>) => {
       break;
     case UseModel.NORMAL:
     case UseModel.AUTO:
-      executeFn = processNormal;
-      break;
     default:
       executeFn = processNormal;
       break;

@@ -17,14 +17,7 @@ export default class ReadWriteLock {
   // 非select，一个数组请求,入栈者是select且相邻，则合并。其他加入队列等待
   private lockList: Array<WaitListMeta> = [];
   private isLock = false;
-  private promise;
   private static _instance: ReadWriteLock;
-  private locFn: <T>(v?: T) => void = <T>(v?: T) => v;
-  constructor() {
-    this.promise = new Promise(resolve => {
-      this.locFn = resolve;
-    });
-  }
 
   static getLock() {
     if (this._instance) {
