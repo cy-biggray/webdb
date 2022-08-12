@@ -13,8 +13,7 @@ import ReadWriteLock from './lock';
 
 const lock = ReadWriteLock.getLock();
 
-// let worker: Worker;
-let worker: any;
+let worker: Worker;
 
 export { DataBase, Table, FieldArray, FieldMeta } from './constructor';
 export const storeCollection: Map<string, object> = new Map();
@@ -45,7 +44,6 @@ function initWorker(app: Record<string, object>) {
   // const workT = workPool.assign();
   worker = new WebWorker();
   worker.onmessage = function () {};
-  worker.postMessage = function () {};
 
   // app.worker = worker;
   return function createWorkerCtx() {
@@ -61,11 +59,6 @@ function initWorker(app: Record<string, object>) {
     return workerCtx;
   };
 }
-
-export const processWorker = (type: SUPPORT_CAPACITY, data: any) => {
-  // initWorker() 初始化worker然后再执行db
-  // todo...  1. 做请求队列管理  2. 加一个db锁
-};
 
 function createStoreInstance(app: Record<string, object>) {
   const { storeType } = app;
@@ -95,22 +88,23 @@ export const registerStore = (app: Record<string, object>) => {
   return activeInstance;
 };
 
+export async function createLock(type: string, data: any) {
+  await lock.lock(type);
+  const result = activeStore![type](data);
+  lock.unLock(type);
+  return result;
+}
+
 export const executeDb = (type: SUPPORT_CAPACITY, data: any) => {
   try {
     if (activeStore) {
-      const result = activeStore[type](data);
-      return result;
+      return createLock(type, data);
     }
   } catch (error) {
     return promise(noop);
   }
 
   return promise(noop);
-};
-
-export const processNormal = (type: SUPPORT_CAPACITY, data: any) => {
-  // 直接执行db
-  return executeDb(type, data);
 };
 
 export const setCurrentActive = (db: object | any) => {

@@ -1,13 +1,5 @@
-import {
-  qryManagerInstance,
-  SUPPORT_CAPACITY,
-  activeStore,
-  UseModel,
-  processNormal,
-  processWorker
-} from '.';
+import { qryManagerInstance, SUPPORT_CAPACITY, UseModel, executeDb } from '.';
 import { def, proto } from '@webdb/shared';
-import { select } from '@webdb/collection';
 
 export type InsertTypeMeta = {
   age?: number;
@@ -23,6 +15,16 @@ export type InsertType = {
 export const createOptionLogic = (app: Record<string, object>) => {
   const { config } = app;
   let executeFn: any;
+
+  const processNormal = (type: SUPPORT_CAPACITY, data: any) => {
+    // 直接执行db
+    return executeDb(type, data);
+  };
+  const processWorker = (type: SUPPORT_CAPACITY, data: any) => {
+    // initWorker() 初始化worker然后再执行db
+    // todo...  1. 做请求队列管理  2. 加一个db锁
+    return executeDb(type, data);
+  };
   // @ts-ignore
   switch (config.model) {
     case UseModel.WORKER:
@@ -34,7 +36,7 @@ export const createOptionLogic = (app: Record<string, object>) => {
       executeFn = processNormal;
       break;
   }
-  return function optionLogin(type: SUPPORT_CAPACITY, data?: any) {
+  return function optionLogic(type: SUPPORT_CAPACITY, data?: any) {
     return executeFn(type, data);
   };
 };

@@ -6,7 +6,8 @@
 //   { type: 'insert', list: ['select'], lockFn: res，res,p:promise }
 
 import { isObject } from '@webdb/shared';
-
+// 需要分组的操作
+export const GROUP_BY_OPERATION = ['select'];
 type WaitListMeta = {
   type: string;
   list: Array<string>;
@@ -75,7 +76,7 @@ export default class ReadWriteLock {
       return meta;
     }
     if (this.lockList.length === 1) {
-      if (currentLock.type === lockName && lockName === 'select') {
+      if (currentLock.type === lockName && this._isGroupByOperation(lockName)) {
         currentLock.list.push(lockName);
         return currentLock;
       } else {
@@ -92,7 +93,7 @@ export default class ReadWriteLock {
     }
 
     const lastLock = this.lockList[this.lockList.length - 1];
-    if (lastLock.type === lockName && lockName === 'select') {
+    if (lastLock.type === lockName && this._isGroupByOperation(lockName)) {
       lastLock.list.push(lockName);
       return lastLock;
     } else {
@@ -111,5 +112,9 @@ export default class ReadWriteLock {
   _existLockName(lockName: string) {
     if (!this.lockList.length) return false;
     return this.lockList[0].type === lockName;
+  }
+
+  _isGroupByOperation(lockName: string) {
+    return GROUP_BY_OPERATION.indexOf(lockName) > -1;
   }
 }
