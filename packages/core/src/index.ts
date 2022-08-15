@@ -1,7 +1,12 @@
-import { LRU, arrayIsExistItem, promise } from '@webdb/shared';
-import { createDbApi, DataBase, StoreMeta } from './constructor';
-import { createMiddleware, noop } from './utils';
-// import { initWorker } from './normal';
+import {
+  LRU,
+  arrayIsExistItem,
+  promise,
+  noop,
+  compose,
+  isArray
+} from '@webdb/shared';
+import { createDBApp, DataBase, StoreMeta } from './constructor';
 import { executeProxyHandle } from './executeProxyHandle';
 import { SUPPORT_CAPACITY } from './enum';
 // import WebWorker from 'web-worker:./worker.ts';
@@ -123,12 +128,18 @@ function createExecuteManager(app: Record<string, object>) {
   addStageInstance(activeInstance);
   setCurrentActive(activeInstance);
   return new Proxy(qryManager, executeProxyHandle);
-
-  // return qryManager;
 }
 
+export const createMiddleware = (app: any) => {
+  const { _context } = app;
+  if (!_context) return noop;
+  const { middles } = _context;
+  if (!isArray(middles)) return noop;
+  return (_context.middleware = compose(middles));
+};
+
 export const createDb = (dBase: DataBase): Record<string, object> => {
-  const app = createDbApi(dBase);
+  const app = createDBApp(dBase);
   createMiddleware(app);
   const exeManager = createExecuteManager(app);
   app.exec = () => {

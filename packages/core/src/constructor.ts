@@ -90,7 +90,7 @@ export function createContext(): DbContext {
   };
 }
 
-export function createDbApi(dBase: DataBase) {
+export function createDBApp(dBase: DataBase) {
   // return function createDb() {
   const context = createContext();
   const db: Record<string, any> = (context.db = {
@@ -127,6 +127,7 @@ export function createDbApi(dBase: DataBase) {
       context.middles.push(middle);
       return this;
     },
+    // 切换store源
     switchOrigin() {
       console.log('lxh---switch db type');
     }

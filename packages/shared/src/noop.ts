@@ -1,1 +1,1 @@
-export const Noop = () => {};
+export const noop = () => {};

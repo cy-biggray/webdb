@@ -22,7 +22,7 @@ export const createOptionLogic = (app: Record<string, object>) => {
   };
   const processWorker = (type: SUPPORT_CAPACITY, data: any) => {
     // initWorker() 初始化worker然后再执行db
-    // todo...  1. 做请求队列管理  2. 加一个db锁
+    // todo...  1. 做请求队列管理  2. 加锁
     return executeDb(type, data);
   };
   // @ts-ignore
@@ -86,7 +86,6 @@ export const createQryManager = (app: Record<string, object>) => {
     },
 
     async select(qry: any) {
-      console.log('lxh---select::::', qry);
       return optionLogic(SUPPORT_CAPACITY.SELECT, qry);
     },
 
