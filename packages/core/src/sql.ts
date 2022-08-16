@@ -37,6 +37,7 @@ export default class Sql {
       obj.data = this.toObject(ast);
       return obj;
     } catch (error) {
+      console.log('lxh---error:::', error);
       return {};
     }
   }
@@ -65,6 +66,8 @@ export default class Sql {
   }
 
   processSelect(ast: any) {
+    // debugger;
+
     // todo... group_by having
     const obj: any = {};
     // 优先处理from，如果from不存在，则不处理
@@ -86,20 +89,91 @@ export default class Sql {
     if (ast.selectItems) {
       obj.fields = this.processFields(ast.selectItems);
     }
+
     if (ast.where) {
       obj.where = this.processWhere(ast.where);
+      console.log('lxh--ffgfgf  ', obj.where);
     }
     if (ast) return obj;
   }
 
   processWhere(where: WhereUnit) {
+    debugger;
     // todo... v1.x不处理in
-    const whereList = [];
-    console.log('lxh--ee', where);
-    const { operator, left, right } = where;
-    if (left) {
-      // let left = this.processWhereLeft();
-    }
+    let whereList: Array<any> = [];
+
+    const add = function (
+      where: WhereUnit,
+      parent: WhereUnit | null
+    ): Array<any> {
+      // if (!whereList.length) {
+      //   whereList.push({
+      //     [(where.left as Unit<string>).value]: {
+      //       attr: where.operator,
+      //       value: (where.right as Unit<unknown>).value
+      //     }
+      //   });
+      // } else {
+      const wherelist: Array<any> = [];
+      if (parent && (parent as WhereUnit).operator === 'or') {
+        whereList.push({
+          [(where.left as Unit<string>).value]: {
+            attr: where.operator,
+            value: (where.right as Unit<unknown>).value
+          }
+        });
+      } else {
+        const last: object = whereList.pop();
+        last[(where.left as Unit<string>).value] = {
+          attr: where.operator,
+          value: (where.right as Unit<unknown>).value
+        };
+        whereList.push(last);
+      }
+      // undefined
+      // }
+      return wherelist;
+    };
+    // Unit<unknown>
+    const traversal = function (
+      where: WhereUnit,
+      parent: WhereUnit | null
+    ): Array<any> {
+      if (!where.left) return [];
+      if (!(where.left as WhereUnit).left) {
+        return add(where, parent);
+      }
+      const leftList: Array<any> = traversal(where.left as WhereUnit, where);
+      const rightList = traversal(where.right as WhereUnit, where);
+      if (parent && (parent as WhereUnit).operator === 'or') {
+        whereList = whereList.concat(leftList, rightList);
+      } else {
+        if (!whereList.length) {
+          whereList.push(...leftList, ...rightList);
+        } else {
+          const last: object = whereList.pop();
+          leftList.concat(rightList).forEach(item => {
+            Object.assign(last, item);
+          });
+          whereList.push(last);
+        }
+      }
+      return [];
+    };
+    traversal(where, null);
+    console.log('lxh---wherelist', whereList);
+    return whereList;
+    // if ((where as WhereUnit).left) {
+    //   const { left } = where as WhereUnit;
+    //   if (
+    //     (left as WhereUnit).left &&
+    //     (left as WhereUnit).left.type === 'Identifier'
+    //   ) {
+    //     add(left as WhereUnit);
+    //   } else {
+    //     this.processWhere((left as WhereUnit).left);
+    //   }
+    // }
   }
 
   processWhereLeft(left: WhereUnit | Unit<any>) {
@@ -114,7 +188,6 @@ export default class Sql {
    * @param from 一个递归 unit
    */
   processFrom(from: Unit<Array<any>>) {
-    // debugger;
     // todo... 暂不处理join
     const list = from.value;
     if (!list.length) return [];
@@ -123,6 +196,7 @@ export default class Sql {
       const meta = this.processFromMeta(list[index]);
       fieldList = fieldList.concat(meta);
     }
+    return fieldList;
   }
 
   processFromMeta(fromMeta: Unit<string | object>): Array<any> {
