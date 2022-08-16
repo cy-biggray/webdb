@@ -16,7 +16,6 @@ let worker: Worker;
 export { DataBase, Table, FieldArray, FieldMeta } from './constructor';
 export const storeCollection: Map<string, object> = new Map();
 export const storeCollectionKeys: Array<any> = [];
-
 export * from './enum';
 export const version = __VERSION__;
 export let activeStore: object | string | null = null;
@@ -139,3 +138,5 @@ export const createDb = (dBase: DataBase): Record<string, object> => {
   };
   return app;
 };
+
+export * from './implement/index';

@@ -100,24 +100,19 @@ export const createQryManager = (app: Record<string, object>) => {
     async delete(qry: any) {
       return optionLogic(SUPPORT_CAPACITY.DELETE, qry);
     },
-    // dcl....(todo...)
-    // todo...
 
     async qry() {
       const result: Array<any> = [];
       return def(result, 'app', this);
     },
 
-    async get() {
-      const result: Array<any> = [];
-      return def(result, 'app', this);
+    async get(name: string) {
+      return optionLogic(SUPPORT_CAPACITY.GET, { name });
     },
 
-    async set() {
-      const result: Array<any> = [];
-      return def(result, 'app', this);
+    async set(k: string, v: any) {
+      return optionLogic(SUPPORT_CAPACITY.SET, { k, v });
     },
-
     async sql(sql: string) {
       const result: object = {};
       return def(proto(result), 'app', this);

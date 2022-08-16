@@ -1,18 +1,27 @@
 // kv结构的
 export interface KVDB {
   name: string;
-  get(): any;
-  set(): any;
+  get(name: string): Promise<Array<any>>;
+  set(k: string, v: unknown): boolean;
+  clear(): void;
 }
 
-export abstract class AbstractKVDB implements KVDB {
+export interface Common {
+  suppoerMethods(): Array<string>; // 支持的方法列表
+  existMethod(name: string): boolean; // 判断方法是否可用
+}
+
+export abstract class AbstractKVDB implements KVDB, Common {
   abstract name: string;
-  abstract get(): any;
-  abstract set(): any;
+  abstract get(name: string): Promise<Array<any>>;
+  abstract set(k: any, v: any): boolean;
+  abstract suppoerMethods(): Array<string>;
+  abstract existMethod(name: string): boolean;
+  abstract clear(): void;
 }
 
 // 必须实现
-export interface DB {
+export interface DB extends Common {
   name: string;
   delDb(): Promise<any>;
   createDb(): Promise<any>;
@@ -22,8 +31,8 @@ export interface DB {
   insert(): Promise<any>;
   del(): Promise<any>;
   update(): Promise<any>;
-  get(): Promise<any>;
-  set(): Promise<any>;
+  get(name: string): Promise<Array<any>>;
+  set(k: any, v: any): boolean;
 }
 
 // 可选的
@@ -46,8 +55,10 @@ export abstract class AbstractDB implements DB {
   abstract insert(): Promise<any>;
   abstract del(): Promise<any>;
   abstract update(): Promise<any>;
-  abstract get(): Promise<any>;
-  abstract set(): Promise<any>;
+  abstract get(name: string): Promise<Array<any>>;
+  abstract set(k: any, v: any): boolean;
+  abstract suppoerMethods(): Array<string>;
+  abstract existMethod(name: string): boolean;
 }
 
 export abstract class AbstractDbOptional extends AbstractDB implements DB {
