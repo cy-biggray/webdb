@@ -12,5 +12,8 @@
             "cjs",
             "global"
         ]
+    },
+    "dependencies": {
+        "@webdb/core": "workspace:^1.0.0"
     }
 }

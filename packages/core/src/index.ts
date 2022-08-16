@@ -1,12 +1,5 @@
-import {
-  LRU,
-  arrayIsExistItem,
-  promise,
-  noop,
-  compose,
-  isArray
-} from '@webdb/shared';
-import { createDBApp, DataBase, StoreMeta } from './constructor';
+import { LRU, arrayIsExistItem, promise, noop, compose } from '@webdb/shared';
+import { createDBAPP, DataBase, StoreMeta } from './constructor';
 import { executeProxyHandle } from './executeProxyHandle';
 import { SUPPORT_CAPACITY } from './enum';
 // import WebWorker from 'web-worker:./worker.ts';
@@ -16,7 +9,7 @@ import { registerBuiltInStore, DEFAULT_STORE } from './builtInStore';
 import { createQryManager } from './manager';
 import ReadWriteLock from './lock';
 
-const lock = ReadWriteLock.getLock();
+const lock = ReadWriteLock.init();
 
 let worker: Worker;
 
@@ -89,8 +82,7 @@ export const registerStore = (app: Record<string, object>) => {
     }
   });
   app.storeKeys = storeCollectionKeys;
-  const activeInstance = createStoreInstance(app);
-  return activeInstance;
+  return createStoreInstance(app);
 };
 
 export async function createLock(type: string, data: any) {
@@ -130,17 +122,16 @@ function createExecuteManager(app: Record<string, object>) {
   return new Proxy(qryManager, executeProxyHandle);
 }
 
-export const createMiddleware = (app: any) => {
+export const registerMiddleware = (app: any) => {
   const { _context } = app;
   if (!_context) return noop;
   const { middles } = _context;
-  if (!isArray(middles)) return noop;
   return (_context.middleware = compose(middles));
 };
 
 export const createDb = (dBase: DataBase): Record<string, object> => {
-  const app = createDBApp(dBase);
-  createMiddleware(app);
+  const app = createDBAPP(dBase);
+  registerMiddleware(app);
   const exeManager = createExecuteManager(app);
   app.exec = () => {
     const p = exeManager.initDb(dBase);

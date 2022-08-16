@@ -3,7 +3,7 @@
 //   { type: 'update', list: ['update'], lockFn: res,p:promise },
 //   { type: 'select', list: ['select', 'select'], lockFn: res,p:promise }
 //   { type: 'insert', list: ['insert'], lockFn: res,res,p:promise }
-//   { type: 'insert', list: ['select'], lockFn: res，res,p:promise }
+//   { type: 'select', list: ['select'], lockFn: res，res,p:promise }
 
 import { isObject } from '@webdb/shared';
 // 需要分组的操作
@@ -20,7 +20,10 @@ export default class ReadWriteLock {
   private isLock = false;
   private static _instance: ReadWriteLock;
 
-  static getLock() {
+  // eslint-disable-next-line no-useless-constructor, @typescript-eslint/no-empty-function
+  private constructor() {}
+
+  static init() {
     if (this._instance) {
       return this._instance;
     } else {

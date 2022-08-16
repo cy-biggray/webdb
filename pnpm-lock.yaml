@@ -68,16 +68,21 @@ importers:
   packages/core:
     specifiers:
       '@webdb/collection': workspace:^1.0.0
+      '@webdb/localdb': workspace:^1.0.0
       '@webdb/shared': workspace:^1.0.0
     dependencies:
       '@webdb/collection': link:../collection
+      '@webdb/localdb': link:../localdb
       '@webdb/shared': link:../shared
 
   packages/idb:
     specifiers: {}
 
   packages/localdb:
-    specifiers: {}
+    specifiers:
+      '@webdb/core': workspace:^1.0.0
+    dependencies:
+      '@webdb/core': link:../core
 
   packages/shared:
     specifiers:

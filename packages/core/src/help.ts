@@ -1,5 +1,5 @@
 import { Middle, PluginObj, StoreMeta } from './constructor';
-import { isObject, isFunction } from '@webdb/shared';
+import { isObject, isFunction, indexedDB } from '@webdb/shared';
 import { warn } from './warning';
 
 export function validateStore(store: StoreMeta) {

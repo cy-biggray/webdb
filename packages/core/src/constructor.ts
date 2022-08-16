@@ -90,7 +90,7 @@ export function createContext(): DbContext {
   };
 }
 
-export function createDBApp(dBase: DataBase) {
+export function createDBAPP(dBase: DataBase) {
   // return function createDb() {
   const context = createContext();
   const db: Record<string, any> = (context.db = {

@@ -1,19 +1,30 @@
 import * as Indexdb from '@webdb/collection';
+import * as localDB from '@webdb/localdb';
 import { storeCollection, storeCollectionKeys } from '.';
-import { arrayIsExistItem } from '@webdb/shared';
+import { arrayIsExistItem, indexedDB } from '@webdb/shared';
 
-export const DEFAULT_STORE = 'indexdb';
-
+type DEFAULTS_DBS = 'indexeddb' | 'localdb';
+export let DEFAULT_STORE: DEFAULTS_DBS = 'indexeddb';
 // 如果注册的db是一个class，那么这儿应该就是一个class的实例
-export const initIndexDb = function () {
+const initIndexDb = function () {
   return {
-    name: DEFAULT_STORE,
+    name: 'indexeddb',
     instance: Indexdb
   };
 };
+const localDb = function () {
+  return {
+    name: 'localdb',
+    instance: localDB
+  };
+};
+export const buildInArr: Array<any> = [localDb()];
 
-export const buildInArr = [initIndexDb()];
-
+if (indexedDB) {
+  buildInArr.push(initIndexDb());
+} else {
+  DEFAULT_STORE = 'localdb';
+}
 export const registerBuiltInStore = () => {
   buildInArr.forEach(store => {
     const { name } = store;

@@ -15,6 +15,7 @@
     },
     "dependencies": {
         "@webdb/collection": "workspace:^1.0.0",
+        "@webdb/localdb": "workspace:^1.0.0",
         "@webdb/shared": "workspace:^1.0.0"
     }
 }
