@@ -1,5 +1,5 @@
 import * as Indexdb from '@webdb/collection';
-import * as localDB from '@webdb/localdb';
+import LocalDB from '@webdb/localdb';
 import { storeCollection, storeCollectionKeys } from '.';
 import { arrayIsExistItem, indexedDB } from '@webdb/shared';
 
@@ -15,7 +15,7 @@ const initIndexDb = function () {
 const localDb = function () {
   return {
     name: 'localdb',
-    instance: localDB
+    instance: LocalDB
   };
 };
 export const buildInArr: Array<any> = [localDb()];

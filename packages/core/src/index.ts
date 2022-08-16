@@ -8,6 +8,13 @@ import WebWorker from './worker';
 import { registerBuiltInStore, DEFAULT_STORE } from './builtInStore';
 import { createQryManager } from './manager';
 import ReadWriteLock from './lock';
+import Sql from './sql';
+const sql = new Sql();
+const a = sql.parse(
+  'select *,a,b as b1 from tb1,tb2 where a=1 or b=2  or c=3 and d=4 order by a ASC limit 1,3'
+);
+// const a = sql.parse('select *');
+console.log('lxh---aaaa', a);
 
 const lock = ReadWriteLock.init();
 

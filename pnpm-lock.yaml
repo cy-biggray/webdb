@@ -70,10 +70,12 @@ importers:
       '@webdb/collection': workspace:^1.0.0
       '@webdb/localdb': workspace:^1.0.0
       '@webdb/shared': workspace:^1.0.0
+      js-sql-parser: ^1.4.1
     dependencies:
       '@webdb/collection': link:../collection
       '@webdb/localdb': link:../localdb
       '@webdb/shared': link:../shared
+      js-sql-parser: 1.4.1
 
   packages/idb:
     specifiers: {}
@@ -2995,6 +2997,10 @@ packages:
   /isexe/2.0.0:
     resolution: {integrity: sha512-RHxMLp9lnKHGHRng9QFhRCMbYAcVpn69smSGcq3f36xjgVVWThj4qqLbTLlq7Ssj8B+fIQ1EuCEGI2lKsyQeIw==}
     dev: true
+
+  /js-sql-parser/1.4.1:
+    resolution: {integrity: sha512-J8zi3+/yK4FWSnVvLOjS2HIGfJhR6v7ApwIF8gZ/SpaO/tFIDlsgugD6ZMn6flXiuMsCjJxvhE0+xBgbdzvDDw==}
+    dev: false
 
   /js-tokens/4.0.0:
     resolution: {integrity: sha512-RdJUflcE3cUzKiMqQgsCu06FPu9UdIJO0beYbPhHN4k6apgJtifcoCtT9bcxOpYBtpD2kCM6Sbzg4CausW/PKQ==}

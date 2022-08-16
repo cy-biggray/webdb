@@ -1,9 +1,10 @@
-import { AbstractKVDB } from '@webdb/core';
+import { KVDB } from '@webdb/core';
 import { promise } from '@webdb/shared';
 
 // 是否需要将localdb做结构化？
 // https://github.com/knadh/localStorageDB
-export class LocalDB extends AbstractKVDB {
+// export default class LocalDB extends AbstractKVDB {
+export default class LocalDB implements KVDB {
   readonly name = 'localdb';
   readonly list = ['get', 'set', 'clear'];
 
