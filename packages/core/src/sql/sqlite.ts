@@ -273,7 +273,7 @@ export default class Sql {
 
     if (from.variant === 'table') {
       // 单表
-      obj.from = source!.name || '';
+      obj.from = from!.name || '';
     } else if (from.variant === 'join') {
       // todo... 暂不处理join,和多表
       obj.from = source?.name || '';
