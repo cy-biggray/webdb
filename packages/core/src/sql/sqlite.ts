@@ -52,6 +52,7 @@ export default class Sql {
     if (!sql) return false;
     try {
       const ast = (obj.ast = parser(sql));
+      console.log('lxh---ast::', ast);
       obj.data = this.toObject(ast);
       return obj;
     } catch (error) {
@@ -79,9 +80,31 @@ export default class Sql {
       case 'delete':
         obj = this.processDelete(ast);
         break;
+      case 'insert':
+        obj = this.processInsert(ast);
+        break;
       default:
         return {};
     }
+    console.log('lxh---obj', obj);
+    return obj;
+  }
+
+  processInsert(ast: any) {
+    const obj: {
+      into: string;
+      values: Array<{ [key: string]: any }>;
+    } = { into: '', values: [] };
+    const info = ast.into || {};
+    const values = ast.result[0].expression;
+    obj.into = info.name;
+    if (!obj.into || !isArray(info.columns) || !info.columns.length) return {};
+    if (!isArray(values)) return {};
+    info.columns.forEach((item: any, index: number) => {
+      obj.values.push({
+        [item.name]: values[index] && values[index].value
+      });
+    });
     return obj;
   }
 
