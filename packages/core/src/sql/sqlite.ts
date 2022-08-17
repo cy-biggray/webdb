@@ -5,9 +5,8 @@
  *
  * v1.x先这么写着吧，v2.x接入多表时一起修改
  */
-// @ts-ignore
-import { getLength, isArray, isObject, isString } from '@webdb/shared';
 
+import { getLength, isArray, isObject, isString } from '@webdb/shared';
 // @ts-ignore
 import parser from 'sqlite-parser';
 interface Unit<T extends string | object | unknown> {
@@ -87,7 +86,16 @@ export default class Sql {
   }
 
   processDelete(ast: any) {
-    return {};
+    const obj: any = {};
+    if (!ast.from || !ast.from.name) {
+      // 如果from不存在或者格式不对，不处理
+      return {};
+    }
+    obj.from = ast.from.name;
+    if (isArray(ast.where) && ast.where.length) {
+      obj.where = this.processWhere(ast.where[0]);
+    }
+    return obj;
   }
 
   processSelect(ast: any) {
@@ -155,7 +163,12 @@ export default class Sql {
     ): Array<any> {
       if (!where.left) return [];
       if (!(where.left as WhereMeta).left) {
-        return add(where, parent);
+        const list = add(where, parent);
+        if (!parent) {
+          whereList = list;
+        } else {
+          return list;
+        }
       }
       // tips: 按照mysql where规则解析 =_=!! 真尴尬！
       const leftList: Array<any> = traversal(where.left as WhereMeta, where);
