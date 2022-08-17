@@ -17,6 +17,11 @@
 
 # 6 where:{name:"like 1"} 这种写法，name的值统一会转换成string，不再区分其他类型。后期可考虑加一个其他类型 比如: where:{name:['like',1]} 
 
+# 7 目前没有一个好的方式能处理当前以插件形式供能的结构使用work。  但是有几种思路可以尝试
+   # 1 共享worker
+   # 2  google有一个开源库 Comlink  ，可以进行rpc调用。可以尝试  https://blog.csdn.net/xgangzai/article/details/124013784      https://github.com/GoogleChromeLabs/comlink/blob/36d7bfae84f4fcacf2e6d922701dae331eece071/docs/examples/07-sharedworker-example/index.html
+
+
 
 
 

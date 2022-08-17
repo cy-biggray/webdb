@@ -4,9 +4,12 @@
  * v1.x先这么写着吧，v2.x接入多表时一起修改
  */
 // @ts-ignore
-import parser from 'js-sql-parser';
-import { isArray, isObject, isString } from '@webdb/shared';
+// import parser from 'js-sql-parser';
+import { err, isArray, isObject, isString } from '@webdb/shared';
+// const parser = require('./sqlParser');
 
+// @ts-ignore
+import parser from 'sqlite-parser';
 interface Unit<T extends string | object | unknown> {
   type: string;
   value: T;
@@ -26,6 +29,7 @@ interface FieldUnit<T extends string | object | unknown> extends Unit<T> {
 
 export default class Sql {
   parse(sql: string) {
+    // debugger;
     const obj: { ast: object; data: object; sql: string } = {
       ast: {},
       sql,
@@ -33,18 +37,21 @@ export default class Sql {
     };
     if (!sql) return false;
     try {
-      const ast = (obj.ast = parser.parse(sql));
+      // const ast = (obj.ast = parser.parse(sql));
+      const ast = (obj.ast = parser(sql));
+      console.log('lxh---ast::---:', ast);
       obj.data = this.toObject(ast);
       return obj;
     } catch (error) {
-      console.log('lxh---error:::', error);
+      console.warn('parse sql err::', error);
+      // todo... 加入全局err方法
       return {};
     }
   }
 
   stringify(ast: object) {
     try {
-      return parser.stringify(ast);
+      // return parser.stringify(ast);
     } catch (error) {
       return undefined;
     }
@@ -59,15 +66,22 @@ export default class Sql {
       case 'select':
         obj = this.processSelect(ast.value);
         break;
+      case 'delete':
+        obj = this.processDelete(ast.value);
+        break;
       default:
         return {};
     }
+    console.log('lxh---obj::', obj);
     return obj;
   }
 
-  processSelect(ast: any) {
-    // debugger;
+  processDelete(ast: any) {
+    console.log('lxh---delete:::', ast);
+    return {};
+  }
 
+  processSelect(ast: any) {
     // todo... group_by having
     const obj: any = {};
     // 优先处理from，如果from不存在，则不处理
@@ -92,49 +106,39 @@ export default class Sql {
 
     if (ast.where) {
       obj.where = this.processWhere(ast.where);
-      console.log('lxh--ffgfgf  ', obj.where);
     }
     if (ast) return obj;
   }
 
   processWhere(where: WhereUnit) {
-    debugger;
     // todo... v1.x不处理in
+
+    // debugger;
     let whereList: Array<any> = [];
 
     const add = function (
       where: WhereUnit,
       parent: WhereUnit | null
     ): Array<any> {
-      // if (!whereList.length) {
-      //   whereList.push({
-      //     [(where.left as Unit<string>).value]: {
-      //       attr: where.operator,
-      //       value: (where.right as Unit<unknown>).value
-      //     }
-      //   });
-      // } else {
-      const wherelist: Array<any> = [];
+      const list: Array<any> = [];
       if (parent && (parent as WhereUnit).operator === 'or') {
-        whereList.push({
+        list.push({
           [(where.left as Unit<string>).value]: {
             attr: where.operator,
             value: (where.right as Unit<unknown>).value
           }
         });
       } else {
-        const last: object = whereList.pop();
+        const last: object = list.length ? list.pop() : {};
         last[(where.left as Unit<string>).value] = {
           attr: where.operator,
           value: (where.right as Unit<unknown>).value
         };
-        whereList.push(last);
+        list.push(last);
       }
-      // undefined
-      // }
-      return wherelist;
+
+      return list;
     };
-    // Unit<unknown>
     const traversal = function (
       where: WhereUnit,
       parent: WhereUnit | null
@@ -143,49 +147,35 @@ export default class Sql {
       if (!(where.left as WhereUnit).left) {
         return add(where, parent);
       }
+      // tips: 按照mysql where规则解析
       const leftList: Array<any> = traversal(where.left as WhereUnit, where);
       const rightList = traversal(where.right as WhereUnit, where);
-      if (parent && (parent as WhereUnit).operator === 'or') {
-        whereList = whereList.concat(leftList, rightList);
-      } else {
-        if (!whereList.length) {
-          whereList.push(...leftList, ...rightList);
+      if (where && (where as WhereUnit).operator === 'or') {
+        if (!parent) {
+          whereList = whereList.concat(leftList, rightList);
+          return [];
         } else {
-          const last: object = whereList.pop();
+          return leftList.concat(rightList);
+        }
+      } else {
+        if (!parent) {
+          const last = whereList.pop() || {};
           leftList.concat(rightList).forEach(item => {
             Object.assign(last, item);
           });
           whereList.push(last);
+        } else {
+          return [Object.assign(leftList.pop(), rightList.pop())];
         }
       }
       return [];
     };
     traversal(where, null);
-    console.log('lxh---wherelist', whereList);
     return whereList;
-    // if ((where as WhereUnit).left) {
-    //   const { left } = where as WhereUnit;
-    //   if (
-    //     (left as WhereUnit).left &&
-    //     (left as WhereUnit).left.type === 'Identifier'
-    //   ) {
-    //     add(left as WhereUnit);
-    //   } else {
-    //     this.processWhere((left as WhereUnit).left);
-    //   }
-    // }
-  }
-
-  processWhereLeft(left: WhereUnit | Unit<any>) {
-    if ((left as WhereUnit).left) {
-      console.log('lxh---left:::', left);
-    } else {
-      return (left as Unit<any>).value;
-    }
   }
 
   /**
-   * @param from 一个递归 unit
+   * @param from 一个递归的 Unit
    */
   processFrom(from: Unit<Array<any>>) {
     // todo... 暂不处理join
@@ -210,7 +200,6 @@ export default class Sql {
   }
 
   processFields(items: { type: string; value: Array<FieldUnit<unknown>> }) {
-    console.log(items);
     let skip = false;
     let fields = [];
     fields = items.value.map(({ value, alias = undefined }) => {
@@ -266,10 +255,3 @@ export default class Sql {
       : undefined;
   }
 }
-
-//                              center
-//                left          =           right
-
-//        a   =  1  or   b =  2           c =  3  and   d=4
-
-//

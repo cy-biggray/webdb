@@ -1,0 +1,297 @@
+/**
+ * https://github.com/codeschool/sqlite-parser
+ * 1. 比较大
+ * 2. 返回的数据结构兼容太麻烦
+ *
+ * v1.x先这么写着吧，v2.x接入多表时一起修改
+ */
+// @ts-ignore
+import { getLength, isArray, isObject, isString } from '@webdb/shared';
+
+// @ts-ignore
+import parser from 'sqlite-parser';
+interface Unit<T extends string | object | unknown> {
+  type: string;
+  value: T;
+}
+
+interface Ast {
+  type: string;
+  variant: string;
+  statement: Array<any>; // todo... 应该是一个opration的meta
+}
+interface SqlMeta {
+  type: string;
+  variant: string;
+  name?: any;
+  map?: Array<SqlMeta>;
+  value?: string;
+  source?: SqlMeta;
+  alias?: string;
+}
+
+// todo... 需要拆分单独单元
+interface WhereMeta {
+  type: string;
+  variant: string;
+  operation: string;
+  format?: string;
+  left: WhereMeta;
+  right: WhereMeta;
+  name?: string;
+  value?: unknown;
+}
+
+export default class Sql {
+  parse(sql: string) {
+    // debugger;
+    const obj: { ast: object; data: object; sql: string } = {
+      ast: {},
+      sql,
+      data: {}
+    };
+    if (!sql) return false;
+    try {
+      const ast = (obj.ast = parser(sql));
+      obj.data = this.toObject(ast);
+      return obj;
+    } catch (error) {
+      console.warn('parse sql err::', error);
+      // todo... 加入全局err方法
+      return {};
+    }
+  }
+
+  toObject(value: Ast) {
+    if (
+      !isObject(value) ||
+      !isArray(value.statement) ||
+      !value.statement.length
+    )
+      return {};
+    let obj = {};
+    // todo... ast的类型应该是一个opration的meta
+    const ast: any = value.statement[0];
+    // debugger;
+    switch ((ast.variant as string).toLowerCase()) {
+      case 'select':
+        obj = this.processSelect(ast);
+        break;
+      case 'delete':
+        obj = this.processDelete(ast);
+        break;
+      default:
+        return {};
+    }
+    return obj;
+  }
+
+  processDelete(ast: any) {
+    return {};
+  }
+
+  processSelect(ast: any) {
+    // todo... group_by having
+    const obj: any = {};
+    // 优先处理from，如果from不存在，则不处理
+    if (ast.from) {
+      // 如果from不存在或者格式不对，不处理
+      const fromObj = this.processFrom(ast.from);
+      if (!isObject(fromObj) || !getLength(fromObj)) return {};
+      obj.from = fromObj.from;
+      obj.join = fromObj.join;
+    } else {
+      //  v1.x 缺少from 直接不处理
+      return {};
+    }
+    if (ast.limit) {
+      obj.limit = this.processLimit(ast.limit);
+    }
+    if (ast.order && isArray(ast.order) && ast.order.length) {
+      obj.order_by = this.processOrderBy(ast.order);
+    }
+    if (isArray(ast.result) && ast.result.length) {
+      obj.fields = this.processFields(ast.result);
+    }
+
+    if (isArray(ast.where) && ast.where.length) {
+      obj.where = this.processWhere(ast.where[0]);
+    }
+    if (ast) return obj;
+  }
+
+  processWhere(where: WhereMeta) {
+    // todo... v1.x不处理in
+
+    // debugger;
+    let whereList: Array<any> = [];
+
+    const add = function (
+      where: WhereMeta,
+      parent: WhereMeta | null
+    ): Array<any> {
+      const list: Array<any> = [];
+      if (parent && (parent as WhereMeta).operation === 'or') {
+        list.push({
+          [(where.left as WhereMeta).name as string]: {
+            attr: where.operation,
+            value: (where.right as WhereMeta).value
+          }
+        });
+      } else {
+        const last: object = list.length ? list.pop() : {};
+        last[(where.left as WhereMeta).name as string] = {
+          attr: where.operation,
+          value: (where.right as WhereMeta).value
+        };
+        list.push(last);
+      }
+
+      return list;
+    };
+    const traversal = function (
+      where: WhereMeta,
+      parent: WhereMeta | null
+    ): Array<any> {
+      if (!where.left) return [];
+      if (!(where.left as WhereMeta).left) {
+        return add(where, parent);
+      }
+      // tips: 按照mysql where规则解析 =_=!! 真尴尬！
+      const leftList: Array<any> = traversal(where.left as WhereMeta, where);
+      const rightList = traversal(where.right as WhereMeta, where);
+      if (where && (where as WhereMeta).operation === 'or') {
+        if (!parent) {
+          whereList = whereList.concat(leftList, rightList);
+          return [];
+        } else {
+          return leftList.concat(rightList);
+        }
+      } else {
+        if (!parent) {
+          const last = whereList.pop() || {};
+          leftList.concat(rightList).forEach(item => {
+            Object.assign(last, item);
+          });
+          whereList.push(last);
+        } else {
+          return [Object.assign(leftList.pop(), rightList.pop())];
+        }
+      }
+      return [];
+    };
+    traversal(where, null);
+    return whereList;
+  }
+
+  /**
+   * @param from 一个递归的 Unit
+   */
+  processFrom(from: SqlMeta) {
+    const obj: { from: string; join: Array<any> } = { from: '', join: [] };
+    const { map = [], source } = from;
+
+    if (from.variant === 'table') {
+      // 单表
+      obj.from = source!.name || '';
+    } else if (from.variant === 'join') {
+      // todo... 暂不处理join,和多表
+      obj.from = source?.name || '';
+      map.forEach(mapMeta => {
+        obj.join = [...obj.join, ...this.processFromJoinMeta(mapMeta)];
+      });
+    }
+    return obj;
+  }
+
+  processFromJoinMeta(mapMeta: SqlMeta): Array<any> {
+    if (mapMeta.variant === 'join') {
+      // 连表join eg: from tb1 join tb2  on tb1.a = tb2.a
+      return [
+        {
+          name: mapMeta.source?.name,
+          where: {}
+        }
+      ];
+    } else if (mapMeta.variant === 'cross join') {
+      // 自然连表 eg: from tb1,tb2
+      return [{ name: mapMeta.source?.name }];
+    } else {
+      return [];
+    }
+  }
+
+  processFromMeta(fromMeta: Unit<string | object>): Array<any> {
+    const { value } = fromMeta;
+    if (isString(value)) {
+      return [value];
+    } else {
+      const list = this.processFromMeta((value as any).value);
+      return list;
+    }
+  }
+
+  processFields(items: Array<SqlMeta>) {
+    let skip = false;
+    let fields = [];
+    fields = items.map(({ name, variant, alias = '' }) => {
+      if (variant === 'start') {
+        skip = true;
+      }
+      return {
+        value: name,
+        alias
+      };
+    });
+    if (skip) {
+      return [];
+    } else {
+      return fields;
+    }
+  }
+
+  processOrderBy<
+    T extends {
+      type: string;
+      value: Array<{
+        type: string;
+        variant: string;
+        expression: SqlMeta;
+        direction?: string;
+      }>;
+    }
+  >(orderBy: T): object | undefined {
+    if (!isArray(orderBy)) return undefined;
+    const obj: { sort: string; value: string } = {
+      sort: 'asc',
+      value: ''
+    };
+    const value = orderBy[0];
+    obj.sort = value.direction || 'asc';
+    obj.value = value.expression.name;
+    if (!obj.sort || !obj.value) return {};
+    return obj;
+  }
+
+  processLimit<
+    T extends {
+      type: string;
+      variant: string;
+      start?: SqlMeta;
+      offset?: SqlMeta;
+    }
+  >(limit: T): Array<number> | undefined {
+    if (!isObject(limit) || limit.variant !== 'limit') return undefined;
+    const limitArr = [];
+    if (limit.start && isObject(limit.start) && Number(limit.start.value)) {
+      limitArr.push(parseInt(limit.start.value!));
+    } else {
+      // 没有start，或者start无效时，不用处理offset
+      return undefined;
+    }
+    if (limit.offset && isObject(limit.offset) && Number(limit.offset.value)) {
+      limitArr.push(parseInt(limit.offset.value!));
+    }
+    return limitArr;
+  }
+}

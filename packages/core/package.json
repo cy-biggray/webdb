@@ -17,6 +17,7 @@
         "@webdb/collection": "workspace:^1.0.0",
         "@webdb/localdb": "workspace:^1.0.0",
         "@webdb/shared": "workspace:^1.0.0",
-        "js-sql-parser": "^1.4.1"
+        "js-sql-parser": "^1.4.1",
+        "sqlite-parser": "^1.0.1"
     }
 }

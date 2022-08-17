@@ -8,11 +8,12 @@ import WebWorker from './worker';
 import { registerBuiltInStore, DEFAULT_STORE } from './builtInStore';
 import { createQryManager } from './manager';
 import ReadWriteLock from './lock';
-import Sql from './sql';
+import Sql from './sql/sqlite';
 const sql = new Sql();
 const a = sql.parse(
-  'select *,a,b as b1 from tb1,tb2 where a=1 or b=2  and c=3 or d>4  order by a ASC limit 1,3'
+  'select *,a,b as b1 from tb1,tb2 join tb3 on tb3.a = tb2.a  where a=1 or b=2  and c=3 or d>4  and e=5 order by a ASC Limit 1,3'
 );
+// const a = sql.parse('delete from tb1 where a=1');
 // const a = sql.parse('select *');
 console.log('lxh---aaaa', a);
 
