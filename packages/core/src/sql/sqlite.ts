@@ -29,6 +29,12 @@ interface SqlMeta {
   alias?: string;
 }
 
+interface UpdateSetMeta {
+  type: string;
+  target: SqlMeta;
+  value: SqlMeta;
+}
+
 // todo... 需要拆分单独单元
 interface WhereMeta {
   type: string;
@@ -52,7 +58,6 @@ export default class Sql {
     if (!sql) return false;
     try {
       const ast = (obj.ast = parser(sql));
-      console.log('lxh---ast::', ast);
       obj.data = this.toObject(ast);
       return obj;
     } catch (error) {
@@ -72,6 +77,7 @@ export default class Sql {
     let obj = {};
     // todo... ast的类型应该是一个opration的meta
     const ast: any = value.statement[0];
+
     // debugger;
     switch ((ast.variant as string).toLowerCase()) {
       case 'select':
@@ -83,11 +89,49 @@ export default class Sql {
       case 'insert':
         obj = this.processInsert(ast);
         break;
+      case 'update':
+        obj = this.processUpdate(ast);
+        break;
       default:
         return {};
     }
-    console.log('lxh---obj', obj);
     return obj;
+  }
+
+  processUpdate(ast: any) {
+    const obj: {
+      from: string;
+      set: { [key: string]: any };
+      where: any;
+    } = {
+      from: '',
+      set: {},
+      where: undefined
+    };
+    const info = ast.into || {};
+    obj.from = info.name;
+    if (!obj.from) return {};
+    if (isArray(ast.where) && ast.where.length) {
+      obj.where = this.processWhere(ast.where[0]);
+    }
+    if (isArray(ast.set) && !ast.length) {
+      obj.set = this.processUpdateSet(ast.set);
+    } else {
+      // 不设置任何数据，不操作;尽管这样sql检测都不会成功
+      return {};
+    }
+    return obj;
+  }
+
+  processUpdateSet(setList: Array<UpdateSetMeta>) {
+    return setList
+      .map(item => {
+        if (!item.target || !item.target.name) return undefined;
+        return {
+          [item.target.name]: item.value && item.value.value
+        };
+      })
+      .filter(Boolean);
   }
 
   processInsert(ast: any) {

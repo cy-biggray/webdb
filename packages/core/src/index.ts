@@ -13,7 +13,9 @@ const sql = new Sql();
 // const a = sql.parse(
 //   'select *,a,b as b1 from tb1,tb2 join tb3 on tb3.a = tb2.a  where a=1 or b=2  and c=3 or d>4  and e=5 order by a ASC Limit 1,3'
 // );
-const a = sql.parse('delete from tb1 where a=1 and b=2');
+// const a = sql.parse('delete from tb1 where a=1 and b=2');
+// const a = sql.parse('insert into tb12(a,b,c,d) values(1,2,3) ');
+const a = sql.parse(`update tb1 set a=1 , b=2 where a=1 and b=sds`);
 // const a = sql.parse('select *');
 console.log('lxh---aaaa', a);
 
