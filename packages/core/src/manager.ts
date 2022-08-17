@@ -1,5 +1,7 @@
 import { qryManagerInstance, SUPPORT_CAPACITY, UseModel, executeDb } from '.';
 import { def, proto } from '@webdb/shared';
+import Sql from './sql/sqlite';
+const sqlParse = new Sql();
 
 export type InsertTypeMeta = {
   age?: number;
@@ -114,6 +116,8 @@ export const createQryManager = (app: Record<string, object>) => {
       return optionLogic(SUPPORT_CAPACITY.SET, { k, v });
     },
     async sql(sql: string) {
+      const parseResult = sqlParse.parse(sql);
+      console.log('lxh---parseres', parseResult);
       const result: object = {};
       return def(proto(result), 'app', this);
     }
