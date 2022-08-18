@@ -1,15 +1,18 @@
 /**
  * https://github.com/JavaScriptor/js-sql-parser
- * 准备改写，目前的数据结构parse不太符合;
+ * 准备改写，
+ *   1. 目前的数据结构parse不太符合;
+ *   2. 只支持select，需要接入开发其他操作
  * v1.x先这么写着吧，v2.x接入多表时一起修改
  */
 // @ts-ignore
 // import parser from 'js-sql-parser';
-import { err, isArray, isObject, isString } from '@webdb/shared';
-// const parser = require('./sqlParser');
+import { isArray, isObject, isString } from '@webdb/shared';
+const parser = {
+  parse: (v: any) => v,
+  stringify: (v: any) => v
+};
 
-// @ts-ignore
-import parser from 'sqlite-parser';
 interface Unit<T extends string | object | unknown> {
   type: string;
   value: T;
@@ -37,8 +40,7 @@ export default class Sql {
     };
     if (!sql) return false;
     try {
-      // const ast = (obj.ast = parser.parse(sql));
-      const ast = (obj.ast = parser(sql));
+      const ast = (obj.ast = parser.parse(sql));
       console.log('lxh---ast::---:', ast);
       obj.data = this.toObject(ast);
       return obj;
