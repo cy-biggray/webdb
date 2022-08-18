@@ -1,5 +1,5 @@
 import { qryManagerInstance, SUPPORT_CAPACITY, UseModel, executeDb } from '.';
-import { def, proto } from '@webdb/shared';
+import { def, isObject, promise, proto } from '@webdb/shared';
 import Sql from './sql/sqlite';
 const sqlParse = new Sql();
 
@@ -116,10 +116,10 @@ export const createQryManager = (app: Record<string, object>) => {
       return optionLogic(SUPPORT_CAPACITY.SET, { k, v });
     },
     async sql(sql: string) {
-      const parseResult = sqlParse.parse(sql);
-      console.log('lxh---parseres', parseResult);
-      const result: object = {};
-      return def(proto(result), 'app', this);
+      // 当前只支持crud，后续持续开发
+      const { type, data } = sqlParse.parse(sql);
+      if (!type || !data || !isObject(data)) return promise(res => res!());
+      return optionLogic(SUPPORT_CAPACITY.SELECT, data);
     }
   });
   return qryManager;

@@ -14,6 +14,12 @@ interface Unit<T extends string | object | unknown> {
   value: T;
 }
 
+export type ParserMeta = {
+  ast?: object;
+  data?: object;
+  sql?: string;
+  type?: string;
+};
 interface Ast {
   type: string;
   variant: string;
@@ -50,15 +56,19 @@ interface WhereMeta {
 export default class Sql {
   parse(sql: string) {
     // debugger;
-    const obj: { ast: object; data: object; sql: string } = {
+    const obj: ParserMeta = {
       ast: {},
       sql,
-      data: {}
+      data: {},
+      type: ''
     };
-    if (!sql) return false;
+    if (!sql) return {};
     try {
       const ast = (obj.ast = parser(sql));
-      obj.data = this.toObject(ast);
+      const { data, type } = this.toObject(ast);
+      if (!type) return {};
+      obj.data = data;
+      obj.type = type;
       return obj;
     } catch (error) {
       console.warn('parse sql err::', error);
@@ -73,27 +83,31 @@ export default class Sql {
       !isArray(value.statement) ||
       !value.statement.length
     )
-      return {};
-    let obj = {};
+      return { type: '', data: {} };
+    const obj: { type: string; data: object } = { type: '', data: {} };
     // todo... ast的类型应该是一个opration的meta
     const ast: any = value.statement[0];
 
     // debugger;
     switch ((ast.variant as string).toLowerCase()) {
       case 'select':
-        obj = this.processSelect(ast);
+        obj.data = this.processSelect(ast);
+        obj.type = 'select';
         break;
       case 'delete':
-        obj = this.processDelete(ast);
+        obj.data = this.processDelete(ast);
+        obj.type = 'del';
         break;
       case 'insert':
-        obj = this.processInsert(ast);
+        obj.data = this.processInsert(ast);
+        obj.type = 'insert';
         break;
       case 'update':
-        obj = this.processUpdate(ast);
+        obj.data = this.processUpdate(ast);
+        obj.type = 'update';
         break;
       default:
-        return {};
+        return { type: '', data: {} };
     }
     return obj;
   }
