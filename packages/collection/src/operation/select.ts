@@ -1,4 +1,4 @@
-import { promise } from '@webdb/shared';
+import { noop, promise } from '@webdb/shared';
 import { BaseQry, OprationContext } from '.';
 import { WhereManager } from './where';
 
@@ -7,10 +7,7 @@ export interface SelectType extends BaseQry {
 }
 
 export function processSelect(store: IDBObjectStore, qry: OprationContext) {
-  const selectScheduler = (cursor: any) => {
-    console.log('lxh---selectScheduler:::', cursor, cursor.update);
-  };
-  const whereInstance = new WhereManager(qry.where, selectScheduler);
+  const whereInstance = new WhereManager(qry.where, noop);
   const result = whereInstance.setCtx({ ...qry, store }).execute();
   return result;
 }

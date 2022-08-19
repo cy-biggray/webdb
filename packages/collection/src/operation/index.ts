@@ -113,7 +113,9 @@ export function del(qry?: DeleteType | string): Promise<any> {
             processDeleteAll(store, cbData!);
             break;
           case VALID_RETURN_TYPE.PARAM:
-            processDeleteLogic(store, data as DeleteType);
+            processDeleteLogic(store, data as DeleteType)
+              .then(cbData?.success)
+              .catch(cbData?.error);
             break;
           default:
             cbData?.success();

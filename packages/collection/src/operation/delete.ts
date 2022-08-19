@@ -26,9 +26,13 @@ export function processDeleteLogic(store: IDBObjectStore, qry?: DeleteType) {
       request.onerror = rej;
     });
   };
-  const whereInstance = new WhereManager(
-    qry?.where as WhereQry,
-    deleteScheduler
-  );
-  whereInstance.setCtx({ ...qry, store }).execute();
+  if (qry?.where) {
+    const whereInstance = new WhereManager(
+      qry?.where as WhereQry,
+      deleteScheduler
+    );
+    return whereInstance.setCtx({ ...qry, store }).execute();
+  } else {
+    return deleteAll(store);
+  }
 }

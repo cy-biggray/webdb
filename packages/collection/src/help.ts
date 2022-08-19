@@ -115,7 +115,7 @@ export function validateDelete(qry?: DeleteType | string) {
   ) {
     obj = {
       type: VALID_RETURN_TYPE.UNDEF,
-      data: {}
+      data: qry
     };
     return obj;
   }

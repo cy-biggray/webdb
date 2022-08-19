@@ -181,18 +181,23 @@ export class WhereManager {
   }
 
   execute() {
+    // debugger;
     const whereList = (this._qryCtx.whereList = normalizeWhere(this.qry!));
     return this.executeWhereListLogic(whereList);
   }
 
   executeWhereListLogic(whereList: Array<WhereOperation>) {
-    // const resultList = [];
-    const promiseList: Array<Promise<void>> = [];
-    for (let index = 0; index < whereList.length; index++) {
-      const where = whereList[index];
-      promiseList.push(this.processWhereLogic(where));
+    // debugger;
+    if (!whereList.length) {
+      return this.processWhereLogic({});
+    } else {
+      const promiseList: Array<Promise<void>> = [];
+      for (let index = 0; index < whereList.length; index++) {
+        const where = whereList[index];
+        promiseList.push(this.processWhereLogic(where));
+      }
+      return Promise.allSettled(promiseList);
     }
-    return Promise.allSettled(promiseList);
   }
 
   processWhereLogic(
@@ -206,7 +211,6 @@ export class WhereManager {
       const validateCursonData = (value: any, cursor: any) => {
         if (!value) return false;
         const status = this.validateCursonData(value, where, cursor);
-        console.log('lxh--status', this.scheduler(cursor));
         status && this.scheduler(cursor);
         return status;
       };
