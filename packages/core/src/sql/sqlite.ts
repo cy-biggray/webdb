@@ -9,6 +9,7 @@
 import { getLength, isArray, isObject, isString } from '@webdb/shared';
 // @ts-ignore
 import parser from 'sqlite-parser';
+import { SUPPORT_CAPACITY } from '..';
 interface Unit<T extends string | object | unknown> {
   type: string;
   value: T;
@@ -18,7 +19,7 @@ export type ParserMeta = {
   ast?: object;
   data?: object;
   sql?: string;
-  type?: string;
+  type?: SUPPORT_CAPACITY;
 };
 interface Ast {
   type: string;
@@ -59,8 +60,7 @@ export default class Sql {
     const obj: ParserMeta = {
       ast: {},
       sql,
-      data: {},
-      type: ''
+      data: {}
     };
     if (!sql) return {};
     try {
@@ -77,14 +77,20 @@ export default class Sql {
     }
   }
 
-  toObject(value: Ast) {
+  toObject(value: Ast): {
+    type?: SUPPORT_CAPACITY;
+    data: object;
+  } {
     if (
       !isObject(value) ||
       !isArray(value.statement) ||
       !value.statement.length
     )
-      return { type: '', data: {} };
-    const obj: { type: string; data: object } = { type: '', data: {} };
+      return { data: {} };
+    const obj: { type: SUPPORT_CAPACITY; data: object } = {
+      type: SUPPORT_CAPACITY.SELECT,
+      data: {}
+    };
     // todo... ast的类型应该是一个opration的meta
     const ast: any = value.statement[0];
 
@@ -92,22 +98,22 @@ export default class Sql {
     switch ((ast.variant as string).toLowerCase()) {
       case 'select':
         obj.data = this.processSelect(ast);
-        obj.type = 'select';
+        obj.type = SUPPORT_CAPACITY.SELECT;
         break;
       case 'delete':
         obj.data = this.processDelete(ast);
-        obj.type = 'del';
+        obj.type = SUPPORT_CAPACITY.DELETE;
         break;
       case 'insert':
         obj.data = this.processInsert(ast);
-        obj.type = 'insert';
+        obj.type = SUPPORT_CAPACITY.INSERT;
         break;
       case 'update':
         obj.data = this.processUpdate(ast);
-        obj.type = 'update';
+        obj.type = SUPPORT_CAPACITY.UPDATE;
         break;
       default:
-        return { type: '', data: {} };
+        return { data: {} };
     }
     return obj;
   }
@@ -159,9 +165,9 @@ export default class Sql {
     if (!obj.into || !isArray(info.columns) || !info.columns.length) return {};
     if (!isArray(values)) return {};
     info.columns.forEach((item: any, index: number) => {
-      obj.values.push({
-        [item.name]: values[index] && values[index].value
-      });
+      const last = obj.values.pop() || {};
+      last[item.name] = values[index] && values[index].value;
+      obj.values.push(last);
     });
     return obj;
   }

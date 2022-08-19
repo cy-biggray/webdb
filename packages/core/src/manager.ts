@@ -119,7 +119,7 @@ export const createQryManager = (app: Record<string, object>) => {
       // 当前只支持crud，后续持续开发
       const { type, data } = sqlParse.parse(sql);
       if (!type || !data || !isObject(data)) return promise(res => res!());
-      return optionLogic(SUPPORT_CAPACITY.SELECT, data);
+      return optionLogic(type, data);
     }
   });
   return qryManager;

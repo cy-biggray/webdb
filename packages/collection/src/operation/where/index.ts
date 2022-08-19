@@ -30,6 +30,10 @@ export type WhereQryValueObj = {
   in?: Array<any> | object; // 预留字段   eg: where a = 1 and b in (select * from table)
 };
 
+type FieldMeta = {
+  alias?: string;
+  value?: string;
+};
 export type WhereQryAnd = {
   [key: string]: string | WhereQryValueObj;
 };
@@ -38,19 +42,18 @@ export type WhereQryOr = { [key: string]: string | WhereQryValueObj };
 export type WhereQryIn = Array<unknown> | any;
 export type WhereQryLimit = string | Array<number>;
 export type WhereQryObj = {
-  and?: WhereQryAnd;
-  or?: WhereQryAnd;
-  in?: WhereQryIn;
-  // order?: OrderType;
-  // groupBy?: string;
-  // having?: object;
-  // limit?: WhereQryLimit;
+  [key: string]: WhereQryObj | string | WhereQryValueObj;
+  // and?: WhereQryAnd;
+  // or?: WhereQryAnd;
+  // in?: WhereQryIn;
 };
 export type WhereQryArray = Array<WhereQryObj>;
 export type WhereQry = WhereQryObj | WhereQryArray | string;
 
-function optStringToObj(parm: string | number | boolean) {
+function optStringToObj(parm: string | number | boolean | WhereQryValueObj) {
   if (!parm) return false;
+  if ((parm as WhereQryValueObj).attr && (parm as WhereQryValueObj).value)
+    return parm;
   if (!isString(parm)) {
     return {
       attr: WHERE_FIELD_OPRATION.EQUAL,
@@ -96,6 +99,53 @@ function normalizeWhereAttr(qry: WhereQryAnd) {
   return obj;
 }
 
+function normalizeWhereObject1(qry: WhereQryObj): Array<any> {
+  // debugger;
+  const arr: Array<any> = [];
+  if (!isObject(qry) || !getLength(qry)) return arr;
+  let paramList: Array<WhereQryAnd> = [];
+  let pre = 'and';
+  const add = function (k: string, v: any, type?: string) {
+    if (!paramList.length) {
+      if (type === 'atom') {
+        paramList.push({ [k]: optStringToObj(v) as WhereQryValueObj });
+      } else {
+        paramList = paramList.concat(v);
+      }
+    } else {
+      if (pre === 'or') {
+        if (type === 'atom') {
+          paramList.push({ [k]: optStringToObj(v) as WhereQryValueObj });
+        } else {
+          paramList = paramList.concat(v);
+        }
+      } else {
+        const last = paramList.pop();
+        if (type === 'atom') {
+          last![k] = optStringToObj(v) as WhereQryValueObj;
+          paramList.push(last as WhereQryAnd);
+        } else {
+          Object.assign(last as object, v[0]);
+          paramList.push(last as WhereQryAnd);
+        }
+      }
+    }
+  };
+  for (const key in qry) {
+    if (key === 'and') {
+      add(key, normalizeWhereObject1(qry[key] as WhereQryObj));
+      pre = 'and';
+    } else if (key === 'or') {
+      pre = 'or';
+      add(key, normalizeWhereObject1(qry[key] as WhereQryObj));
+    } else {
+      add(key, qry[key], 'atom');
+      pre = 'and';
+    }
+  }
+
+  return paramList;
+}
 function normalizeWhereObject(qry: WhereQryObj): Array<any> {
   const arr: Array<any> = [];
   if (!getLength(qry)) return arr;
@@ -105,17 +155,23 @@ function normalizeWhereObject(qry: WhereQryObj): Array<any> {
       if (!value) continue;
       if (BASE_INNER_WHERE_FIELD.indexOf(key) > -1) continue;
       if (INNER_WHERE_FIELD.indexOf(key) > -1) {
-        arr.push(normalizeWhereAttr(qry[key]));
+        arr.push(normalizeWhereAttr(qry[key] as WhereQryAnd));
       } else if (isObject(value)) {
         // 需要判断是 name:{arrr:'=',value:"333"}还是值本身就是对象
-        if (hasOwn(value, 'attr') && hasOwn(value, 'value')) {
+        if (
+          hasOwn(value as WhereQryValueObj, 'attr') &&
+          hasOwn(value as WhereQryValueObj, 'value')
+        ) {
           arr.push({ [key]: value });
         } else {
           arr.push({ [key]: { attr: '=', value } });
         }
       } else if (isString(value)) {
         arr.push({
-          [key]: { attr: '=', value: optStringToObj(value as string) }
+          [key]: {
+            attr: '=',
+            value: optStringToObj(value as string)
+          }
         });
       } else {
         arr.push({ [key]: { attr: '=', value } });
@@ -124,11 +180,11 @@ function normalizeWhereObject(qry: WhereQryObj): Array<any> {
   } else {
     const cloneQry = Object.assign({}, qry);
     if (cloneQry.and) {
-      arr.push(normalizeWhereAttr(cloneQry.and));
+      arr.push(normalizeWhereAttr(cloneQry.and as WhereQryAnd));
       delete cloneQry.and;
     }
     if (cloneQry.or) {
-      arr.push(normalizeWhereAttr(cloneQry.or));
+      arr.push(normalizeWhereAttr(cloneQry.or as WhereQryAnd));
       delete cloneQry.or;
     }
     arr.push(normalizeWhereAttr(cloneQry as WhereQryAnd));
@@ -137,14 +193,19 @@ function normalizeWhereObject(qry: WhereQryObj): Array<any> {
 }
 
 function normalizeWhere(qry: WhereQry) {
+  // debugger;
   if (isArray(qry)) {
-    const arr = (qry as Array<WhereQryObj>).map(item =>
-      normalizeWhereObject(item)
+    const arr = (qry as Array<WhereQryObj>).map(
+      item => normalizeWhereObject1(item)[0]
     );
     return arr;
   }
   if (isObject(qry)) {
-    return normalizeWhereObject(qry as WhereQryObj);
+    const aaa = normalizeWhereObject1(qry as WhereQryObj);
+    console.log('lxh---aaaa', JSON.parse(JSON.stringify(aaa)));
+    return aaa;
+    // console.log('lxh---normalizeWhereObject1111:::', aaa);
+    // return normalizeWhereObject(qry as WhereQryObj);
   }
   if (isString(qry)) {
     // todo... 解析字符串  eg: where='a=1 and b=2 or c=3'
@@ -181,13 +242,11 @@ export class WhereManager {
   }
 
   execute() {
-    // debugger;
     const whereList = (this._qryCtx.whereList = normalizeWhere(this.qry!));
     return this.executeWhereListLogic(whereList);
   }
 
   executeWhereListLogic(whereList: Array<WhereOperation>) {
-    // debugger;
     if (!whereList.length) {
       return this.processWhereLogic({});
     } else {
@@ -232,7 +291,12 @@ export class WhereManager {
           .catch(rej);
       } else {
         // 没有where,全部查询
-        processSelectAll(this._qryCtx.store).then(res).catch(rej);
+        // processSelectAll(this._qryCtx.store).then(res).catch(rej);
+        openCurson
+          .call(this._qryCtx.store, validateCursonData)
+          .then(this.handleCursorResult.bind(this))
+          .then(res)
+          .catch(rej);
       }
     });
   }
@@ -268,21 +332,33 @@ export class WhereManager {
   }
 
   handleSelectField(
-    fields: string | Array<string>,
+    fields: string | Array<string> | Array<FieldMeta>,
     result: Array<any>
   ): Array<any> {
     if (!(isString(fields) || isArray(fields))) {
       return [];
     }
-
+    const add = function (item: object, fieldMeta: string) {
+      const obj = {};
+      if (!item[fieldMeta as string]) {
+        return undefined;
+      } else {
+        obj[fieldMeta as string] = item[fieldMeta as string];
+      }
+      return obj;
+    };
     const arrayFieldMapHandle = (item: object) => {
       // debugger;
       const obj = {};
-      for (let index = 0; index < fields.length; index++) {
-        if (!item[fields[index]]) {
-          return undefined;
-        } else {
-          obj[fields[index]] = item[fields[index]];
+      for (let index = 0; index < (fields as Array<string>).length; index++) {
+        const fieldMeta = fields[index];
+        if (isString(fieldMeta)) {
+          if (fieldMeta === '*') return item;
+          add(item, fieldMeta as string);
+        } else if (isObject(fieldMeta) && (fieldMeta as FieldMeta).value) {
+          // 带别名的  eg: {alias:'a的别名',value:'a'}
+          if ((fieldMeta as FieldMeta).value === '*') return item;
+          add(item, (fieldMeta as FieldMeta).value!);
         }
       }
       return obj;
@@ -295,7 +371,7 @@ export class WhereManager {
               : undefined
           )
           .filter(Boolean)
-      : isArray(fields) && fields.length
+      : isArray(fields) && (fields as Array<string>).length
       ? result.map(arrayFieldMapHandle).filter(Boolean)
       : result);
   }

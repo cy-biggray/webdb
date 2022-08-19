@@ -70,7 +70,7 @@ export function validateUpdate(qry: UpdateType) {
   if (!qry.where) {
     obj = {
       type: VALID_RETURN_TYPE.UNDEF,
-      data: {}
+      data: qry
     };
     return obj;
   }

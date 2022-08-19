@@ -39,9 +39,6 @@ export interface OprationContext extends BaseQry {
   table?: string;
 }
 
-// 创建操作上下文
-function createContext() {}
-
 export function addStore(qry: InsertType): Promise<boolean> {
   const { into, values } = qry;
   return createTra(into, IDBTransactionMode.READWRITE).then(res => {
@@ -129,6 +126,7 @@ export function del(qry?: DeleteType | string): Promise<any> {
 export function update(qry: UpdateType): Promise<any> {
   console.log('lxh---update:::', qry);
   return resultCB(ResultType.DML, cbData => {
+    // debugger;
     const { type, data } = validateUpdate(qry);
     if (type === VALID_RETURN_TYPE.ERR) {
       cbData?.error('from or set is undefined');
@@ -136,7 +134,8 @@ export function update(qry: UpdateType): Promise<any> {
     const handleOpenStore = (store: IDBObjectStore) => {
       switch (type) {
         case VALID_RETURN_TYPE.UNDEF:
-          processUpdateAll(store);
+          // processUpdateAll(store);
+          processUpdateLogic(store, data as UpdateType);
           break;
         case VALID_RETURN_TYPE.PARAM:
           processUpdateLogic(store, data as UpdateType);
