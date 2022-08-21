@@ -109,10 +109,7 @@ export function validateDelete(qry?: DeleteType | string) {
     };
     return obj;
   }
-  if (
-    isUnf((qry as DeleteType)?.where) ||
-    !isObject((qry as DeleteType)!.where!)
-  ) {
+  if (isUnf((qry as DeleteType)?.where)) {
     obj = {
       type: VALID_RETURN_TYPE.UNDEF,
       data: qry

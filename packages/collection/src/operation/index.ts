@@ -98,6 +98,7 @@ export async function select(qry: any): Promise<any> {
 
 export function del(qry?: DeleteType | string): Promise<any> {
   return resultCB(ResultType.DML, cbData => {
+    // debugger;
     const { type, data } = validateDelete(qry);
     if (type === VALID_RETURN_TYPE.ERR) {
       cbData?.error('store  is undefined or  unexistence');

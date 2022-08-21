@@ -144,14 +144,14 @@ export default class Sql {
   }
 
   processUpdateSet(setList: Array<UpdateSetMeta>) {
-    return setList
-      .map(item => {
-        if (!item.target || !item.target.name) return undefined;
-        return {
-          [item.target.name]: item.value && item.value.value
-        };
-      })
-      .filter(Boolean);
+    const setObj: {
+      [key: string]: unknown;
+    } = {};
+    setList.forEach(item => {
+      if (!item.target || !item.target.name) return undefined;
+      setObj[item.target.name] = item.value && item.value.value;
+    });
+    return setObj;
   }
 
   processInsert(ast: any) {
