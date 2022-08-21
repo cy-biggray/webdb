@@ -93,7 +93,6 @@ export default class Sql {
     };
     // todo... ast的类型应该是一个opration的meta
     const ast: any = value.statement[0];
-
     // debugger;
     switch ((ast.variant as string).toLowerCase()) {
       case 'select':
@@ -159,6 +158,22 @@ export default class Sql {
       into: string;
       values: Array<{ [key: string]: any }>;
     } = { into: '', values: [] };
+    const setValue = (
+      k: string,
+      valueMeta: { type: string; value?: any; variant: string } | undefined,
+      item: object
+    ) => {
+      if (!valueMeta || !isObject(valueMeta)) return false;
+      const { value, variant } = valueMeta;
+      switch (variant) {
+        // todo... 直解析字符串和数字，其他类型，函数等暂时不解析。
+        case 'decimal':
+          item[k] = Number(value);
+          break;
+        case 'text':
+          item[k] = value;
+      }
+    };
     const info = ast.into || {};
     const values = ast.result[0].expression;
     obj.into = info.name;
@@ -166,7 +181,7 @@ export default class Sql {
     if (!isArray(values)) return {};
     info.columns.forEach((item: any, index: number) => {
       const last = obj.values.pop() || {};
-      last[item.name] = values[index] && values[index].value;
+      setValue(item.name, values[index], last);
       obj.values.push(last);
     });
     return obj;
@@ -220,7 +235,19 @@ export default class Sql {
 
     // debugger;
     let whereList: Array<any> = [];
-
+    const setValue = (valueMeta: WhereMeta) => {
+      if (!valueMeta || !isObject(valueMeta)) return false;
+      const { value, variant } = valueMeta;
+      switch (variant) {
+        // todo... 直解析字符串和数字，其他类型，函数等暂时不解析。
+        case 'decimal':
+          return Number(value);
+        case 'text':
+          return value;
+        default:
+          return '';
+      }
+    };
     const add = function (
       where: WhereMeta,
       parent: WhereMeta | null
@@ -230,14 +257,14 @@ export default class Sql {
         list.push({
           [(where.left as WhereMeta).name as string]: {
             attr: where.operation,
-            value: (where.right as WhereMeta).value
+            value: setValue(where.right as WhereMeta)
           }
         });
       } else {
         const last: object = list.length ? list.pop() : {};
         last[(where.left as WhereMeta).name as string] = {
           attr: where.operation,
-          value: (where.right as WhereMeta).value
+          value: setValue(where.right as WhereMeta)
         };
         list.push(last);
       }
