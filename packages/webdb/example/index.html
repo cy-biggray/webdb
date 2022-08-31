@@ -109,11 +109,8 @@
     console.log('app::::',app)
     app.useStore({name:'testStore1',default:true,instance:{get(){}}})
     let manager = app.exec()
-    // app.config.model = 'teststore1'
     window.manager  = manager;
-
     console.log('manager::::',manager);
-
     app.config.warnHandle = function(err){
       console.log('全局警告回调',err)
     }

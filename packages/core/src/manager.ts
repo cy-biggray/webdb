@@ -1,6 +1,7 @@
 import { qryManagerInstance, SUPPORT_CAPACITY, UseModel, executeDb } from '.';
 import { def, isObject, promise, proto } from '@webdb/shared';
 import Sql from './sql/sqlite';
+import { validSelectParam } from './help';
 const sqlParse = new Sql();
 
 export type InsertTypeMeta = {
@@ -42,7 +43,6 @@ export const createOptionLogic = (app: Record<string, object>) => {
     return executeFn(type, data);
   };
 };
-
 export const createQryManager = (app: Record<string, object>) => {
   const optionLogic = createOptionLogic(app);
   const qryManager: qryManagerInstance = (app.qryManager = {
@@ -73,7 +73,7 @@ export const createQryManager = (app: Record<string, object>) => {
       return optionLogic(SUPPORT_CAPACITY.UPDATE_DB, qry);
     },
 
-    initDb(qry: any) {
+    async initDb(qry: any) {
       const result = optionLogic(SUPPORT_CAPACITY.INIT_DB, qry);
       return result;
     },
@@ -88,6 +88,7 @@ export const createQryManager = (app: Record<string, object>) => {
     },
 
     async select(qry: any) {
+      const parm = validSelectParam(qry);
       return optionLogic(SUPPORT_CAPACITY.SELECT, qry);
     },
 
