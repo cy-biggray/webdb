@@ -1,19 +1,16 @@
 import { qryManagerInstance, SUPPORT_CAPACITY, UseModel, executeDb } from '.';
-import { def, isObject, promise, proto } from '@webdb/shared';
+import { def, isObject, promise, promiseReject } from '@webdb/shared';
 import Sql from './sql/sqlite';
-import { validSelectParam } from './help';
+import {
+  normalizeSelect,
+  normalizeUpdate,
+  normalizeDelete,
+  normalizeInsert
+} from './help';
+import { VALID_RETURN_TYPE } from './enum';
+import { InsertType, SelectType, UpdateType, DeleteType } from './valid';
+
 const sqlParse = new Sql();
-
-export type InsertTypeMeta = {
-  age?: number;
-  id?: number;
-  name?: string;
-};
-
-export type InsertType = {
-  into: string;
-  values?: Array<InsertTypeMeta>;
-};
 
 export const createOptionLogic = (app: Record<string, object>) => {
   const { config } = app;
@@ -87,21 +84,36 @@ export const createQryManager = (app: Record<string, object>) => {
       return optionLogic(SUPPORT_CAPACITY.OPEN_DB, { name, version });
     },
 
-    async select(qry: any) {
-      const parm = validSelectParam(qry);
-      return optionLogic(SUPPORT_CAPACITY.SELECT, qry);
+    async select(qry: SelectType | string) {
+      const parmObj = normalizeSelect(qry);
+      if (parmObj.type === VALID_RETURN_TYPE.ERR) {
+        return promiseReject(parmObj.data);
+      }
+      return optionLogic(SUPPORT_CAPACITY.SELECT, parmObj.data);
     },
 
-    async insert(parm: InsertType) {
-      return optionLogic(SUPPORT_CAPACITY.INSERT, parm);
+    async insert(qry: InsertType) {
+      const parmObj = normalizeInsert(qry);
+      if (parmObj.type === VALID_RETURN_TYPE.ERR) {
+        return promiseReject(parmObj.data);
+      }
+      return optionLogic(SUPPORT_CAPACITY.INSERT, parmObj.data);
     },
 
-    async update(qry: any) {
-      return optionLogic(SUPPORT_CAPACITY.UPDATE, qry);
+    async update(qry: UpdateType) {
+      const parmObj = normalizeUpdate(qry);
+      if (parmObj.type === VALID_RETURN_TYPE.ERR) {
+        return promiseReject(parmObj.data);
+      }
+      return optionLogic(SUPPORT_CAPACITY.UPDATE, parmObj.data);
     },
 
-    async delete(qry: any) {
-      return optionLogic(SUPPORT_CAPACITY.DELETE, qry);
+    async delete(qry: DeleteType) {
+      const parmObj = normalizeDelete(qry);
+      if (parmObj.type === VALID_RETURN_TYPE.ERR) {
+        return promiseReject(parmObj.data);
+      }
+      return optionLogic(SUPPORT_CAPACITY.DELETE, parmObj.data);
     },
 
     async qry() {
