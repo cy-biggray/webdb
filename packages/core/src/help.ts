@@ -145,7 +145,6 @@ function normalizeWhere(qry: WhereQry) {
   }
   if (isObject(qry)) {
     const aaa = normalizeWhereObject(qry as WhereQryObj);
-    console.log('lxh--aaa', JSON.parse(JSON.stringify(aaa)));
     return aaa;
   }
   if (isString(qry)) {

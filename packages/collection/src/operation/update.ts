@@ -19,24 +19,12 @@ export function processUpdateLogic(
   const updateScheduler = function <T>(this: T, cursor: any) {
     return promise((res, rej) => {
       // debugger;
-      const request = cursor.update(extend({}, cursor.value, qry.set));
-      // request.onsccess = res;
-      // request.onerror = rej;
-      // IDBCursor
-      request.onsccess = (data: any) => {
-        debugger;
-        console.log('lxh---aaaa---', data);
-      };
-      request.onerror = (data: any) => {
-        debugger;
-
-        console.log('lxh---bbbb', data);
-      };
-      res!();
+      const newValue = extend({}, cursor.value, qry.set);
+      const request = cursor.update(newValue);
+      request.onsuccess = () => res!(newValue);
+      request.onerror = rej;
     });
   };
   const whereInstance = new WhereManager(qry.where, updateScheduler);
-  const result = whereInstance.setCtx({ ...qry, store }).execute();
-  console.log('lxh---resuttttt', result);
-  return result;
+  return whereInstance.setCtx({ ...qry, store }).execute();
 }

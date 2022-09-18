@@ -157,7 +157,6 @@ export function del(qry?: DeleteType | string): Promise<any> {
 }
 
 export function update(qry: UpdateType): Promise<any> {
-  console.log('lxh---update:::', qry);
   return resultCB(ResultType.DML, cbData => {
     // debugger;
     const { type, data } = validateUpdate(qry);

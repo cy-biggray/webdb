@@ -41,11 +41,9 @@ export default class Sql {
     if (!sql) return false;
     try {
       const ast = (obj.ast = parser.parse(sql));
-      console.log('lxh---ast::---:', ast);
       obj.data = this.toObject(ast);
       return obj;
     } catch (error) {
-      console.warn('parse sql err::', error);
       // todo... 加入全局err方法
       return {};
     }
@@ -61,7 +59,6 @@ export default class Sql {
 
   toObject(ast: any) {
     if (!isObject(ast) || !isObject(ast.value)) return {};
-    console.log('lxh---ast::', ast, parser.stringify(ast));
     let obj = {};
     // debugger;
     switch ((ast.value.type as string).toLowerCase()) {
@@ -74,12 +71,10 @@ export default class Sql {
       default:
         return {};
     }
-    console.log('lxh---obj::', obj);
     return obj;
   }
 
   processDelete(ast: any) {
-    console.log('lxh---delete:::', ast);
     return {};
   }
 

@@ -15,7 +15,7 @@
 
 
 # update
-<!-- manager.update({
+manager.update({
   from:'tb1',
   set:{
     a:1,
@@ -24,7 +24,7 @@
   },
   where:{}
 
-}) -->
+})
 
 
 # where写法

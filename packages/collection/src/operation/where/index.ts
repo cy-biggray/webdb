@@ -201,26 +201,19 @@ export class WhereManager {
       const firstRow = getObjectFirst(where, true);
       const validateCursonData = (value: any, cursor: any) => {
         // debugger;
-        console.log('lxh--this', this);
         if (!value) return false;
         const status = this.validateCursonData(value, where, cursor);
-
-        console.log(
-          'lxh---validateCursonData:::',
-          status,
-          Object.prototype.toString.call(this.scheduler)
-        );
         if (status) {
           const schedulerResult = this.scheduler(cursor);
           if (isPromise(schedulerResult)) {
-            return schedulerResult.then(() => status);
+            return schedulerResult.then((data: any) => ({ data, status }));
           } else {
-            return promiseResolve(status);
+            return promiseResolve({ status, data: '' });
           }
         }
         // status && this.scheduler(cursor);
 
-        return promiseResolve(status);
+        return promiseResolve({ status, data: '' });
       };
       if (firstRow.k) {
         range = createRange(firstRow.v as WhereMeta);
@@ -261,7 +254,6 @@ export class WhereManager {
    * @returns
    */
   handleCursorResult(cursorData: Array<object>) {
-    console.log('lxh---result:::', cursorData, this._qryCtx);
     let result = cursorData;
     // const { field, limit, group_by, having } = this._qryCtx;
     const { fields } = this._qryCtx;

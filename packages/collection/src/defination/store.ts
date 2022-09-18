@@ -64,7 +64,10 @@ export function openCurson(
  */
 export function openCurson(
   this: IDBObjectStore | IDBIndex,
-  validateCursonData: (value: unknown, curson?: any) => Promise<boolean>,
+  validateCursonData: (
+    value: unknown,
+    curson?: any
+  ) => Promise<{ status: boolean; data: any }>,
   range?: IDBValidKey | IDBKeyRange | null,
   direction?: IDBCursorDirection
 ): Promise<any> | void {
@@ -79,8 +82,9 @@ export function openCurson(
       if (cursor) {
         validateCursonData(cursor.value, cursor).then(res => {
           // debugger;
-          console.log('lxh---res:法国发过:::', res);
-          result.push(cursor.value);
+          if (res.status) {
+            result.push(res.data || cursor.value);
+          }
           cursor.continue();
         });
       } else {
