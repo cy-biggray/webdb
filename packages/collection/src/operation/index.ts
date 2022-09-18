@@ -6,8 +6,8 @@ import { deleteAll, processDeleteLogic, DeleteType } from './delete';
 import { openStore } from '../defination/store';
 import { WhereQry } from './where';
 import { processSelectAll, processSelect } from './select';
-import { processUpdateAll, processUpdateLogic } from './update';
-
+import { processUpdateLogic } from './update';
+import { getLength } from '@webdb/shared';
 // todo... 需要加一个执行锁，来统一处理；考虑是放到core还是plugin下各自处理
 
 export type InsertTypeMeta = {
@@ -37,6 +37,36 @@ export interface UpdateType extends BaseQry {
 }
 export interface OprationContext extends BaseQry {
   table?: string;
+}
+
+function collectionResult(
+  this: resultCollectType,
+  // eslint-disable-next-line no-undef
+  result: Array<PromiseSettledResult<any>>
+) {
+  // debugger;
+  this.data.result = [];
+  if (!getLength(result)) {
+    this.success();
+    return;
+  }
+
+  for (let i = 0; i < result.length; i++) {
+    const item = result[i];
+    switch (item.status) {
+      case 'fulfilled':
+        this.data.result.push(...item.value);
+        break;
+      case 'rejected':
+        // todo...是否需要判断,因为一个数组可能错误不一样
+        this.data.result = [];
+        this.error(item.reason);
+        return;
+      default:
+        this.error();
+    }
+  }
+  this.success();
 }
 
 export function addStore(qry: InsertType): Promise<boolean> {
@@ -76,17 +106,19 @@ export async function select(qry: any): Promise<any> {
       cbData?.error('store  is undefined or  unexistence');
       return;
     }
+    // eslint-disable-next-line no-undef
+    const cnFn = (data: Array<PromiseSettledResult<any>>) =>
+      collectionResult.call(cbData!, data);
+
     openStore(data.from, IDBTransactionMode.READONLY).then(store => {
       switch (type) {
         case VALID_RETURN_TYPE.UNDEF:
           processSelectAll(store)
-            .then(res => {
-              cbData?.success(res);
-            })
+            .then(res => cbData?.success(res))
             .catch(cbData?.error || noop);
           break;
         case VALID_RETURN_TYPE.PARAM:
-          processSelect(store, data).then(cbData?.success);
+          processSelect(store, data).then(cnFn);
           break;
         default:
           cbData?.success();
@@ -132,14 +164,18 @@ export function update(qry: UpdateType): Promise<any> {
     if (type === VALID_RETURN_TYPE.ERR) {
       cbData?.error('from or set is undefined');
     }
+    // eslint-disable-next-line no-undef
+    const cnFn = (data: Array<PromiseSettledResult<any>>) =>
+      collectionResult.call(cbData!, data);
+
     const handleOpenStore = (store: IDBObjectStore) => {
       switch (type) {
         case VALID_RETURN_TYPE.UNDEF:
           // processUpdateAll(store);
-          processUpdateLogic(store, data as UpdateType);
+          processUpdateLogic(store, data as UpdateType).then(cnFn);
           break;
         case VALID_RETURN_TYPE.PARAM:
-          processUpdateLogic(store, data as UpdateType);
+          processUpdateLogic(store, data as UpdateType).then(cnFn);
           break;
         default:
           cbData?.success();

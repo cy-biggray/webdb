@@ -8,8 +8,7 @@ export interface SelectType extends BaseQry {
 
 export function processSelect(store: IDBObjectStore, qry: OprationContext) {
   const whereInstance = new WhereManager(qry.where, noop);
-  const result = whereInstance.setCtx({ ...qry, store }).execute();
-  return result;
+  return whereInstance.setCtx({ ...qry, store }).execute();
 }
 
 export function processSelectAll(store: IDBObjectStore): Promise<void> {

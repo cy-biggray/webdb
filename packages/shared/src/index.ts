@@ -34,6 +34,9 @@ export const isEmptyArr = <T extends Array<any>>(value: T): boolean =>
 export const isBoole = <T>(value: T): boolean =>
   Object.prototype.toString.call(value) === '[object Boolean]';
 
+export const isPromise = <T>(value: T): boolean =>
+  Object.prototype.toString.call(value) === '[object Promise]';
+
 export const isNull = <T>(value: T): boolean =>
   Object.prototype.toString.call(value) === '[object Null]';
 

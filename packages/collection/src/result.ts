@@ -92,7 +92,7 @@ export const resultCB = (
 
   return promise((res, rej) => {
     result.success = function (data) {
-      result.data.result = data;
+      data && (result.data.result = data);
       res!(result.data);
     };
     result.error = function (data) {

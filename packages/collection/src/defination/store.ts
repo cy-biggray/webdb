@@ -39,18 +39,18 @@ export function openStore(
 
 export function openCurson(
   this: IDBObjectStore | IDBIndex,
-  validateCursonData: (value: unknown, curson?: any) => boolean
+  validateCursonData: (value: unknown, curson?: any) => Promise<boolean>
 ): Promise<any>;
 
 export function openCurson(
   this: IDBObjectStore | IDBIndex,
-  validateCursonData: (value: unknown, curson?: any) => boolean,
+  validateCursonData: (value: unknown, curson?: any) => Promise<boolean>,
   range?: IDBValidKey | IDBKeyRange | null
 ): Promise<any>;
 
 export function openCurson(
   this: IDBObjectStore | IDBIndex,
-  validateCursonData: (value: unknown, curson?: any) => boolean,
+  validateCursonData: (value: unknown, curson?: any) => Promise<boolean>,
   range?: IDBValidKey | IDBKeyRange | null,
   direction?: IDBCursorDirection
 ): Promise<any>;
@@ -64,7 +64,7 @@ export function openCurson(
  */
 export function openCurson(
   this: IDBObjectStore | IDBIndex,
-  validateCursonData: (value: unknown, curson?: any) => boolean,
+  validateCursonData: (value: unknown, curson?: any) => Promise<boolean>,
   range?: IDBValidKey | IDBKeyRange | null,
   direction?: IDBCursorDirection
 ): Promise<any> | void {
@@ -77,10 +77,12 @@ export function openCurson(
     cursonResult.onsuccess = function (event: any) {
       const cursor: any = event.target.result;
       if (cursor) {
-        if (validateCursonData(cursor.value, cursor)) {
+        validateCursonData(cursor.value, cursor).then(res => {
+          // debugger;
+          console.log('lxh---res:法国发过:::', res);
           result.push(cursor.value);
-        }
-        cursor.continue();
+          cursor.continue();
+        });
       } else {
         res!(result);
       }

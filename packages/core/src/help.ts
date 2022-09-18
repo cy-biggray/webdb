@@ -324,5 +324,9 @@ export function normalizeInsert(qry: InsertType): validType {
   if (qry.where) {
     qry.where = normalizeWhere(qry.where!);
   }
+  obj = {
+    type: VALID_RETURN_TYPE.PARAM,
+    data: qry
+  };
   return obj;
 }

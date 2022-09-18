@@ -5,7 +5,9 @@ import {
   isString,
   promise,
   extend,
-  isFunction
+  isFunction,
+  isPromise,
+  promiseResolve
 } from '@webdb/shared';
 import {
   IDBCursorDirection,
@@ -78,7 +80,6 @@ function optStringToObj(parm: string | number | boolean | WhereQryValueObj) {
 }
 
 function normalizeWhereObject(qry: WhereQryObj): Array<any> {
-  // debugger;
   const arr: Array<any> = [];
   if (!isObject(qry) || !getLength(qry)) return arr;
   let paramList: Array<WhereQryAnd> = [];
@@ -184,7 +185,9 @@ export class WhereManager {
         const where = whereList[index];
         promiseList.push(this.processWhereLogic(where));
       }
-      return Promise.allSettled(promiseList);
+      return Promise.allSettled(promiseList).then(res => {
+        return res;
+      });
     }
   }
 
@@ -197,10 +200,27 @@ export class WhereManager {
       // todo...没有校验字段是否是store的name。判定是在入参时校验还是当前校验??
       const firstRow = getObjectFirst(where, true);
       const validateCursonData = (value: any, cursor: any) => {
+        // debugger;
+        console.log('lxh--this', this);
         if (!value) return false;
         const status = this.validateCursonData(value, where, cursor);
-        status && this.scheduler(cursor);
-        return status;
+
+        console.log(
+          'lxh---validateCursonData:::',
+          status,
+          Object.prototype.toString.call(this.scheduler)
+        );
+        if (status) {
+          const schedulerResult = this.scheduler(cursor);
+          if (isPromise(schedulerResult)) {
+            return schedulerResult.then(() => status);
+          } else {
+            return promiseResolve(status);
+          }
+        }
+        // status && this.scheduler(cursor);
+
+        return promiseResolve(status);
       };
       if (firstRow.k) {
         range = createRange(firstRow.v as WhereMeta);
