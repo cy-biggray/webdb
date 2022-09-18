@@ -1,8 +1,6 @@
 import {
   getLength,
-  hasOwn,
   isArray,
-  isBaseType,
   isObject,
   isString,
   promise,
@@ -18,7 +16,6 @@ import {
 import { getObjectFirst } from './help';
 import { WHERE_FIELD_OPRATION, FieldStringOperation } from './enum';
 import { createRange } from '../../defination/range';
-import { processSelectAll } from '../select';
 
 export const BASE_INNER_WHERE_FIELD = ['group_by', 'having', 'order', 'limit'];
 export const INNER_WHERE_FIELD = ['and', 'or'];
@@ -80,26 +77,7 @@ function optStringToObj(parm: string | number | boolean | WhereQryValueObj) {
   }
 }
 
-function normalizeWhereAttr(qry: WhereQryAnd) {
-  const obj = {};
-  if (!isObject(qry)) {
-    return obj;
-  }
-  for (const key in qry) {
-    const value = qry[key];
-    if (isBaseType(value)) {
-      const v = optStringToObj(value as string);
-      if (v) {
-        obj[key] = v;
-      }
-    } else {
-      obj[key] = value;
-    }
-  }
-  return obj;
-}
-
-function normalizeWhereObject1(qry: WhereQryObj): Array<any> {
+function normalizeWhereObject(qry: WhereQryObj): Array<any> {
   // debugger;
   const arr: Array<any> = [];
   if (!isObject(qry) || !getLength(qry)) return arr;
@@ -133,11 +111,11 @@ function normalizeWhereObject1(qry: WhereQryObj): Array<any> {
   };
   for (const key in qry) {
     if (key === 'and') {
-      add(key, normalizeWhereObject1(qry[key] as WhereQryObj));
+      add(key, normalizeWhereObject(qry[key] as WhereQryObj));
       pre = 'and';
     } else if (key === 'or') {
       pre = 'or';
-      add(key, normalizeWhereObject1(qry[key] as WhereQryObj));
+      add(key, normalizeWhereObject(qry[key] as WhereQryObj));
     } else {
       add(key, qry[key], 'atom');
       pre = 'and';
@@ -146,66 +124,17 @@ function normalizeWhereObject1(qry: WhereQryObj): Array<any> {
 
   return paramList;
 }
-function normalizeWhereObject(qry: WhereQryObj): Array<any> {
-  const arr: Array<any> = [];
-  if (!getLength(qry)) return arr;
-  if (getLength(qry) === 1) {
-    for (const key in qry) {
-      const value = qry[key];
-      if (!value) continue;
-      if (BASE_INNER_WHERE_FIELD.indexOf(key) > -1) continue;
-      if (INNER_WHERE_FIELD.indexOf(key) > -1) {
-        arr.push(normalizeWhereAttr(qry[key] as WhereQryAnd));
-      } else if (isObject(value)) {
-        // 需要判断是 name:{arrr:'=',value:"333"}还是值本身就是对象
-        if (
-          hasOwn(value as WhereQryValueObj, 'attr') &&
-          hasOwn(value as WhereQryValueObj, 'value')
-        ) {
-          arr.push({ [key]: value });
-        } else {
-          arr.push({ [key]: { attr: '=', value } });
-        }
-      } else if (isString(value)) {
-        arr.push({
-          [key]: {
-            attr: '=',
-            value: optStringToObj(value as string)
-          }
-        });
-      } else {
-        arr.push({ [key]: { attr: '=', value } });
-      }
-    }
-  } else {
-    const cloneQry = Object.assign({}, qry);
-    if (cloneQry.and) {
-      arr.push(normalizeWhereAttr(cloneQry.and as WhereQryAnd));
-      delete cloneQry.and;
-    }
-    if (cloneQry.or) {
-      arr.push(normalizeWhereAttr(cloneQry.or as WhereQryAnd));
-      delete cloneQry.or;
-    }
-    arr.push(normalizeWhereAttr(cloneQry as WhereQryAnd));
-  }
-  return arr.filter(item => Object.keys(item).length);
-}
 
 function normalizeWhere(qry: WhereQry) {
   // debugger;
   if (isArray(qry)) {
     const arr = (qry as Array<WhereQryObj>).map(
-      item => normalizeWhereObject1(item)[0]
+      item => normalizeWhereObject(item)[0]
     );
     return arr;
   }
   if (isObject(qry)) {
-    const aaa = normalizeWhereObject1(qry as WhereQryObj);
-    console.log('lxh---aaaa', JSON.parse(JSON.stringify(aaa)));
-    return aaa;
-    // console.log('lxh---normalizeWhereObject1111:::', aaa);
-    // return normalizeWhereObject(qry as WhereQryObj);
+    return normalizeWhereObject(qry as WhereQryObj);
   }
   if (isString(qry)) {
     // todo... 解析字符串  eg: where='a=1 and b=2 or c=3'
@@ -325,8 +254,6 @@ export class WhereManager {
     return result;
   }
 
-  handleWhereOrder(order: string, result: Array<any>) {}
-
   handleSelectLimit(limit: number | Array<number>, result: Array<any>) {
     console.log('lxh---handleSelectLimit', limit, result);
   }
@@ -354,11 +281,11 @@ export class WhereManager {
         const fieldMeta = fields[index];
         if (isString(fieldMeta)) {
           if (fieldMeta === '*') return item;
-          add(item, fieldMeta as string);
+          return add(item, fieldMeta as string);
         } else if (isObject(fieldMeta) && (fieldMeta as FieldMeta).value) {
           // 带别名的  eg: {alias:'a的别名',value:'a'}
           if ((fieldMeta as FieldMeta).value === '*') return item;
-          add(item, (fieldMeta as FieldMeta).value!);
+          return add(item, (fieldMeta as FieldMeta).value!);
         }
       }
       return obj;
@@ -371,7 +298,7 @@ export class WhereManager {
               : undefined
           )
           .filter(Boolean)
-      : isArray(fields) && (fields as Array<string>).length
+      : isArray(fields) && fields.length
       ? result.map(arrayFieldMapHandle).filter(Boolean)
       : result);
   }

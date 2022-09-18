@@ -21,6 +21,10 @@ export interface BaseQry {
   having?: object;
   where?: WhereQry;
 }
+export type FieldMeta = {
+  alias?: string;
+  value?: string;
+};
 
 export type validType = {
   type?: VALID_RETURN_TYPE;
@@ -34,6 +38,7 @@ export type InsertTypeMeta = {
 };
 
 export interface SelectType extends BaseQry {
+  fields?: string | Array<FieldMeta> | Array<string>;
   from?: string;
 }
 
@@ -50,3 +55,7 @@ export interface InsertType extends BaseQry {
   into?: string;
   values?: Array<InsertTypeMeta>;
 }
+
+export type WhereQryAnd = {
+  [key: string]: string | WhereQryValueObj;
+};

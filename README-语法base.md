@@ -2,7 +2,7 @@
 "`
   manager.select({
     from:"tb1",
-    field:['age'], // field:'age' | field:[{value:'age',align:'age'}]
+    fields:['age'], // field:'age' | field:[{value:'age',align:'age'}]
     where:{
       age:1,
       name:'张三'
