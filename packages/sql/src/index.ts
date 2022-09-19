@@ -1,8 +1,3 @@
-// todo... test fn
-export const sqltestfn = () => {
-  return true;
-};
-
 /**
  * 动态拼接sql
  * eg: joinsql('select * from rb1 where a=? and b=?',1,'2')

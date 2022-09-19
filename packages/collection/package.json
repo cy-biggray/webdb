@@ -6,7 +6,7 @@
     "unpkg": "dist/shared.global.js",
     "author": "lvxiaohui",
     "buildOptions": {
-        "name": "webdbshared",
+        "name": "webdbcollection",
         "formats": [
             "esm-bundler",
             "cjs",
