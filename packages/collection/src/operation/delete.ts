@@ -22,7 +22,7 @@ export function processDeleteLogic(store: IDBObjectStore, qry?: DeleteType) {
   const deleteScheduler = function <T>(this: T, cursor: any) {
     return promise((res, rej) => {
       const request = cursor.delete();
-      request.onsccess = res;
+      request.onsuccess = res;
       request.onerror = rej;
     });
   };
