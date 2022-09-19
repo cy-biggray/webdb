@@ -136,6 +136,9 @@ export function del(qry?: DeleteType | string): Promise<any> {
       cbData?.error('store  is undefined or  unexistence');
       return;
     }
+    // eslint-disable-next-line no-undef
+    const cnFn = (data: Array<PromiseSettledResult<any>>) =>
+      collectionResult.call(cbData!, data);
     openStore(data.from, IDBTransactionMode.READWRITE)
       .then(store => {
         switch (type) {
@@ -144,7 +147,7 @@ export function del(qry?: DeleteType | string): Promise<any> {
             break;
           case VALID_RETURN_TYPE.PARAM:
             processDeleteLogic(store, data as DeleteType)
-              .then(cbData?.success)
+              .then(cnFn)
               .catch(cbData?.error);
             break;
           default:
