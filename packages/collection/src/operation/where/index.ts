@@ -177,18 +177,18 @@ export class WhereManager {
   }
 
   executeWhereListLogic(whereList: Array<WhereOperation>) {
+    const promiseList: Array<Promise<void>> = [];
     if (!whereList.length) {
-      return this.processWhereLogic({});
+      promiseList.push(this.processWhereLogic({}));
     } else {
-      const promiseList: Array<Promise<void>> = [];
       for (let index = 0; index < whereList.length; index++) {
         const where = whereList[index];
         promiseList.push(this.processWhereLogic(where));
       }
-      return Promise.allSettled(promiseList).then(res => {
-        return res;
-      });
     }
+    return Promise.allSettled(promiseList).then(res => {
+      return res;
+    });
   }
 
   processWhereLogic(
