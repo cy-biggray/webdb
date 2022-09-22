@@ -106,6 +106,16 @@ export const executeDb = function (
   try {
     if (activeStore) {
       console.log('lxh---executeDb', this, type, data);
+      const context = {
+        request: {
+          type,
+          data
+        },
+        response: { a: 1 }
+      };
+      this.middleware(context).then((res: any) => {
+        console.log('lxh---context:::', res);
+      });
       return createLock(type, data);
     }
   } catch (error) {
