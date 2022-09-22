@@ -106,6 +106,14 @@
     }
     let app = initDb(qry)
 
+   const middle1= (type,tb)=>{
+    console.log('这是一个中间件11',type,tb)
+   }
+   const middle2= (type,tb)=>{
+    console.log('这是一个中间件222',type,tb)
+   }
+    app.applyMiddle(middle1).applyMiddle(middle2)
+
     console.log('app::::',app)
     app.useStore({name:'testStore1',default:true,instance:{get(){}}})
     let manager = app.exec()

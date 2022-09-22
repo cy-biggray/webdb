@@ -34,10 +34,10 @@ export function validateStore(store: StoreMeta) {
 }
 
 export function validateMiddle(middle: Middle): boolean {
-  if (!isObject(middle)) {
-    __DEV__ && warn('middle 格式不正确');
-    return false;
-  }
+  // if (!isObject(middle)) {
+  //   __DEV__ && warn('middle 格式不正确');
+  //   return false;
+  // }
   if (!middle.name || !isFunction(middle)) {
     __DEV__ && warn('middle name不存在或不是一个函数');
     return false;

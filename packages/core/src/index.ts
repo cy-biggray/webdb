@@ -98,9 +98,14 @@ export async function createLock(type: string, data: any) {
   return result;
 }
 
-export const executeDb = (type: SUPPORT_CAPACITY, data: any) => {
+export const executeDb = function (
+  this: any,
+  type: SUPPORT_CAPACITY,
+  data: any
+) {
   try {
     if (activeStore) {
+      console.log('lxh---executeDb', this, type, data);
       return createLock(type, data);
     }
   } catch (error) {
@@ -132,15 +137,16 @@ export const registerMiddleware = (app: any) => {
   const { _context } = app;
   if (!_context) return noop;
   const { middles } = _context;
+  console.log('lxh---middles::::', middles);
   return (_context.middleware = compose(middles));
 };
 
 export const createDb = (dBase: DataBase): Record<string, object> => {
   const app = createDBAPP(dBase);
-  registerMiddleware(app);
   const exeManager = createExecuteManager(app);
   app.exec = () => {
-    const p = exeManager.initDb(dBase);
+    registerMiddleware(app);
+    exeManager.initDb(dBase);
     return exeManager;
   };
   return app;

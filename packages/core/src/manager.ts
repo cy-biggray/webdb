@@ -18,12 +18,12 @@ export const createOptionLogic = (app: Record<string, object>) => {
 
   const processNormal = (type: SUPPORT_CAPACITY, data: any) => {
     // 直接执行db
-    return executeDb(type, data);
+    return executeDb.call(app._context, type, data);
   };
   const processWorker = (type: SUPPORT_CAPACITY, data: any) => {
     // initWorker() 初始化worker然后再执行db
     // todo...  1. 做请求队列管理  2. 加锁
-    return executeDb(type, data);
+    return executeDb.call(app._context, type, data);
   };
   // @ts-ignore
   switch (config.model) {
