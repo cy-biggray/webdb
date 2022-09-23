@@ -64,6 +64,27 @@ function initWorker(app: Record<string, object>) {
   };
 }
 
+function createRequestMiddleContext(type: string, data: any) {
+  const context = {
+    type: 'request',
+    request: {
+      type,
+      data
+    }
+  };
+  return context;
+}
+function createResponseMiddleContext(type: string, result: any) {
+  const context = {
+    type: 'response',
+    response: {
+      type,
+      result
+    }
+  };
+  return context;
+}
+
 function createStoreInstance(app: Record<string, object>) {
   const { storeType } = app;
   const index = storeCollectionKeys.indexOf(storeType);
@@ -105,18 +126,13 @@ export const executeDb = function (
 ) {
   try {
     if (activeStore) {
-      console.log('lxh---executeDb', this, type, data);
-      const context = {
-        request: {
-          type,
-          data
-        },
-        response: { a: 1 }
-      };
-      this.middleware(context).then((res: any) => {
-        console.log('lxh---context:::', res);
-      });
-      return createLock(type, data);
+      return this.middleware(createRequestMiddleContext(type, data)).then(() =>
+        createLock(type, data).then(response =>
+          this.middleware(createResponseMiddleContext(type, response)).then(
+            (res: any) => res.response.result
+          )
+        )
+      );
     }
   } catch (error) {
     return promise(noop);

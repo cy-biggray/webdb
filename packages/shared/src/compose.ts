@@ -12,6 +12,7 @@ export const compose = (middleware: Array<Middle>): any => {
     context: Record<string, object>,
     next: () => any | undefined
   ) {
+    // debugger;
     let index = -1;
     return dispatch(0);
     function dispatch(i: number): Promise<any> {
