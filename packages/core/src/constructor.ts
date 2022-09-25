@@ -4,11 +4,48 @@ import { validateMiddle, validatePlugin, validateStore } from './help';
 import { UseModel } from './enum';
 import { DEFAULT_STORE } from './builtInStore';
 
-export interface IColumnOption {
+export type FIELD_TYPE =
+  | 'STRING'
+  | 'NUMBER'
+  | 'CHAR'
+  | 'VARCHAR'
+  | 'TEXT'
+  | 'INT'
+  | 'SMALLINT'
+  | 'BIGINT'
+  | 'FLOAT'
+  | 'DOUBLR'
+  | 'DATE'
+  | 'DATETIME';
+
+export enum FIELD_TYPE_ENUM {
+  'string' = 'STRING',
+  'number' = 'NUMBER',
+  'char' = 'CHAR',
+  'varchar' = 'VARCHAR',
+  'text' = 'TEXT',
+  'int' = 'INT',
+  'smallint' = 'SMALLINT',
+  'bigint' = 'BIGINT',
+  'float' = 'FLOAT',
+  'double' = 'DOUBLE',
+  'date' = 'DATE',
+  'datetime' = 'DATETIME'
+}
+
+export type Field = {
+  name: string;
+  unique?: boolean;
+  type: FIELD_TYPE;
+};
+export interface FieldMeta {
   name: string;
   primaryKey?: boolean;
   autoIncrement?: boolean;
+  auto?: boolean; // 和autoIncrement一样
   unique?: boolean;
+  type?: FIELD_TYPE;
+
   notNull?: boolean;
   dataType?: string;
   default?: any;
@@ -17,19 +54,13 @@ export interface IColumnOption {
   keyPath?: string[];
 }
 
-export interface TColumns {
-  [columnName: string]: IColumnOption;
-}
-// export type FieldMeta = Record<string, TColumns>;
-export type FieldMeta = IColumnOption;
-export type FieldArray = Array<IColumnOption>;
 export type ColumnMeta = {
   name: string;
   unique: boolean;
 };
 export interface Table {
   name: string;
-  fields?: FieldArray;
+  fields?: Array<FieldMeta>;
   primaryKey?: string;
   auto?: boolean; // 主键是否自动递增
 }

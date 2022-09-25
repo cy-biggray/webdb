@@ -1,4 +1,10 @@
-import { qryManagerInstance, SUPPORT_CAPACITY, UseModel, executeDb } from '.';
+import {
+  qryManagerInstance,
+  SUPPORT_CAPACITY,
+  UseModel,
+  executeDb,
+  DataBase
+} from '.';
 import { def, isObject, promise, promiseReject } from '@webdb/shared';
 import Sql from './sql/sqlite';
 import {
@@ -9,6 +15,8 @@ import {
 } from './help';
 import { VALID_RETURN_TYPE } from './enum';
 import { InsertType, SelectType, UpdateType, DeleteType } from './valid';
+import { gotransformSQL, TO_SQL_CB } from './transform/transform';
+import { TO_SQL } from './type.d';
 
 const sqlParse = new Sql();
 
@@ -22,7 +30,6 @@ export const createOptionLogic = (app: Record<string, object>) => {
   };
   const processWorker = (type: SUPPORT_CAPACITY, data: any) => {
     // initWorker() 初始化worker然后再执行db
-    // todo...  1. 做请求队列管理  2. 加锁
     return executeDb.call(app._context, type, data);
   };
   // @ts-ignore
@@ -70,7 +77,9 @@ export const createQryManager = (app: Record<string, object>) => {
       return optionLogic(SUPPORT_CAPACITY.UPDATE_DB, qry);
     },
 
-    async initDb(qry: any) {
+    async initDb(qry: DataBase) {
+      // const sql = gotransformSQL({ type: 'initDb', parm: qry });
+      // console.log('lxh---sql ', sql);
       const result = optionLogic(SUPPORT_CAPACITY.INIT_DB, qry);
       return result;
     },
@@ -133,6 +142,9 @@ export const createQryManager = (app: Record<string, object>) => {
       const { type, data } = sqlParse.parse(sql);
       if (!type || !data || !isObject(data)) return promise(res => res!());
       return optionLogic(type, data);
+    },
+    toSql(parm: TO_SQL): TO_SQL_CB {
+      return gotransformSQL(parm);
     }
   });
   return qryManager;

@@ -6,6 +6,11 @@ export type WhereQryValueObj = {
   in?: Array<any> | object; // 预留字段   eg: where a = 1 and b in (select * from table)
 };
 
+export type WhereMeta = {
+  attr: unknown;
+  value: any;
+};
+
 export type WhereQryObj = {
   [key: string]: WhereQryObj | string | WhereQryValueObj;
   // and?: WhereQryAnd;

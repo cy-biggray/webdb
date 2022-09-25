@@ -1,7 +1,9 @@
+export function jointSql(sql: string, ...parm: any): string;
+
 /**
  * 动态拼接sql
- * eg: joinsql('select * from rb1 where a=? and b=?',1,'2')
- * return 'selet * from tb1 where a=1 and b="2"'
+ * eg: jointSql('select * from t1 where a=? and b=?',1,'2')
+ * return 'select * from tb1 where a=1 and b="2"'
  * @returns  sql str
  */
 export function jointSql() {
@@ -17,8 +19,10 @@ export function jointSql() {
     let value;
     if (Object.prototype.toString.call(meta) === '[object Number]') {
       value = meta;
+    } else if (Object.prototype.toString.call(meta) === '[object String]') {
+      value = `"${meta}"`;
     } else {
-      value = JSON.stringify(meta);
+      value = meta;
     }
     index++;
     return value;

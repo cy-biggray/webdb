@@ -61,7 +61,9 @@
           auto:true,
           fields:[{
             name:'id',
-            unique:false,
+            unique:true,
+            default:2,
+            type:'varchar(10)'
           },{
             name:'name',
             unique:false,
@@ -127,7 +129,7 @@
     return context;
 
    }
-    app.applyMiddle(middle1).applyMiddle(middle2)
+    // app.applyMiddle(middle1).applyMiddle(middle2)
 
     console.log('app::::',app)
     app.useStore({name:'testStore1',default:true,instance:{get(){}}})

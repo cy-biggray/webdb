@@ -3,6 +3,7 @@ import { isArray, err, isFunction } from '.';
 
 export const compose = (middleware: Array<Middle>): any => {
   if (!isArray(middleware)) err('Middleware stack must be an array!');
+  if (!middleware.length) return;
   for (const fn of middleware) {
     if (!isFunction(fn)) err('Middleware must be composed of functions!');
   }
