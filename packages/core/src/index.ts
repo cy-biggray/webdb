@@ -1,4 +1,11 @@
-import { LRU, arrayIsExistItem, promise, noop, compose } from '@webdb/shared';
+import {
+  LRU,
+  arrayIsExistItem,
+  promise,
+  noop,
+  compose,
+  promiseResolve
+} from '@webdb/shared';
 import { createDBAPP, DataBase, StoreMeta } from './constructor';
 import { executeProxyHandle } from './executeProxyHandle';
 import { SUPPORT_CAPACITY } from './enum';
@@ -163,8 +170,8 @@ export const registerMiddleware = (app: any) => {
   const { _context } = app;
   if (!_context) return noop;
   const { middles } = _context;
-  console.log('lxh---middles::::', middles);
-  return (_context.middleware = compose(middles));
+  return (_context.middleware =
+    compose(middles) || ((cb: any) => promiseResolve(cb)));
 };
 
 export const createDb = (dBase: DataBase): Record<string, object> => {
