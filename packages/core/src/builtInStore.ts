@@ -8,14 +8,14 @@ export let DEFAULT_STORE: DEFAULTS_DBS = 'indexeddb';
 // 如果注册的db是一个class，那么这儿应该就是一个class的实例
 const initIndexDb = function () {
   return {
-    name: 'indexeddb',
+    name: Indexdb.name,
     instance: Indexdb
   };
 };
 const localDb = function () {
   return {
-    name: 'localdb',
-    instance: LocalDB
+    name: localDb.name,
+    instance: new LocalDB()
   };
 };
 export const buildInArr: Array<any> = [localDb()];

@@ -18,9 +18,10 @@ export default class LocalDB implements KVDB {
     });
   }
 
-  set(k: string, v: any): boolean {
+  set(parm: { k: string; v: any }): boolean {
+    // debugger;
     try {
-      localStorage.setItem(k, v);
+      localStorage.setItem(parm.k, parm.v);
       return true;
     } catch (error) {
       throw new Error(error as string);

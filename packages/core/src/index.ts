@@ -15,6 +15,7 @@ import WebWorker from './worker';
 import { registerBuiltInStore, DEFAULT_STORE } from './builtInStore';
 import { createQryManager } from './manager';
 import ReadWriteLock from './lock';
+import { DB } from './implement/index';
 
 // const a = sql.parse(
 //   'select *,a,b as b1 from tb1,tb2 join tb3 on tb3.a = tb2.a  where a=1 or b=2  and c=3 or d>4  and e=5 order by a ASC Limit 1,3'
@@ -27,14 +28,17 @@ const lock = ReadWriteLock.init();
 
 let worker: Worker;
 
-export { DataBase, Table, FieldArray, FieldMeta } from './constructor';
+export { DataBase, Table, FieldMeta } from './constructor';
 export const storeCollection: Map<string, object> = new Map();
 export const storeCollectionKeys: Array<any> = [];
-export * from './enum';
 export const version = __VERSION__;
-export let activeStore: object | string | null = null;
+export let activeStore: object | string | null | DB = null;
 export const stageDb = new LRU(4);
 
+export enum ACCEPT_TYPE {
+  SQL = 'sql',
+  NORMAL = 'normal'
+}
 export function createWorkerResultFactory() {
   return function workResultCollect(name: SUPPORT_CAPACITY) {
     return {
@@ -186,3 +190,4 @@ export const createDb = (dBase: DataBase): Record<string, object> => {
 };
 
 export * from './implement/index';
+export * from './enum';

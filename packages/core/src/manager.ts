@@ -3,7 +3,13 @@ import {
   SUPPORT_CAPACITY,
   UseModel,
   executeDb,
-  DataBase
+  DataBase,
+  activeStore,
+  storeCollectionKeys,
+  setCurrentActive,
+  version,
+  DB,
+  storeCollection
 } from '.';
 import { def, isObject, promise, promiseReject } from '@webdb/shared';
 import Sql from './sql/sqlite';
@@ -145,6 +151,24 @@ export const createQryManager = (app: Record<string, object>) => {
     },
     toSql(parm: TO_SQL): TO_SQL_CB {
       return gotransformSQL(parm);
+    },
+    storeNames() {
+      return storeCollectionKeys;
+    },
+    get currentStoreName() {
+      return (activeStore! as DB).name;
+    },
+    version() {
+      return version;
+    },
+    // 切换store源
+    switchOrigin(storeName: string) {
+      if (!storeName) return { type: -1, message: 'storename Can be empty' };
+      if (storeCollectionKeys.indexOf(storeName) < 0) {
+        return { type: -1, message: 'store no exist' };
+      }
+      setCurrentActive(storeCollection.get(storeName));
+      return { type: 0, result: qryManager };
     }
   });
   return qryManager;

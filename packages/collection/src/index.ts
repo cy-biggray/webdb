@@ -16,7 +16,9 @@ import { initDb } from '@webdb/webdb';
 export let dbReq: IDBOpenDBRequest;
 export let db: IDBDatabase;
 export let resultCollect: resultDDLType | resultDMLType | resultDQLType;
-
+// store
+export const name = 'indexeddb';
+export const acceptType = 'sql';
 /**
  * @param name
  * @param version

@@ -1,8 +1,10 @@
+import { ACCEPT_TYPE } from '..';
+
 // kv结构的
 export interface KVDB {
   name: string;
   get(name: string): Promise<Array<any>>;
-  set(k: string, v: unknown): boolean;
+  set(parm: { k: string; v: unknown }): boolean;
   clear(): void;
 }
 
@@ -14,7 +16,7 @@ export interface Common {
 export abstract class AbstractKVDB implements KVDB, Common {
   abstract name: string;
   abstract get(name: string): Promise<Array<any>>;
-  abstract set(k: any, v: any): boolean;
+  abstract set(parm: { k: any; v: any }): boolean;
   abstract suppoerMethods(): Array<string>;
   abstract existMethod(name: string): boolean;
   abstract clear(): void;
@@ -23,6 +25,7 @@ export abstract class AbstractKVDB implements KVDB, Common {
 // 必须实现
 export interface DB extends Common {
   name: string;
+  accept: ACCEPT_TYPE;
   delDb(): Promise<any>;
   createDb(): Promise<any>;
   openDb(): Promise<any>;
@@ -47,6 +50,7 @@ export interface DbOptional {
 // 必须要实现的抽象类
 export abstract class AbstractDB implements DB {
   abstract name: string;
+  abstract accept: ACCEPT_TYPE;
   abstract delDb(): Promise<any>;
   abstract createDb(): Promise<any>;
   abstract openDb(): Promise<any>;
@@ -56,7 +60,7 @@ export abstract class AbstractDB implements DB {
   abstract del(): Promise<any>;
   abstract update(): Promise<any>;
   abstract get(name: string): Promise<Array<any>>;
-  abstract set(k: any, v: any): boolean;
+  abstract set(parm: { k: any; v: any }): boolean;
   abstract suppoerMethods(): Array<string>;
   abstract existMethod(name: string): boolean;
 }
