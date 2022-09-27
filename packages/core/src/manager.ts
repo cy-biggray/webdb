@@ -11,7 +11,7 @@ import {
   DB,
   storeCollection
 } from '.';
-import { def, isObject, promise, promiseReject } from '@webdb/shared';
+import { def, promiseReject } from '@webdb/shared';
 import Sql from './sql/sqlite';
 import {
   normalizeSelect,
@@ -24,7 +24,7 @@ import { InsertType, SelectType, UpdateType, DeleteType } from './valid';
 import { gotransformSQL, TO_SQL_CB } from './transform/transform';
 import { TO_SQL } from './type.d';
 
-const sqlParse = new Sql();
+export const sqlParse = new Sql();
 
 export const createOptionLogic = (app: Record<string, object>) => {
   const { config } = app;
@@ -145,9 +145,10 @@ export const createQryManager = (app: Record<string, object>) => {
     },
     async sql(sql: string) {
       // 当前只支持crud，后续持续开发
-      const { type, data } = sqlParse.parse(sql);
-      if (!type || !data || !isObject(data)) return promise(res => res!());
-      return optionLogic(type, data);
+      // const { type, data } = sqlParse.parse(sql);
+      // if (!type || !data || !isObject(data)) return promise(res => res!());
+      // return optionLogic(type, data);
+      return optionLogic(SUPPORT_CAPACITY.SQL, sql);
     },
     toSql(parm: TO_SQL): TO_SQL_CB {
       return gotransformSQL(parm);

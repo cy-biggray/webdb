@@ -4,7 +4,9 @@ import {
   promise,
   noop,
   compose,
-  promiseResolve
+  promiseResolve,
+  isObject,
+  isString
 } from '@webdb/shared';
 import { createDBAPP, DataBase, StoreMeta } from './constructor';
 import { executeProxyHandle } from './executeProxyHandle';
@@ -13,9 +15,12 @@ import { SUPPORT_CAPACITY } from './enum';
 import WebWorker from './worker';
 
 import { registerBuiltInStore, DEFAULT_STORE } from './builtInStore';
-import { createQryManager } from './manager';
+import { createQryManager, sqlParse } from './manager';
 import ReadWriteLock from './lock';
 import { DB } from './implement/index';
+import { isSql } from './utils';
+import { gotransformSQL } from './transform/transform';
+import { TO_SQL } from './type';
 
 // const a = sql.parse(
 //   'select *,a,b as b1 from tb1,tb2 join tb3 on tb3.a = tb2.a  where a=1 or b=2  and c=3 or d>4  and e=5 order by a ASC Limit 1,3'
@@ -123,11 +128,44 @@ export const registerStore = (app: Record<string, object>) => {
   return createStoreInstance(app);
 };
 
-export async function createLock(type: string, data: any) {
+export async function createLock({ type, data }: { type: string; data: any }) {
   await lock.lock(type);
   const result = activeStore![type](data);
   lock.unLock(type);
   return result;
+}
+
+function processStoreAcceptNormalRequest(type: string, parm: unknown) {
+  if (isString(parm) && isSql(parm)) {
+    // debugger;
+    const { type: sqlType, data } = sqlParse.parse(parm as string);
+
+    if (!sqlType || !data || !isObject(data)) return { type, data: false };
+    return { type: sqlType, data };
+  }
+  return { type, data: parm };
+}
+function processStoreAcceptSqlRequest(type: string, data: unknown) {
+  if (isSql(data)) return { type, data };
+  const sql = gotransformSQL(data as TO_SQL);
+  return { type, data: sql };
+}
+
+function createRequestParm(
+  type: SUPPORT_CAPACITY,
+  data: any
+): { type: string; data: any } {
+  // set get不参与
+  if (type === 'set' || type === 'get') return { type, data };
+  const { accept = ACCEPT_TYPE.NORMAL } = activeStore as DB;
+  switch (accept) {
+    case ACCEPT_TYPE.NORMAL:
+      return { ...processStoreAcceptNormalRequest(type, data) };
+    case ACCEPT_TYPE.SQL:
+      return { ...processStoreAcceptSqlRequest(type, data) };
+    default:
+      return { type, data };
+  }
 }
 
 export const executeDb = function (
@@ -138,7 +176,7 @@ export const executeDb = function (
   try {
     if (activeStore) {
       return this.middleware(createRequestMiddleContext(type, data)).then(() =>
-        createLock(type, data).then(response =>
+        createLock(createRequestParm(type, data)).then(response =>
           this.middleware(createResponseMiddleContext(type, response)).then(
             (res: any) => res.response.result
           )
