@@ -1,7 +1,8 @@
 # webdb
 
 #### 介绍
-一个前端缓存数据存储的库
+一个前端缓存数据存储的库，内置了indexeddb和localstorage；支持sql语句，和反向转换sql。可以自定义我们自己的store方案。自定义的store支持接收sql或者一个对象。webdb会根据store接受的类型自动转换成对应的参数类型；
+
 
 ## 安装
 ```
