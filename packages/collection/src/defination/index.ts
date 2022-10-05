@@ -1,4 +1,4 @@
-import { Table, FieldArray, FieldMeta } from '@webdb/core';
+import { Table, FieldMeta } from '@webdb/core';
 import { db } from '..';
 import { diffStore } from './utils';
 import { storeList } from './collect';
@@ -17,7 +17,7 @@ export const delIndex = (store: IDBObjectStore, index: string) => {
  * @param store
  * @param fields
  */
-export const addFields = (store: IDBObjectStore, fields: FieldArray) => {
+export const addFields = (store: IDBObjectStore, fields: Array<FieldMeta>) => {
   fields.forEach(field => {
     addField(store, field);
   });
@@ -50,7 +50,7 @@ export const createBaseStore = (table: Table) => {
   const store = key
     ? db.createObjectStore(name, { autoIncrement: !!auto })
     : db.createObjectStore(name, { keyPath: key, autoIncrement: !!auto });
-  addFields(store, fields as FieldArray);
+  addFields(store, fields as Array<FieldMeta>);
 };
 
 /**

@@ -39,18 +39,27 @@ export function openStore(
 
 export function openCurson(
   this: IDBObjectStore | IDBIndex,
-  validateCursonData: (value: unknown, curson?: any) => Promise<boolean>
+  validateCursonData: (
+    value: unknown,
+    curson?: any
+  ) => Promise<{ status: boolean; data: any }>
 ): Promise<any>;
 
 export function openCurson(
   this: IDBObjectStore | IDBIndex,
-  validateCursonData: (value: unknown, curson?: any) => Promise<boolean>,
+  validateCursonData: (
+    value: unknown,
+    curson?: any
+  ) => Promise<{ status: boolean; data: any }>,
   range?: IDBValidKey | IDBKeyRange | null
 ): Promise<any>;
 
 export function openCurson(
   this: IDBObjectStore | IDBIndex,
-  validateCursonData: (value: unknown, curson?: any) => Promise<boolean>,
+  validateCursonData: (
+    value: unknown,
+    curson?: any
+  ) => Promise<{ status: boolean; data: any }>,
   range?: IDBValidKey | IDBKeyRange | null,
   direction?: IDBCursorDirection
 ): Promise<any>;
