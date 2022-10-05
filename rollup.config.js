@@ -9,6 +9,8 @@ import replace from '@rollup/plugin-replace';
 import babel from '@rollup/plugin-babel';
 import webWorkerLoader from 'rollup-plugin-web-worker-loader';
 import nodePolyfills from 'rollup-plugin-polyfill-node';
+import { terser } from 'rollup-plugin-terser';
+
 const masterVersion = require('./package.json').version;
 const packageFormats = process.env.FORMATS && process.env.FORMATS.split(',');
 const sourceMap = process.env.SOURCEMAP;
@@ -37,6 +39,7 @@ const outputConfig = {
   }
 };
 const plugins = [
+  terser(),
   nodePolyfills(),
   webWorkerLoader(),
   createReplacePlugin(),
