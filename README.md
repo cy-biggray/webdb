@@ -55,21 +55,20 @@ console.log('this is webdb manager',maanger)
 method| field |desc|
 -----|-----|------|
 initDb|no|初始化store|
-createDb | no   |  创建store   |
-get        | no    |  通过一个key获取内容 |
-set        |no     |  通过key设置value     |
-dbList    | no    |  获取支持的store列表  |
+createDb | qry   |  创建store   |
+get        | qry    |  通过一个key获取内容 |
+set        |qry     |  通过key设置value     |
+dbList    | qry   |  获取支持的store列表  |
 delDb    | dbName    |  根据store名称删除store |
-updateDb| no    | 更新store
-openDb | no     |  打开一个store
+updateDb| qry    | 更新store
+openDb | qry     |  打开一个store
 select   | qry     |  查询数据
 insert   |  qry    |  添加数据
 update | qry     | 更新数据
 delete  | qry     |  删除数据
-sql      |  sql:name | 执行sql语句
-toSql   | parm   | 转换成sql语句
-version| no      |  获取当前store版本号
-switchOrigin | storeName |  切换sore源
+sql      |  sql:name | 支持sql语法
+version| qry      |  获取当前store版本号
+switchOrigin | storeName |  切换store源
 
 
 ## middleware
