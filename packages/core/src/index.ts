@@ -6,7 +6,8 @@ import {
   compose,
   promiseResolve,
   isObject,
-  isString
+  isString,
+  promiseReject
 } from '@webdb/shared';
 import { createDBAPP, DataBase, StoreMeta } from './constructor';
 import { executeProxyHandle } from './executeProxyHandle';
@@ -130,9 +131,14 @@ export const registerStore = (app: Record<string, object>) => {
 
 export async function createLock({ type, data }: { type: string; data: any }) {
   await lock.lock(type);
-  const result = activeStore![type](data);
-  lock.unLock(type);
-  return result;
+  try {
+    const result = activeStore![type](data);
+    lock.unLock(type);
+    return result;
+  } catch (error) {
+    lock.unLock(type);
+    return promiseReject(noop);
+  }
 }
 
 function processStoreAcceptNormalRequest(type: string, parm: unknown) {
