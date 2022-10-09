@@ -10,6 +10,7 @@ import babel from '@rollup/plugin-babel';
 import webWorkerLoader from 'rollup-plugin-web-worker-loader';
 import nodePolyfills from 'rollup-plugin-polyfill-node';
 import { terser } from 'rollup-plugin-terser';
+import cleanup from 'rollup-plugin-cleanup';
 
 const masterVersion = require('./package.json').version;
 const packageFormats = process.env.FORMATS && process.env.FORMATS.split(',');
@@ -46,7 +47,8 @@ const plugins = [
   json(),
   typescript(),
   commonjs(),
-  nodeResolve()
+  nodeResolve(),
+  cleanup()
 ];
 const formats = packageFormats || pkg.buildOptions.format || [];
 
