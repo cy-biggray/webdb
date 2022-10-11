@@ -10,7 +10,7 @@ export interface KVDB {
 
 export interface Common {
   suppoerMethods(): Array<string>; // 支持的方法列表
-  existMethod(name: string): boolean; // 判断方法是否可用
+  isSupportMethod(name: string): boolean; // 判断方法是否可用
 }
 
 export abstract class AbstractKVDB implements KVDB, Common {
@@ -18,7 +18,7 @@ export abstract class AbstractKVDB implements KVDB, Common {
   abstract get(name: string): Promise<Array<any>>;
   abstract set(parm: { k: any; v: any }): boolean;
   abstract suppoerMethods(): Array<string>;
-  abstract existMethod(name: string): boolean;
+  abstract isSupportMethod(name: string): boolean;
   abstract clear(): void;
 }
 
@@ -51,6 +51,7 @@ export interface DbOptional {
 export abstract class AbstractDB implements DB {
   abstract name: string;
   abstract accept: ACCEPT_TYPE;
+  abstract isSupportMethod(): boolean;
   abstract delDb(): Promise<any>;
   abstract createDb(): Promise<any>;
   abstract openDb(): Promise<any>;

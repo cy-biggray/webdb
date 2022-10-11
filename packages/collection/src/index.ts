@@ -1,6 +1,6 @@
 import { DataBase, Table } from '@webdb/core';
 import { QRYType, ResultType } from './enum';
-import { indexedDB } from '@webdb/shared';
+import { indexedDB, isString } from '@webdb/shared';
 import { validateTableExist, normalizeParm } from './help';
 import { closeDB, createStore } from './defination/index';
 import {
@@ -128,8 +128,15 @@ export const qry = (qry: object) => {
 export function isConn() {
   return !!db;
 }
+export function suppoerMethods(): Array<string> {
+  return ['get', 'select', 'insert', 'update', 'delete', 'initDB'];
+}
+export function isSupportMethod(methodName: string): boolean {
+  if (!methodName || !isString(methodName)) return false;
+  return suppoerMethods().indexOf(methodName) > -1;
+}
 
 export * from './dcl';
 export * from './defination';
 export { registerErrhandle, registerWarnhandle } from './errHandle';
-export { insert, del, select, update } from './operation';
+export { insert, del, select, update, get } from './operation';
