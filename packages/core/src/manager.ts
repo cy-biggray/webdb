@@ -137,7 +137,7 @@ export const createQryManager = (app: Record<string, object>) => {
     },
 
     async get(name: string) {
-      return optionLogic(SUPPORT_CAPACITY.GET, { name });
+      return optionLogic(SUPPORT_CAPACITY.GET, name);
     },
 
     async set(k: string, v: any) {

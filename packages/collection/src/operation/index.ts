@@ -97,7 +97,15 @@ function processDeleteAll(store: IDBObjectStore, cbData: resultCollectType) {
     })
     .catch(cbData?.error || noop);
 }
-
+export const get = (name: string) => {
+  return resultCB(ResultType.DML, cbData => {
+    openStore(name, IDBTransactionMode.READONLY).then(store => {
+      processSelectAll(store)
+        .then(res => cbData?.success(res))
+        .catch(cbData?.error || noop);
+    });
+  });
+};
 export async function select(qry: any): Promise<any> {
   return resultCB(ResultType.DQL, cbData => {
     const { type, data } = validateSelect(qry);
