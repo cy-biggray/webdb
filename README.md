@@ -114,7 +114,7 @@ field |  type | desc |  required
 -|-|-|-
 order|'asc' or 'desc'| 排序 |false default: 'desc'
 groupBy|string or string[] | 分组 |false
-having|object|和groupby一起使用，用于分类分组的条件|false
+having|object|对查询的数据二次筛选条件|false
 limit| number or number[] | 分页 | false
 where| WhereQry |查询条件|false
 
