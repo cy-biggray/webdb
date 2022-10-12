@@ -7,7 +7,8 @@ import {
   extend,
   isFunction,
   isPromise,
-  promiseResolve
+  promiseResolve,
+  sortBy
 } from '@webdb/shared';
 import {
   IDBCursorDirection,
@@ -256,18 +257,33 @@ export class WhereManager {
   handleCursorResult(cursorData: Array<object>) {
     let result = cursorData;
     // const { field, limit, group_by, having } = this._qryCtx;
-    const { fields } = this._qryCtx;
+    // eslint-disable-next-line camelcase
+    const { fields, limit, order_by } = this._qryCtx;
     // if (group_by) {
     //   // todo... group_by....
     // }
     if (fields) {
       result = this.handleSelectField(fields, result);
     }
+    if (limit) {
+      result = this.handleSelectLimit(limit, result);
+    }
+    // eslint-disable-next-line camelcase
+    if (order_by) {
+      result = this.handleSelectOrderBy(order_by, result);
+    }
     return result;
   }
 
   handleSelectLimit(limit: number | Array<number>, result: Array<any>) {
-    console.log('lxh---handleSelectLimit', limit, result);
+    return result.slice(limit[0], limit[1]);
+  }
+
+  handleSelectOrderBy(
+    orderBy: { sort: string; value: string },
+    result: Array<any>
+  ) {
+    return sortBy(result, orderBy.value, orderBy.sort || 'asc');
   }
 
   handleSelectField(

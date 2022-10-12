@@ -67,6 +67,20 @@ export const def = (obj: object, key: string | symbol, value: any) => {
   return obj;
 };
 
+export const sortBy = (
+  array: Array<any>,
+  key: string,
+  order = 'asc'
+): Array<any> => {
+  return array.sort(function (a, b) {
+    if (order === 'asc') {
+      return a[key] - b[key];
+    } else {
+      return b[key] - a[key];
+    }
+  });
+};
+
 export const proto = (obj: object) => {
   return Object.getPrototypeOf(obj);
 };
