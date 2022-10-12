@@ -78,7 +78,7 @@ switchOrigin | storeName::string |  切换store源
 field |  type | desc |  required
 -|-|-|-
 dname| string | 存储db的名称|true
-tables| Array<Table>|store的集合|false
+tables| Table[] |store的集合|false
 version|boolean|存储db的版本|false
 
 ### Table
@@ -86,7 +86,7 @@ version|boolean|存储db的版本|false
 field |  type | desc |  required
 -|-|-|-
 name| store的名称 | 存储db的名称|true
-fields| Array<FieldMeta>|store的集合|false
+fields| FieldMeta[] |store的集合|false
 primaryKey|boolean|是否是唯一值|false
 auto|boolean|主键是否自动递增|false
 
@@ -113,9 +113,9 @@ keyPath| none |-|false
 field |  type | desc |  required
 -|-|-|-
 order|'asc' or 'desc'| 排序 |false default: 'desc'
-groupBy|string or Array<string>| 分组 |false
+groupBy|string or string[] | 分组 |false
 having|object|和groupby一起使用，用于分类分组的条件|false
-limit| number or Array<number> | 分页 | false
+limit| number or number[] | 分页 | false
 where| WhereQry |查询条件|false
 
 
@@ -125,21 +125,21 @@ where| WhereQry |查询条件|false
 field |  type | desc |  required
 -|-|-|-
 from| string | 来源的store|true
-fields| (Array<FieldMeta> or string or Array<string>)|查询的字段|false
+fields| (FieldMeta[] or string or string[] )|查询的字段|false
 
 ### InsertType
 
 field |  type | desc |  required
 -|-|-|-
 into| string | 来源的store|true
-values| Array<InsertTypeMeta> | 插入的一个数组 |true
+values| InsertTypeMeta[]  | 插入的一个数组 |true
 
 ### UpdateType extends BaseQry
 
 field |  type | desc |  required
 -|-|-|-
 from| string | 来源的store|true
-set| Array<InsertTypeMeta> | 修改的对象 |true
+set| InsertTypeMeta[] | 修改的对象 |true
 where| WhereQry | 查询条件 |false
 
 
