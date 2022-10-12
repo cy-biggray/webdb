@@ -130,6 +130,10 @@ export const registerStore = (app: Record<string, object>) => {
 };
 
 export async function createLock({ type, data }: { type: string; data: any }) {
+  const { isSupportMethod = noop } = activeStore as DB;
+  if (!isSupportMethod(type)) {
+    return promiseReject('no existent method!');
+  }
   await lock.lock(type);
   try {
     const result = activeStore![type](data);
@@ -179,10 +183,6 @@ export const executeDb = function (
   type: SUPPORT_CAPACITY,
   data: any
 ) {
-  const { isSupportMethod = noop } = activeStore as DB;
-  if (!isSupportMethod(type)) {
-    return promiseReject('no existent method!');
-  }
   try {
     if (activeStore) {
       return this.middleware(createRequestMiddleContext(type, data)).then(() =>
