@@ -61,3 +61,18 @@ export enum FieldStringOperation {
   '>' = 'GREATER_THAN',
   'GREATER_THAN' = 'GREATER_THAN'
 }
+
+export enum FIELD_TYPE_ENUM {
+  'string' = 'STRING',
+  'number' = 'NUMBER',
+  'char' = 'CHAR',
+  'varchar' = 'VARCHAR',
+  'text' = 'TEXT',
+  'int' = 'INT',
+  'smallint' = 'SMALLINT',
+  'bigint' = 'BIGINT',
+  'float' = 'FLOAT',
+  'double' = 'DOUBLE',
+  'date' = 'DATE',
+  'datetime' = 'DATETIME'
+}

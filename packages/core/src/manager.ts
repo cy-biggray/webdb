@@ -19,10 +19,10 @@ import {
   normalizeDelete,
   normalizeInsert
 } from './help';
-import { VALID_RETURN_TYPE } from './enum';
-import { InsertType, SelectType, UpdateType, DeleteType } from './valid';
+import { VALID_RETURN_TYPE } from './common/enum';
+import { InsertType, SelectType, UpdateType, DeleteType } from './common/valid';
 import { gotransformSQL, TO_SQL_CB } from './transform/transform';
-import { TO_SQL } from './type.d';
+import { TO_SQL } from './common/type';
 
 export const sqlParse = new Sql();
 

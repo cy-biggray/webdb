@@ -1,37 +1,9 @@
 import { version } from '.';
 import { warn } from './warning';
 import { validateMiddle, validatePlugin, validateStore } from './help';
-import { UseModel } from './enum';
+import { UseModel } from './common/enum';
 import { DEFAULT_STORE } from './builtInStore';
-
-export type FIELD_TYPE =
-  | 'STRING'
-  | 'NUMBER'
-  | 'CHAR'
-  | 'VARCHAR'
-  | 'TEXT'
-  | 'INT'
-  | 'SMALLINT'
-  | 'BIGINT'
-  | 'FLOAT'
-  | 'DOUBLR'
-  | 'DATE'
-  | 'DATETIME';
-
-export enum FIELD_TYPE_ENUM {
-  'string' = 'STRING',
-  'number' = 'NUMBER',
-  'char' = 'CHAR',
-  'varchar' = 'VARCHAR',
-  'text' = 'TEXT',
-  'int' = 'INT',
-  'smallint' = 'SMALLINT',
-  'bigint' = 'BIGINT',
-  'float' = 'FLOAT',
-  'double' = 'DOUBLE',
-  'date' = 'DATE',
-  'datetime' = 'DATETIME'
-}
+import { FIELD_TYPE } from './common/type';
 
 export type Field = {
   name: string;
@@ -156,10 +128,6 @@ export function createDBAPP(dBase: DataBase) {
       if (isExistMiddle) __DEV__ && warn(`middle ${middle.name || ''} exist `);
       context.middles.push(middle);
       return this;
-    },
-    // 切换store源
-    switchOrigin() {
-      console.log('lxh---switch db type');
     }
   });
   return db;

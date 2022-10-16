@@ -19,12 +19,12 @@ import {
   WhereQryValueObj,
   WhereQryAnd,
   FieldMeta
-} from './valid.d';
+} from './common/valid';
 import {
   VALID_RETURN_TYPE,
   WHERE_FIELD_OPRATION,
   FieldStringOperation
-} from './enum';
+} from './common/enum';
 
 export function validateStore(store: StoreMeta) {
   if (!isObject(store)) return false;
@@ -34,10 +34,6 @@ export function validateStore(store: StoreMeta) {
 }
 
 export function validateMiddle(middle: Middle): boolean {
-  // if (!isObject(middle)) {
-  //   __DEV__ && warn('middle 格式不正确');
-  //   return false;
-  // }
   if (!middle.name || !isFunction(middle)) {
     __DEV__ && warn('middle name不存在或不是一个函数');
     return false;
@@ -144,8 +140,7 @@ function normalizeWhere(qry: WhereQry) {
     return arr;
   }
   if (isObject(qry)) {
-    const aaa = normalizeWhereObject(qry as WhereQryObj);
-    return aaa;
+    return normalizeWhereObject(qry as WhereQryObj);
   }
   if (isString(qry)) {
     // todo... 解析字符串  eg: where='a=1 and b=2 or c=3'

@@ -1,8 +1,8 @@
 import { getLength, isArray, isObject, isString } from '@webdb/shared';
 import { jointSql } from '@webdb/sql';
 import { DataBase, FieldMeta, Table } from '..';
-import { FIELD_TYPE_ENUM } from '../constructor';
-import { TO_SQL } from '../type';
+import { FIELD_TYPE_ENUM } from '../common/enum';
+import { TO_SQL } from '../common/type';
 import { createDBSql } from './help';
 import { CREATE_TABLE } from './sql';
 import {
@@ -14,7 +14,7 @@ import {
   SetMeta,
   UpdateType,
   WhereMeta
-} from '../valid.d';
+} from '../common/valid';
 
 export type TO_SQL_CB = {
   type: number;

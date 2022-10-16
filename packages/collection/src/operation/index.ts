@@ -8,7 +8,6 @@ import { WhereQry } from './where';
 import { processSelectAll, processSelect } from './select';
 import { processUpdateLogic } from './update';
 import { getLength } from '@webdb/shared';
-// todo... 需要加一个执行锁，来统一处理；考虑是放到core还是plugin下各自处理
 
 export type InsertTypeMeta = {
   [key: string]: string;

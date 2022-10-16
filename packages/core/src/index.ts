@@ -11,7 +11,7 @@ import {
 } from '@webdb/shared';
 import { createDBAPP, DataBase, StoreMeta } from './constructor';
 import { executeProxyHandle } from './executeProxyHandle';
-import { SUPPORT_CAPACITY } from './enum';
+import { SUPPORT_CAPACITY } from './common/enum';
 // import WebWorker from 'web-worker:./worker.ts';
 import WebWorker from './worker';
 
@@ -21,7 +21,7 @@ import ReadWriteLock from './lock';
 import { DB } from './implement/index';
 import { isSql } from './utils';
 import { gotransformSQL } from './transform/transform';
-import { TO_SQL } from './type';
+import { TO_SQL } from './common/type';
 
 // const a = sql.parse(
 //   'select *,a,b as b1 from tb1,tb2 join tb3 on tb3.a = tb2.a  where a=1 or b=2  and c=3 or d>4  and e=5 order by a ASC Limit 1,3'
@@ -238,4 +238,6 @@ export const createDb = (dBase: DataBase): Record<string, object> => {
 };
 
 export * from './implement/index';
-export * from './enum';
+export * from './common/enum';
+export * from './common/valid.d';
+export * from './common/type.d';
