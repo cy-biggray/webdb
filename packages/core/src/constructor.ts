@@ -2,8 +2,8 @@ import { version } from '.';
 import { warn } from './warning';
 import { validateMiddle, validatePlugin, validateStore } from './help';
 import { UseModel } from './common/enum';
-import { DEFAULT_STORE } from './builtInStore';
 import { FIELD_TYPE } from './common/type';
+import { globlaCommonConfig } from './common/config';
 
 export type Field = {
   name: string;
@@ -81,10 +81,7 @@ export interface DbContext {
 
 export function createContext(): DbContext {
   return {
-    config: {
-      model: UseModel.NORMAL,
-      storeType: DEFAULT_STORE
-    },
+    config: {},
     middles: [],
     plugins: new Map(),
     db: {},
@@ -97,7 +94,11 @@ export function createDBAPP(dBase: DataBase) {
   const context = createContext();
   const db: Record<string, any> = (context.db = {
     version,
-    config: Object.create(context.config),
+    get config() {
+      return Object.freeze(
+        Object.assign(Object.create(null), context.config, globlaCommonConfig)
+      );
+    },
     _dbConstructor: dBase,
     get model() {
       return this.config.model! || UseModel.WORKER;

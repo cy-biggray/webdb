@@ -22,6 +22,8 @@ import { DB } from './implement/index';
 import { isSql } from './utils';
 import { gotransformSQL } from './transform/transform';
 import { TO_SQL } from './common/type';
+import { globlaCommonConfig } from './common/config';
+import { warn } from './warning';
 
 // const a = sql.parse(
 //   'select *,a,b as b1 from tb1,tb2 join tb3 on tb3.a = tb2.a  where a=1 or b=2  and c=3 or d>4  and e=5 order by a ASC Limit 1,3'
@@ -39,7 +41,7 @@ export const storeCollection: Map<string, object> = new Map();
 export const storeCollectionKeys: Array<any> = [];
 export const version = __VERSION__;
 export let activeStore: object | string | null | DB = null;
-export const stageDb = new LRU(4);
+export const stageDb = new LRU(globlaCommonConfig.catchCount);
 
 export enum ACCEPT_TYPE {
   SQL = 'sql',
@@ -239,5 +241,5 @@ export const createDb = (dBase: DataBase): Record<string, object> => {
 
 export * from './implement/index';
 export * from './common/enum';
-export * from './common/valid.d';
-export * from './common/type.d';
+// export * from './common/valid';
+// export * from './common/type';

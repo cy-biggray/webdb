@@ -23,6 +23,7 @@ import { VALID_RETURN_TYPE } from './common/enum';
 import { InsertType, SelectType, UpdateType, DeleteType } from './common/valid';
 import { gotransformSQL, TO_SQL_CB } from './transform/transform';
 import { TO_SQL } from './common/type';
+import { warn } from './warning';
 
 export const sqlParse = new Sql();
 

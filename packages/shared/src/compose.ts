@@ -1,11 +1,11 @@
 import { Middle } from '@webdb/core/src/constructor';
-import { isArray, err, isFunction } from '.';
+import { isArray, errHandle, isFunction } from '.';
 
 export const compose = (middleware: Array<Middle>): any => {
-  if (!isArray(middleware)) err('Middleware stack must be an array!');
+  if (!isArray(middleware)) errHandle('Middleware stack must be an array!');
   if (!middleware.length) return;
   for (const fn of middleware) {
-    if (!isFunction(fn)) err('Middleware must be composed of functions!');
+    if (!isFunction(fn)) errHandle('Middleware must be composed of functions!');
   }
 
   type middleFn = Middle | undefined;
@@ -17,7 +17,8 @@ export const compose = (middleware: Array<Middle>): any => {
     let index = -1;
     return dispatch(0);
     function dispatch(i: number): Promise<any> {
-      if (i < index) return Promise.reject(err('next() called multiple times'));
+      if (i < index)
+        return Promise.reject(errHandle('next() called multiple times'));
       index = i;
       let fn: (
         context: Record<string, object>,
@@ -28,7 +29,7 @@ export const compose = (middleware: Array<Middle>): any => {
       try {
         return Promise.resolve(fn(context, dispatch.bind(null, i + 1)));
       } catch (error) {
-        return Promise.reject(err);
+        return Promise.reject(errHandle);
       }
     }
   };
