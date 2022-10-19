@@ -21,7 +21,7 @@ import {
 } from './help';
 import { VALID_RETURN_TYPE } from './common/enum';
 import { InsertType, SelectType, UpdateType, DeleteType } from './common/valid';
-import { gotransformSQL, TO_SQL_CB } from './transform/transform';
+import { goTransformSQL, TO_SQL_CB } from './transform/transform';
 import { TO_SQL } from './common/type';
 import { warn } from './warning';
 
@@ -152,7 +152,7 @@ export const createQryManager = (app: Record<string, object>) => {
       return optionLogic(SUPPORT_CAPACITY.SQL, sql);
     },
     toSql(parm: TO_SQL): TO_SQL_CB {
-      return gotransformSQL(parm);
+      return goTransformSQL(parm);
     },
     storeNames() {
       return storeCollectionKeys;

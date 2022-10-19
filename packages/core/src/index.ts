@@ -20,17 +20,9 @@ import { createQryManager, sqlParse } from './manager';
 import ReadWriteLock from './lock';
 import { DB } from './implement/index';
 import { isSql } from './utils';
-import { gotransformSQL } from './transform/transform';
+import { goTransformSQL } from './transform/transform';
 import { TO_SQL } from './common/type';
 import { globlaCommonConfig } from './common/config';
-import { warn } from './warning';
-
-// const a = sql.parse(
-//   'select *,a,b as b1 from tb1,tb2 join tb3 on tb3.a = tb2.a  where a=1 or b=2  and c=3 or d>4  and e=5 order by a ASC Limit 1,3'
-// );
-// const a = sql.parse('delete from tb1 where a=1 and b=2');
-// const a = sql.parse('insert into tb12(a,b,c,d) values(1,2,3) ');
-// const a = sql.parse(`update tb1 set a=1 , b=2 where a=1 and b=sds`);
 
 const lock = ReadWriteLock.init();
 
@@ -159,7 +151,7 @@ function processStoreAcceptNormalRequest(type: string, parm: unknown) {
 }
 function processStoreAcceptSqlRequest(type: string, data: unknown) {
   if (isSql(data)) return { type, data };
-  const sql = gotransformSQL(data as TO_SQL);
+  const sql = goTransformSQL(data as TO_SQL);
   return { type, data: sql };
 }
 

@@ -21,7 +21,7 @@ export type TO_SQL_CB = {
   result?: Array<any>;
 };
 
-export function gotransformSQL(data: TO_SQL): TO_SQL_CB {
+export function goTransformSQL(data: TO_SQL): TO_SQL_CB {
   if (!isObject(data) || !data.type) return { type: -1 };
   const { type, parm = {} } = data;
   // debugger;
