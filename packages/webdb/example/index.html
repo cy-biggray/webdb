@@ -133,10 +133,11 @@
 
     console.log('app::::',app)
     app.useStore({name:'testStore1',default:true,instance:{get(){}}})
-    app.errHandle = (info,store)=>{
+    app.config.errHandler = (info,store)=>{
       console.log("lxh---errhandle:::",info,store)
 
     }
+    app.config.catchCount = 10
     let manager = app.exec()
     window.manager  = manager;
     console.log('manager::::',manager);

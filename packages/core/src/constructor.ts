@@ -1,9 +1,9 @@
-import { version } from '.';
+import { version, DB } from '.';
 import { warn } from './warning';
 import { validateMiddle, validatePlugin, validateStore } from './help';
 import { UseModel } from './common/enum';
 import { FIELD_TYPE } from './common/type';
-import { globlaCommonConfig } from './common/config';
+import { CommonConfig } from './common/config';
 
 export type Field = {
   name: string;
@@ -64,9 +64,10 @@ export type DbPlugin = PluginObj;
 export type Middle = (context: any) => any;
 export interface DbConfig {
   model?: UseModel;
-  errhandle?: () => void;
-  warnHandle?: () => void;
+  errHandler?: (info: any, activeStore: DB, ...args: any) => void;
+  warnHandler?: (info: any, activeStore: DB, ...args: any) => void;
   storeType?: string;
+  catchCount: number;
 }
 
 // todo... db应该是一个上下文
@@ -81,6 +82,7 @@ export interface DbContext {
 
 export function createContext(): DbContext {
   return {
+    // @ts-ignore
     config: {},
     middles: [],
     plugins: new Map(),
@@ -94,11 +96,16 @@ export function createDBAPP(dBase: DataBase) {
   const context = createContext();
   const db: Record<string, any> = (context.db = {
     version,
-    get config() {
-      return Object.freeze(
-        Object.assign(Object.create(null), context.config, globlaCommonConfig)
-      );
-    },
+    // get config() {
+    //   return Object.freeze(
+    //     Object.assign(Object.create(null), context.config, CommonConfig.config)
+    //   );
+    // },
+    config: Object.assign(
+      Object.create(null),
+      context.config,
+      CommonConfig.config
+    ),
     _dbConstructor: dBase,
     get model() {
       return this.config.model! || UseModel.WORKER;

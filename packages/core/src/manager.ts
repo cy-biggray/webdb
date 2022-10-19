@@ -23,7 +23,6 @@ import { VALID_RETURN_TYPE } from './common/enum';
 import { InsertType, SelectType, UpdateType, DeleteType } from './common/valid';
 import { goTransformSQL, TO_SQL_CB } from './transform/transform';
 import { TO_SQL } from './common/type';
-import { warn } from './warning';
 
 export const sqlParse = new Sql();
 
@@ -56,8 +55,8 @@ export const createOptionLogic = (app: Record<string, object>) => {
 };
 export const createQryManager = (app: Record<string, object>) => {
   const optionLogic = createOptionLogic(app);
-  const qryManager: qryManagerInstance = (app.qryManager = {
-    _qryApp: app,
+  const qryManager: qryManagerInstance = {
+    _globalConfig: app.config,
     async useSize() {
       return optionLogic(SUPPORT_CAPACITY.USE_SIZE);
     },
@@ -172,6 +171,7 @@ export const createQryManager = (app: Record<string, object>) => {
       setCurrentActive(storeCollection.get(storeName));
       return { type: 0, result: qryManager };
     }
-  });
+  };
+  def(qryManager, '_app', app);
   return qryManager;
 };

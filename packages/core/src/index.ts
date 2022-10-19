@@ -9,7 +9,7 @@ import {
   isString,
   promiseReject
 } from '@webdb/shared';
-import { createDBAPP, DataBase, StoreMeta } from './constructor';
+import { createDBAPP, DataBase, DbConfig, StoreMeta } from './constructor';
 import { executeProxyHandle } from './executeProxyHandle';
 import { SUPPORT_CAPACITY } from './common/enum';
 // import WebWorker from 'web-worker:./worker.ts';
@@ -22,7 +22,7 @@ import { DB } from './implement/index';
 import { isSql } from './utils';
 import { goTransformSQL } from './transform/transform';
 import { TO_SQL } from './common/type';
-import { globlaCommonConfig } from './common/config';
+import { CommonConfig } from './common/config';
 
 const lock = ReadWriteLock.init();
 
@@ -33,7 +33,8 @@ export const storeCollection: Map<string, object> = new Map();
 export const storeCollectionKeys: Array<any> = [];
 export const version = __VERSION__;
 export let activeStore: object | string | null | DB = null;
-export const stageDb = new LRU(globlaCommonConfig.catchCount);
+// todo... 使用时再new。 因为合并config使用app.exe开始的。
+export const stageDb = new LRU(CommonConfig.config.catchCount);
 
 export enum ACCEPT_TYPE {
   SQL = 'sql',
@@ -204,6 +205,10 @@ export const cleanActiveDb = () => {
   activeStore = null;
 };
 
+function initSystemConfig(config: DbConfig) {
+  CommonConfig.set(config);
+}
+
 function createExecuteManager(app: Record<string, object>) {
   const activeInstance = registerStore(app);
   const qryManager = createQryManager(app);
@@ -226,6 +231,7 @@ export const createDb = (dBase: DataBase): Record<string, object> => {
   app.exec = () => {
     registerMiddleware(app);
     exeManager.initDb(dBase);
+    initSystemConfig(app.config);
     return exeManager;
   };
   return app;
