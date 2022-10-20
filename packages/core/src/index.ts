@@ -13,7 +13,6 @@ import { createDBAPP, DataBase, DbConfig, StoreMeta } from './constructor';
 import { executeProxyHandle } from './executeProxyHandle';
 import { SUPPORT_CAPACITY } from './common/enum';
 // import WebWorker from 'web-worker:./worker.ts';
-import WebWorker from './worker';
 
 import { registerBuiltInStore, DEFAULT_STORE } from './builtInStore';
 import { createQryManager, sqlParse } from './manager';
@@ -53,28 +52,6 @@ export function createWorkerResultFactory() {
 }
 export interface qryManagerInstance {
   [key: string]: any;
-}
-
-function initWorker(app: Record<string, object>) {
-  // const resultFn = createWorkerResultFactory();
-  // const workPool = new WorkPool(2);
-  // const workT = workPool.assign();
-  worker = new WebWorker();
-  worker.onmessage = function () {};
-
-  // app.worker = worker;
-  return function createWorkerCtx() {
-    // worker.onmessage = function (e) {};
-    const workerCtx = {
-      send(data: any) {
-        worker.postMessage(data);
-      },
-      clear() {
-        worker.terminate();
-      }
-    };
-    return workerCtx;
-  };
 }
 
 function createRequestMiddleContext(type: string, data: any) {

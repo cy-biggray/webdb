@@ -6,12 +6,12 @@
  * v1.x先这么写着吧，v2.x接入多表时一起修改
  */
 // @ts-ignore
-// import parser from 'js-sql-parser';
+import parser from 'js-sql-parser';
 import { isArray, isObject, isString } from '@webdb/shared';
-const parser = {
-  parse: (v: any) => v,
-  stringify: (v: any) => v
-};
+// const parser = {
+//   parse: (v: any) => v,
+//   stringify: (v: any) => v
+// };
 
 interface Unit<T extends string | object | unknown> {
   type: string;
