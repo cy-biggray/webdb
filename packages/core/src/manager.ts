@@ -130,12 +130,10 @@ export const createQryManager = (app: Record<string, object>) => {
       }
       return optionLogic(SUPPORT_CAPACITY.DELETE, parmObj.data);
     },
-
-    async qry() {
-      const result: Array<any> = [];
-      return def(result, 'app', this);
-    },
-
+    // async qry() {
+    //   const result: Array<any> = [];
+    //   return def(result, 'app', this);
+    // },
     async get(name: string) {
       return optionLogic(SUPPORT_CAPACITY.GET, name);
     },

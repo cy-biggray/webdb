@@ -23,6 +23,7 @@ import { isSql } from './utils';
 import { goTransformSQL } from './transform/transform';
 import { TO_SQL } from './common/type';
 import { CommonConfig } from './common/config';
+import { err } from './warning';
 
 const lock = ReadWriteLock.init();
 
@@ -189,6 +190,7 @@ export const executeDb = function (
       );
     }
   } catch (error) {
+    err({ info: 'execute db catch', error });
     return promise(noop);
   }
 
