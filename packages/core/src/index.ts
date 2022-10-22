@@ -150,10 +150,26 @@ function processStoreAcceptNormalRequest(type: string, parm: unknown) {
   }
   return { type, data: parm };
 }
+
 function processStoreAcceptSqlRequest(type: string, data: unknown) {
   if (isSql(data)) return { type, data };
   // debugger;
-  const sql = goTransformSQL({ type, parm: data } as TO_SQL);
+  const {
+    type: code,
+    result: sql,
+    message
+  } = goTransformSQL({
+    type,
+    parm: data
+  } as TO_SQL);
+  if (code !== 0) {
+    let errTip = `sql parse fail, code: ${code}`;
+    if (message) {
+      errTip += ' message: ' + message;
+    }
+    err(errTip);
+    throw errTip;
+  }
   return { type, data: sql };
 }
 
@@ -194,7 +210,7 @@ export const executeDb = function (
       ).then(lock);
     }
   } catch (error) {
-    err('execute db catch');
+    err(error);
     return promise(noop);
   }
 

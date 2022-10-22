@@ -19,6 +19,7 @@ import {
 export type TO_SQL_CB = {
   type: number;
   result?: Array<any>;
+  message?: any;
 };
 
 export function goTransformSQL(data: TO_SQL): TO_SQL_CB {
@@ -38,7 +39,11 @@ export function goTransformSQL(data: TO_SQL): TO_SQL_CB {
     case 'delete':
       return processTransformDelete(parm);
     default:
-      return { type: -1 };
+      return {
+        type: -1,
+        message:
+          'sql转换失败,没有找到对应的type,请检查请求类型,目前支持的类型有:initDB,select,insert,update,delete'
+      };
   }
 }
 
