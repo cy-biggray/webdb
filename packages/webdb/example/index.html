@@ -28,18 +28,19 @@
     app.applyMiddle(middle1).applyMiddle(middle2)
 
     console.log('app::::',app)
-    app.useStore({name:'testStore1',default:true,instance:{get(){}}})
+    // 设置dbstore
+    app.useStore({name:'testStore1',instance:{get(){},accept:'sql'}}).setStore('testStore1')
     app.config.errHandler = (info,store)=>{
       console.log("lxh---errhandle:::",info,store)
-
+    }
+    app.config.warnHandle = function(err){
+      console.log('全局警告回调',err)
     }
     app.config.catchCount = 10
     let manager = app.exec()
     window.manager  = manager;
     console.log('manager::::',manager);
-    app.config.warnHandle = function(err){
-      console.log('全局警告回调',err)
-    }
+
 
   </script>
 

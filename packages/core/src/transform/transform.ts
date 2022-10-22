@@ -26,7 +26,7 @@ export function goTransformSQL(data: TO_SQL): TO_SQL_CB {
   const { type, parm = {} } = data;
   // debugger;
   switch (type) {
-    case 'initDb':
+    case 'initDB':
       return processTransformInitDb(parm);
     case 'select':
       return processTransformSelect(parm);

@@ -127,6 +127,7 @@ export function createDBAPP(dBase: DataBase) {
         return this;
       }
       context.storePlugins.set(store.name, store);
+      return this;
     },
     applyMiddle(middle: Middle) {
       if (!validateMiddle(middle)) return this;
@@ -136,6 +137,9 @@ export function createDBAPP(dBase: DataBase) {
       if (isExistMiddle) __DEV__ && warn(`middle ${middle.name || ''} exist `);
       context.middles.push(middle);
       return this;
+    },
+    setStore(storeName: string) {
+      this.config.storeType = storeName;
     }
   });
   return db;

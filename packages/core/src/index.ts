@@ -8,7 +8,8 @@ import {
   isObject,
   isString,
   promiseReject,
-  getLength
+  getLength,
+  isFunction
 } from '@webdb/shared';
 import { createDBAPP, DataBase, DbConfig, StoreMeta } from './constructor';
 import { executeProxyHandle } from './executeProxyHandle';
@@ -123,7 +124,8 @@ export const registerStore = (app: Record<string, object>) => {
 
 export async function createLock({ type, data }: { type: string; data: any }) {
   const { isSupportMethod = noop } = activeStore as DB;
-  if (!isSupportMethod(type)) {
+  if (!isFunction(isSupportMethod) || !isSupportMethod(type)) {
+    err('current store db no exist method!');
     return promiseReject('no existent method!');
   }
   await lock.lock(type);
@@ -150,7 +152,8 @@ function processStoreAcceptNormalRequest(type: string, parm: unknown) {
 }
 function processStoreAcceptSqlRequest(type: string, data: unknown) {
   if (isSql(data)) return { type, data };
-  const sql = goTransformSQL(data as TO_SQL);
+  // debugger;
+  const sql = goTransformSQL({ type, parm: data } as TO_SQL);
   return { type, data: sql };
 }
 
@@ -230,8 +233,8 @@ export const registerMiddleware = (app: any) => {
 
 export const createDb = (dBase: DataBase): Record<string, object> => {
   const app = createDBAPP(dBase);
-  const exeManager = createExecuteManager(app);
   app.exec = () => {
+    const exeManager = createExecuteManager(app);
     registerMiddleware(app);
     exeManager.initDb(dBase);
     initSystemConfig(app.config);
