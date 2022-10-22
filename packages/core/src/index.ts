@@ -114,7 +114,7 @@ export const registerStore = (app: Record<string, object>) => {
   registerBuiltInStore();
   storePlugins.forEach((value: StoreMeta, key: string) => {
     if (!arrayIsExistItem(storeCollectionKeys, key)) {
-      storeCollection.set(key, value.instance);
+      storeCollection.set(key, { ...(value.instance || {}), name: value.name });
       storeCollectionKeys.push(key);
     }
   });
