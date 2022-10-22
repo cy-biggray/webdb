@@ -24,6 +24,7 @@ export abstract class AbstractKVDB implements KVDB, Common {
 
 // 必须实现
 export interface DB extends Common {
+  // CommonConfig: { [key: string]: Function }; // 对外公共的配置
   name: string;
   accept: ACCEPT_TYPE;
   delDb(): Promise<any>;

@@ -1,9 +1,11 @@
 import { isFunction } from '@webdb/shared';
+import { errHandler as coreErrHandler } from '@webdb/core';
 
 let acceptErrhandle: (err: any) => any, acceptWarnhandle: (err: any) => any;
 
 export function errHandle(err: any) {
   isFunction(acceptErrhandle) && acceptErrhandle(err);
+  coreErrHandler(err);
   console.error(err);
 }
 export function warnHandle(err: any) {
@@ -21,3 +23,4 @@ export function registerWarnhandle(fn: () => any) {
     acceptWarnhandle = fn;
   }
 }
+export const CommonConfig = { registerErrhandle, registerWarnhandle };

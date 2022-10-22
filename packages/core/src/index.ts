@@ -46,8 +46,8 @@ export function createWorkerResultFactory() {
     return {
       name,
       qry: {},
-      onSuccess: () => {},
-      onError: () => {}
+      onSuccess: noop,
+      onError: noop
     };
   };
 }
@@ -132,6 +132,7 @@ export async function createLock({ type, data }: { type: string; data: any }) {
     lock.unLock(type);
     return result;
   } catch (error) {
+    err('locking fail', type);
     lock.unLock(type);
     return promiseReject(noop);
   }
@@ -190,7 +191,7 @@ export const executeDb = function (
       ).then(lock);
     }
   } catch (error) {
-    err({ info: 'execute db catch', error });
+    err('execute db catch');
     return promise(noop);
   }
 
@@ -241,5 +242,6 @@ export const createDb = (dBase: DataBase): Record<string, object> => {
 
 export * from './implement/index';
 export * from './common/enum';
+export { err as errHandler, warn as warnHandler } from './warning';
 // export * from './common/valid';
 // export * from './common/type';

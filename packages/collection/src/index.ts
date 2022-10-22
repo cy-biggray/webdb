@@ -1,5 +1,5 @@
 import { DataBase, Table } from '@webdb/core';
-import { QRYType, ResultType } from './enum';
+import { ResultType } from './enum';
 import { indexedDB, isString } from '@webdb/shared';
 import { validateTableExist, normalizeParm } from './help';
 import { closeDB, createStore } from './defination/index';
@@ -11,7 +11,6 @@ import {
 } from './result';
 
 import { errHandle } from './errHandle';
-import { initDb } from '@webdb/webdb';
 
 export let dbReq: IDBOpenDBRequest;
 export let db: IDBDatabase;
@@ -56,14 +55,14 @@ const openDb = (name: string, version?: number, tables?: Array<Table>) => {
 export const useSize = () => {
   return resultCB(ResultType.DDL, data => {
     resultCollect = data!;
-    resultCollect.data.result = [{ a: 1 }];
+    resultCollect.data.result = [];
     resultCollect.success();
   });
 };
 export const residueSize = () => {
   return resultCB(ResultType.DDL, data => {
     resultCollect = data!;
-    resultCollect.data.result = [{ aa: 1, ab: 22 }];
+    resultCollect.data.result = [];
     resultCollect.success();
   });
 };
@@ -79,10 +78,6 @@ export const delDB = (name: string) => {
       resultCollect.success();
     };
   });
-};
-export const createDB = (qry: DataBase) => {
-  // todo...有问题。 见问题1
-  return initDb(qry);
 };
 
 /**
@@ -103,25 +98,9 @@ export const initDB = (qry: DataBase) => {
     resultCollect.success();
   });
 };
-
-export const qry = (qry: object) => {
-  const { type } = qry as { type: string };
-  switch (type) {
-    case QRYType.INSERT:
-      // insert(qry);
-      break;
-    case QRYType.DELETE:
-      // delete是保留关键字
-      // del(qry);
-      break;
-    case QRYType.UPDATE:
-      // update(qry);
-      break;
-    case QRYType.SELECT:
-      // select(qry);
-      break;
-    case QRYType.INIT_DB:
-  }
+export const createDB = (qry: DataBase) => {
+  // todo...有问题。 见问题1
+  return initDB(qry);
 };
 
 // 是否有db连接
@@ -138,5 +117,5 @@ export function isSupportMethod(methodName: string): boolean {
 
 export * from './dcl';
 export * from './defination';
-export { registerErrhandle, registerWarnhandle } from './errHandle';
+export { CommonConfig } from './errHandle';
 export { insert, del, select, update, get } from './operation';
