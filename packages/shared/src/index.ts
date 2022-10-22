@@ -57,6 +57,9 @@ export const getLength = <T extends { toString: () => string }>(
   value: T
 ): number => getKeys(value).length;
 
+export const toArray = <T>(agm: any): Array<T> =>
+  Array.prototype.slice.call(agm);
+
 export const def = (obj: object, key: string | symbol, value: any) => {
   Object.defineProperty(obj, key, {
     configurable: false,

@@ -29,7 +29,7 @@
 
     console.log('app::::',app)
     // 设置dbstore
-    app.useStore({name:'testStore1',instance:{get(){},accept:'sql'}}).setStore('testStore1')
+    // app.useStore({name:'testStore1',instance:{get(){},accept:'sql'}}).setStore('testStore1')
     app.config.errHandler = (info,store)=>{
       console.log("lxh---errhandle:::",info,store)
     }

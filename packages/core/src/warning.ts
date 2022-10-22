@@ -8,8 +8,10 @@ export function warn(...args: Array<any>) {
    */
   __DEV__ && console.warn(args && args.join(','));
   CommonConfig.config.warnHandler!(args! && args!.join(','), activeStore as DB);
+  return (args! && args!.join(',')) || '';
 }
 export function err(...args: Array<any>) {
   __DEV__ && console.error(...args);
   CommonConfig.config.errHandler!(args! && args!.join(','), activeStore as DB);
+  return (args! && args!.join(',')) || '';
 }

@@ -8,7 +8,7 @@ export function jointSql(sql: string, ...parm: any): string;
  */
 export function jointSql() {
   // eslint-disable-next-line prefer-rest-params
-  const params = [...arguments];
+  const params = Array.prototype.slice.call(arguments);
   if (!params.length) return '';
   if (params.length === 1) return params[0];
   const str = params.shift();

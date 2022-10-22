@@ -9,7 +9,8 @@ import {
   isString,
   promiseReject,
   getLength,
-  isFunction
+  isFunction,
+  MiddleContextType
 } from '@webdb/shared';
 import { createDBAPP, DataBase, DbConfig, StoreMeta } from './constructor';
 import { executeProxyHandle } from './executeProxyHandle';
@@ -65,7 +66,7 @@ function createRequestMiddleContext(context: {
 
 function createRequestMiddleContext() {
   // eslint-disable-next-line prefer-rest-params
-  const args = [...arguments];
+  const args = Array.prototype.slice.call(arguments);
   let type, data;
   const firstArg = args.shift();
   if (getLength(args)) {
@@ -200,21 +201,22 @@ export const executeDb = function (
       (res: any) => res.response.result
     );
   };
-  const lock = () => {
-    createLock({ type, data }).then(handleResponse);
+  const lock = (context: MiddleContextType) => {
+    createLock(context.request).then(handleResponse);
   };
   try {
     if (activeStore) {
       return this.middleware(
         createRequestMiddleContext(createRequestParm(type, data))
       ).then(lock);
+    } else {
+      err('not find activeStore');
+      return promise(noop);
     }
   } catch (error) {
     err(error);
     return promise(noop);
   }
-
-  return promise(noop);
 };
 
 export const setCurrentActive = (db: object | any) => {
