@@ -5,97 +5,14 @@
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Document</title>
+  <script src="./data.js"></script>
+  <script src="./middle.js"></script>
   <script src="../dist/webdb.global.js"></script>
 </head>
 <body>
   <script>
     let {initDb} = webdb
-    // console.log('initDb....',initDb)
-    let cDB = (dbname)=>{
-      return    {
-      dname:dbname,
-      tables:[
-        {
-          name:'tb1',
-          primaryKey:'id',
-          fields:[{
-            name:'id',
-            unique:false,
-          },{
-            name:'name',
-            unique:false,
-            type:'string',
-          },{
-            name:'age',
-            unique:false,
-            type:'string'
-          }],
-        },
-        {
-          name:'tb2',
-          primaryKey:'id',
-          fields:[{
-            name:'id',
-            unique:false,
-          },{
-            name:'name',
-            unique:false,
-            type:'string',
-          },{
-            name:'age',
-            unique:false,
-            type:'string'
-          }],
-        }
-      ],
-      version:1
-    }
-
-    }
-    let qry = {
-      dname:'db4',
-      tables:[
-        {
-          name:'tb1',
-          primaryKey:'id',
-          auto:true,
-          fields:[{
-            name:'id',
-            unique:true,
-            default:2,
-            type:'varchar(10)'
-          },{
-            name:'name',
-            unique:false,
-            type:'string',
-          },{
-            name:'age',
-            unique:false,
-            type:'string'
-          }],
-        },
-        {
-          name:'tb2',
-          primaryKey:'id',
-           auto:true,
-          fields:[{
-            name:'id',
-            unique:false,
-          },{
-            name:'name',
-            unique:false,
-            type:'string',
-          },{
-            name:'age',
-            unique:false,
-            type:'string'
-          }],
-        }
-      ],
-      version:1
-    }
     function add(manager){
-      // var transaction = db.transaction([""], "readwrite");
       manager.insert({
          into:"tb1",
          values:[{
@@ -108,28 +25,7 @@
     }
     let app = initDb(qry)
 
-   const middle1= (context,next)=>{
-    if(context.type==='request'){
-      // context.request.data.dname='3333'
-    }
-    if(context.type === 'response'){
-     console.log('lxh---存在response',context)
-    }
-    console.log('这是一个中间件11',context)
-
-     next()
-    console.log('这是一个中间件11---',context)
-    return context;
-
-   }
-   const middle2=  (context,next)=>{
-    console.log('这是一个中间件222',context)
-       next()
-      console.log('这是一个中间件222----',context)
-    return context;
-
-   }
-    // app.applyMiddle(middle1).applyMiddle(middle2)
+    app.applyMiddle(middle1).applyMiddle(middle2)
 
     console.log('app::::',app)
     app.useStore({name:'testStore1',default:true,instance:{get(){}}})
@@ -144,11 +40,6 @@
     app.config.warnHandle = function(err){
       console.log('全局警告回调',err)
     }
-    // setTimeout(() => {
-    //   console.log("lxh--创建db")
-    //   manager.createDb(cDB('a11'))
-    //   // qry
-    // }, 6000);
 
   </script>
 
