@@ -7,7 +7,8 @@ import {
   promiseResolve,
   isObject,
   isString,
-  promiseReject
+  promiseReject,
+  getLength
 } from '@webdb/shared';
 import { createDBAPP, DataBase, DbConfig, StoreMeta } from './constructor';
 import { executeProxyHandle } from './executeProxyHandle';
@@ -54,7 +55,25 @@ export interface qryManagerInstance {
   [key: string]: any;
 }
 
-function createRequestMiddleContext(type: string, data: any) {
+function createRequestMiddleContext(type: string, data: any): object;
+
+function createRequestMiddleContext(context: {
+  type: string;
+  data: any;
+}): object;
+
+function createRequestMiddleContext() {
+  // eslint-disable-next-line prefer-rest-params
+  const args = [...arguments];
+  let type, data;
+  const firstArg = args.shift();
+  if (getLength(args)) {
+    type = firstArg;
+    data = args.shift();
+  } else {
+    type = firstArg.type || '';
+    data = firstArg.data || '';
+  }
   const context = {
     type: 'request',
     request: {
@@ -156,15 +175,19 @@ export const executeDb = function (
   type: SUPPORT_CAPACITY,
   data: any
 ) {
+  const handleResponse = (response: unknown) => {
+    this.middleware(createResponseMiddleContext(type, response)).then(
+      (res: any) => res.response.result
+    );
+  };
+  const lock = () => {
+    createLock({ type, data }).then(handleResponse);
+  };
   try {
     if (activeStore) {
-      return this.middleware(createRequestMiddleContext(type, data)).then(() =>
-        createLock(createRequestParm(type, data)).then(response =>
-          this.middleware(createResponseMiddleContext(type, response)).then(
-            (res: any) => res.response.result
-          )
-        )
-      );
+      return this.middleware(
+        createRequestMiddleContext(createRequestParm(type, data))
+      ).then(lock);
     }
   } catch (error) {
     err({ info: 'execute db catch', error });
