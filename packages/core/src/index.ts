@@ -197,12 +197,12 @@ export const executeDb = function (
   data: any
 ) {
   const handleResponse = (response: unknown) => {
-    this.middleware(createResponseMiddleContext(type, response)).then(
+    return this.middleware(createResponseMiddleContext(type, response)).then(
       (res: any) => res.response.result
     );
   };
   const lock = (context: MiddleContextType) => {
-    createLock(context.request).then(handleResponse);
+    return createLock(context.request).then(handleResponse);
   };
   try {
     if (activeStore) {

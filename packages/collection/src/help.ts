@@ -29,6 +29,7 @@ type validType = {
 };
 
 export function validateSelect(qry?: SelectType | string) {
+  // debugger;
   let obj: validType = {};
   if (!qry || (isObject(qry) && !(qry as SelectType).from)) {
     obj = {
@@ -45,17 +46,41 @@ export function validateSelect(qry?: SelectType | string) {
     };
     return obj;
   }
-  if (isObject(qry) && getLength(qry) === 1 && (qry! as SelectType).from) {
+  qry = qry as SelectType;
+  if (!qry.where) {
+    obj = {
+      type: VALID_RETURN_TYPE.UNDEF,
+      data: {
+        from: qry.from
+      }
+    };
+    return obj;
+  }
+  if (!isObject(qry)) {
+    obj = {
+      type: VALID_RETURN_TYPE.ERR
+    };
+    return obj;
+  }
+  if (getLength(qry) === 1 && qry!.from) {
     obj = {
       type: VALID_RETURN_TYPE.UNDEF,
       data: qry
     };
     return obj;
   }
-  return {
+  if (getLength(qry.where!)) {
+    obj = {
+      type: VALID_RETURN_TYPE.UNDEF,
+      data: qry
+    };
+    return obj;
+  }
+  obj = {
     type: VALID_RETURN_TYPE.PARAM,
     data: isObject(qry) ? qry : {}
   };
+  return obj;
 }
 
 export function validateUpdate(qry: UpdateType) {
