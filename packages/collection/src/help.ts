@@ -69,7 +69,7 @@ export function validateSelect(qry?: SelectType | string) {
     };
     return obj;
   }
-  if (getLength(qry.where!)) {
+  if (!getLength(qry.where!)) {
     obj = {
       type: VALID_RETURN_TYPE.UNDEF,
       data: qry
