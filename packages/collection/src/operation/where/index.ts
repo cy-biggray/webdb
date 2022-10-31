@@ -393,7 +393,7 @@ export class WhereManager {
   }
 
   private processCursorDataIn(value: any, cursorData: any) {
-    if (!isArray(cursorData)) return false;
-    return !!(cursorData as Array<any>).filter(item => item === value).length;
+    if (!isArray(value)) return false;
+    return !!(value as Array<any>).filter(item => item === cursorData).length;
   }
 }
