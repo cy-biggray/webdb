@@ -237,6 +237,17 @@ export default class Sql {
 
     // debugger;
     let whereList: Array<any> = [];
+    const toField = (str: string) => {
+      if (!str) return '';
+
+      if (/["']\w+['"]/g.test(str)) {
+        // eg: where age in ['1','2']
+        str.replace(/['"]/g, '').split(',');
+      } else {
+        // eg: where age in [1,2]
+        return str.split(',').map(item => Number(item));
+      }
+    };
     const setValue = (valueMeta: WhereMeta) => {
       if (!valueMeta || !isObject(valueMeta)) return false;
       const { value, variant, name } = valueMeta;
@@ -248,6 +259,8 @@ export default class Sql {
           return value;
         case 'column':
           return name || '';
+        case 'table':
+          return name ? toField(name) : '';
         default:
           return '';
       }
