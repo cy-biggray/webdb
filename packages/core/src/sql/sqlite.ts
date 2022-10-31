@@ -240,13 +240,13 @@ export default class Sql {
     const toField = (str: string) => {
       if (!str) return '';
 
-      if (/["']\w+['"]/g.test(str)) {
-        // eg: where age in ['1','2']
-        str.replace(/['"]/g, '').split(',');
-      } else {
-        // eg: where age in [1,2]
-        return str.split(',').map(item => Number(item));
-      }
+      return str.split(',').map(item => {
+        if (/["']\w+['"]/g.test(item)) {
+          return item.replace(/['"]/g, '');
+        } else {
+          return Number(item);
+        }
+      });
     };
     const setValue = (valueMeta: WhereMeta) => {
       if (!valueMeta || !isObject(valueMeta)) return false;
