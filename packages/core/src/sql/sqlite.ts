@@ -26,21 +26,6 @@ interface Ast {
   variant: string;
   statement: Array<any>; // todo... 应该是一个opration的meta
 }
-interface SqlMeta {
-  type: string;
-  variant: string;
-  name?: any;
-  map?: Array<SqlMeta>;
-  value?: string;
-  source?: SqlMeta;
-  alias?: string;
-}
-
-interface UpdateSetMeta {
-  type: string;
-  target: SqlMeta;
-  value: SqlMeta;
-}
 
 // todo... 需要拆分单独单元
 interface WhereMeta {
@@ -52,6 +37,23 @@ interface WhereMeta {
   right: WhereMeta;
   name?: string;
   value?: unknown;
+}
+
+interface SqlMeta {
+  type: string;
+  variant: string;
+  name?: any;
+  map?: Array<SqlMeta>;
+  value?: string;
+  source?: SqlMeta;
+  alias?: string;
+  constraint?: { format: string; on: WhereMeta; type: string; variant: string };
+}
+
+interface UpdateSetMeta {
+  type: string;
+  target: SqlMeta;
+  value: SqlMeta;
 }
 
 export default class Sql {
@@ -237,13 +239,15 @@ export default class Sql {
     let whereList: Array<any> = [];
     const setValue = (valueMeta: WhereMeta) => {
       if (!valueMeta || !isObject(valueMeta)) return false;
-      const { value, variant } = valueMeta;
+      const { value, variant, name } = valueMeta;
       switch (variant) {
         // todo... 直解析字符串和数字，其他类型，函数等暂时不解析。
         case 'decimal':
           return Number(value);
         case 'text':
           return value;
+        case 'column':
+          return name || '';
         default:
           return '';
       }
@@ -332,12 +336,16 @@ export default class Sql {
   }
 
   processFromJoinMeta(mapMeta: SqlMeta): Array<any> {
+    let on = {};
     if (mapMeta.variant === 'join') {
       // 连表join eg: from tb1 join tb2  on tb1.a = tb2.a
+      if (mapMeta.constraint && mapMeta.constraint.on) {
+        on = this.processWhere(mapMeta.constraint.on);
+      }
       return [
         {
           name: mapMeta.source?.name,
-          where: {}
+          on
         }
       ];
     } else if (mapMeta.variant === 'cross join') {
