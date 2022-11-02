@@ -9,6 +9,20 @@ import { processSelectAll, processSelect } from './select';
 import { processUpdateLogic } from './update';
 import { getLength } from '@webdb/shared';
 
+interface PromiseFulfilledResult<T> {
+  status: 'fulfilled';
+  value: T;
+}
+
+interface PromiseRejectedResult {
+  status: 'rejected';
+  reason: any;
+}
+
+type PromiseSettledResult<T> =
+  | PromiseFulfilledResult<T>
+  | PromiseRejectedResult;
+
 export type InsertTypeMeta = {
   [key: string]: string;
 };
@@ -40,7 +54,6 @@ export interface OprationContext extends BaseQry {
 
 function collectionResult(
   this: resultCollectType,
-  // eslint-disable-next-line no-undef
   result: Array<PromiseSettledResult<any>>
 ) {
   // debugger;
@@ -108,12 +121,12 @@ export const get = (name: string) => {
 export async function select(qry: any): Promise<any> {
   return resultCB(ResultType.DQL, cbData => {
     const { type, data } = validateSelect(qry);
+    console.log('lxh---select:::', type, data);
     // todo... 这种判断可以用装饰器统一处理
     if (type === VALID_RETURN_TYPE.ERR) {
       cbData?.error('store  is undefined or  unexistence');
       return;
     }
-    // eslint-disable-next-line no-undef
     const cnFn = (data: Array<PromiseSettledResult<any>>) =>
       collectionResult.call(cbData!, data);
 
@@ -143,7 +156,6 @@ export function del(qry?: DeleteType | string): Promise<any> {
       cbData?.error('store  is undefined or  unexistence');
       return;
     }
-    // eslint-disable-next-line no-undef
     const cnFn = (data: Array<PromiseSettledResult<any>>) =>
       collectionResult.call(cbData!, data);
     openStore(data.from, IDBTransactionMode.READWRITE)
@@ -173,7 +185,6 @@ export function update(qry: UpdateType): Promise<any> {
     if (type === VALID_RETURN_TYPE.ERR) {
       cbData?.error('from or set is undefined');
     }
-    // eslint-disable-next-line no-undef
     const cnFn = (data: Array<PromiseSettledResult<any>>) =>
       collectionResult.call(cbData!, data);
 
