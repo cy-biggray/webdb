@@ -8,6 +8,8 @@ export * from './noop';
 export * from './extend';
 export * from './lru';
 export * from './workpool';
+export * from './setFieldAs';
+export * from './assignJoin';
 // export * from './utils';
 
 export const isObject = <T>(value: T): boolean =>

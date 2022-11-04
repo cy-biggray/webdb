@@ -6,7 +6,13 @@
  * v1.x先这么写着吧，v2.x接入多表时一起修改
  */
 
-import { getLength, isArray, isObject, isString } from '@webdb/shared';
+import {
+  assignJoin,
+  getLength,
+  isArray,
+  isObject,
+  isString
+} from '@webdb/shared';
 // @ts-ignore
 import parser from 'sqlite-parser';
 import { SUPPORT_CAPACITY } from '..';
@@ -315,11 +321,13 @@ export default class Sql {
         if (!parent) {
           const last = whereList.pop() || {};
           leftList.concat(rightList).forEach(item => {
-            Object.assign(last, item);
+            // Object.assign(last, item);
+            assignJoin(last, item);
           });
           whereList.push(last);
         } else {
-          return [Object.assign(leftList.pop(), rightList.pop())];
+          return [assignJoin(leftList.pop(), rightList.pop())];
+          // return [Object.assign(leftList.pop(), rightList.pop())];
         }
       }
       return [];
