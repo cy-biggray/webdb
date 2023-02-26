@@ -16,3 +16,10 @@ export type FIELD_TYPE =
   | 'DOUBLR'
   | 'DATE'
   | 'DATETIME';
+
+export type JOIN_TYPE =
+  | 'JOIN'
+  | 'CROSS JOIN'
+  | 'INNER JOIN'
+  | 'LEFY JOIN'
+  | 'RIGHT JOIN';

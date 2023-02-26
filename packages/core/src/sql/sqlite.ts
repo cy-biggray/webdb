@@ -8,14 +8,16 @@
 
 import {
   assignJoin,
+  clone,
   getLength,
   isArray,
   isObject,
   isString
 } from '@webdb/shared';
+import { JOIN_TYPE_ENUM, SUPPORT_CAPACITY } from '..';
 // @ts-ignore
 import parser from 'sqlite-parser';
-import { SUPPORT_CAPACITY } from '..';
+import { joinMeta } from 'packages/collection/src/operation';
 interface Unit<T extends string | object | unknown> {
   type: string;
   value: T;
@@ -122,6 +124,7 @@ export default class Sql {
       default:
         return { data: {} };
     }
+    console.log('lxh---obj:::', clone(obj));
     return obj;
   }
 
@@ -356,24 +359,29 @@ export default class Sql {
     return obj;
   }
 
-  processFromJoinMeta(mapMeta: SqlMeta): Array<any> {
-    let on = {};
-    if (mapMeta.variant === 'join') {
-      // 连表join eg: from tb1 join tb2  on tb1.a = tb2.a
-      if (mapMeta.constraint && mapMeta.constraint.on) {
-        on = this.processWhere(mapMeta.constraint.on);
-      }
-      return [
-        {
-          name: mapMeta.source?.name,
-          on
+  processFromJoinMeta(mapMeta: SqlMeta): Array<joinMeta> {
+    let on = [];
+    const { variant } = mapMeta;
+    switch (variant) {
+      case JOIN_TYPE_ENUM.JOIN:
+      case JOIN_TYPE_ENUM.LEFT_JOIN:
+      case JOIN_TYPE_ENUM.RIGHT_JOIN:
+        // 连表join eg: from tb1 join tb2  on tb1.a = tb2.a
+        if (mapMeta.constraint && mapMeta.constraint.on) {
+          on = this.processWhere(mapMeta.constraint.on);
         }
-      ];
-    } else if (mapMeta.variant === 'cross join') {
-      // 自然连表 eg: from tb1,tb2
-      return [{ name: mapMeta.source?.name }];
-    } else {
-      return [];
+        return [
+          {
+            name: mapMeta.source?.name,
+            on,
+            type: variant || JOIN_TYPE_ENUM.JOIN
+          }
+        ];
+      case JOIN_TYPE_ENUM.CROSS_JOIN:
+        // 自然连表 eg: from tb1,tb2
+        return [{ name: mapMeta.source?.name }];
+      default:
+        return [];
     }
   }
 

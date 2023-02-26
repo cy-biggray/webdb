@@ -10,6 +10,8 @@ export * from './lru';
 export * from './workpool';
 export * from './setFieldAs';
 export * from './assignJoin';
+export * from './clone';
+export * from './sortBy';
 // export * from './utils';
 
 export const isObject = <T>(value: T): boolean =>
@@ -45,7 +47,36 @@ export const isNull = <T>(value: T): boolean =>
 export const isUnf = <T>(value: T): boolean =>
   Object.prototype.toString.call(value) === '[object Undefined]';
 
+export const isNaN = <T>(value: T): boolean =>
+  Object.prototype.toString.call(value) === '[object Number]';
+
+export const isSimpleType = <T>(value: T): boolean => {
+  if (isUnf(value) || isNaN(value)) return false;
+  return isBaseType(value);
+};
+
+export const isEqual = (obj1: any, obj2: any) => {
+  if (obj1 === obj2) {
+    return true;
+  }
+  if (isBaseType(obj1) || isBaseType(obj2)) {
+    return obj1 === obj2;
+  }
+  const obj1Keys = Object.keys(obj1);
+  const obj2Keys = Object.keys(obj2);
+  if (obj1Keys.length !== obj2Keys.length) {
+    return false;
+  }
+  for (const key in obj1) {
+    if (!isEqual(obj1[key], obj2[key])) {
+      return false;
+    }
+  }
+  return true;
+};
+
 export const hasOwn = (obj: object, key: PropertyKey) => {
+  if (!obj || !isObject(obj)) return false;
   return Object.prototype.hasOwnProperty.call(obj, key);
 };
 export const getKeys = <T extends { toString: () => string }>(value: T) => {
@@ -72,20 +103,14 @@ export const def = (obj: object, key: string | symbol, value: any) => {
   return obj;
 };
 
-export const sortBy = (
-  array: Array<any>,
-  key: string,
-  order = 'asc'
-): Array<any> => {
-  return array.sort(function (a, b) {
-    if (order === 'asc') {
-      return a[key] - b[key];
-    } else {
-      return b[key] - a[key];
-    }
-  });
-};
-
 export const proto = (obj: object) => {
   return Object.getPrototypeOf(obj);
 };
+
+/**
+ * 去掉name记录重复的后缀
+ * @param name tb1(1)
+ * @returns tb1
+ */
+export const minusRepeatSuffix = (name: string) =>
+  name.replace(/([\w\W]+?)(\(\d+\))?$/, '$1');

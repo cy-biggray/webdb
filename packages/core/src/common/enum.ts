@@ -76,3 +76,14 @@ export enum FIELD_TYPE_ENUM {
   'date' = 'DATE',
   'datetime' = 'DATETIME'
 }
+
+// join类型
+export enum JOIN_TYPE_ENUM {
+  JOIN = 'join',
+  CROSS_JOIN = 'cross join',
+  INNER_JOIN = 'inner join',
+  LEFT_JOIN = 'left join',
+  LEFT_OUT_JOIN = 'left out join',
+  RIGHT_JOIN = 'right join',
+  RIGHT_OUT_JOIN = 'right out join'
+}

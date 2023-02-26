@@ -6,7 +6,7 @@ export function processUpdateAll(
   store: IDBObjectStore,
   qry?: OprationContext
 ): Promise<any> {
-  return promise((res, rej) => {
+  return promise(res => {
     console.log('lxh---processUpdateAll', store, qry);
     res!();
   });

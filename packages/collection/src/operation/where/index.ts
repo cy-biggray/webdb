@@ -8,7 +8,8 @@ import {
   isFunction,
   isPromise,
   promiseResolve,
-  sortBy
+  sortBy,
+  hasOwn
 } from '@webdb/shared';
 import {
   IDBCursorDirection,
@@ -19,13 +20,14 @@ import {
 import { getObjectFirst } from './help';
 import { WHERE_FIELD_OPRATION, FieldStringOperation } from './enum';
 import { createRange } from '../../defination/range';
+import { PromiseFulfilledResult, PromiseSettledResult } from '..';
 
 export const BASE_INNER_WHERE_FIELD = ['group_by', 'having', 'order', 'limit'];
 export const INNER_WHERE_FIELD = ['and', 'or'];
 
 export type WhereQryValueObj = {
   attr: string;
-  value: unknown;
+  value: any;
   type?: 'and' | 'or'; // 预留字段
   in?: Array<any> | object; // 预留字段   eg: where a = 1 and b in (select * from table)
 };
@@ -179,6 +181,27 @@ export class WhereManager {
 
   executeWhereListLogic(whereList: Array<WhereOperation>) {
     const promiseList: Array<Promise<void>> = [];
+
+    const mergeTableData = (res: Array<PromiseSettledResult<any>>) => {
+      // 合并数据
+      if (res && isArray(res) && getLength(res)) {
+        // return res;
+        const data = res!.reduce((pre, current) => {
+          if (!hasOwn(pre, 'value') || !hasOwn(current, 'value'))
+            return current;
+          'value' in current &&
+            'value' in pre &&
+            (current.value = [...(pre.value || []), ...(current.value || [])]);
+          return current;
+        });
+        return [data] as unknown as Array<PromiseSettledResult<any>>;
+      } else {
+        console.log('22222', res);
+
+        return res as Array<PromiseSettledResult<any>>;
+      }
+    };
+
     if (!whereList.length) {
       promiseList.push(this.processWhereLogic({}));
     } else {
@@ -187,9 +210,8 @@ export class WhereManager {
         promiseList.push(this.processWhereLogic(where));
       }
     }
-    return Promise.allSettled(promiseList).then(res => {
-      return res;
-    });
+
+    return Promise.allSettled<any>(promiseList).then(mergeTableData);
   }
 
   processWhereLogic(
@@ -200,6 +222,7 @@ export class WhereManager {
       let range = null;
       // todo...没有校验字段是否是store的name。判定是在入参时校验还是当前校验??
       const firstRow = getObjectFirst(where, true);
+      // debugger;
       const validateCursonData = (value: any, cursor: any) => {
         // debugger;
         if (!value) return false;
@@ -255,10 +278,12 @@ export class WhereManager {
    * @returns
    */
   handleCursorResult(cursorData: Array<object>) {
+    // debugger;
     let result = cursorData;
-    // const { field, limit, group_by, having } = this._qryCtx;
     // eslint-disable-next-line camelcase
-    const { fields, limit, order_by } = this._qryCtx;
+    const { fields, limit, order_by, tables = [] } = this._qryCtx;
+    // 过滤条件等到所有的store都操作完再执行
+    if (getLength(tables) > 1) return result;
     // if (group_by) {
     //   // todo... group_by....
     // }
@@ -343,7 +368,6 @@ export class WhereManager {
     curson: any
   ) {
     let status = true;
-    // debugger;
 
     if (!isObject(where) || !getLength(where)) return status;
     for (const key in where) {
@@ -358,6 +382,8 @@ export class WhereManager {
     meta: WhereMeta,
     cursorMetaData: unknown
   ): boolean {
+    // 多表连接时，目前没有针对处理，现在这儿去掉表格
+    key = key && key.split('.').shift()!;
     if (!isObject(cursorMetaData) || !(cursorMetaData as object)[key]) {
       return false;
     }

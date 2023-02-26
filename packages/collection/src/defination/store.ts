@@ -1,6 +1,6 @@
 import { createTra } from './transaction';
 import { IDBTransactionMode } from '../enum';
-import { promise } from '@webdb/shared';
+import { isString, promise } from '@webdb/shared';
 
 export type BufferSource = ArrayBufferView | ArrayBuffer;
 export type IDBValidKey = number | string | Date | BufferSource | IDBValidKey[];
@@ -103,6 +103,19 @@ export function openCurson(
     };
   };
   return promise(cb);
+}
+
+export function storeNameList(store: IDBObjectStore) {
+  const length = store.indexNames.length;
+  const arr = [];
+  for (let index = 0; index < length; index++) {
+    arr.push(store.indexNames[index]);
+  }
+  return arr;
+}
+export function storeExistField(store: IDBObjectStore, name: string) {
+  if (!String || !isString(name)) return false;
+  return store.indexNames.contains(name);
 }
 
 export { openIndex } from './indexes';

@@ -8,11 +8,11 @@ import { isString } from '.';
  * @param name string
  * @returns
  */
-export function setFieldAs(name: string, identifier = ',') {
+export function setFieldAs(name: string, converField = '', identifier = ',') {
+  // debugger;
   if (!isString(name)) return '';
-  // eslint-disable-next-line prefer-regex-literals
   const reg = new RegExp(
-    `${identifier}?(?<name>[\\w\\.]+?)\\((?<i>\\d+)\\)`,
+    `${identifier}?(?<name>(${converField || '\\w'})+?)(\\.\\((?<i>\\d+)\\))?`,
     'g'
   );
   let result: RegExpExecArray | null;
@@ -20,7 +20,7 @@ export function setFieldAs(name: string, identifier = ',') {
   let field = '';
   while ((result = reg.exec(name)) !== null) {
     if (!field) field = result.groups!.name;
-    n = Math.max(n, Number(result.groups!.i));
+    n = Math.max(n, Number(result.groups!.i || 0));
   }
   return `${field || name}(${++n})`;
 }

@@ -1,7 +1,28 @@
 import { Table, DataBase } from '@webdb/core';
-import { getLength, isArray, isObject, isString, isUnf } from '@webdb/shared';
-import { DeleteType, SelectType, UpdateType } from './operation';
+import {
+  getLength,
+  hasOwn,
+  isArray,
+  isBaseType,
+  isObject,
+  isString,
+  isUnf
+} from '@webdb/shared';
+import {
+  DeleteType,
+  joinMeta,
+  SelectType,
+  UpdateType,
+  PromiseSettledResult,
+  PromiseFulfilledResult
+} from './operation';
 import { VALID_RETURN_TYPE } from './enum';
+import {
+  WhereMeta,
+  WhereQry,
+  WhereQryObj,
+  WhereQryValueObj
+} from './operation/where';
 
 /**
  * @param tables Table
@@ -41,17 +62,9 @@ export function validateSelect(qry?: SelectType | string) {
     obj = {
       type: VALID_RETURN_TYPE.UNDEF,
       data: {
-        from: qry
-      }
-    };
-    return obj;
-  }
-  qry = qry as SelectType;
-  if (!qry.where) {
-    obj = {
-      type: VALID_RETURN_TYPE.UNDEF,
-      data: {
-        from: qry.from
+        from: qry,
+        tables: [qry],
+        baseT: qry
       }
     };
     return obj;
@@ -62,23 +75,60 @@ export function validateSelect(qry?: SelectType | string) {
     };
     return obj;
   }
+  qry = qry as SelectType;
+  const tables = [qry.from];
+
+  if (isExistJoinQry(qry)) {
+    qry.join?.forEach(item => {
+      if (item.name) {
+        tables.push(item.name);
+      }
+    });
+  }
+
+  if (!qry.where) {
+    obj = {
+      type: VALID_RETURN_TYPE.UNDEF,
+      data: {
+        ...qry,
+        baseT: qry.from,
+        tables
+      }
+    };
+    return obj;
+  }
+
   if (getLength(qry) === 1 && qry!.from) {
     obj = {
       type: VALID_RETURN_TYPE.UNDEF,
-      data: qry
+      data: {
+        ...qry,
+        baseT: qry.from,
+        tables
+      }
     };
     return obj;
   }
   if (!getLength(qry.where!)) {
     obj = {
       type: VALID_RETURN_TYPE.UNDEF,
-      data: qry
+      data: {
+        ...qry,
+        baseT: qry.from,
+        tables
+      }
     };
     return obj;
   }
   obj = {
     type: VALID_RETURN_TYPE.PARAM,
-    data: isObject(qry) ? qry : {}
+    data: isObject(qry)
+      ? {
+          ...qry,
+          baseT: qry.from,
+          tables
+        }
+      : {}
   };
   return obj;
 }
@@ -147,7 +197,7 @@ export function validateDelete(qry?: DeleteType | string) {
   });
 }
 
-export const noop = () => {};
+export const noop = (...args: any) => args;
 
 export function validateWhereFields(value: Array<any> | string | undefined) {
   return isUnf(value)
@@ -158,3 +208,108 @@ export function validateWhereFields(value: Array<any> | string | undefined) {
     ? value
     : [];
 }
+
+export function isExistJoinQry(qry: any) {
+  if (hasOwn(qry, 'join') && isArray(qry.join) && getLength(qry.join)) {
+    return true;
+  } else {
+    return false;
+  }
+}
+
+/**
+ * 找到和本地打开的store相关的条件
+ * @param param0
+ * @param WhereQry
+ * @returns
+ */
+export function tableWhereCondition(storeName: string, WhereQry: WhereQry) {
+  const whereList: WhereQry = [];
+  const metaCondition = (whereItem: WhereQryObj) => {
+    const obj = {};
+    function getReg() {
+      return new RegExp(`(${storeName})\\.\\w+(\\(\\d+\\))?`, 'g');
+    }
+    // todo... 没有判断字段是否是store中真实存在的  storeExistField(store, 'age')
+    for (const key in whereItem) {
+      // 多表where，仅支持 tb1.a = tb2.a ;不支持a=1 因为没有做判断
+      if (
+        getReg().test(key) ||
+        getReg().test((whereItem[key] as WhereQryValueObj).value)
+      ) {
+        obj[key] = whereItem[key];
+      }
+    }
+    return obj;
+  };
+  for (let index = 0; index < WhereQry.length; index++) {
+    const element = WhereQry[index];
+    const metaObj = metaCondition(element);
+    if (getLength(metaObj)) {
+      whereList.push(metaObj);
+    }
+  }
+  return whereList;
+}
+
+export function isExistParm(where: any) {
+  if (!where || !isArray(where) || !getLength(where)) {
+    return { type: VALID_RETURN_TYPE.UNDEF, data: [] };
+  }
+  return { type: VALID_RETURN_TYPE.PARAM, data: where };
+}
+
+/**
+ *
+ * @param where 相关的where条件
+ * @param tables 表集合
+ * @returns {joinWhere:联合条件, simpleWhere:简单条件}
+ */
+export function splitWhere(where: WhereQry, tables: Array<string>) {
+  const simpleWhere: any = [];
+  const joinWhere: Array<joinMeta> = [];
+  const tableJoinWhere = function (whereItem: WhereMeta) {
+    const joinTableWhereReg = new RegExp(
+      `(${tables.join('|') || '\\w+'})\\.\\w+`
+    );
+    return joinTableWhereReg.test(whereItem.value);
+  };
+  for (let index = 0; index < where.length; index++) {
+    const whereMeta = where[index];
+    if (!isObject(whereMeta)) continue;
+    const simpleWhereItem = {};
+    const joinWhereItem = {};
+    for (const key in whereMeta) {
+      const element = whereMeta[key];
+      if (tableJoinWhere(element)) {
+        joinWhereItem[key] = whereMeta[key];
+      } else {
+        simpleWhereItem[key] = whereMeta[key];
+      }
+    }
+    getLength(joinWhereItem) && joinWhere.push(joinWhereItem);
+    getLength(simpleWhereItem) && simpleWhere.push(simpleWhereItem);
+  }
+  return { joinWhere, simpleWhere };
+}
+
+export const getNakedValue = (value: string) => {
+  if (!value || !isBaseType(value) || !isString(value)) return '';
+  return value.split('.').pop();
+};
+
+export const getPromoseSettledResult = (
+  data: Array<PromiseSettledResult<any>>
+) => {
+  if (!isArray(data)) return [];
+  const result = [];
+  for (let index = 0; index < data.length; index++) {
+    const element = data[index];
+    if (hasOwn(element, 'value')) {
+      result.push(...(element as PromiseFulfilledResult<any>).value);
+    } else {
+      result.push(element);
+    }
+  }
+  return result;
+};
