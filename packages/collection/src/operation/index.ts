@@ -260,7 +260,7 @@ export async function select(qry: any): Promise<any> {
       resultData: processSelectCBMeta,
       store: IDBObjectStore
     ) => {
-      debugger;
+      // debugger;
       let preResult: processSelectCBMetaObject;
       if (isArray(resultData)) {
         preResult = {
