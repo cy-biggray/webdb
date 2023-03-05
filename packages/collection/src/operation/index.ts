@@ -95,7 +95,6 @@ function collectionResult(
   result: Array<PromiseSettledResult<any>>
 ) {
   console.log('lxh---collectionResult555:::', result);
-  // debugger;
   this.data.result = [];
   if (!getLength(result)) {
     this.success();
@@ -192,7 +191,6 @@ function createJoinReadWhere(on: Array<any>, where: Array<any>) {
     return where;
   }
   const realWhereList = [];
-  // debugger;
   for (let i = 0; i < on.length; i++) {
     const onMeta = on[i];
     for (let j = 0; j < where.length; j++) {
@@ -208,7 +206,6 @@ const getJoinTableWhere = (
   joinMeta: joinMeta,
   preStoreName: string
 ) => {
-  // debugger;
   if (!hasOwn(joinMeta, 'on')) {
     joinMeta = { on: [] };
   }
@@ -225,6 +222,7 @@ const getJoinTableWhere = (
 
 export async function select(qry: any): Promise<any> {
   return resultCB(ResultType.DQL, cbData => {
+    // debugger;
     const { type, data } = validateSelect(qry);
     copyTables(data);
     if (type === VALID_RETURN_TYPE.ERR) {
@@ -240,7 +238,6 @@ export async function select(qry: any): Promise<any> {
       joinQry?: joinMergeQry
     ): Promise<Array<PromiseSettledResult<any>>> {
       return openStore(tableName, IDBTransactionMode.READONLY).then(store => {
-        // debugger;
         switch (type) {
           case VALID_RETURN_TYPE.UNDEF:
             return processSelectAll(store, joinQry)
@@ -260,7 +257,6 @@ export async function select(qry: any): Promise<any> {
       resultData: processSelectCBMeta,
       store: IDBObjectStore
     ) => {
-      // debugger;
       let preResult: processSelectCBMetaObject;
       if (isArray(resultData)) {
         preResult = {
@@ -292,7 +288,6 @@ export async function select(qry: any): Promise<any> {
         if (!hasOwn(joinOnMeta, 'name') || joinTableName !== joinOnMeta.name)
           continue;
         setQryProtoTemporaryInfo.call(data, result, preResult.tableName);
-        // debugger;
         // tip: 要判断下，where和join存在相同条件，应该去除而不是合并
         const where = getJoinTableWhere(data.where, joinOnMeta, joinTableName);
 
@@ -330,7 +325,6 @@ export async function select(qry: any): Promise<any> {
 
 export function del(qry?: DeleteType | string): Promise<any> {
   return resultCB(ResultType.DML, cbData => {
-    // debugger;
     const { type, data } = validateDelete(qry);
     if (type === VALID_RETURN_TYPE.ERR) {
       cbData?.error('store  is undefined or  unexistence');
@@ -360,7 +354,6 @@ export function del(qry?: DeleteType | string): Promise<any> {
 
 export function update(qry: UpdateType): Promise<any> {
   return resultCB(ResultType.DML, cbData => {
-    // debugger;
     const { type, data } = validateUpdate(qry);
     if (type === VALID_RETURN_TYPE.ERR) {
       cbData?.error('from or set is undefined');
