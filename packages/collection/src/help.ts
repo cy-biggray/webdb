@@ -50,15 +50,17 @@ type validType = {
 };
 
 export function validateSelect(qry?: SelectType | string) {
-  // debugger;
   let obj: validType = {};
-  if (!qry || (isObject(qry) && !(qry as SelectType).from)) {
-    obj = {
+
+  // console.log(getLength(undefined));
+
+  if (!qry && !isString(qry) && !isObject(qry)) {
+    return (obj = {
       type: VALID_RETURN_TYPE.ERR
-    };
-    return obj;
+    });
   }
   if (isString(qry)) {
+    // 只有一个from
     obj = {
       type: VALID_RETURN_TYPE.UNDEF,
       data: {
@@ -69,14 +71,16 @@ export function validateSelect(qry?: SelectType | string) {
     };
     return obj;
   }
-  if (!isObject(qry)) {
-    obj = {
-      type: VALID_RETURN_TYPE.ERR
-    };
-    return obj;
-  }
+
   qry = qry as SelectType;
+
+  if (!qry.from) {
+    return (obj = {
+      type: VALID_RETURN_TYPE.ERR
+    });
+  }
   const tables = [qry.from];
+  const type = VALID_RETURN_TYPE.UNDEF;
 
   if (isExistJoinQry(qry)) {
     qry.join?.forEach(item => {
@@ -85,31 +89,7 @@ export function validateSelect(qry?: SelectType | string) {
       }
     });
   }
-
-  if (!qry.where) {
-    obj = {
-      type: VALID_RETURN_TYPE.UNDEF,
-      data: {
-        ...qry,
-        baseT: qry.from,
-        tables
-      }
-    };
-    return obj;
-  }
-
-  if (getLength(qry) === 1 && qry!.from) {
-    obj = {
-      type: VALID_RETURN_TYPE.UNDEF,
-      data: {
-        ...qry,
-        baseT: qry.from,
-        tables
-      }
-    };
-    return obj;
-  }
-  if (!getLength(qry.where!)) {
+  if (!qry.where!) {
     obj = {
       type: VALID_RETURN_TYPE.UNDEF,
       data: {
