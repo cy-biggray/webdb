@@ -46,83 +46,12 @@ export type processSelectCBMeta =
 
 export type processSelectCB = Promise<processSelectCBMeta>;
 
-function getBaseParm(
-  where: Array<joinMeta>,
-  storeName: string,
-  tmpTableName: string
-): Array<Array<diffParmMeta>> {
-  const whereObj = [];
-  // const transformObj = true;
-  for (let j = 0; j < where.length; j++) {
-    const whereItem = where[j];
-    const fieldMeta = [];
-    for (const key in whereItem) {
-      const whereItemMeta = whereItem[key];
-      const reg = new RegExp(`^(${storeName}\\.)(\\w+)`, 'i');
-      if (!hasOwn(whereItemMeta, 'value')) continue;
-      const vTableName = whereItemMeta.value.split('.').shift();
-      if (!new RegExp(`\\w*${vTableName}\\w*`, 'i').test(tmpTableName))
-        continue;
-      // const kf = reg.test(key) && key.replace(reg, '$2');
-      // const vf =
-      //   reg.test(whereItemMeta.value) && whereItemMeta.value.replace(reg, '$2');
-      const kf = reg.test(key);
-      const vf = reg.test(whereItemMeta.value);
-      if (!kf && !vf) continue;
-      // kf && fieldMeta.push(kf);
-      // vf && fieldMeta.push(vf);
-      kf && fieldMeta.push({ field: key, tmpField: whereItemMeta.value });
-      vf &&
-        fieldMeta.push({
-          field: whereItemMeta.value,
-          tmpField: key
-        });
-    }
-    fieldMeta.length && whereObj.push(fieldMeta);
-  }
-  // console.log('lxh--whereObj:::', whereObj);
-  return whereObj;
-}
-
-function getCurrentField(field: string) {
-  if (!field || !isString(field)) return '';
-  const arr = field.split('.');
-  const name = getLength(arr) <= 1 ? arr.shift() : arr.slice(1).join('.');
-  return minusRepeatSuffix(name!);
-}
-function diffStoreMeta(
-  tmpStoreMeta: object,
-  meta: object,
-  parmList: Array<Array<diffParmMeta>>
-) {
-  // debugger;
-  let isMerge = true;
-  for (let i = 0; i < parmList.length; i++) {
-    const parmMeta = parmList[i];
-    let isSuccess = true;
-    for (let j = 0; j < parmMeta.length; j++) {
-      const item = parmMeta[j];
-      const currField = getCurrentField(item.field);
-      const tmpField = getCurrentField(item.tmpField);
-      if (!hasOwn(tmpStoreMeta, tmpField) || !hasOwn(meta, tmpField)) {
-        isSuccess = false;
-        continue;
-      }
-      if (tmpStoreMeta[tmpField] !== meta[currField]) {
-        isSuccess = false;
-        continue;
-      }
-    }
-    isMerge = isSuccess;
-  }
-  return isMerge ? assignJoin(tmpStoreMeta, meta) : false;
-}
-
 export function processSelect(
   store: IDBObjectStore,
   qry: OprationContext,
   joinQry: joinMergeQry = {}
 ): processSelectCB {
+  const { mergeTableOptions } = qry;
   // debugger;
   let where = qry.where;
   // 中间表数据
@@ -134,7 +63,7 @@ export function processSelect(
     where = tableWhereCondition(store.name, qry.where!);
   }
   if (!getLength(where!)) {
-    return processSelectAll(store, joinQry);
+    return processSelectAll(store, qry, joinQry);
   }
   const { simpleWhere, joinWhere } = splitWhere(where!, qry._tables!);
   const processJoinTableData = (res: Array<PromiseSettledResult<any>>) => {
@@ -143,9 +72,6 @@ export function processSelect(
       currentTable: Array<PromiseSettledResult<any>> = [],
       type: JOIN_TYPE_ENUM = JOIN_TYPE_ENUM.JOIN
     ) {
-      // debugger;
-      // const tmpTable = ('value' in tmpData[0] && tmpData[0].value) || [];
-      // const currentTable = ('value' in data[0] && data[0].value) || [];
       if (!getLength(tmpTable)) return [currentTable];
       if (!getLength(currentTable)) return [tmpTable];
 
@@ -158,24 +84,45 @@ export function processSelect(
         currentJoinMergeTableName
       );
       // join逻辑
+      // debugger;
       const mergeData = processJoinLogic(
         clone(tmpTable),
         clone(currentTable),
         clone(joinWhere),
-        type
+        type,
+        function (bol, key, value, changeKey, transitionTable = false) {
+          console.log(
+            'lxh---字段被改变',
+            bol,
+            key,
+            value,
+            changeKey,
+            transitionTable,
+            store.name,
+            joinMergeTableName
+          );
+          if (!bol) return false;
+          mergeTableOptions.modifyTableField(store.name, key, changeKey);
+        }
       );
 
       console.log('lxh---merge result::', qry, mergeData);
       return mergeData;
     }
+    mergeTableOptions.add(store.name, res);
+    // 将join表字段映射进去
     return mergeData(joinTableList!, res, joinQry.type);
   };
   const cbFn = (res: Array<PromiseSettledResult<any>>) => {
-    if (!getLength(joinWhere))
+    if (!getLength(joinWhere)) {
+      const { mergeTableOptions } = qry;
+      mergeTableOptions.add(store.name, res);
       return {
         tableName: currentJoinMergeTableName,
         result: getPromoseSettledResult(res)
       };
+    }
+
     return {
       tableName: currentJoinMergeTableName,
       result: processJoinTableData(getPromoseSettledResult(res))
@@ -195,6 +142,7 @@ export function processSelect(
 
 export function processSelectAll(
   store: IDBObjectStore,
+  uniteCondition?: OprationContext,
   joinQry?: joinMergeQry
 ): Promise<any> {
   return promise((res, rej) => {
@@ -205,6 +153,9 @@ export function processSelectAll(
       if (curson?.value) {
         result.push(curson.value);
       } else {
+        if (uniteCondition?.mergeTableOptions) {
+          uniteCondition.mergeTableOptions.add(store.name, result);
+        }
         res!(result);
       }
       curson?.continue();

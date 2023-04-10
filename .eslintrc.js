@@ -34,6 +34,7 @@ module.exports = {
     'no-redeclare': 'off', // todo...是否考虑打开？目前重载时会冲突
     'no-new-func': 'off',
     // '@typescript-eslint/no-empty-function': 'warn'
-    '@typescript-eslint/ban-types': 'off'
+    '@typescript-eslint/ban-types': 'off',
+    'node/no-callback-literal': 'off'
   }
 };

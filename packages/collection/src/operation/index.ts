@@ -31,6 +31,7 @@ import {
   promiseResolve
 } from '@webdb/shared';
 import { JOIN_TYPE_ENUM } from '@webdb/core';
+import { MergeTableOptions } from './mergeTableOptions';
 
 export interface PromiseFulfilledResult<T> {
   status: 'fulfilled';
@@ -81,6 +82,7 @@ export interface UpdateType extends BaseQry {
 export interface OprationContext extends BaseQry {
   tables?: Array<string>; // 多表查询|单表查询的表name集合
   _tables?: Array<string>;
+  mergeTableOptions: MergeTableOptions;
 }
 
 // join表连接合并中间参数
@@ -221,15 +223,17 @@ const getJoinTableWhere = (
 };
 
 export async function select(qry: any): Promise<any> {
+  // debugger;
+  const mergeTableOptions = new MergeTableOptions();
   return resultCB(ResultType.DQL, cbData => {
-    // debugger;
     const { type, data } = validateSelect(qry);
+    console.log('lxh---type', type, data);
     copyTables(data);
     if (type === VALID_RETURN_TYPE.ERR) {
       cbData?.error('store  is undefined or  unexistence');
       return;
     }
-    console.log('lxh---selct::', type, data);
+    console.log('lxh---selct::', type, JSON.parse(JSON.stringify(data)));
 
     function processOpenStore(
       tableName: string,
@@ -238,9 +242,10 @@ export async function select(qry: any): Promise<any> {
       joinQry?: joinMergeQry
     ): Promise<Array<PromiseSettledResult<any>>> {
       return openStore(tableName, IDBTransactionMode.READONLY).then(store => {
+        // debugger;
         switch (type) {
           case VALID_RETURN_TYPE.UNDEF:
-            return processSelectAll(store, joinQry)
+            return processSelectAll(store, uniteCondition, joinQry)
               .then(res => processJoin(res, store))
               .catch(cbData?.error || noop);
           case VALID_RETURN_TYPE.PARAM:
@@ -258,6 +263,7 @@ export async function select(qry: any): Promise<any> {
       store: IDBObjectStore
     ) => {
       let preResult: processSelectCBMetaObject;
+      // debugger;
       if (isArray(resultData)) {
         preResult = {
           result: resultData as processSelectCBMetaArray,
@@ -267,6 +273,7 @@ export async function select(qry: any): Promise<any> {
         preResult = resultData as processSelectCBMetaObject;
       }
       const { result, tableName } = preResult;
+      mergeTableOptions.add(tableName, result);
       console.log(
         'lxh---processJoin',
         preResult,
@@ -277,7 +284,7 @@ export async function select(qry: any): Promise<any> {
       const { tables, join = [] } = data;
 
       if (!getLength(join)) {
-        // 单表连接
+        // 单表连接 || 解析完成
         return promiseResolve(result);
       }
       let resultList: Array<PromiseSettledResult<any>> = [];
@@ -289,15 +296,18 @@ export async function select(qry: any): Promise<any> {
           continue;
         setQryProtoTemporaryInfo.call(data, result, preResult.tableName);
         // tip: 要判断下，where和join存在相同条件，应该去除而不是合并
+        // lxh---todo ?? 应该把复杂的where条件合并成join
         const where = getJoinTableWhere(data.where, joinOnMeta, joinTableName);
 
         const { type, data: uniteCondition } = isExistParm(where);
+        // 111
         resultList = await processOpenStore(
           joinTableName,
           type,
           {
             ...data,
-            where: uniteCondition
+            where: uniteCondition,
+            mergeTableOptions
           },
           {
             joinMergeTableName,
@@ -317,7 +327,10 @@ export async function select(qry: any): Promise<any> {
       return resultList;
     };
 
-    processOpenStore(data.from, type!, data)
+    processOpenStore(data.from, type!, {
+      ...data,
+      mergeTableOptions
+    })
       .then(collectionResult.bind(cbData!))
       .catch(cbData?.error || noop);
   });

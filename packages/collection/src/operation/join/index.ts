@@ -2,6 +2,8 @@ import { JOIN_TYPE_ENUM } from '@webdb/core';
 import { hasOwn, isEqual, assignJoin } from '@webdb/shared';
 import { getNakedValue } from '../../help';
 import { WhereQryAnd, WhereQryValueObj } from '../where';
+import { MergeTableOptions } from '../mergeTableOptions';
+import { noop } from '../../../../core/src/utils';
 
 function isInnerJoin(type: JOIN_TYPE_ENUM) {
   const types = [
@@ -33,14 +35,28 @@ function cleanObjV(obj: object) {
 function processPushUnJoin(
   leftItem: object,
   rightItem: object,
-  eqType: JOIN_TYPE_ENUM
+  eqType: JOIN_TYPE_ENUM,
+  transitionTable = false,
+  cb = noop
 ) {
   switch (eqType) {
     case JOIN_TYPE_ENUM.LEFT_JOIN:
     case JOIN_TYPE_ENUM.LEFT_OUT_JOIN:
     case JOIN_TYPE_ENUM.RIGHT_JOIN:
     case JOIN_TYPE_ENUM.RIGHT_OUT_JOIN:
-      return assignJoin(leftItem, cleanObjV(rightItem));
+      // if (transitionTable) {
+      //   const tmp = leftItem;
+      //   leftItem = cleanObjV(rightItem);
+      //   rightItem = tmp;
+      // }
+      return assignJoin(
+        leftItem,
+        rightItem,
+        function (bol: boolean, key: string, value: unknown, newKey: string) {
+          if (!bol) return;
+          cb(true, key, value, newKey, transitionTable);
+        }
+      );
 
     default:
       return false;
@@ -52,11 +68,15 @@ function processMerge(
   targetObj: object,
   key: string,
   v: WhereQryValueObj,
-  eqType: JOIN_TYPE_ENUM
+  eqType: JOIN_TYPE_ENUM,
+  transitionTable = false,
+  cb = noop
 ) {
+  // debugger;
   let { attr, value } = v;
   key = getNakedValue(key)!;
   value = getNakedValue(value)!;
+  // 是否考虑join连接？？？
   if (!hasOwn(originObj, key) || !hasOwn(targetObj, value as string))
     return false;
 
@@ -69,14 +89,26 @@ function processMerge(
   let bol = false;
   switch (attr) {
     case '=':
-      // 一般情况下，条件值应该为基本类型。
+      // 一般情况下，条件值应该为基本类型。后续考虑其他类型: > < >= <= ...
       bol = isEqual(originObj[key], targetObj[value]);
       break;
     default:
       bol = false;
   }
   if (bol) {
-    return assignJoin(originObj, targetObj);
+    if (transitionTable) {
+      const tmp = originObj;
+      originObj = targetObj;
+      targetObj = tmp;
+    }
+    return assignJoin(
+      originObj,
+      targetObj,
+      function (bol: boolean, key: string, value: unknown, newKey: string) {
+        if (!bol) return false;
+        cb(true, key, value, newKey, transitionTable);
+      }
+    );
   }
   return bol;
 }
@@ -85,7 +117,9 @@ function mergeItem(
   originObj: object,
   targetObj: object,
   parm: Array<WhereQryAnd>,
-  eqType: JOIN_TYPE_ENUM
+  eqType: JOIN_TYPE_ENUM,
+  transitionTable = false,
+  cb = noop
 ) {
   let eqV: boolean | object = false;
   // debugger;
@@ -98,7 +132,9 @@ function mergeItem(
         targetObj,
         key,
         v as WhereQryValueObj,
-        eqType
+        eqType,
+        transitionTable,
+        cb
       );
       if (!eqV) return;
     }
@@ -122,25 +158,30 @@ const chooseBaseTable = (
     ? tb1.length > tb2.length
       ? {
           baseTable: tb2,
-          driveTable: tb1
+          driveTable: tb1,
+          transitionTable: true
         }
       : {
           baseTable: tb1,
-          driveTable: tb2
+          driveTable: tb2,
+          transitionTable: false
         }
     : isLeftJoin(eqType)
     ? {
         baseTable: tb1,
-        driveTable: tb2
+        driveTable: tb2,
+        transitionTable: false
       }
     : isRightJoin(eqType)
     ? {
         baseTable: tb2,
-        driveTable: tb1
+        driveTable: tb1,
+        transitionTable: true
       }
     : {
         baseTable: tb1,
-        driveTable: tb2
+        driveTable: tb2,
+        transitionTable: false
       };
 };
 
@@ -148,10 +189,11 @@ const processJoinLogic = (
   table: Array<object>,
   currentTable: Array<object>,
   where: Array<WhereQryAnd>,
-  eqType: JOIN_TYPE_ENUM
+  eqType: JOIN_TYPE_ENUM,
+  cb = noop
 ) => {
   console.log('lxh---processJoinLogic', table, currentTable, where);
-  const { baseTable, driveTable } = chooseBaseTable(
+  const { baseTable, driveTable, transitionTable } = chooseBaseTable(
     table,
     currentTable,
     eqType
@@ -163,7 +205,14 @@ const processJoinLogic = (
     let isEq = false;
     for (let index = 0; index < driveTable.length; index++) {
       const rightItem = driveTable[index];
-      const eq = mergeItem(baseTableItem, rightItem, where, eqType);
+      const eq = mergeItem(
+        baseTableItem,
+        rightItem,
+        where,
+        eqType,
+        transitionTable,
+        cb
+      );
       if (eq) {
         origin.push(eq);
         isEq = true;
@@ -171,7 +220,13 @@ const processJoinLogic = (
     }
     if (!isEq && !isInnerJoin(eqType)) {
       // 非 inner join
-      const result = processPushUnJoin(baseTableItem, driveTable[0], eqType);
+      const result = processPushUnJoin(
+        baseTableItem,
+        driveTable[0],
+        eqType,
+        transitionTable,
+        cb
+      );
       result && origin.push(result);
     }
   }
