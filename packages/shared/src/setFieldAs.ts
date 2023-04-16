@@ -11,8 +11,12 @@ import { isString } from '.';
 export function setFieldAs(name: string, converField = '', identifier = ',') {
   // debugger;
   if (!isString(name)) return '';
+  // const reg = new RegExp(
+  //   `${identifier}?(?<name>(${converField || '\\w'})+?)(\\.\\((?<i>\\d+)\\))?`,
+  //   'g'
+  // );
   const reg = new RegExp(
-    `${identifier}?(?<name>(${converField || '\\w'})+?)(\\.\\((?<i>\\d+)\\))?`,
+    `${identifier}?(?<name>(${converField || '\\w'})+?)(\\((?<i>\\d+)\\))?`,
     'g'
   );
   let result: RegExpExecArray | null;

@@ -44,9 +44,14 @@ export function normalizeParm(qry: DataBase) {
   if (!qry || qry.dname) return false;
 }
 
+export type validDataType = {
+  from?: string;
+  tables?: Array<any>;
+  baseT?: string;
+};
 type validType = {
   type?: VALID_RETURN_TYPE;
-  data?: any;
+  data?: validDataType;
 };
 
 export function validateSelect(qry?: SelectType | string) {
@@ -64,9 +69,9 @@ export function validateSelect(qry?: SelectType | string) {
     obj = {
       type: VALID_RETURN_TYPE.UNDEF,
       data: {
-        from: qry,
+        from: qry as string,
         tables: [qry],
-        baseT: qry
+        baseT: qry as string
       }
     };
     return obj;
@@ -152,7 +157,7 @@ export function validateDelete(qry?: DeleteType | string) {
     obj = {
       type: VALID_RETURN_TYPE.UNDEF,
       data: {
-        from: qry
+        from: qry as string
       }
     };
     return obj;
@@ -167,12 +172,14 @@ export function validateDelete(qry?: DeleteType | string) {
   if (isUnf((qry as DeleteType)?.where)) {
     obj = {
       type: VALID_RETURN_TYPE.UNDEF,
+      // @ts-ignore
       data: qry
     };
     return obj;
   }
   return (obj = {
     type: VALID_RETURN_TYPE.PARAM,
+    // @ts-ignore
     data: qry
   });
 }
@@ -277,7 +284,20 @@ export const getNakedValue = (value: string) => {
   if (!value || !isBaseType(value) || !isString(value)) return '';
   return value.split('.').pop();
 };
-
+export const getNakedKV = (value: string): { key: string; value: string } => {
+  const list = value.split('.');
+  if (getLength(list) <= 1) {
+    return {
+      key: '',
+      value: list[0]
+    };
+  } else {
+    return {
+      key: list[0],
+      value: list[1]
+    };
+  }
+};
 export const getPromoseSettledResult = (
   data: Array<PromiseSettledResult<any>>
 ) => {

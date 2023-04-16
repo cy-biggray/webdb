@@ -1,13 +1,5 @@
 import { JOIN_TYPE_ENUM } from '@webdb/core';
-import {
-  assignJoin,
-  clone,
-  getLength,
-  hasOwn,
-  isString,
-  minusRepeatSuffix,
-  promise
-} from '@webdb/shared';
+import { clone, getLength, promise } from '@webdb/shared';
 import {
   BaseQry,
   joinMergeQry,
@@ -16,13 +8,17 @@ import {
   PromiseSettledResult
 } from '.';
 import {
+  getNakedKV,
   getPromoseSettledResult,
   isExistJoinQry,
   splitWhere,
-  tableWhereCondition
+  tableWhereCondition,
+  validDataType
 } from '../help';
 import { WhereManager } from './where';
 import { processJoinLogic } from './join';
+import { MergeTableOptions } from './mergeTableOptions';
+import { validType } from 'packages/core/src/common/valid';
 
 export interface SelectType extends BaseQry {
   from?: string;
@@ -34,6 +30,47 @@ export type diffParmMeta = {
 };
 
 export type processSelectCBMetaArray = Array<PromiseSettledResult<any>>;
+
+function transformTrueWhere(
+  joinWhere: Array<joinMeta>,
+  mergeTableOptions: MergeTableOptions,
+  currentTableName: string,
+  baseTableName: string
+) {
+  const whereArr = [];
+  for (let index = 0; index < joinWhere.length; index++) {
+    const where = joinWhere[index];
+    const whereMeta: object = {};
+    for (const key in where) {
+      const { attr, value } = where[key];
+      const { key: trueKeyTableName, value: trueKey } = getNakedKV(key);
+      const { key: trueValueTableName, value: trueValue } = getNakedKV(value);
+
+      if (trueKeyTableName === currentTableName) {
+        let trueField = mergeTableOptions.getTrueField(
+          trueValueTableName,
+          trueValue
+        );
+        whereMeta[trueKey] = {
+          attr,
+          value: trueField || baseTableName
+        };
+      } else if (trueValueTableName === currentTableName) {
+        const trueField = mergeTableOptions.getTrueField(
+          trueKeyTableName,
+          trueKey
+        );
+        whereMeta[trueField || baseTableName] = { attr, trueValue };
+      } else {
+        continue;
+      }
+    }
+    if (getLength(whereMeta)) {
+      whereArr.push(whereMeta);
+    }
+  }
+  return joinWhere;
+}
 
 export type processSelectCBMetaObject = {
   tableName: string;
@@ -48,7 +85,7 @@ export type processSelectCB = Promise<processSelectCBMeta>;
 
 export function processSelect(
   store: IDBObjectStore,
-  qry: OprationContext,
+  qry: OprationContext & validDataType,
   joinQry: joinMergeQry = {}
 ): processSelectCB {
   const { mergeTableOptions } = qry;
@@ -74,33 +111,19 @@ export function processSelect(
     ) {
       if (!getLength(tmpTable)) return [currentTable];
       if (!getLength(currentTable)) return [tmpTable];
-
-      console.log(
-        'lxh---mergedata::::11111111',
-        tmpTable,
-        currentTable,
-        type,
-        joinWhere,
-        currentJoinMergeTableName
-      );
       // join逻辑
       // debugger;
       const mergeData = processJoinLogic(
         clone(tmpTable),
         clone(currentTable),
-        clone(joinWhere),
+        transformTrueWhere(
+          clone(joinWhere),
+          mergeTableOptions,
+          store.name,
+          qry.from!
+        ),
         type,
-        function (bol, key, value, changeKey, transitionTable = false) {
-          console.log(
-            'lxh---字段被改变',
-            bol,
-            key,
-            value,
-            changeKey,
-            transitionTable,
-            store.name,
-            joinMergeTableName
-          );
+        function (bol: boolean, key: string, value: any, changeKey: string) {
           if (!bol) return false;
           mergeTableOptions.modifyTableField(store.name, key, changeKey);
         }

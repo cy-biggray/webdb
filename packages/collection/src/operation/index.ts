@@ -15,7 +15,6 @@ import { WhereMeta, WhereQry } from './where';
 import {
   processSelectAll,
   processSelect,
-  processSelectCB,
   processSelectCBMeta,
   processSelectCBMetaObject,
   processSelectCBMetaArray
@@ -32,6 +31,7 @@ import {
 } from '@webdb/shared';
 import { JOIN_TYPE_ENUM } from '@webdb/core';
 import { MergeTableOptions } from './mergeTableOptions';
+import { validType } from 'packages/core/src/common/valid';
 
 export interface PromiseFulfilledResult<T> {
   status: 'fulfilled';
@@ -228,7 +228,7 @@ export async function select(qry: any): Promise<any> {
   return resultCB(ResultType.DQL, cbData => {
     const { type, data } = validateSelect(qry);
     console.log('lxh---type', type, data);
-    copyTables(data);
+    copyTables(data as any as OprationContext);
     if (type === VALID_RETURN_TYPE.ERR) {
       cbData?.error('store  is undefined or  unexistence');
       return;
@@ -238,7 +238,7 @@ export async function select(qry: any): Promise<any> {
     function processOpenStore(
       tableName: string,
       type: VALID_RETURN_TYPE,
-      uniteCondition?: OprationContext,
+      uniteCondition?: OprationContext & validType,
       joinQry?: joinMergeQry
     ): Promise<Array<PromiseSettledResult<any>>> {
       return openStore(tableName, IDBTransactionMode.READONLY).then(store => {
@@ -281,14 +281,14 @@ export async function select(qry: any): Promise<any> {
         result,
         clone(data)
       );
-      const { tables, join = [] } = data;
+
+      const { tables, join = [] } = data as any;
 
       if (!getLength(join)) {
         // 单表连接 || 解析完成
         return promiseResolve(result);
       }
       let resultList: Array<PromiseSettledResult<any>> = [];
-      const joinMergeTableName = store.name;
       while (getLength(tables) > 1) {
         const joinTableName = tables.splice(1, 1)[0];
         const joinOnMeta = join.shift();
@@ -310,7 +310,7 @@ export async function select(qry: any): Promise<any> {
             mergeTableOptions
           },
           {
-            joinMergeTableName,
+            joinMergeTableName: tableName,
             joinTableList: result,
             type: joinOnMeta.type
           }

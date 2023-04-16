@@ -1,9 +1,9 @@
 import { JOIN_TYPE_ENUM } from '@webdb/core';
-import { hasOwn, isEqual, assignJoin } from '@webdb/shared';
+import { hasOwn, isEqual, assignJoin, clone } from '@webdb/shared';
 import { getNakedValue } from '../../help';
-import { WhereQryAnd, WhereQryValueObj } from '../where';
-import { MergeTableOptions } from '../mergeTableOptions';
+import { WhereQryValueObj } from '../where';
 import { noop } from '../../../../core/src/utils';
+import { joinMeta } from '..';
 
 function isInnerJoin(type: JOIN_TYPE_ENUM) {
   const types = [
@@ -12,6 +12,12 @@ function isInnerJoin(type: JOIN_TYPE_ENUM) {
     JOIN_TYPE_ENUM.INNER_JOIN
   ];
   return types.indexOf(type) > -1;
+}
+function cleanObject(object: object) {
+  for (const key in object) {
+    object[key] = '';
+  }
+  return object;
 }
 
 function isLeftJoin(type: JOIN_TYPE_ENUM) {
@@ -51,7 +57,7 @@ function processPushUnJoin(
       // }
       return assignJoin(
         leftItem,
-        rightItem,
+        cleanObject(rightItem),
         function (bol: boolean, key: string, value: unknown, newKey: string) {
           if (!bol) return;
           cb(true, key, value, newKey, transitionTable);
@@ -74,7 +80,7 @@ function processMerge(
 ) {
   // debugger;
   let { attr, value } = v;
-  key = getNakedValue(key)!;
+  key = getNakedValue(key)!; // lxh---??这儿要转换成临时表中真正的字段
   value = getNakedValue(value)!;
   // 是否考虑join连接？？？
   if (!hasOwn(originObj, key) || !hasOwn(targetObj, value as string))
@@ -95,6 +101,7 @@ function processMerge(
     default:
       bol = false;
   }
+  // lxh---??? 如果是left join 或者是right join的话，是不是必须合并？？？
   if (bol) {
     if (transitionTable) {
       const tmp = originObj;
@@ -116,7 +123,7 @@ function processMerge(
 function mergeItem(
   originObj: object,
   targetObj: object,
-  parm: Array<WhereQryAnd>,
+  parm: Array<joinMeta>,
   eqType: JOIN_TYPE_ENUM,
   transitionTable = false,
   cb = noop
@@ -188,7 +195,7 @@ const chooseBaseTable = (
 const processJoinLogic = (
   table: Array<object>,
   currentTable: Array<object>,
-  where: Array<WhereQryAnd>,
+  where: Array<joinMeta>,
   eqType: JOIN_TYPE_ENUM,
   cb = noop
 ) => {
@@ -206,7 +213,7 @@ const processJoinLogic = (
     for (let index = 0; index < driveTable.length; index++) {
       const rightItem = driveTable[index];
       const eq = mergeItem(
-        baseTableItem,
+        clone(baseTableItem),
         rightItem,
         where,
         eqType,
@@ -219,6 +226,7 @@ const processJoinLogic = (
       }
     }
     if (!isEq && !isInnerJoin(eqType)) {
+      // debugger;
       // 非 inner join
       const result = processPushUnJoin(
         baseTableItem,

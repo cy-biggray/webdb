@@ -47,4 +47,10 @@ export class MergeTableOptions {
     //   if (meta.name === name) return meta.keys;
     // }
   }
+
+  getTrueField(tableName: string, field: string): string {
+    const tableKey = this.getKeysByName(tableName);
+    if (!tableKey) return '';
+    return tableKey[field];
+  }
 }
