@@ -50,11 +50,6 @@ function processPushUnJoin(
     case JOIN_TYPE_ENUM.LEFT_OUT_JOIN:
     case JOIN_TYPE_ENUM.RIGHT_JOIN:
     case JOIN_TYPE_ENUM.RIGHT_OUT_JOIN:
-      // if (transitionTable) {
-      //   const tmp = leftItem;
-      //   leftItem = cleanObjV(rightItem);
-      //   rightItem = tmp;
-      // }
       return assignJoin(
         leftItem,
         cleanObject(rightItem),

@@ -16,7 +16,6 @@ export function assignJoin(
   source: Array<any> | object,
   diffCB?: Function
 ) {
-  // debugger;
   let res = target;
   if (target === null || isBaseType(target)) {
     res = {};
@@ -27,17 +26,9 @@ export function assignJoin(
     const item = source[index];
     if (item === null || isBaseType(item)) continue;
     for (const key in item) {
-      // debugger;
       if (isArray(res) && isArray(item)) {
         res.push(item[key]);
       } else if (hasOwn(res, key)) {
-        // let fieldName;
-        // if (diffCB) {
-        //   fieldName = diffCB();
-        // } else {
-        //   fieldName = setFieldAs(getKeys(res).join(','), key);
-        //   // const fieldName = setFieldAs(getKeys(res).join(','));
-        // }
         const fieldName = setFieldAs(getKeys(res).join(','), key);
         if (!fieldName) continue;
 

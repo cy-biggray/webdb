@@ -60,7 +60,7 @@ function transformTrueWhere(
           trueKeyTableName,
           trueKey
         );
-        whereMeta[trueField || baseTableName] = { attr, trueValue };
+        whereMeta[trueValue || baseTableName] = { attr, value: trueField };
       } else {
         continue;
       }
@@ -69,7 +69,7 @@ function transformTrueWhere(
       whereArr.push(whereMeta);
     }
   }
-  return joinWhere;
+  return whereArr;
 }
 
 export type processSelectCBMetaObject = {
@@ -109,8 +109,9 @@ export function processSelect(
       currentTable: Array<PromiseSettledResult<any>> = [],
       type: JOIN_TYPE_ENUM = JOIN_TYPE_ENUM.JOIN
     ) {
-      if (!getLength(tmpTable)) return [currentTable];
-      if (!getLength(currentTable)) return [tmpTable];
+      if (!getLength(tmpTable) || !getLength(currentTable)) return [];
+      // if (!getLength(tmpTable)) return currentTable;
+      // if (!getLength(currentTable)) return tmpTable;
       // join逻辑
       // debugger;
       const mergeData = processJoinLogic(

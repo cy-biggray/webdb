@@ -223,7 +223,6 @@ const getJoinTableWhere = (
 };
 
 export async function select(qry: any): Promise<any> {
-  // debugger;
   const mergeTableOptions = new MergeTableOptions();
   return resultCB(ResultType.DQL, cbData => {
     const { type, data } = validateSelect(qry);
