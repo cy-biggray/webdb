@@ -15,6 +15,7 @@
     "baseUrl": ".",
     "suppressImplicitAnyIndexErrors":true,  //是否抑制隐式any索引的错误，
     "paths": {
+      "@types/*":["packages/*/src/types"],
       "@webdb/*":["packages/*/src"],
       "tslib":["node_modules/tslib/tslib.d.ts"]
     },

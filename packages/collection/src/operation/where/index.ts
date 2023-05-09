@@ -20,7 +20,7 @@ import {
 import { getObjectFirst } from './help';
 import { WHERE_FIELD_OPRATION, FieldStringOperation } from './enum';
 import { createRange } from '../../defination/range';
-import { PromiseFulfilledResult, PromiseSettledResult } from '..';
+import { PromiseSettledResult } from '..';
 
 export const BASE_INNER_WHERE_FIELD = ['group_by', 'having', 'order', 'limit'];
 export const INNER_WHERE_FIELD = ['and', 'or'];
@@ -45,9 +45,6 @@ export type WhereQryIn = Array<unknown> | any;
 export type WhereQryLimit = string | Array<number>;
 export type WhereQryObj = {
   [key: string]: WhereQryObj | string | WhereQryValueObj;
-  // and?: WhereQryAnd;
-  // or?: WhereQryAnd;
-  // in?: WhereQryIn;
 };
 export type WhereQryArray = Array<WhereQryObj>;
 export type WhereQry = WhereQryObj | WhereQryArray | string;
@@ -196,8 +193,6 @@ export class WhereManager {
         });
         return [data] as unknown as Array<PromiseSettledResult<any>>;
       } else {
-        console.log('22222', res);
-
         return res as Array<PromiseSettledResult<any>>;
       }
     };

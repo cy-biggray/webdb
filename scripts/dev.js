@@ -34,7 +34,6 @@ if (format === 'cjs' || format.includes('esm-bundler')) {
     'stream'
   ];
 }
-// console.log('lxh---11111', webWorkerPlugin);
 build({
   entryPoints: [path.resolve(__dirname, `../packages/${target}/src/index.ts`)],
   outfile,

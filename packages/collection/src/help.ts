@@ -16,13 +16,15 @@ import {
   PromiseSettledResult,
   PromiseFulfilledResult
 } from './operation';
-import { VALID_RETURN_TYPE } from './enum';
+import { QUERY_PARAMS_RETURN_TYPE } from './enum';
 import {
   WhereMeta,
   WhereQry,
+  WhereQryArray,
   WhereQryObj,
   WhereQryValueObj
 } from './operation/where';
+import { queryParams } from './types/help';
 
 /**
  * @param tables Table
@@ -43,31 +45,24 @@ export const validateParams = (qry: DataBase) => {
 export function normalizeParm(qry: DataBase) {
   if (!qry || qry.dname) return false;
 }
-
-export type validDataType = {
-  from?: string;
-  tables?: Array<any>;
-  baseT?: string;
-};
-type validType = {
-  type?: VALID_RETURN_TYPE;
-  data?: validDataType;
+// 请求参数
+type queryParamsType = {
+  type: QUERY_PARAMS_RETURN_TYPE;
+  data: queryParams;
 };
 
-export function validateSelect(qry?: SelectType | string) {
-  let obj: validType = {};
-
-  // console.log(getLength(undefined));
-
+export function validateSelect(qry?: SelectType | string): queryParamsType {
+  let obj: queryParamsType;
   if (!qry && !isString(qry) && !isObject(qry)) {
     return (obj = {
-      type: VALID_RETURN_TYPE.ERR
+      type: QUERY_PARAMS_RETURN_TYPE.ERR,
+      data: { from: '' }
     });
   }
   if (isString(qry)) {
     // 只有一个from
     obj = {
-      type: VALID_RETURN_TYPE.UNDEF,
+      type: QUERY_PARAMS_RETURN_TYPE.UNDEF,
       data: {
         from: qry as string,
         tables: [qry],
@@ -81,12 +76,11 @@ export function validateSelect(qry?: SelectType | string) {
 
   if (!qry.from) {
     return (obj = {
-      type: VALID_RETURN_TYPE.ERR
+      type: QUERY_PARAMS_RETURN_TYPE.ERR,
+      data: { from: '' }
     });
   }
   const tables = [qry.from];
-  const type = VALID_RETURN_TYPE.UNDEF;
-
   if (isExistJoinQry(qry)) {
     qry.join?.forEach(item => {
       if (item.name) {
@@ -96,47 +90,49 @@ export function validateSelect(qry?: SelectType | string) {
   }
   if (!qry.where!) {
     obj = {
-      type: VALID_RETURN_TYPE.UNDEF,
+      type: QUERY_PARAMS_RETURN_TYPE.UNDEF,
       data: {
+        from: '',
         ...qry,
         baseT: qry.from,
         tables
-      }
+      } as queryParams
     };
     return obj;
   }
   obj = {
-    type: VALID_RETURN_TYPE.PARAM,
+    type: QUERY_PARAMS_RETURN_TYPE.PARAM,
     data: isObject(qry)
-      ? {
+      ? ({
+          from: '',
           ...qry,
           baseT: qry.from,
           tables
-        }
-      : {}
+        } as queryParams)
+      : { from: '' }
   };
   return obj;
 }
 
 export function validateUpdate(qry: UpdateType) {
-  let obj: validType = {};
+  let obj: queryParamsType;
   if (!qry.from || !qry.set || !isObject(qry.set)) {
     obj = {
-      type: VALID_RETURN_TYPE.ERR,
-      data: {}
+      type: QUERY_PARAMS_RETURN_TYPE.ERR,
+      data: { from: '' }
     };
     return obj;
   }
   if (!qry.where) {
     obj = {
-      type: VALID_RETURN_TYPE.UNDEF,
-      data: qry
+      type: QUERY_PARAMS_RETURN_TYPE.UNDEF,
+      data: qry as queryParams
     };
     return obj;
   }
   return (obj = {
-    type: VALID_RETURN_TYPE.PARAM,
-    data: qry
+    type: QUERY_PARAMS_RETURN_TYPE.PARAM,
+    data: qry as queryParams
   });
 }
 
@@ -144,18 +140,18 @@ export function validateUpdate(qry: UpdateType) {
  * @param qry
  * @returns
  */
-export function validateDelete(qry?: DeleteType | string) {
-  let obj: validType = {};
+export function validateDelete(qry?: DeleteType | string): queryParamsType {
+  let obj: queryParamsType;
   if (isUnf(qry)) {
     obj = {
-      type: VALID_RETURN_TYPE.ERR,
-      data: {}
+      type: QUERY_PARAMS_RETURN_TYPE.ERR,
+      data: { from: '' }
     };
     return obj;
   }
   if (isString(qry)) {
     obj = {
-      type: VALID_RETURN_TYPE.UNDEF,
+      type: QUERY_PARAMS_RETURN_TYPE.UNDEF,
       data: {
         from: qry as string
       }
@@ -164,21 +160,21 @@ export function validateDelete(qry?: DeleteType | string) {
   }
   if (!isObject(qry!) || !(qry as DeleteType)!.from) {
     obj = {
-      type: VALID_RETURN_TYPE.UNDEF,
-      data: {}
+      type: QUERY_PARAMS_RETURN_TYPE.UNDEF,
+      data: { from: '' }
     };
     return obj;
   }
   if (isUnf((qry as DeleteType)?.where)) {
     obj = {
-      type: VALID_RETURN_TYPE.UNDEF,
+      type: QUERY_PARAMS_RETURN_TYPE.UNDEF,
       // @ts-ignore
       data: qry
     };
     return obj;
   }
   return (obj = {
-    type: VALID_RETURN_TYPE.PARAM,
+    type: QUERY_PARAMS_RETURN_TYPE.PARAM,
     // @ts-ignore
     data: qry
   });
@@ -195,7 +191,6 @@ export function validateWhereFields(value: Array<any> | string | undefined) {
     ? value
     : [];
 }
-
 export function isExistJoinQry(qry: any) {
   if (hasOwn(qry, 'join') && isArray(qry.join) && getLength(qry.join)) {
     return true;
@@ -213,7 +208,7 @@ export function isExistJoinQry(qry: any) {
 export function tableWhereCondition(storeName: string, WhereQry: WhereQry) {
   const whereList: WhereQry = [];
   const metaCondition = (whereItem: WhereQryObj) => {
-    const obj = {};
+    const obj: Record<string, any> = {};
     function getReg() {
       return new RegExp(`(${storeName})\\.\\w+(\\(\\d+\\))?`, 'g');
     }
@@ -229,7 +224,7 @@ export function tableWhereCondition(storeName: string, WhereQry: WhereQry) {
     }
     return obj;
   };
-  for (let index = 0; index < WhereQry.length; index++) {
+  for (let index = 0; index < (WhereQry as WhereQryArray).length; index++) {
     const element = WhereQry[index];
     const metaObj = metaCondition(element);
     if (getLength(metaObj)) {
@@ -241,9 +236,9 @@ export function tableWhereCondition(storeName: string, WhereQry: WhereQry) {
 
 export function isExistParm(where: any) {
   if (!where || !isArray(where) || !getLength(where)) {
-    return { type: VALID_RETURN_TYPE.UNDEF, data: [] };
+    return { type: QUERY_PARAMS_RETURN_TYPE.UNDEF, data: [] };
   }
-  return { type: VALID_RETURN_TYPE.PARAM, data: where };
+  return { type: QUERY_PARAMS_RETURN_TYPE.PARAM, data: where };
 }
 
 /**
@@ -261,7 +256,7 @@ export function splitWhere(where: WhereQry, tables: Array<string>) {
     );
     return joinTableWhereReg.test(whereItem.value);
   };
-  for (let index = 0; index < where.length; index++) {
+  for (let index = 0; index < (where as WhereQryArray).length; index++) {
     const whereMeta = where[index];
     if (!isObject(whereMeta)) continue;
     const simpleWhereItem = {};

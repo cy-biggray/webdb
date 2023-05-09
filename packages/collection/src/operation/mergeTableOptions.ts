@@ -1,9 +1,6 @@
 export class MergeTableOptions {
   tables = new Map<string, object>();
   tableName = new Map<string, boolean>();
-  constructor() {
-    console.log('lxh---activeselectoptins');
-  }
 
   add(name: string, table: Array<any>) {
     // debugger;
@@ -27,12 +24,6 @@ export class MergeTableOptions {
   delete(name: string) {
     if (!this.tables.has(name)) return false;
     this.tables.delete(name);
-    // for (let index = 0; index < this.tables.length; index++) {
-    //   const meta = this.tables[index];
-    //   if (meta.name === name) {
-    //     this.tables.splice(index, 1);
-    //   }
-    // }
   }
 
   clean() {
@@ -42,10 +33,6 @@ export class MergeTableOptions {
   getKeysByName(name: string) {
     if (!this.tables.has(name)) return false;
     return this.tables.get(name);
-    // for (let index = 0; index < this.tables.length; index++) {
-    //   const meta = this.tables[index];
-    //   if (meta.name === name) return meta.keys;
-    // }
   }
 
   getTrueField(tableName: string, field: string): string {

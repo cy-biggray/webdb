@@ -7,7 +7,6 @@ export function processUpdateAll(
   qry?: OprationContext
 ): Promise<any> {
   return promise(res => {
-    console.log('lxh---processUpdateAll', store, qry);
     res!();
   });
 }

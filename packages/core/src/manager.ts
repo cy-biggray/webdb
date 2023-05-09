@@ -85,7 +85,6 @@ export const createQryManager = (app: Record<string, object>) => {
 
     async initDb(qry: DataBase) {
       // const sql = gotransformSQL({ type: 'initDb', parm: qry });
-      // console.log('lxh---sql ', sql);
       const result = optionLogic(SUPPORT_CAPACITY.INIT_DB, qry);
       return result;
     },

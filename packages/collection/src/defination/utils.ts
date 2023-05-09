@@ -12,7 +12,6 @@ export const diffStore = <T>(table: T, list: Array<any>): T | undefined => {
    * 3. 添加新的数据结构
    * 4. 将老的数据放进新的数据结构中
    */
-  console.log('lxh---diffStore:::', table, list);
   // todo... 此时这儿先默认返回新的数据结构(因为现在还没有想好怎么去找已存在的数据索引)
   return table;
 };

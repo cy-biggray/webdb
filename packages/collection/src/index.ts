@@ -3,14 +3,10 @@ import { ResultType } from './enum';
 import { indexedDB, isString } from '@webdb/shared';
 import { validateTableExist, normalizeParm } from './help';
 import { closeDB, createStore } from './defination/index';
-import {
-  resultCB,
-  resultDDLType,
-  resultDMLType,
-  resultDQLType
-} from './result';
+import { resultCB } from './result';
 
 import { errHandle } from './errHandle';
+import { resultDDLType, resultDMLType, resultDQLType } from './types/result';
 
 export let dbReq: IDBOpenDBRequest;
 export let db: IDBDatabase;

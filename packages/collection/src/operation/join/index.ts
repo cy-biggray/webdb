@@ -233,7 +233,6 @@ const processJoinLogic = (
       result && origin.push(result);
     }
   }
-  console.log('lxh---6666666', origin);
   return origin;
 };
 

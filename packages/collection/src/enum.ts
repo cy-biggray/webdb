@@ -24,8 +24,8 @@ export enum ResultCode {
   ERROR = 1
 }
 
-// 删除参数的类型
-export enum VALID_RETURN_TYPE {
+// 请求参数类型
+export enum QUERY_PARAMS_RETURN_TYPE {
   UNDEF = 0, // 无参数
   PARAM = 1, // 有参数
   ERR = 2 // 异常

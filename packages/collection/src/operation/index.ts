@@ -1,4 +1,8 @@
-import { ResultType, IDBTransactionMode, VALID_RETURN_TYPE } from '../enum';
+import {
+  ResultType,
+  IDBTransactionMode,
+  QUERY_PARAMS_RETURN_TYPE
+} from '../enum';
 import { resultCB, resultCollectType } from '../result';
 import { getStore, createTra, addStoreList } from '../defination';
 import {
@@ -31,7 +35,7 @@ import {
 } from '@webdb/shared';
 import { JOIN_TYPE_ENUM } from '@webdb/core';
 import { MergeTableOptions } from './mergeTableOptions';
-import { validType } from 'packages/core/src/common/valid';
+import { queryParams } from '../types/help';
 
 export interface PromiseFulfilledResult<T> {
   status: 'fulfilled';
@@ -96,7 +100,6 @@ function collectionResult(
   this: resultCollectType,
   result: Array<PromiseSettledResult<any>>
 ) {
-  console.log('lxh---collectionResult555:::', result);
   this.data.result = [];
   if (!getLength(result)) {
     this.success();
@@ -226,28 +229,26 @@ export async function select(qry: any): Promise<any> {
   const mergeTableOptions = new MergeTableOptions();
   return resultCB(ResultType.DQL, cbData => {
     const { type, data } = validateSelect(qry);
-    console.log('lxh---type', type, data);
     copyTables(data as any as OprationContext);
-    if (type === VALID_RETURN_TYPE.ERR) {
+    if (type === QUERY_PARAMS_RETURN_TYPE.ERR) {
       cbData?.error('store  is undefined or  unexistence');
       return;
     }
-    console.log('lxh---selct::', type, JSON.parse(JSON.stringify(data)));
 
     function processOpenStore(
       tableName: string,
-      type: VALID_RETURN_TYPE,
-      uniteCondition?: OprationContext & validType,
+      type: QUERY_PARAMS_RETURN_TYPE,
+      uniteCondition?: OprationContext & queryParams,
       joinQry?: joinMergeQry
     ): Promise<Array<PromiseSettledResult<any>>> {
       return openStore(tableName, IDBTransactionMode.READONLY).then(store => {
         // debugger;
         switch (type) {
-          case VALID_RETURN_TYPE.UNDEF:
+          case QUERY_PARAMS_RETURN_TYPE.UNDEF:
             return processSelectAll(store, uniteCondition, joinQry)
               .then(res => processJoin(res, store))
               .catch(cbData?.error || noop);
-          case VALID_RETURN_TYPE.PARAM:
+          case QUERY_PARAMS_RETURN_TYPE.PARAM:
             return processSelect(store, uniteCondition!, joinQry).then(res =>
               processJoin(res, store)
             );
@@ -273,13 +274,6 @@ export async function select(qry: any): Promise<any> {
       }
       const { result, tableName } = preResult;
       mergeTableOptions.add(tableName, result);
-      console.log(
-        'lxh---processJoin',
-        preResult,
-        store.name,
-        result,
-        clone(data)
-      );
 
       const { tables, join = [] } = data as any;
 
@@ -296,7 +290,7 @@ export async function select(qry: any): Promise<any> {
         setQryProtoTemporaryInfo.call(data, result, preResult.tableName);
         // tip: 要判断下，where和join存在相同条件，应该去除而不是合并
         // lxh---todo ?? 应该把复杂的where条件合并成join
-        const where = getJoinTableWhere(data.where, joinOnMeta, joinTableName);
+        const where = getJoinTableWhere(data.where!, joinOnMeta, joinTableName);
 
         const { type, data: uniteCondition } = isExistParm(where);
         // 111
@@ -314,14 +308,6 @@ export async function select(qry: any): Promise<any> {
             type: joinOnMeta.type
           }
         );
-        console.log(
-          'lxh---jointable::::',
-          type,
-          uniteCondition,
-          where,
-          resultList,
-          joinTableName
-        );
       }
       return resultList;
     };
@@ -338,7 +324,7 @@ export async function select(qry: any): Promise<any> {
 export function del(qry?: DeleteType | string): Promise<any> {
   return resultCB(ResultType.DML, cbData => {
     const { type, data } = validateDelete(qry);
-    if (type === VALID_RETURN_TYPE.ERR) {
+    if (type === QUERY_PARAMS_RETURN_TYPE.ERR) {
       cbData?.error('store  is undefined or  unexistence');
       return;
     }
@@ -347,10 +333,10 @@ export function del(qry?: DeleteType | string): Promise<any> {
     openStore(data.from, IDBTransactionMode.READWRITE)
       .then(store => {
         switch (type) {
-          case VALID_RETURN_TYPE.UNDEF:
+          case QUERY_PARAMS_RETURN_TYPE.UNDEF:
             processDeleteAll(store, cbData!);
             break;
-          case VALID_RETURN_TYPE.PARAM:
+          case QUERY_PARAMS_RETURN_TYPE.PARAM:
             processDeleteLogic(store, data as DeleteType)
               .then(cnFn)
               .catch(cbData?.error);
@@ -367,7 +353,7 @@ export function del(qry?: DeleteType | string): Promise<any> {
 export function update(qry: UpdateType): Promise<any> {
   return resultCB(ResultType.DML, cbData => {
     const { type, data } = validateUpdate(qry);
-    if (type === VALID_RETURN_TYPE.ERR) {
+    if (type === QUERY_PARAMS_RETURN_TYPE.ERR) {
       cbData?.error('from or set is undefined');
     }
     const cnFn = (data: Array<PromiseSettledResult<any>>) =>
@@ -375,11 +361,10 @@ export function update(qry: UpdateType): Promise<any> {
 
     const handleOpenStore = (store: IDBObjectStore) => {
       switch (type) {
-        case VALID_RETURN_TYPE.UNDEF:
-          // processUpdateAll(store);
+        case QUERY_PARAMS_RETURN_TYPE.UNDEF:
           processUpdateLogic(store, data as UpdateType).then(cnFn);
           break;
-        case VALID_RETURN_TYPE.PARAM:
+        case QUERY_PARAMS_RETURN_TYPE.PARAM:
           processUpdateLogic(store, data as UpdateType).then(cnFn);
           break;
         default:
@@ -387,7 +372,7 @@ export function update(qry: UpdateType): Promise<any> {
           break;
       }
     };
-    openStore(data.from, IDBTransactionMode.READWRITE)
+    openStore(data!.from!, IDBTransactionMode.READWRITE)
       .then(handleOpenStore)
       .catch(cbData?.error || noop);
   });

@@ -12,13 +12,12 @@ import {
   getPromoseSettledResult,
   isExistJoinQry,
   splitWhere,
-  tableWhereCondition,
-  validDataType
+  tableWhereCondition
 } from '../help';
 import { WhereManager } from './where';
 import { processJoinLogic } from './join';
 import { MergeTableOptions } from './mergeTableOptions';
-import { validType } from 'packages/core/src/common/valid';
+import { queryParams } from '../types/help';
 
 export interface SelectType extends BaseQry {
   from?: string;
@@ -85,7 +84,7 @@ export type processSelectCB = Promise<processSelectCBMeta>;
 
 export function processSelect(
   store: IDBObjectStore,
-  qry: OprationContext & validDataType,
+  qry: OprationContext & queryParams,
   joinQry: joinMergeQry = {}
 ): processSelectCB {
   const { mergeTableOptions } = qry;
@@ -110,10 +109,7 @@ export function processSelect(
       type: JOIN_TYPE_ENUM = JOIN_TYPE_ENUM.JOIN
     ) {
       if (!getLength(tmpTable) || !getLength(currentTable)) return [];
-      // if (!getLength(tmpTable)) return currentTable;
-      // if (!getLength(currentTable)) return tmpTable;
       // join逻辑
-      // debugger;
       const mergeData = processJoinLogic(
         clone(tmpTable),
         clone(currentTable),
@@ -130,7 +126,6 @@ export function processSelect(
         }
       );
 
-      console.log('lxh---merge result::', qry, mergeData);
       return mergeData;
     }
     mergeTableOptions.add(store.name, res);
