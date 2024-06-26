@@ -1,5 +1,5 @@
 import { ResultType, ResultCode } from './enum';
-import { isFunction, promise, promiseNoop } from '@webdb/shared';
+import { clone, isFunction, promise, promiseNoop } from '@webdb/shared';
 import { noop } from './help';
 import { resultDDLType, resultDMLType, resultDQLType } from './types/result';
 
@@ -49,23 +49,23 @@ export function resultFactory(type: ResultType) {
       result = resultDML;
       break;
   }
-  return result;
+  return clone(result);
 }
 
 // @modifyeResult
 export const resultCB = (
   type: ResultType,
-  fn: (prm?: resultCollectType) => any
+  fn: (prm: resultCollectType) => any
 ): Promise<any> => {
   if (!isFunction(fn)) return promiseNoop();
   const result = resultFactory(type);
 
   return promise((res, rej) => {
-    result.success = function (data) {
+    result.success = function <T>(data:T) {
       data && (result.data.result = data);
       res!(result.data);
     };
-    result.error = function (data) {
+    result.error = function <T>(data:T) {
       result.data.result = data;
 
       rej!(result.data);

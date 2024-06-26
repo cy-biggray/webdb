@@ -141,14 +141,14 @@ export function addStore(qry: InsertType): Promise<boolean> {
 }
 
 export const insert = (qry: InsertType) => {
-  return resultCB(ResultType.DML, data => {
+  return resultCB(ResultType.DML, callBackOptions => {
     if (!getStore(qry.into)) {
-      data?.error();
+      callBackOptions.error();
       return;
     }
     addStore(qry).then(res => {
-      data!.data.result = res;
-      data?.success();
+      callBackOptions.data.result = res;
+      callBackOptions.success();
     });
   });
 };
@@ -161,11 +161,11 @@ function processDeleteAll(store: IDBObjectStore, cbData: resultCollectType) {
     .catch(cbData?.error || noop);
 }
 export const get = (name: string) => {
-  return resultCB(ResultType.DML, cbData => {
+  return resultCB(ResultType.DML, callBackOptions => {
     openStore(name, IDBTransactionMode.READONLY).then(store => {
       processSelectAll(store)
-        .then(res => cbData?.success(res))
-        .catch(cbData?.error || noop);
+        .then(res => callBackOptions.success(res))
+        .catch(callBackOptions.error || noop);
     });
   });
 };
@@ -227,11 +227,11 @@ const getJoinTableWhere = (
 
 export async function select(qry: any): Promise<any> {
   const mergeTableOptions = new MergeTableOptions();
-  return resultCB(ResultType.DQL, cbData => {
+  return resultCB(ResultType.DQL, callBackOptions => {
     const { type, data } = validateSelect(qry);
     copyTables(data as any as OprationContext);
     if (type === QUERY_PARAMS_RETURN_TYPE.ERR) {
-      cbData?.error('store  is undefined or  unexistence');
+      callBackOptions.error('store  is undefined or  unexistence');
       return;
     }
 
@@ -247,7 +247,7 @@ export async function select(qry: any): Promise<any> {
           case QUERY_PARAMS_RETURN_TYPE.UNDEF:
             return processSelectAll(store, uniteCondition, joinQry)
               .then(res => processJoin(res, store))
-              .catch(cbData?.error || noop);
+              .catch(callBackOptions.error || noop);
           case QUERY_PARAMS_RETURN_TYPE.PARAM:
             return processSelect(store, uniteCondition!, joinQry).then(res =>
               processJoin(res, store)
@@ -316,48 +316,48 @@ export async function select(qry: any): Promise<any> {
       ...data,
       mergeTableOptions
     })
-      .then(collectionResult.bind(cbData!))
-      .catch(cbData?.error || noop);
+      .then(collectionResult.bind(callBackOptions))
+      .catch(callBackOptions.error || noop);
   });
 }
 
 export function del(qry?: DeleteType | string): Promise<any> {
-  return resultCB(ResultType.DML, cbData => {
+  return resultCB(ResultType.DML, callBackOptions => {
     const { type, data } = validateDelete(qry);
     if (type === QUERY_PARAMS_RETURN_TYPE.ERR) {
-      cbData?.error('store  is undefined or  unexistence');
+      callBackOptions.error('store  is undefined or  unexistence');
       return;
     }
     const cnFn = (data: Array<PromiseSettledResult<any>>) =>
-      collectionResult.call(cbData!, data);
+      collectionResult.call(callBackOptions, data);
     openStore(data.from, IDBTransactionMode.READWRITE)
       .then(store => {
         switch (type) {
           case QUERY_PARAMS_RETURN_TYPE.UNDEF:
-            processDeleteAll(store, cbData!);
+            processDeleteAll(store, callBackOptions);
             break;
           case QUERY_PARAMS_RETURN_TYPE.PARAM:
             processDeleteLogic(store, data as DeleteType)
               .then(cnFn)
-              .catch(cbData?.error);
+              .catch(callBackOptions.error);
             break;
           default:
-            cbData?.success();
+            callBackOptions.success();
             break;
         }
       })
-      .catch(cbData?.error || noop);
+      .catch(callBackOptions.error || noop);
   });
 }
 
 export function update(qry: UpdateType): Promise<any> {
-  return resultCB(ResultType.DML, cbData => {
+  return resultCB(ResultType.DML, callBackOptions => {
     const { type, data } = validateUpdate(qry);
     if (type === QUERY_PARAMS_RETURN_TYPE.ERR) {
-      cbData?.error('from or set is undefined');
+      callBackOptions.error('from or set is undefined');
     }
     const cnFn = (data: Array<PromiseSettledResult<any>>) =>
-      collectionResult.call(cbData!, data);
+      collectionResult.call(callBackOptions, data);
 
     const handleOpenStore = (store: IDBObjectStore) => {
       switch (type) {
@@ -368,13 +368,13 @@ export function update(qry: UpdateType): Promise<any> {
           processUpdateLogic(store, data as UpdateType).then(cnFn);
           break;
         default:
-          cbData?.success();
+          callBackOptions.success();
           break;
       }
     };
     openStore(data!.from!, IDBTransactionMode.READWRITE)
       .then(handleOpenStore)
-      .catch(cbData?.error || noop);
+      .catch(callBackOptions.error || noop);
   });
 }
 

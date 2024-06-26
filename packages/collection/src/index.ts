@@ -21,8 +21,7 @@ export const acceptType = 'sql';
  * @returns
  */
 const openDb = (name: string, version?: number, tables?: Array<Table>) => {
-  return resultCB(ResultType.DDL, data => {
-    resultCollect = data!;
+  return resultCB(ResultType.DDL, callBackOptions => {
     const idbOpenRequest = (dbReq = indexedDB.open(name, version));
     idbOpenRequest.onsuccess = function () {
       db = idbOpenRequest.result;
@@ -35,43 +34,40 @@ const openDb = (name: string, version?: number, tables?: Array<Table>) => {
       }
     };
     idbOpenRequest.onerror = function (event) {
-      resultCollect.error(event);
+      callBackOptions.error(event);
     };
     idbOpenRequest.onblocked = function (event) {
       errHandle(event);
-      resultCollect.error();
+      callBackOptions.error();
     };
     idbOpenRequest.onsuccess = function () {
-      resultCollect.data.result = db = dbReq.result;
-      resultCollect.success();
+      callBackOptions.data.result = db = dbReq.result;
+      callBackOptions.success();
     };
   });
 };
 
 export const useSize = () => {
-  return resultCB(ResultType.DDL, data => {
-    resultCollect = data!;
-    resultCollect.data.result = [];
-    resultCollect.success();
+  return resultCB(ResultType.DDL, callBackOptions => {
+    callBackOptions.data.result = [];
+    callBackOptions.success();
   });
 };
 export const residueSize = () => {
-  return resultCB(ResultType.DDL, data => {
-    resultCollect = data!;
-    resultCollect.data.result = [];
-    resultCollect.success();
+  return resultCB(ResultType.DDL, callBackOptions => {
+    callBackOptions.data.result = [];
+    callBackOptions.success();
   });
 };
 
 export const delDB = (name: string) => {
-  return resultCB(ResultType.DDL, data => {
-    resultCollect = data!;
+  return resultCB(ResultType.DDL, callBackOptions => {
     const delResult = indexedDB.deleteDatabase(name);
     delResult.onerror = function (event) {
-      resultCollect.error(event);
+      callBackOptions.error(event);
     };
     delResult.onsuccess = function () {
-      resultCollect.success();
+      callBackOptions.success();
     };
   });
 };
@@ -81,17 +77,21 @@ export const delDB = (name: string) => {
  * @returns
  */
 export const initDB = (qry: DataBase) => {
-  return resultCB(ResultType.DDL, data => {
+  return resultCB(ResultType.DDL, callBackOptions => {
     // 如果当前有连接，则强制关闭
     if (isConn()) closeDB();
     if (!qry) return false;
     const { dname, tables, version } = qry;
     normalizeParm(qry);
-    if (!tables) openDb(dname, version);
+    if (!tables) {
+      openDb(dname, version).then(res=>callBackOptions.success(res))
+    }
     const tb = validateTableExist(tables);
-    if (tb) openDb(dname, version, tb);
-    resultCollect = data!;
-    resultCollect.success();
+    if (tb){
+      openDb(dname, version, tb).then(res=>callBackOptions.success(res));
+      return
+    }
+    callBackOptions.success();
   });
 };
 export const createDB = (qry: DataBase) => {

@@ -9,7 +9,8 @@ import {
   setCurrentActive,
   version,
   DB,
-  storeCollection
+  storeCollection,
+  activeDB
 } from '.';
 import { def, promiseReject } from '@webdb/shared';
 import Sql from './sql/sqlite';
@@ -85,12 +86,12 @@ export const createQryManager = (app: Record<string, object>) => {
 
     async initDb(qry: DataBase) {
       // const sql = gotransformSQL({ type: 'initDb', parm: qry });
-      const result = optionLogic(SUPPORT_CAPACITY.INIT_DB, qry);
+      const result = await optionLogic(SUPPORT_CAPACITY.INIT_DB, qry);
       return result;
     },
 
     async createDb(qry: any) {
-      const result = optionLogic(SUPPORT_CAPACITY.CREATE_DB, qry);
+      const result = await optionLogic(SUPPORT_CAPACITY.CREATE_DB, qry);
       return result;
     },
 
@@ -155,6 +156,9 @@ export const createQryManager = (app: Record<string, object>) => {
     },
     get currentStoreName() {
       return (activeStore! as DB).name;
+    },
+    get activeDB(){
+      return activeDB
     },
     version() {
       return version;

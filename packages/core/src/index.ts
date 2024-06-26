@@ -36,6 +36,7 @@ export const storeCollection: Map<string, object> = new Map();
 export const storeCollectionKeys: Array<any> = [];
 export const version = __VERSION__;
 export let activeStore: object | string | null | DB = null;
+export let activeDB:IDBDatabase
 // todo... 使用时再new。 因为合并config使用app.exe开始的。
 export const stageDb = new LRU(CommonConfig.config.catchCount);
 
@@ -131,7 +132,7 @@ export async function createLock({ type, data }: { type: string; data: any }) {
   }
   await lock.lock(type);
   try {
-    const result = activeStore![type](data);
+    const result = await activeStore![type](data);
     lock.unLock(type);
     return result;
   } catch (error) {
@@ -251,12 +252,13 @@ export const registerMiddleware = (app: any) => {
 
 export const createDb = (dBase: DataBase): Record<string, object> => {
   const app = createDBAPP(dBase);
-  app.exec = () => {
-    const exeManager = createExecuteManager(app);
-    registerMiddleware(app);
-    exeManager.initDb(dBase);
-    initSystemConfig(app.config);
-    return exeManager;
+  const exeManager = createExecuteManager(app);
+  registerMiddleware(app);
+  initSystemConfig(app.config);
+  app.exec =async () => {
+   const {result} =  await exeManager.initDb(dBase);
+   activeDB = result;
+   return exeManager
   };
   return app;
 };
