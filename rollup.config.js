@@ -13,9 +13,9 @@ import { terser } from 'rollup-plugin-terser';
 import cleanup from 'rollup-plugin-cleanup';
 
 const masterVersion = require('./package.json').version;
-const packageFormats = process.env.FORMATS && process.env.FORMATS.split(',');
-const sourceMap = process.env.SOURCEMAP;
-const target = process.env.TARGET;
+const packageFormats = process.env.formats && process.env.formats.split(',');
+const sourceMap = !!process.env.sourceMap;
+const target = process.env.target;
 
 const packagsDir = path.resolve(__dirname, 'packages');
 const packageDir = path.resolve(packagsDir, target); // 入口
@@ -24,6 +24,8 @@ const pkgName = path.basename(packageDir);
 const resolve = p => path.resolve(packageDir, p);
 
 const pkg = require(resolve('package.json'));
+
+const declarationDir = `packages/${target}/dist/types`;
 
 const outputConfig = {
   'esm-bundler': {
@@ -45,12 +47,23 @@ const plugins = [
   webWorkerLoader(),
   createReplacePlugin(),
   json(),
-  typescript(),
+  typescript({
+    useTsconfigDeclarationDir: true,
+    clean: true,
+    tsconfig: path.resolve(__dirname, 'tsconfig.json'),
+    tsconfigOverride: {
+      compilerOptions: {
+        sourceMap,
+        declaration: pkg.buildOptions.types,
+        declarationDir
+      }
+    }
+  }),
   commonjs(),
   nodeResolve(),
   cleanup()
 ];
-const formats = packageFormats || pkg.buildOptions.format || [];
+const formats = packageFormats || pkg.buildOptions.formats || [];
 
 function createReplacePlugin(Production, isBrowserBuild, isGlobalBuild) {
   const replacements = {

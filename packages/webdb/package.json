@@ -7,6 +7,7 @@
     "author": "lvxiaohui",
     "buildOptions": {
         "name": "webdb",
+        "types":true,
         "formats": [
             "esm-bundler",
             "cjs",

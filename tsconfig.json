@@ -1,17 +1,20 @@
 {
+  "include": [
+    "packages/**/*.ts"
+  ],
   "compilerOptions": {
-    "outDir":"dist",  
-    "sourceMap": true,
-    "target":"ES2016",  
-    "module": "ESNext", 
-    "moduleResolution": "node", //模块解析方式
+    "outDir":"dist",
+    "emitDeclarationOnly": false,
+    "target":"ES2016",
+    "module": "ESNext",
+    "moduleResolution": "node",
     "strict": true,
     "experimentalDecorators": true,
     "allowJs":true,
-    "resolveJsonModule": true, //解析json模块
-    "esModuleInterop": true,   // 允许通过es6语法引入commonjs模块
-    "jsx": "preserve",  //jsx 不转义
-    "lib": ["ESNext","DOM","ES2015"], 
+    "resolveJsonModule": true,
+    "esModuleInterop": true,
+    "jsx": "preserve",
+    "lib": ["ESNext","DOM","ES2015"],
     "baseUrl": ".",
     "suppressImplicitAnyIndexErrors":true,  //是否抑制隐式any索引的错误，
     "paths": {
