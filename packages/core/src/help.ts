@@ -1,4 +1,4 @@
-import { Middle, PluginObj, StoreMeta } from './constructor';
+import { Middle, DatabasePlugin, Store } from './constructor';
 import {
   isObject,
   isFunction,
@@ -20,20 +20,16 @@ import {
   WhereQryAnd,
   FieldMeta
 } from './common/valid';
-import {
-  VALID_RETURN_TYPE,
-  WHERE_FIELD_OPRATION,
-  FieldStringOperation
-} from './common/enum';
+import { ReturnType, WhereField, FieldStringOperation } from './common/enum';
 
-export function validateStore(store: StoreMeta) {
+export function checkStore(store: Store) {
   if (!isObject(store)) return false;
   if (!store?.name) return false;
   if (!isObject(store?.instance)) return false;
   return true;
 }
 
-export function validateMiddle(middle: Middle): boolean {
+export function checkMiddle(middle: Middle): boolean {
   if (!middle.name || !isFunction(middle)) {
     __DEV__ && warn('middle name不存在或不是一个函数');
     return false;
@@ -41,7 +37,7 @@ export function validateMiddle(middle: Middle): boolean {
   return true;
 }
 
-export function validatePlugin(plugin: PluginObj) {
+export function checkPlugin(plugin: DatabasePlugin) {
   if (!plugin.name) {
     __DEV__ && warn('plugin name不存在或者为空');
     return false;
@@ -59,7 +55,7 @@ function optStringToObj(parm: string | number | boolean | WhereQryValueObj) {
     return parm;
   if (!isString(parm)) {
     return {
-      attr: WHERE_FIELD_OPRATION.EQUAL,
+      attr: WhereField.EQUAL,
       value: parm
     };
   }
@@ -68,12 +64,11 @@ function optStringToObj(parm: string | number | boolean | WhereQryValueObj) {
   if (!parmList.length) return false;
   if (parmList.length <= 1) {
     return {
-      attr: WHERE_FIELD_OPRATION.EQUAL,
+      attr: WhereField.EQUAL,
       value: parmList[0]
     };
   } else {
-    const opt =
-      WHERE_FIELD_OPRATION[FieldStringOperation[parmList[0].toUpperCase()]];
+    const opt = WhereField[FieldStringOperation[parmList[0].toUpperCase()]];
     return !opt
       ? false
       : {
@@ -193,14 +188,14 @@ export function normalizeSelect(qry?: SelectType | string): validType {
   let obj: validType = {};
   if (!qry || (isObject(qry) && !(qry as SelectType).from)) {
     obj = {
-      type: VALID_RETURN_TYPE.ERR,
+      type: ReturnType.ERR,
       data: 'qry不存在或者没有from'
     };
     return obj;
   }
   if (isString(qry)) {
     obj = {
-      type: VALID_RETURN_TYPE.UNDEF,
+      type: ReturnType.UNDEF,
       data: {
         from: qry
       }
@@ -209,7 +204,7 @@ export function normalizeSelect(qry?: SelectType | string): validType {
   }
   if (isObject(qry) && getLength(qry) === 1 && (qry! as SelectType).from) {
     obj = {
-      type: VALID_RETURN_TYPE.UNDEF,
+      type: ReturnType.UNDEF,
       data: qry
     };
     return obj;
@@ -222,7 +217,7 @@ export function normalizeSelect(qry?: SelectType | string): validType {
     (qry as SelectType).fields = normalizeField((qry as SelectType).fields!);
   }
   return {
-    type: VALID_RETURN_TYPE.PARAM,
+    type: ReturnType.PARAM,
     data: isObject(qry) ? qry : {}
   };
 }
@@ -231,14 +226,14 @@ export function normalizeUpdate(qry: UpdateType) {
   let obj: validType = {};
   if (!qry.from || !qry.set || !isObject(qry.set)) {
     obj = {
-      type: VALID_RETURN_TYPE.ERR,
+      type: ReturnType.ERR,
       data: '参数不存在或者缺少from或者缺少set'
     };
     return obj;
   }
   if (!qry.where) {
     obj = {
-      type: VALID_RETURN_TYPE.UNDEF,
+      type: ReturnType.UNDEF,
       data: qry
     };
     return obj;
@@ -247,7 +242,7 @@ export function normalizeUpdate(qry: UpdateType) {
     qry.where = normalizeWhere((qry as SelectType).where!);
   }
   return (obj = {
-    type: VALID_RETURN_TYPE.PARAM,
+    type: ReturnType.PARAM,
     data: qry
   });
 }
@@ -255,14 +250,14 @@ export function normalizeDelete(qry?: DeleteType | string) {
   let obj: validType = {};
   if (isUnf(qry)) {
     obj = {
-      type: VALID_RETURN_TYPE.ERR,
+      type: ReturnType.ERR,
       data: '参数不正确'
     };
     return obj;
   }
   if (isString(qry)) {
     obj = {
-      type: VALID_RETURN_TYPE.UNDEF,
+      type: ReturnType.UNDEF,
       data: {
         from: qry
       }
@@ -271,14 +266,14 @@ export function normalizeDelete(qry?: DeleteType | string) {
   }
   if (!isObject(qry!) || !(qry as DeleteType)!.from) {
     obj = {
-      type: VALID_RETURN_TYPE.UNDEF,
+      type: ReturnType.UNDEF,
       data: {}
     };
     return obj;
   }
   if (isUnf((qry as DeleteType)?.where)) {
     obj = {
-      type: VALID_RETURN_TYPE.UNDEF,
+      type: ReturnType.UNDEF,
       data: qry
     };
     return obj;
@@ -287,7 +282,7 @@ export function normalizeDelete(qry?: DeleteType | string) {
     (qry as DeleteType).where = normalizeWhere((qry as DeleteType).where!);
   }
   return (obj = {
-    type: VALID_RETURN_TYPE.PARAM,
+    type: ReturnType.PARAM,
     data: qry
   });
 }
@@ -296,21 +291,21 @@ export function normalizeInsert(qry: InsertType): validType {
   let obj: validType = {};
   if (!isObject(qry)) {
     obj = {
-      type: VALID_RETURN_TYPE.ERR,
+      type: ReturnType.ERR,
       data: '参数类型不正确'
     };
     return obj;
   }
   if (!qry.into || !qry.values) {
     obj = {
-      type: VALID_RETURN_TYPE.ERR,
+      type: ReturnType.ERR,
       data: '参数缺少into或者values'
     };
     return obj;
   }
   if (!isArray(qry.values)) {
     obj = {
-      type: VALID_RETURN_TYPE.ERR,
+      type: ReturnType.ERR,
       data: '参数类型不正确'
     };
     return obj;
@@ -319,7 +314,7 @@ export function normalizeInsert(qry: InsertType): validType {
     qry.where = normalizeWhere(qry.where!);
   }
   obj = {
-    type: VALID_RETURN_TYPE.PARAM,
+    type: ReturnType.PARAM,
     data: qry
   };
   return obj;

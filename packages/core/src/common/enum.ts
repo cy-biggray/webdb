@@ -1,4 +1,40 @@
-export enum SUPPORT_CAPACITY {
+import { AbstractDatabaseOptional } from '../implement';
+
+export type ExtractKValueType<T> = {
+  [K in keyof T as T[K] extends (...args: any[]) => any
+    ? K
+    : never]: T[K] extends (...args: any[]) => infer R ? R : never;
+};
+export type ExtractKey<T> = keyof ExtractKValueType<T>;
+
+export type ExtractValue<T> = T extends { [K in keyof T]: infer R } ? R : never;
+
+export type ExtractValueType<T> = ExtractValue<ExtractKValueType<T>>;
+
+export type UnionToIntersection<U> = (
+  U extends any ? (k: U) => void : never
+) extends (k: infer I) => void
+  ? I
+  : never;
+
+export type CamelCaseToSnakeCase<S extends string> =
+  S extends `${infer First}${infer Rest}`
+    ? First extends Uppercase<First>
+      ? `_${First}${CamelCaseToSnakeCase<Rest>}`
+      : `${Uppercase<First>}${CamelCaseToSnakeCase<Rest>}`
+    : '';
+
+export type extraKeyAsKey<T> = {
+  [K in keyof T as T[K] extends (...args: any[]) => any ? K : never]: K;
+};
+
+export type extraKeyToKeyAndCamelCaseToSnakeCase<T> = {
+  [K in keyof T as CamelCaseToSnakeCase<K extends string ? K : string>]: K;
+};
+export type MethodOfextraKeyToKeyAndCamelCaseToSnakeCase =
+  extraKeyToKeyAndCamelCaseToSnakeCase<extraKeyAsKey<AbstractDatabaseOptional>>;
+
+export enum SupportCapacity {
   USE_SIZE = 'useSize',
   RESUDUE_SIZE = 'residueSize',
   DB_LIST = 'DBList',
@@ -23,14 +59,14 @@ export enum UseModel {
   AUTO = 'auto'
 }
 // 删除参数的类型
-export enum VALID_RETURN_TYPE {
+export enum ReturnType {
   UNDEF = 0, // 无参数
   PARAM = 1, // 有参数
   ERR = 2 // 异常
 }
 
 // where field匹配操作符
-export enum WHERE_FIELD_OPRATION {
+export enum WhereField {
   GREATER_THAN = '>',
   GREATER_THAN_EQUAL_TO = '>=',
   LESS_THAN = '<',
@@ -62,7 +98,7 @@ export enum FieldStringOperation {
   'GREATER_THAN' = 'GREATER_THAN'
 }
 
-export enum FIELD_TYPE_ENUM {
+export enum FieldType {
   'string' = 'STRING',
   'number' = 'NUMBER',
   'char' = 'CHAR',
@@ -78,7 +114,7 @@ export enum FIELD_TYPE_ENUM {
 }
 
 // join类型
-export enum JOIN_TYPE_ENUM {
+export enum JoinType {
   JOIN = 'join',
   CROSS_JOIN = 'cross join',
   INNER_JOIN = 'inner join',

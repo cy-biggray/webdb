@@ -18,7 +18,7 @@ import {
   openIndex
 } from '../../defination/store';
 import { getObjectFirst } from './help';
-import { WHERE_FIELD_OPRATION, FieldStringOperation } from './enum';
+import { WhereField, FieldStringOperation } from './enum';
 import { createRange } from '../../defination/range';
 import { PromiseSettledResult } from '..';
 
@@ -55,7 +55,7 @@ function optStringToObj(parm: string | number | boolean | WhereQryValueObj) {
     return parm;
   if (!isString(parm)) {
     return {
-      attr: WHERE_FIELD_OPRATION.EQUAL,
+      attr: WhereField.EQUAL,
       value: parm
     };
   }
@@ -64,12 +64,11 @@ function optStringToObj(parm: string | number | boolean | WhereQryValueObj) {
   if (!parmList.length) return false;
   if (parmList.length <= 1) {
     return {
-      attr: WHERE_FIELD_OPRATION.EQUAL,
+      attr: WhereField.EQUAL,
       value: parmList[0]
     };
   } else {
-    const opt =
-      WHERE_FIELD_OPRATION[FieldStringOperation[parmList[0].toUpperCase()]];
+    const opt = WhereField[FieldStringOperation[parmList[0].toUpperCase()]];
     return !opt
       ? false
       : {
@@ -385,23 +384,23 @@ export class WhereManager {
     const cursorData = (cursorMetaData as object)[key];
     const { attr, value } = meta;
     switch (attr) {
-      case WHERE_FIELD_OPRATION.GREATER_THAN: // >
+      case WhereField.GREATER_THAN: // >
         return value > cursorData;
-      case WHERE_FIELD_OPRATION.GREATER_THAN_EQUAL_TO: // >=
+      case WhereField.GREATER_THAN_EQUAL_TO: // >=
         return value >= cursorData;
-      case WHERE_FIELD_OPRATION.LESS_THAN: // <
+      case WhereField.LESS_THAN: // <
         return value < cursorData;
-      case WHERE_FIELD_OPRATION.LESS_THAN_EQUAL_TO: // <=
+      case WhereField.LESS_THAN_EQUAL_TO: // <=
         return value <= cursorData;
-      case WHERE_FIELD_OPRATION.EQUAL: // =
+      case WhereField.EQUAL: // =
         return value === cursorData;
-      case WHERE_FIELD_OPRATION.BETWEEN: // between
+      case WhereField.BETWEEN: // between
         break;
-      case WHERE_FIELD_OPRATION.NOT_EQUAL_TO: // !=
+      case WhereField.NOT_EQUAL_TO: // !=
         return value !== cursorData;
-      case WHERE_FIELD_OPRATION.LIKE: // like
+      case WhereField.LIKE: // like
         return this.processCursorDataLike(value, cursorData);
-      case WHERE_FIELD_OPRATION.IN: // in
+      case WhereField.IN: // in
         return this.processCursorDataIn(value, cursorData);
       default:
         return false;

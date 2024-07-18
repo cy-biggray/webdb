@@ -1,8 +1,8 @@
 import { getLength, isArray, isObject, isString } from '@webdb/shared';
 import { jointSql } from '@webdb/sql';
 import { DataBase, FieldMeta, Table } from '..';
-import { FIELD_TYPE_ENUM } from '../common/enum';
-import { TO_SQL } from '../common/type';
+import { FieldType } from '../common/enum';
+import { TransformSQLOption } from '../common/type';
 import { createDBSql } from './help';
 import { CREATE_TABLE } from './sql';
 import {
@@ -16,13 +16,13 @@ import {
   WhereMeta
 } from '../common/valid';
 
-export type TO_SQL_CB = {
+export type SQLResponse = {
   type: number;
   result?: Array<any>;
   message?: any;
 };
 
-export function goTransformSQL(data: TO_SQL): TO_SQL_CB {
+export function goTransformSQL(data: TransformSQLOption): SQLResponse {
   if (!isObject(data) || !data.type) return { type: -1 };
   const { type, parm = {} } = data;
   // debugger;
@@ -48,17 +48,11 @@ export function goTransformSQL(data: TO_SQL): TO_SQL_CB {
 }
 
 function getFieldType(type: string) {
-  if (!type) return FIELD_TYPE_ENUM.text;
-  if (
-    String(type).toLocaleLowerCase() ===
-    FIELD_TYPE_ENUM.string.toLocaleLowerCase()
-  )
-    return FIELD_TYPE_ENUM.text;
-  if (
-    String(type).toLocaleLowerCase() ===
-    FIELD_TYPE_ENUM.number.toLocaleLowerCase()
-  )
-    return FIELD_TYPE_ENUM.int;
+  if (!type) return FieldType.text;
+  if (String(type).toLocaleLowerCase() === FieldType.string.toLocaleLowerCase())
+    return FieldType.text;
+  if (String(type).toLocaleLowerCase() === FieldType.number.toLocaleLowerCase())
+    return FieldType.int;
   // todo... 没有做深层次校验。 eg: varchar(30)
   return type;
 }
@@ -142,7 +136,7 @@ function processCreateTables(tables: Array<Table>): Array<string> {
   return sqls;
 }
 
-function processTransformInitDb(parm: DataBase): TO_SQL_CB {
+function processTransformInitDb(parm: DataBase): SQLResponse {
   const { dname, tables, version = -1 } = parm;
   if (!dname || !Array.isArray(tables) || !tables.length) return { type: -1 };
   const dbSql = createDBSql(parm.dname);
@@ -185,7 +179,7 @@ function processCreateWheresSql(wheres: Array<WhereMeta>) {
 }
 
 // v1.0 只支持单表
-function processTransformSelect(parm: SelectType): TO_SQL_CB {
+function processTransformSelect(parm: SelectType): SQLResponse {
   const { fields, from, where } = parm;
   let sql = 'select ';
   if (!isArray(fields) || !fields!.length) return { type: -1 };
@@ -223,7 +217,7 @@ function processCreateInsertValuesSql(values: Array<InsertTypeMeta>) {
 }
 
 // v1.0 只支持单表
-function processTransformInsert(parm: InsertType): TO_SQL_CB {
+function processTransformInsert(parm: InsertType): SQLResponse {
   const { into, values } = parm;
   if (!into || !values || !isArray(values) || !values.length)
     return { type: -1 };
@@ -242,7 +236,7 @@ function processCreateUpdateSetSql(set: SetMeta) {
 }
 
 // v1.0 只支持单表
-function processTransformUpdate(parm: UpdateType): TO_SQL_CB {
+function processTransformUpdate(parm: UpdateType): SQLResponse {
   const { from, set, where } = parm;
   if (!from || !isObject(set) || !getLength(set)) return { type: -1 };
   let sql = `update ${from} `;
@@ -255,7 +249,7 @@ function processTransformUpdate(parm: UpdateType): TO_SQL_CB {
 }
 
 // v1.0 只支持单表
-function processTransformDelete(parm: DeleteType): TO_SQL_CB {
+function processTransformDelete(parm: DeleteType): SQLResponse {
   const { from, where } = parm;
   if (!from) return { type: -1 };
   let sql = `delete from ${from} `;

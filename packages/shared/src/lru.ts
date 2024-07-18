@@ -1,3 +1,4 @@
+import { AbstractDatabaseOptional } from '@webdb/core';
 import { isObject, isNum } from '.';
 type optType = {
   maxSize?: number;
@@ -17,7 +18,7 @@ export class LRU {
     return this.options.maxSize || 0;
   }
 
-  put(key: string, value: any): this {
+  put(key: string, value: AbstractDatabaseOptional): this {
     if (this.size >= this.maxSize) {
       this.keys.shift();
       this.stage.delete(key);

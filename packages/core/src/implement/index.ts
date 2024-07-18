@@ -1,10 +1,14 @@
-import { ACCEPT_TYPE } from '..';
+import { InsertType, SelectType } from 'packages/collection/src/operation';
+import { ACCEPT_TYPE, DataBase } from '..';
+import { TransformSQLOption } from '../common/type';
+import { DeleteType, UpdateType } from '../common/valid';
+import { SQLResponse } from '../transform/transform';
 
 // kv结构的
 export interface KVDB {
   name: string;
-  get(name: string): Promise<Array<any>>;
-  set(parm: { k: string; v: unknown }): boolean;
+  get(name: string): Promise<any>;
+  set(k: string, v: any): Promise<any>;
   clear(): void;
 }
 
@@ -15,62 +19,80 @@ export interface Common {
 
 export abstract class AbstractKVDB implements KVDB, Common {
   abstract name: string;
-  abstract get(name: string): Promise<Array<any>>;
-  abstract set(parm: { k: any; v: any }): boolean;
+  abstract get(name: string): Promise<any>;
+  abstract set(k: string, v: any): Promise<any>;
   abstract suppoerMethods(): Array<string>;
   abstract isSupportMethod(name: string): boolean;
   abstract clear(): void;
 }
 
-// 必须实现
-export interface DB extends Common {
-  // CommonConfig: { [key: string]: Function }; // 对外公共的配置
+export interface BaseDatabaseProper {
   name: string;
   accept: ACCEPT_TYPE;
-  delDb(): Promise<any>;
-  createDb(): Promise<any>;
-  openDb(): Promise<any>;
-  initDB(): Promise<any>;
-  select(): Promise<any>;
-  insert(): Promise<any>;
-  del(): Promise<any>;
-  update(): Promise<any>;
-  get(name: string): Promise<Array<any>>;
-  set(k: any, v: any): boolean;
+}
+
+// 必须实现
+export interface DB extends Common, BaseDatabaseProper {
+  // CommonConfig: { [key: string]: Function }; // 对外公共的配置
+  delDb(name: string): Promise<any>;
+  createDB(qry: any): Promise<any>;
+  openDb(name: string, version: number): Promise<any>;
+  initDB(qry: DataBase): Promise<any>;
+  select(qry: SelectType | string): Promise<any>;
+  insert(qry: InsertType): Promise<any>;
+  update(qry: UpdateType): Promise<any>;
+  delete(qry: DeleteType): Promise<any>;
+  get(name: string): Promise<any>;
+  set(k: string, v: any): Promise<any>;
+  suppoerMethods(): Array<string>;
+  existMethod(name: string): boolean;
+  isSupportMethod(name: string): boolean;
 }
 
 // 可选的
 export interface DbOptional {
-  sql(): Promise<any>;
-  qry(): Promise<any>;
+  sql(sql: string): Promise<any>;
+  // qry(): Promise<any>;
   useSize(): Promise<any>;
   residueSize(): Promise<any>;
-  updateDb(): Promise<any>;
+  updateDb(qry: any): Promise<any>;
 }
 
 // 必须要实现的抽象类
 export abstract class AbstractDB implements DB {
   abstract name: string;
   abstract accept: ACCEPT_TYPE;
-  abstract isSupportMethod(): boolean;
-  abstract delDb(): Promise<any>;
-  abstract createDb(): Promise<any>;
-  abstract openDb(): Promise<any>;
-  abstract initDB(): Promise<any>;
-  abstract select(): Promise<any>;
-  abstract insert(): Promise<any>;
-  abstract del(): Promise<any>;
-  abstract update(): Promise<any>;
-  abstract get(name: string): Promise<Array<any>>;
-  abstract set(parm: { k: any; v: any }): boolean;
+  abstract delDb(name: string): Promise<any>;
+  abstract createDB(qry: any): Promise<any>;
+  abstract openDb(name: string, version: number): Promise<any>;
+  abstract initDB(qry: DataBase): Promise<any>;
+  abstract select(qry: SelectType | string): Promise<any>;
+  abstract insert(qry: InsertType): Promise<any>;
+  abstract update(qry: UpdateType): Promise<any>;
+  abstract delete(qry: DeleteType): Promise<any>;
+
+  abstract get(name: string): Promise<any>;
+  abstract set(k: string, v: any): Promise<any>;
+
   abstract suppoerMethods(): Array<string>;
   abstract existMethod(name: string): boolean;
+  abstract isSupportMethod(name: string): boolean;
 }
 
-export abstract class AbstractDbOptional extends AbstractDB implements DB {
-  abstract sql(): Promise<any>;
-  abstract qry(): Promise<any>;
+export abstract class AbstractDatabaseOptional
+  extends AbstractDB
+  implements DB
+{
+  activeDB?: IDBDatabase;
+
+  abstract sql(sql: string): Promise<any>;
+  // abstract qry(): Promise<any>;
   abstract useSize(): Promise<any>;
   abstract residueSize(): Promise<any>;
-  abstract updateDb(): Promise<any>;
+  abstract updateDb(qry: any): Promise<any>;
+  abstract toSql?(parm: TransformSQLOption): SQLResponse;
+  abstract storeNames?(): Array<string>;
+  abstract version?(): string;
+  abstract switchOrigin?(storeName: string): boolean;
+  currentStoreName?: string;
 }

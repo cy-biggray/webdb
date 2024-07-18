@@ -1,4 +1,4 @@
-import { VALID_RETURN_TYPE } from './enum';
+import { ReturnType } from './enum';
 export type WhereQryValueObj = {
   attr: string;
   value: unknown;
@@ -32,7 +32,7 @@ export type FieldMeta = {
 };
 
 export type validType = {
-  type?: VALID_RETURN_TYPE;
+  type?: ReturnType;
   data?: any;
 };
 export type SetMeta = {

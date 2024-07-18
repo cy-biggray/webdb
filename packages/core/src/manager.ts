@@ -1,6 +1,5 @@
 import {
-  qryManagerInstance,
-  SUPPORT_CAPACITY,
+  SupportCapacity,
   UseModel,
   executeDb,
   DataBase,
@@ -10,9 +9,11 @@ import {
   version,
   DB,
   storeCollection,
-  activeDB
+  activeDB,
+  AbstractDatabaseOptional,
+  ACCEPT_TYPE
 } from '.';
-import { def, promiseReject } from '@webdb/shared';
+import { def, MiddleContext, promiseReject } from '@webdb/shared';
 import Sql from './sql/sqlite';
 import {
   normalizeSelect,
@@ -20,22 +21,23 @@ import {
   normalizeDelete,
   normalizeInsert
 } from './help';
-import { VALID_RETURN_TYPE } from './common/enum';
+import { ReturnType } from './common/enum';
 import { InsertType, SelectType, UpdateType, DeleteType } from './common/valid';
-import { goTransformSQL, TO_SQL_CB } from './transform/transform';
-import { TO_SQL } from './common/type';
+import { goTransformSQL, SQLResponse } from './transform/transform';
+import { TransformSQLOption } from './common/type';
+import { APP } from './constructor';
 
 export const sqlParse = new Sql();
 
-export const createOptionLogic = (app: Record<string, object>) => {
+export const createOptionLogic = (app: APP) => {
   const { config } = app;
-  let executeFn: any;
+  let executeFn: <T>(type: SupportCapacity, data: T) => Promise<MiddleContext>;
 
-  const processNormal = (type: SUPPORT_CAPACITY, data: any) => {
+  const processNormal = <T>(type: SupportCapacity, data: T) => {
     // 直接执行db
     return executeDb.call(app._context, type, data);
   };
-  const processWorker = (type: SUPPORT_CAPACITY, data: any) => {
+  const processWorker = <T>(type: SupportCapacity, data: T) => {
     // initWorker() 初始化worker然后再执行db
     return executeDb.call(app._context, type, data);
   };
@@ -50,127 +52,121 @@ export const createOptionLogic = (app: Record<string, object>) => {
       executeFn = processNormal;
       break;
   }
-  return function optionLogic(type: SUPPORT_CAPACITY, data?: any) {
-    return executeFn(type, data);
+  return function optionLogic<T>(type: SupportCapacity, data?: T) {
+    return executeFn<T>(type, data!);
   };
 };
-export const createQryManager = (app: Record<string, object>) => {
+export const createQueryManager = (app: APP): AbstractDatabaseOptional => {
   const optionLogic = createOptionLogic(app);
-  const qryManager: qryManagerInstance = {
-    _globalConfig: app.config,
+  const qryManager: AbstractDatabaseOptional = {
+    name: 'execManager',
+    accept: ACCEPT_TYPE.NORMAL,
+    suppoerMethods() {
+      return Object.keys(this);
+    },
+    async sql(sql: string) {
+      // 当前只支持crud，后续持续开发
+      return optionLogic(SupportCapacity.SQL, sql);
+    },
     async useSize() {
-      return optionLogic(SUPPORT_CAPACITY.USE_SIZE);
+      return optionLogic(SupportCapacity.USE_SIZE);
     },
 
     async residueSize() {
-      return optionLogic(SUPPORT_CAPACITY.RESUDUE_SIZE);
+      return optionLogic(SupportCapacity.RESUDUE_SIZE);
     },
-
-    async isExistDb() {
-      const result: Array<any> = [];
-      return def(result, 'app', this);
-    },
-
-    async dbList() {
-      const result: Array<any> = [];
-      return def(result, 'app', this);
+    async updateDb(qry: any) {
+      return optionLogic(SupportCapacity.UPDATE_DB, qry);
     },
 
     async delDb(name: string) {
-      return optionLogic(SUPPORT_CAPACITY.DEL_DB, name);
+      return optionLogic(SupportCapacity.DEL_DB, name);
     },
-
-    async updateDb(qry: any) {
-      return optionLogic(SUPPORT_CAPACITY.UPDATE_DB, qry);
-    },
-
-    async initDb(qry: DataBase) {
-      // const sql = gotransformSQL({ type: 'initDb', parm: qry });
-      const result = await optionLogic(SUPPORT_CAPACITY.INIT_DB, qry);
+    async createDB(qry: any) {
+      const result = await optionLogic(SupportCapacity.CREATE_DB, qry);
       return result;
     },
-
-    async createDb(qry: any) {
-      const result = await optionLogic(SUPPORT_CAPACITY.CREATE_DB, qry);
-      return result;
+    async openDb(name: string, version: number) {
+      return optionLogic(SupportCapacity.OPEN_DB, { name, version });
     },
 
-    async openDb(name: string, version: number | undefined) {
-      return optionLogic(SUPPORT_CAPACITY.OPEN_DB, { name, version });
+    async initDB(qry: DataBase) {
+      const result = await optionLogic(SupportCapacity.INIT_DB, qry);
+      return result;
     },
 
     async select(qry: SelectType | string) {
       const parmObj = normalizeSelect(qry);
-      if (parmObj.type === VALID_RETURN_TYPE.ERR) {
+      if (parmObj.type === ReturnType.ERR) {
         return promiseReject(parmObj.data);
       }
-      return optionLogic(SUPPORT_CAPACITY.SELECT, parmObj.data);
+      return optionLogic(SupportCapacity.SELECT, parmObj.data);
     },
 
     async insert(qry: InsertType) {
       const parmObj = normalizeInsert(qry);
-      if (parmObj.type === VALID_RETURN_TYPE.ERR) {
+      if (parmObj.type === ReturnType.ERR) {
         return promiseReject(parmObj.data);
       }
-      return optionLogic(SUPPORT_CAPACITY.INSERT, parmObj.data);
+      return optionLogic(SupportCapacity.INSERT, parmObj.data);
     },
 
     async update(qry: UpdateType) {
       const parmObj = normalizeUpdate(qry);
-      if (parmObj.type === VALID_RETURN_TYPE.ERR) {
+      if (parmObj.type === ReturnType.ERR) {
         return promiseReject(parmObj.data);
       }
-      return optionLogic(SUPPORT_CAPACITY.UPDATE, parmObj.data);
+      return optionLogic(SupportCapacity.UPDATE, parmObj.data);
     },
 
     async delete(qry: DeleteType) {
       const parmObj = normalizeDelete(qry);
-      if (parmObj.type === VALID_RETURN_TYPE.ERR) {
+      if (parmObj.type === ReturnType.ERR) {
         return promiseReject(parmObj.data);
       }
-      return optionLogic(SUPPORT_CAPACITY.DELETE, parmObj.data);
+      return optionLogic(SupportCapacity.DELETE, parmObj.data);
     },
-    // async qry() {
-    //   const result: Array<any> = [];
-    //   return def(result, 'app', this);
-    // },
+
     async get(name: string) {
-      return optionLogic(SUPPORT_CAPACITY.GET, name);
+      return optionLogic(SupportCapacity.GET, name);
     },
 
     async set(k: string, v: any) {
-      return optionLogic(SUPPORT_CAPACITY.SET, { k, v });
+      return optionLogic(SupportCapacity.SET, { k, v });
     },
-    async sql(sql: string) {
-      // 当前只支持crud，后续持续开发
-      // const { type, data } = sqlParse.parse(sql);
-      // if (!type || !data || !isObject(data)) return promise(res => res!());
-      // return optionLogic(type, data);
-      return optionLogic(SUPPORT_CAPACITY.SQL, sql);
-    },
-    toSql(parm: TO_SQL): TO_SQL_CB {
+
+    toSql(parm: TransformSQLOption): SQLResponse {
       return goTransformSQL(parm);
     },
     storeNames() {
       return storeCollectionKeys;
     },
     get currentStoreName() {
-      return (activeStore! as DB).name;
+      return activeStore!.name;
     },
-    get activeDB(){
-      return activeDB
+    get activeDB() {
+      return activeDB;
     },
     version() {
       return version;
     },
     // 切换store源
     switchOrigin(storeName: string) {
-      if (!storeName) return { type: -1, message: 'storename Can be empty' };
+      // if (!storeName) return { type: -1, message: 'storename Can be empty' };
+      if (!storeName) return false;
       if (storeCollectionKeys.indexOf(storeName) < 0) {
-        return { type: -1, message: 'store no exist' };
+        // return { type: -1, message: 'store no exist' };
+        return false;
       }
-      setCurrentActive(storeCollection.get(storeName));
-      return { type: 0, result: qryManager };
+      setCurrentActive(storeCollection.get(storeName)!);
+      // return { type: 0, result: qryManager };
+      return true;
+    },
+    existMethod: function (name: string): boolean {
+      return !!this[name];
+    },
+    isSupportMethod: function (name: string): boolean {
+      return !!this[name];
     }
   };
   def(qryManager, '_app', app);

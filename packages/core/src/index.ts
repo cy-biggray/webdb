@@ -10,20 +10,28 @@ import {
   promiseReject,
   getLength,
   isFunction,
+  MiddleContext,
   MiddleContextType
 } from '@webdb/shared';
-import { createDBAPP, DataBase, DbConfig, StoreMeta } from './constructor';
+import {
+  APP,
+  createAPP,
+  DataBase,
+  DatabaseConfig,
+  DatabaseContext,
+  Store
+} from './constructor';
 import { executeProxyHandle } from './executeProxyHandle';
-import { SUPPORT_CAPACITY } from './common/enum';
+import { SupportCapacity } from './common/enum';
 // import WebWorker from 'web-worker:./worker.ts';
 
-import { registerBuiltInStore, DEFAULT_STORE } from './builtInStore';
-import { createQryManager, sqlParse } from './manager';
+import { registerBuiltInStore, DefaultStore } from './builtInStore';
+import { createQueryManager, sqlParse } from './manager';
 import ReadWriteLock from './lock';
-import { DB } from './implement/index';
+import { AbstractDatabaseOptional, DB } from './implement/index';
 import { isSql } from './utils';
 import { goTransformSQL } from './transform/transform';
-import { TO_SQL } from './common/type';
+import { TransformSQLOption } from './common/type';
 import { CommonConfig } from './common/config';
 import { err } from './warning';
 
@@ -32,11 +40,11 @@ const lock = ReadWriteLock.init();
 let worker: Worker;
 
 export { DataBase, Table, FieldMeta } from './constructor';
-export const storeCollection: Map<string, object> = new Map();
-export const storeCollectionKeys: Array<any> = [];
+export const storeCollection: Map<string, AbstractDatabaseOptional> = new Map();
+export const storeCollectionKeys: Array<string> = [];
 export const version = __VERSION__;
-export let activeStore: object | string | null | DB = null;
-export let activeDB:IDBDatabase
+export let activeStore: AbstractDatabaseOptional | null = null;
+export let activeDB: IDBDatabase;
 // todo... 使用时再new。 因为合并config使用app.exe开始的。
 export const stageDb = new LRU(CommonConfig.config.catchCount);
 
@@ -45,7 +53,7 @@ export enum ACCEPT_TYPE {
   NORMAL = 'normal'
 }
 export function createWorkerResultFactory() {
-  return function workResultCollect(name: SUPPORT_CAPACITY) {
+  return function workResultCollect(name: SupportCapacity) {
     return {
       name,
       qry: {},
@@ -54,21 +62,14 @@ export function createWorkerResultFactory() {
     };
   };
 }
-export interface qryManagerInstance {
-  [key: string]: any;
-}
 
-function createRequestMiddleContext(type: string, data: any): object;
+function middleRequestContext(type: string, data: any): object;
 
-function createRequestMiddleContext(context: {
-  type: string;
-  data: any;
-}): object;
+function middleRequestContext(context: { type: string; data: any }): object;
 
-function createRequestMiddleContext() {
-  // eslint-disable-next-line prefer-rest-params
+function middleRequestContext(): MiddleContext {
   const args = Array.prototype.slice.call(arguments);
-  let type, data;
+  let type: string, data;
   const firstArg = args.shift();
   if (getLength(args)) {
     type = firstArg;
@@ -78,45 +79,46 @@ function createRequestMiddleContext() {
     data = firstArg.data || '';
   }
   const context = {
-    type: 'request',
-    request: {
+    type: MiddleContextType.REQUEST,
+    result: {
       type,
       data
     }
   };
   return context;
 }
-function createResponseMiddleContext(type: string, result: any) {
+function middleResponseContext(
+  type: string,
+  result: typeof Promise.resolve
+): MiddleContext {
   const context = {
-    type: 'response',
-    response: {
+    type: MiddleContextType.RESPONSE,
+    result: {
       type,
-      result
+      data: result
     }
   };
   return context;
 }
 
-function createStoreInstance(app: Record<string, object>) {
+function createStoreInstance(app: APP): AbstractDatabaseOptional {
   const { storeType } = app;
   const index = storeCollectionKeys.indexOf(storeType);
   const storeInstace =
     index > -1
-      ? // @ts-ignore
-        storeCollection.get(storeType)
-      : storeCollection.get(DEFAULT_STORE);
-  return storeInstace;
+      ? storeCollection.get(storeType)
+      : storeCollection.get(DefaultStore);
+  return storeInstace!;
 }
 
-export const registerStore = (app: Record<string, object>) => {
+export const registerStore = (app: APP): AbstractDatabaseOptional => {
   const { _context } = app;
-  // @ts-ignore
-  const { storePlugins } = _context;
+  const { stores } = _context;
   // 加载顺序要保证内置store优先进入，放置注册的store重名
   registerBuiltInStore();
-  storePlugins.forEach((value: StoreMeta, key: string) => {
+  stores.forEach((value: Store, key: string) => {
     if (!arrayIsExistItem(storeCollectionKeys, key)) {
-      storeCollection.set(key, { ...(value.instance || {}), name: value.name });
+      storeCollection.set(key, value.instance);
       storeCollectionKeys.push(key);
     }
   });
@@ -124,8 +126,8 @@ export const registerStore = (app: Record<string, object>) => {
   return createStoreInstance(app);
 };
 
-export async function createLock({ type, data }: { type: string; data: any }) {
-  const { isSupportMethod = noop } = activeStore as DB;
+export async function createLock({ type, data }: MiddleContext['result']) {
+  const { isSupportMethod = noop } = activeStore!;
   if (!isFunction(isSupportMethod) || !isSupportMethod(type)) {
     err('current store db no exist method!');
     return promiseReject('no existent method!');
@@ -142,7 +144,12 @@ export async function createLock({ type, data }: { type: string; data: any }) {
   }
 }
 
-function processStoreAcceptNormalRequest(type: string, parm: unknown) {
+export type TransformSQLReturn = {
+  type: string;
+  data: any;
+};
+
+function processStoreAcceptNormalRequest<T>(type: string, parm: T) {
   if (isString(parm) && isSql(parm)) {
     // debugger;
     const { type: sqlType, data } = sqlParse.parse(parm as string);
@@ -153,9 +160,11 @@ function processStoreAcceptNormalRequest(type: string, parm: unknown) {
   return { type, data: parm };
 }
 
-function processStoreAcceptSqlRequest(type: string, data: unknown) {
+function processStoreAcceptSqlRequest<T>(
+  type: string,
+  data: T
+): TransformSQLReturn {
   if (isSql(data)) return { type, data };
-  // debugger;
   const {
     type: code,
     result: sql,
@@ -163,52 +172,55 @@ function processStoreAcceptSqlRequest(type: string, data: unknown) {
   } = goTransformSQL({
     type,
     parm: data
-  } as TO_SQL);
+  } as TransformSQLOption);
   if (code !== 0) {
     let errTip = `sql parse fail, code: ${code}`;
     if (message) {
       errTip += ' message: ' + message;
     }
     err(errTip);
-    throw errTip;
+    throw new Error(errTip);
   }
-  return { type, data: sql };
+  return { type, data: sql![0] };
 }
 
-function createRequestParm(
-  type: SUPPORT_CAPACITY,
-  data: any
+function normalizeMiddleRequestOptions<T>(
+  type: SupportCapacity,
+  data: T
 ): { type: string; data: any } {
   // set get不参与
-  if (type === 'set' || type === 'get') return { type, data };
-  const { accept = ACCEPT_TYPE.NORMAL } = activeStore as DB;
+  if (type === SupportCapacity.SET || type === SupportCapacity.GET)
+    return { type, data };
+  const { accept = ACCEPT_TYPE.NORMAL } = activeStore!;
   switch (accept) {
     case ACCEPT_TYPE.NORMAL:
-      return { ...processStoreAcceptNormalRequest(type, data) };
+      return { ...processStoreAcceptNormalRequest<T>(type, data) };
     case ACCEPT_TYPE.SQL:
-      return { ...processStoreAcceptSqlRequest(type, data) };
+      return { ...processStoreAcceptSqlRequest<T>(type, data) };
     default:
       return { type, data };
   }
 }
 
-export const executeDb = function (
-  this: any,
-  type: SUPPORT_CAPACITY,
-  data: any
-) {
-  const handleResponse = (response: unknown) => {
-    return this.middleware(createResponseMiddleContext(type, response)).then(
-      (res: any) => res.response.result
+export const executeDb = function <T>(
+  this: DatabaseContext,
+  type: SupportCapacity,
+  data: T
+): Promise<MiddleContext> {
+  const callFn = (response: typeof Promise.resolve) => {
+    return this.middleware!(middleResponseContext(type, response)).then(
+      (context: MiddleContext) => context
     );
   };
-  const lock = (context: MiddleContextType) => {
-    return createLock(context.request).then(handleResponse);
+  const lock = (context: MiddleContext) => {
+    return createLock(context.result).then(callFn);
   };
   try {
     if (activeStore) {
-      return this.middleware(
-        createRequestMiddleContext(createRequestParm(type, data))
+      return this.middleware!(
+        middleRequestContext(
+          normalizeMiddleRequestOptions<T>(type, data)
+        ) as MiddleContext
       ).then(lock);
     } else {
       err('not find activeStore');
@@ -220,29 +232,29 @@ export const executeDb = function (
   }
 };
 
-export const setCurrentActive = (db: object | any) => {
+export const setCurrentActive = (db: AbstractDatabaseOptional) => {
   activeStore = db;
 };
-export const addStageInstance = (db: any) => {
-  stageDb.put(db.type, db);
+export const addStageInstance = (db: AbstractDatabaseOptional) => {
+  stageDb.put(db.name, db);
 };
 export const cleanActiveDb = () => {
   activeStore = null;
 };
 
-function initSystemConfig(config: DbConfig) {
+function loadConfig(config: DatabaseConfig) {
   CommonConfig.set(config);
 }
 
-function createExecuteManager(app: Record<string, object>) {
+function createExecuteManager(app: APP): AbstractDatabaseOptional {
   const activeInstance = registerStore(app);
-  const qryManager = createQryManager(app);
+  const qryManager = createQueryManager(app);
   addStageInstance(activeInstance);
-  setCurrentActive(activeInstance);
+  setCurrentActive(activeInstance!);
   return new Proxy(qryManager, executeProxyHandle);
 }
 
-export const registerMiddleware = (app: any) => {
+export const registerMiddleware = (app: APP) => {
   const { _context } = app;
   if (!_context) return noop;
   const { middles } = _context;
@@ -250,15 +262,15 @@ export const registerMiddleware = (app: any) => {
     compose(middles) || ((cb: any) => promiseResolve(cb)));
 };
 
-export const createDb = (dBase: DataBase): Record<string, object> => {
-  const app = createDBAPP(dBase);
+export const createDB = (dBase: DataBase): APP => {
+  const app = createAPP(dBase);
   const exeManager = createExecuteManager(app);
   registerMiddleware(app);
-  initSystemConfig(app.config);
-  app.exec =async () => {
-   const {result} =  await exeManager.initDb(dBase);
-   activeDB = result;
-   return exeManager
+  loadConfig(app.config);
+  app.exec = async (): Promise<AbstractDatabaseOptional> => {
+    const { result } = await exeManager.initDB(dBase);
+    activeDB = result;
+    return exeManager;
   };
   return app;
 };

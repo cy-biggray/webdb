@@ -1,3 +1,3 @@
-import { createDb } from '@webdb/core';
+import { createDB } from '@webdb/core';
 export * from '@webdb/core';
-export const initDb = createDb;
+export const initDB = createDB;

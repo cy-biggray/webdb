@@ -4,7 +4,7 @@ export enum OrderType {
 }
 
 // where field匹配操作符
-export enum WHERE_FIELD_OPRATION {
+export enum WhereField {
   GREATER_THAN = '>',
   GREATER_THAN_EQUAL_TO = '>=',
   LESS_THAN = '<',

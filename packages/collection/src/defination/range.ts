@@ -1,6 +1,6 @@
 import { isObject } from '@webdb/shared';
 import { WhereMeta } from '../operation/where';
-import { WHERE_FIELD_OPRATION } from '../operation/where/enum';
+import { WhereField } from '../operation/where/enum';
 
 export function createRange(obj: WhereMeta): IDBKeyRange | null {
   let keyRange: IDBKeyRange | null;
@@ -9,22 +9,22 @@ export function createRange(obj: WhereMeta): IDBKeyRange | null {
   if (!isObject(obj) || !attr || !value) return null;
 
   switch (attr) {
-    case WHERE_FIELD_OPRATION.BETWEEN:
+    case WhereField.BETWEEN:
       keyRange = IDBKeyRange.bound(value[0], value[1], false, false);
       break;
-    case WHERE_FIELD_OPRATION.GREATER_THAN:
+    case WhereField.GREATER_THAN:
       keyRange = IDBKeyRange.lowerBound(value, true);
       break;
-    case WHERE_FIELD_OPRATION.GREATER_THAN_EQUAL_TO:
+    case WhereField.GREATER_THAN_EQUAL_TO:
       keyRange = IDBKeyRange.lowerBound(value, false);
       break;
-    case WHERE_FIELD_OPRATION.LESS_THAN:
+    case WhereField.LESS_THAN:
       keyRange = IDBKeyRange.upperBound(value, false);
       break;
-    case WHERE_FIELD_OPRATION.LESS_THAN_EQUAL_TO:
+    case WhereField.LESS_THAN_EQUAL_TO:
       keyRange = IDBKeyRange.upperBound(value, true);
       break;
-    case WHERE_FIELD_OPRATION.EQUAL:
+    case WhereField.EQUAL:
       keyRange = IDBKeyRange.only(value);
       break;
     default:

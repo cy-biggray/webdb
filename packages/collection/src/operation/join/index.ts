@@ -1,16 +1,12 @@
-import { JOIN_TYPE_ENUM } from '@webdb/core';
+import { JoinType } from '@webdb/core';
 import { hasOwn, isEqual, assignJoin, clone } from '@webdb/shared';
 import { getNakedValue } from '../../help';
 import { WhereQryValueObj } from '../where';
 import { noop } from '../../../../core/src/utils';
 import { joinMeta } from '..';
 
-function isInnerJoin(type: JOIN_TYPE_ENUM) {
-  const types = [
-    JOIN_TYPE_ENUM.JOIN,
-    JOIN_TYPE_ENUM.CROSS_JOIN,
-    JOIN_TYPE_ENUM.INNER_JOIN
-  ];
+function isInnerJoin(type: JoinType) {
+  const types = [JoinType.JOIN, JoinType.CROSS_JOIN, JoinType.INNER_JOIN];
   return types.indexOf(type) > -1;
 }
 function cleanObject(object: object) {
@@ -20,16 +16,12 @@ function cleanObject(object: object) {
   return object;
 }
 
-function isLeftJoin(type: JOIN_TYPE_ENUM) {
-  return (
-    type === JOIN_TYPE_ENUM.LEFT_JOIN || type === JOIN_TYPE_ENUM.LEFT_OUT_JOIN
-  );
+function isLeftJoin(type: JoinType) {
+  return type === JoinType.LEFT_JOIN || type === JoinType.LEFT_OUT_JOIN;
 }
 
-function isRightJoin(type: JOIN_TYPE_ENUM) {
-  return (
-    type === JOIN_TYPE_ENUM.RIGHT_JOIN || type === JOIN_TYPE_ENUM.RIGHT_OUT_JOIN
-  );
+function isRightJoin(type: JoinType) {
+  return type === JoinType.RIGHT_JOIN || type === JoinType.RIGHT_OUT_JOIN;
 }
 function cleanObjV(obj: object) {
   for (const key in obj) {
@@ -41,15 +33,15 @@ function cleanObjV(obj: object) {
 function processPushUnJoin(
   leftItem: object,
   rightItem: object,
-  eqType: JOIN_TYPE_ENUM,
+  eqType: JoinType,
   transitionTable = false,
   cb = noop
 ) {
   switch (eqType) {
-    case JOIN_TYPE_ENUM.LEFT_JOIN:
-    case JOIN_TYPE_ENUM.LEFT_OUT_JOIN:
-    case JOIN_TYPE_ENUM.RIGHT_JOIN:
-    case JOIN_TYPE_ENUM.RIGHT_OUT_JOIN:
+    case JoinType.LEFT_JOIN:
+    case JoinType.LEFT_OUT_JOIN:
+    case JoinType.RIGHT_JOIN:
+    case JoinType.RIGHT_OUT_JOIN:
       return assignJoin(
         leftItem,
         cleanObject(rightItem),
@@ -69,7 +61,7 @@ function processMerge(
   targetObj: object,
   key: string,
   v: WhereQryValueObj,
-  eqType: JOIN_TYPE_ENUM,
+  eqType: JoinType,
   transitionTable = false,
   cb = noop
 ) {
@@ -119,7 +111,7 @@ function mergeItem(
   originObj: object,
   targetObj: object,
   parm: Array<joinMeta>,
-  eqType: JOIN_TYPE_ENUM,
+  eqType: JoinType,
   transitionTable = false,
   cb = noop
 ) {
@@ -154,7 +146,7 @@ function mergeItem(
 const chooseBaseTable = (
   tb1: Array<object>,
   tb2: Array<object>,
-  eqType: JOIN_TYPE_ENUM
+  eqType: JoinType
 ) => {
   return isInnerJoin(eqType)
     ? tb1.length > tb2.length
@@ -191,10 +183,9 @@ const processJoinLogic = (
   table: Array<object>,
   currentTable: Array<object>,
   where: Array<joinMeta>,
-  eqType: JOIN_TYPE_ENUM,
+  eqType: JoinType,
   cb = noop
 ) => {
-  console.log('lxh---processJoinLogic', table, currentTable, where);
   const { baseTable, driveTable, transitionTable } = chooseBaseTable(
     table,
     currentTable,

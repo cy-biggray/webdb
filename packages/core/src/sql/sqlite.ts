@@ -14,7 +14,7 @@ import {
   isObject,
   isString
 } from '@webdb/shared';
-import { JOIN_TYPE_ENUM, SUPPORT_CAPACITY } from '..';
+import { JoinType, SupportCapacity } from '..';
 // @ts-ignore
 import parser from 'sqlite-parser';
 import { joinMeta } from 'packages/collection/src/operation';
@@ -27,7 +27,7 @@ export type ParserMeta = {
   ast?: object;
   data?: object;
   sql?: string;
-  type?: SUPPORT_CAPACITY;
+  type?: SupportCapacity;
 };
 interface Ast {
   type: string;
@@ -88,7 +88,7 @@ export default class Sql {
   }
 
   toObject(value: Ast): {
-    type?: SUPPORT_CAPACITY;
+    type?: SupportCapacity;
     data: object;
   } {
     if (
@@ -97,8 +97,8 @@ export default class Sql {
       !value.statement.length
     )
       return { data: {} };
-    const obj: { type: SUPPORT_CAPACITY; data: object } = {
-      type: SUPPORT_CAPACITY.SELECT,
+    const obj: { type: SupportCapacity; data: object } = {
+      type: SupportCapacity.SELECT,
       data: {}
     };
     // todo... ast的类型应该是一个opration的meta
@@ -107,24 +107,23 @@ export default class Sql {
     switch ((ast.variant as string).toLowerCase()) {
       case 'select':
         obj.data = this.processSelect(ast);
-        obj.type = SUPPORT_CAPACITY.SELECT;
+        obj.type = SupportCapacity.SELECT;
         break;
       case 'delete':
         obj.data = this.processDelete(ast);
-        obj.type = SUPPORT_CAPACITY.DELETE;
+        obj.type = SupportCapacity.DELETE;
         break;
       case 'insert':
         obj.data = this.processInsert(ast);
-        obj.type = SUPPORT_CAPACITY.INSERT;
+        obj.type = SupportCapacity.INSERT;
         break;
       case 'update':
         obj.data = this.processUpdate(ast);
-        obj.type = SUPPORT_CAPACITY.UPDATE;
+        obj.type = SupportCapacity.UPDATE;
         break;
       default:
         return { data: {} };
     }
-    console.log('lxh---obj:::', clone(obj));
     return obj;
   }
 
@@ -363,9 +362,9 @@ export default class Sql {
     let on = [];
     const { variant } = mapMeta;
     switch (variant) {
-      case JOIN_TYPE_ENUM.JOIN:
-      case JOIN_TYPE_ENUM.LEFT_JOIN:
-      case JOIN_TYPE_ENUM.RIGHT_JOIN:
+      case JoinType.JOIN:
+      case JoinType.LEFT_JOIN:
+      case JoinType.RIGHT_JOIN:
         // 连表join eg: from tb1 join tb2  on tb1.a = tb2.a
         if (mapMeta.constraint && mapMeta.constraint.on) {
           on = this.processWhere(mapMeta.constraint.on);
@@ -374,10 +373,10 @@ export default class Sql {
           {
             name: mapMeta.source?.name,
             on,
-            type: variant || JOIN_TYPE_ENUM.JOIN
+            type: variant || JoinType.JOIN
           }
         ];
-      case JOIN_TYPE_ENUM.CROSS_JOIN:
+      case JoinType.CROSS_JOIN:
         // 自然连表 eg: from tb1,tb2
         return [{ name: mapMeta.source?.name }];
       default:

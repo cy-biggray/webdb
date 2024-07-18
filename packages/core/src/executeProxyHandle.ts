@@ -1,11 +1,11 @@
-import { qryManagerInstance } from '.';
+import { AbstractDatabaseOptional } from '.';
 import { warn } from './warning';
 export const executeProxyHandle = {
-  get(target: qryManagerInstance, key: string, receiver: any) {
+  get(target: AbstractDatabaseOptional, key: string, receiver: any) {
     if (key === '_qryApp') return {};
     return Reflect.get(target, key, receiver);
   },
-  set(target: qryManagerInstance, key: string, value: any) {
+  set(target: AbstractDatabaseOptional, key: string, value: any) {
     __DEV__ && target[key]
       ? warn(`${key}无法修改为${value}`)
       : warn(`不能自定义方法`);

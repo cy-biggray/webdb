@@ -90,7 +90,6 @@ export function openCurson(
       const cursor: any = event.target.result;
       if (cursor) {
         validateCursonData(cursor.value, cursor).then(res => {
-          // debugger;
           if (res.status) {
             // 如果有返回值，则使用返回值。否则使用curson的原值。eg: update后，需要返回新的内容等。
             result.push(res.data || cursor.value);

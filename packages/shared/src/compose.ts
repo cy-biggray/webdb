@@ -1,27 +1,37 @@
 import { Middle } from '@webdb/core/src/constructor';
-import { isArray, isFunction } from '.';
+import { isArray, isFunction, promiseResolve } from '.';
 import { errHandler } from '@webdb/core';
 
-export type MiddleContextType = {
-  type: 'request' | 'response';
-  request: {
+export enum MiddleContextType {
+  REQUEST = 'request',
+  RESPONSE = 'response'
+}
+
+export type MiddleContext = {
+  type: MiddleContextType;
+  result: {
     type: string;
     data: any;
   };
 };
 
-export const compose = (middleware: Array<Middle>): any => {
+export type Compose = (
+  context: MiddleContext,
+  next?: () => any | undefined
+) => Promise<any>;
+
+export const compose = (middleware: Array<Middle>): Compose => {
   if (!isArray(middleware)) {
     throw errHandler('Middleware stack must be an array!');
   }
-  if (!middleware.length) return;
+  if (!middleware.length) return (cb: any) => promiseResolve(cb);
   for (const fn of middleware) {
     if (!isFunction(fn))
       throw errHandler('Middleware must be composed of functions!');
   }
 
   type middleFn = Middle | undefined;
-  return function (context: MiddleContextType, next: () => any | undefined) {
+  return function (context: MiddleContext, next?: () => any | undefined) {
     // debugger;
     let index = -1;
     return dispatch(0);
@@ -30,7 +40,7 @@ export const compose = (middleware: Array<Middle>): any => {
         return Promise.reject(errHandler('next() called multiple times'));
       index = i;
       let fn: (
-        context: MiddleContextType,
+        context: MiddleContext,
         fn?: () => Promise<any> | undefined
       ) => any = middleware[i];
       if (i === middleware.length) (fn as middleFn) = next;

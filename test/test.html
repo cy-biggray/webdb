@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>test db</title>
+  <script src="../packages/webdb/dist/webdb.global.js"></script>
+</head>
+<body>
+  <script>
+
+let { initDB } = webdb
+debugger
+  let app = initDB({
+      dname:'db4',
+      tables:[
+        {
+          name:'tb1',
+          primaryKey:'id',
+          auto:true,
+          fields:[{
+            name:'id',
+            unique:true,
+            default:2,
+            type:'varchar(10)'
+          },{
+            name:'name',
+            unique:false,
+            type:'string',
+          },{
+            name:'age',
+            unique:false,
+            type:'string'
+          }],
+        }
+      ],
+      version:1
+    })
+
+
+app.exec().then(res=>{
+  console.log('lxh---res',res);
+  window.db = res;
+  res.sql('select * from tb1').then(data=>{
+    console.log('lxh---select',data)
+  })
+
+})
+
+console.log('this is webdb manager',app)
+
+  </script>
+
+</body>
+</html>

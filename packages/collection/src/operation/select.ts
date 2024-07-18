@@ -1,4 +1,4 @@
-import { JOIN_TYPE_ENUM } from '@webdb/core';
+import { JoinType } from '@webdb/core';
 import { clone, getLength, promise } from '@webdb/shared';
 import {
   BaseQry,
@@ -106,7 +106,7 @@ export function processSelect(
     function mergeData(
       tmpTable: Array<PromiseSettledResult<any>> = [],
       currentTable: Array<PromiseSettledResult<any>> = [],
-      type: JOIN_TYPE_ENUM = JOIN_TYPE_ENUM.JOIN
+      type: JoinType = JoinType.JOIN
     ) {
       if (!getLength(tmpTable) || !getLength(currentTable)) return [];
       // join逻辑

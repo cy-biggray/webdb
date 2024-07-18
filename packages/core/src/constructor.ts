@@ -1,22 +1,19 @@
-import { version, DB } from '.';
+import { version, DB, AbstractDatabaseOptional } from '.';
 import { warn } from './warning';
-import { validateMiddle, validatePlugin, validateStore } from './help';
+import { checkMiddle, checkPlugin, checkStore } from './help';
 import { UseModel } from './common/enum';
-import { FIELD_TYPE } from './common/type';
+import { FieldType } from './common/type';
 import { CommonConfig } from './common/config';
+import { DefaultDatabase } from './builtInStore';
+import { Compose } from '@webdb/shared';
 
-export type Field = {
-  name: string;
-  unique?: boolean;
-  type: FIELD_TYPE;
-};
 export interface FieldMeta {
   name: string;
   primaryKey?: boolean;
   autoIncrement?: boolean;
   auto?: boolean; // 和autoIncrement一样
   unique?: boolean;
-  type?: FIELD_TYPE;
+  type?: FieldType;
 
   notNull?: boolean;
   dataType?: string;
@@ -37,9 +34,9 @@ export interface Table {
   auto?: boolean; // 主键是否自动递增
 }
 
-export type StoreMeta = {
+export type Store = {
   name: string;
-  instance: object; // 一个class实例或者是一个对象方法的集合
+  instance: AbstractDatabaseOptional; // 一个对象方法的集合
 };
 export interface DataBase {
   dname: string; // db name
@@ -53,16 +50,15 @@ export enum PluginType {
   DB = 2
 }
 
-export type PluginObj = {
+export type DatabasePlugin = {
   type: PluginType;
   name: string;
   instance: () => any;
 };
 
-export type DbPlugin = PluginObj;
 // todo...context类型
 export type Middle = (context: any) => any;
-export interface DbConfig {
+export interface DatabaseConfig {
   model?: UseModel;
   errHandler?: (info: any, activeStore: DB, ...args: any) => void;
   warnHandler?: (info: any, activeStore: DB, ...args: any) => void;
@@ -70,67 +66,72 @@ export interface DbConfig {
   catchCount: number;
 }
 
-// todo... db应该是一个上下文
-export interface DbContext {
-  config: DbConfig;
+export interface DatabaseContext {
+  config: DatabaseConfig;
   middles: Array<Middle>;
-  plugins: Map<string, DbPlugin>;
-  operationPlugins: Map<string, DbPlugin>;
-  storePlugins: Map<string, StoreMeta>;
-  db: Record<string, any>;
+  plugins: Map<string, DatabasePlugin>;
+  stores: Map<string, Store>;
+  middleware?: Compose;
 }
 
-export function createContext(): DbContext {
+export interface APP {
+  version: string;
+  config: DatabaseConfig;
+  _dbConstructor: DataBase;
+  model: UseModel;
+  storeType: DefaultDatabase;
+  _context: DatabaseContext;
+  use: (plugin: DatabasePlugin) => APP;
+  useStore: (store: Store) => APP;
+  applyMiddle: (middle: Middle) => APP;
+  setStore: (storeName: string) => APP;
+  storeKeys?: Array<string>;
+  exec?: () => Promise<AbstractDatabaseOptional>;
+}
+
+export function createContext(): DatabaseContext {
   return {
-    // @ts-ignore
-    config: {},
+    config: CommonConfig.config,
     middles: [],
     plugins: new Map(),
-    db: {},
-    operationPlugins: new Map(),
-    storePlugins: new Map()
+    stores: new Map()
   };
 }
 
-export function createDBAPP(dBase: DataBase) {
+export function createAPP(dBase: DataBase) {
   const context = createContext();
-  const db: Record<string, any> = (context.db = {
+  const app: APP = {
     version,
-    // get config() {
-    //   return Object.freeze(
-    //     Object.assign(Object.create(null), context.config, CommonConfig.config)
-    //   );
-    // },
     config: Object.assign(
       Object.create(null),
       context.config,
       CommonConfig.config
     ),
     _dbConstructor: dBase,
-    get model() {
-      return this.config.model! || UseModel.WORKER;
+    get model(): UseModel {
+      return this.config.model!;
     },
-    get storeType() {
-      return this.config.storeType;
+    get storeType(): DefaultDatabase {
+      return this.config.storeType!;
     },
     _context: context,
-    use(plugin: PluginObj) {
-      if (!validatePlugin(plugin)) return this;
+    use(plugin: DatabasePlugin) {
+      if (!checkPlugin(plugin)) return this;
       if (plugin.type === PluginType.OPERATION) {
-        context.operationPlugins.set(plugin.name, plugin);
+        context.plugins.set(plugin.name, plugin);
       }
       return this;
     },
-    useStore(store: StoreMeta) {
-      if (!validateStore(store)) {
+    useStore(store: Store) {
+      if (!checkStore(store)) {
         __DEV__ && warn('store plugin 缺少name或者instance');
         return this;
       }
-      context.storePlugins.set(store.name, store);
+      context.stores.set(store.name, store);
       return this;
     },
     applyMiddle(middle: Middle) {
-      if (!validateMiddle(middle)) return this;
+      if (!checkMiddle(middle)) return this;
       const isExistMiddle = context.middles.filter(
         middle => middle.name === middle?.name
       );
@@ -140,8 +141,8 @@ export function createDBAPP(dBase: DataBase) {
     },
     setStore(storeName: string) {
       this.config.storeType = storeName;
+      return this;
     }
-  });
-  return db;
-  // };
+  };
+  return app;
 }

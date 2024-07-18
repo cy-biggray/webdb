@@ -1,9 +1,9 @@
-export type TO_SQL = {
+export type TransformSQLOption = {
   type: string;
   parm: any;
 };
 
-export type FIELD_TYPE =
+export type FieldType =
   | 'STRING'
   | 'NUMBER'
   | 'CHAR'
@@ -17,7 +17,7 @@ export type FIELD_TYPE =
   | 'DATE'
   | 'DATETIME';
 
-export type JOIN_TYPE =
+export type JoinType =
   | 'JOIN'
   | 'CROSS JOIN'
   | 'INNER JOIN'

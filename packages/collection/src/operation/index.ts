@@ -33,7 +33,7 @@ import {
   isObject,
   promiseResolve
 } from '@webdb/shared';
-import { JOIN_TYPE_ENUM } from '@webdb/core';
+import { JoinType } from '@webdb/core';
 import { MergeTableOptions } from './mergeTableOptions';
 import { queryParams } from '../types/help';
 
@@ -63,7 +63,7 @@ export type InsertType = {
 export type joinMeta = {
   name?: string;
   on?: Array<{ string: WhereMeta }>;
-  type?: JOIN_TYPE_ENUM;
+  type?: JoinType;
 };
 
 export interface BaseQry {
@@ -93,7 +93,7 @@ export interface OprationContext extends BaseQry {
 export interface joinMergeQry {
   joinMergeTableName?: string; // join合并中间表名称
   joinTableList?: Array<PromiseSettledResult<any>>; // join合并中间表数据临时表
-  type?: JOIN_TYPE_ENUM;
+  type?: JoinType;
 }
 
 function collectionResult(

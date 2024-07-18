@@ -3,8 +3,8 @@ import LocalDB from '@webdb/localdb';
 import { storeCollection, storeCollectionKeys } from '.';
 import { arrayIsExistItem, indexedDB } from '@webdb/shared';
 
-type DEFAULTS_DBS = 'indexeddb' | 'localdb';
-export let DEFAULT_STORE: DEFAULTS_DBS = 'indexeddb';
+export type DefaultDatabase = 'indexeddb' | 'localdb' | string;
+export let DefaultStore: DefaultDatabase = 'indexeddb';
 // 如果注册的db是一个class，那么这儿应该就是一个class的实例
 const initIndexDb = function () {
   return {
@@ -23,7 +23,7 @@ export const buildInArr: Array<any> = [localDb()];
 if (indexedDB) {
   buildInArr.push(initIndexDb());
 } else {
-  DEFAULT_STORE = 'localdb';
+  DefaultStore = 'localdb';
 }
 export const registerBuiltInStore = () => {
   buildInArr.forEach(store => {
