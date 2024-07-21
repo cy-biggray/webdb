@@ -1,6 +1,13 @@
 import { createTra } from './transaction';
 import { IDBTransactionMode } from '../enum';
-import { isString, promise } from '@webdb/shared';
+import {
+  domStringListToArray,
+  getStoreByCursor,
+  isString,
+  promise
+} from '@webdb/shared';
+import TemporaryTableInfomationManagement from '../operation/TemporaryTableInfomationManagement';
+import { JoinType } from '@webdb/core';
 
 export type BufferSource = ArrayBufferView | ArrayBuffer;
 export type IDBValidKey = number | string | Date | BufferSource | IDBValidKey[];
@@ -12,6 +19,12 @@ export enum IDBCursorDirectionType {
   PREV = 'prev',
   PREV_UNIQUE = 'prevunique'
 }
+
+export type CustomCursorValue = {
+  tableName: string;
+  cursorValue?: any;
+  temporaryTableInfomationManagement?: TemporaryTableInfomationManagement;
+};
 
 export function clearStore(store: IDBObjectStore) {
   store.clear();
@@ -39,27 +52,21 @@ export function openStore(
 
 export function openCurson(
   this: IDBObjectStore | IDBIndex,
-  validateCursonData: (
-    value: unknown,
-    curson?: any
-  ) => Promise<{ status: boolean; data: any }>
+  joinType: JoinType,
+  validateCursonData: (cursor: CustomCursorValue) => Array<object>
 ): Promise<any>;
 
 export function openCurson(
   this: IDBObjectStore | IDBIndex,
-  validateCursonData: (
-    value: unknown,
-    curson?: any
-  ) => Promise<{ status: boolean; data: any }>,
+  joinType: JoinType,
+  validateCursonData: (cursor: CustomCursorValue) => Array<object>,
   range?: IDBValidKey | IDBKeyRange | null
 ): Promise<any>;
 
 export function openCurson(
   this: IDBObjectStore | IDBIndex,
-  validateCursonData: (
-    value: unknown,
-    curson?: any
-  ) => Promise<{ status: boolean; data: any }>,
+  joinType: JoinType,
+  validateCursonData: (cursor: CustomCursorValue) => Array<object>,
   range?: IDBValidKey | IDBKeyRange | null,
   direction?: IDBCursorDirection
 ): Promise<any>;
@@ -73,48 +80,73 @@ export function openCurson(
  */
 export function openCurson(
   this: IDBObjectStore | IDBIndex,
-  validateCursonData: (
-    value: unknown,
-    curson?: any
-  ) => Promise<{ status: boolean; data: any }>,
+  joinType: JoinType,
+  validateCursonData: (cursor: CustomCursorValue) => Array<object>,
   range?: IDBValidKey | IDBKeyRange | null,
   direction?: IDBCursorDirection
 ): Promise<any> | void {
   const cb = (res?: (value?: any) => void, rej?: (reason?: any) => void) => {
-    const result: Array<unknown> = [];
+    let result: Array<any> = [];
     const cursonResult = this.openCursor(range, direction);
+
+    const temporaryTableInfomationManagement =
+      new TemporaryTableInfomationManagement();
+    const customCursor: CustomCursorValue = {
+      tableName: ''
+    };
+
     cursonResult.onerror = function (event) {
       rej!(event);
     };
     cursonResult.onsuccess = function (event: any) {
-      const cursor: any = event.target.result;
+      const cursor: IDBCursorWithValue = event.target.result;
       if (cursor) {
-        validateCursonData(cursor.value, cursor).then(res => {
-          if (res.status) {
-            // 如果有返回值，则使用返回值。否则使用curson的原值。eg: update后，需要返回新的内容等。
-            result.push(res.data || cursor.value);
-          }
+        if (!temporaryTableInfomationManagement.size()) {
+          const store = getStoreByCursor(cursor);
+          customCursor.tableName = (store as IDBObjectStore).name;
+          temporaryTableInfomationManagement.add({
+            name: (store as IDBObjectStore).name,
+            fields: domStringListToArray((store as IDBObjectStore).indexNames)
+          });
+        }
+
+        customCursor.temporaryTableInfomationManagement =
+          temporaryTableInfomationManagement;
+
+        if (
+          joinType === JoinType.LEFT_JOIN ||
+          joinType === JoinType.LEFT_OUT_JOIN
+        ) {
+          result.push(cursor.value);
           cursor.continue();
-        });
+          return;
+        }
+
+        customCursor.cursorValue = cursor.value;
+
+        const data = validateCursonData(customCursor);
+        if (data.length) {
+          result = result.concat(data);
+        }
+        cursor.continue();
       } else {
+        customCursor.temporaryTableInfomationManagement =
+          temporaryTableInfomationManagement;
+
+        customCursor.cursorValue = result;
+
+        if (
+          joinType === JoinType.LEFT_JOIN ||
+          joinType === JoinType.LEFT_OUT_JOIN
+        ) {
+          result = validateCursonData(customCursor);
+        }
+
         res!(result);
       }
     };
   };
   return promise(cb);
-}
-
-export function storeNameList(store: IDBObjectStore) {
-  const length = store.indexNames.length;
-  const arr = [];
-  for (let index = 0; index < length; index++) {
-    arr.push(store.indexNames[index]);
-  }
-  return arr;
-}
-export function storeExistField(store: IDBObjectStore, name: string) {
-  if (!String || !isString(name)) return false;
-  return store.indexNames.contains(name);
 }
 
 export { openIndex } from './indexes';

@@ -1,230 +1,412 @@
 import { JoinType } from '@webdb/core';
-import { hasOwn, isEqual, assignJoin, clone } from '@webdb/shared';
-import { getNakedValue } from '../../help';
+import {
+  hasOwn,
+  isEqual,
+  assignJoin,
+  clone,
+  MultiValueQueryIndex,
+  getLength,
+  mergeObject
+} from '@webdb/shared';
 import { WhereQryValueObj } from '../where';
-import { noop } from '../../../../core/src/utils';
-import { joinMeta } from '..';
+import { CustomCursorValue } from '../../defination/store';
+import TemporaryTableInfomationManagement from '../TemporaryTableInfomationManagement';
+import { WhereRaw } from '../where/help';
 
-function isInnerJoin(type: JoinType) {
-  const types = [JoinType.JOIN, JoinType.CROSS_JOIN, JoinType.INNER_JOIN];
-  return types.indexOf(type) > -1;
-}
-function cleanObject(object: object) {
-  for (const key in object) {
-    object[key] = '';
-  }
-  return object;
-}
-
-function isLeftJoin(type: JoinType) {
-  return type === JoinType.LEFT_JOIN || type === JoinType.LEFT_OUT_JOIN;
-}
-
-function isRightJoin(type: JoinType) {
-  return type === JoinType.RIGHT_JOIN || type === JoinType.RIGHT_OUT_JOIN;
-}
-function cleanObjV(obj: object) {
-  for (const key in obj) {
-    obj[key] = '';
-  }
-  return obj;
-}
-
-function processPushUnJoin(
-  leftItem: object,
-  rightItem: object,
-  eqType: JoinType,
-  transitionTable = false,
-  cb = noop
+export function processJoin(
+  cursor: CustomCursorValue,
+  temporaryTableData: Array<object>,
+  temporaryTableInfomationManagement: TemporaryTableInfomationManagement,
+  whereRawList: Array<WhereRaw>,
+  tableIndex: MultiValueQueryIndex | undefined
 ) {
-  switch (eqType) {
+  if (!getLength(temporaryTableData)) {
+    return [];
+  }
+  const { tableName, cursorValue } = cursor;
+  if (!cursorValue) return [];
+  for (const key in cursorValue) {
+    if (Object.prototype.hasOwnProperty.call(temporaryTableData[0], key)) {
+      cursorValue[tableName + '.' + key] = cursorValue[key];
+      delete cursorValue[key];
+    }
+  }
+  if (!getLength(whereRawList)) {
+    const result: Array<object> = [];
+    temporaryTableData.forEach(raw => {
+      result.push(mergeObject(raw, cursorValue));
+    });
+    return result;
+  }
+
+  let findResult: Array<object> = [];
+  let isSearch = false;
+  for (let index = 0; index < whereRawList.length; index++) {
+    const WhereRaw: WhereRaw = whereRawList[index];
+
+    const curValue =
+      cursorValue[WhereRaw.k] ||
+      cursorValue[WhereRaw.kStore + '.' + WhereRaw.k];
+    if (findResult.length) {
+      findResult = findResult.filter(item => {
+        const res = item[WhereRaw.v] === curValue;
+        return res;
+      });
+      continue;
+    }
+    if (isSearch) {
+      return [];
+    }
+
+    const resultRawIndexData = tableIndex!.get(
+      WhereRaw.vStore + '.' + WhereRaw.v
+    );
+    if (!resultRawIndexData) return [];
+    const find = resultRawIndexData[curValue];
+    if (!find) return [];
+    findResult = findResult.concat(find);
+    isSearch = true;
+  }
+  return !findResult.length
+    ? []
+    : findResult.map(item => ({ ...item, ...cursorValue }));
+}
+
+function getCurValue(cursorValue: object, whereRaw: WhereRaw) {
+  let curValue: any;
+  if (!Object.prototype.hasOwnProperty.call(whereRaw, 'originValue')) {
+    curValue =
+      cursorValue[whereRaw.k] ||
+      cursorValue[whereRaw.kStore + '.' + whereRaw.k];
+    return curValue;
+  }
+  if (!whereRaw.v && !whereRaw.k) {
+    return undefined;
+  }
+  if (whereRaw.v && whereRaw.k) {
+    curValue =
+      cursorValue[whereRaw.k] ||
+      cursorValue[whereRaw.kStore + '.' + whereRaw.k];
+    return curValue;
+  }
+  if (whereRaw.k) {
+    return curValue[whereRaw.k];
+  }
+  if (whereRaw.v) {
+    whereRaw.originValue;
+  }
+  return curValue;
+}
+
+export function processRightJoin(
+  cursor: CustomCursorValue,
+  temporaryTableData: Array<object>,
+  temporaryTableInfomationManagement: TemporaryTableInfomationManagement,
+  whereRawList: Array<WhereRaw>,
+  tableIndex: MultiValueQueryIndex | undefined
+) {
+  const { tableName, cursorValue } = cursor;
+  if (!cursorValue) return [];
+  for (const key in cursorValue) {
+    if (temporaryTableInfomationManagement.hasField(key)) {
+      cursorValue[tableName + '.' + key] = cursorValue[key];
+      delete cursorValue[key];
+    }
+  }
+  if (!getLength(temporaryTableData)) {
+    return [
+      mergeObject(
+        temporaryTableInfomationManagement.generateEmptyObjectsBaseedOnFields(),
+        cursorValue
+      )
+    ];
+  }
+  if (!getLength(whereRawList)) {
+    const result: Array<object> = [];
+    temporaryTableData.forEach(raw => {
+      result.push(mergeObject(raw, cursorValue));
+    });
+    return result;
+  }
+
+  let findResult: Array<object> = [];
+  let isSearch = false;
+  for (let index = 0; index < whereRawList.length; index++) {
+    const whereRaw: WhereRaw = whereRawList[index];
+
+    let curValue: any;
+    getCurValue(cursorValue, whereRaw);
+    if (whereRaw.originValue) {
+      curValue = whereRaw.originValue;
+    } else {
+      curValue =
+        cursorValue[whereRaw.k] ||
+        cursorValue[whereRaw.kStore + '.' + whereRaw.k];
+    }
+
+    if (findResult.length) {
+      findResult = findResult.filter(item => {
+        const res = item[whereRaw.v] === curValue;
+        return res;
+      });
+      continue;
+    }
+
+    if (isSearch) {
+      return [
+        mergeObject(
+          temporaryTableInfomationManagement.generateEmptyObjectsBaseedOnFields(),
+          cursorValue
+        )
+      ];
+    }
+
+    const resultRawIndexData = tableIndex!.get(
+      whereRaw.vStore + '.' + whereRaw.v
+    );
+    if (!resultRawIndexData) {
+      return [
+        mergeObject(
+          temporaryTableInfomationManagement.generateEmptyObjectsBaseedOnFields(),
+          cursorValue
+        )
+      ];
+    }
+
+    const find = resultRawIndexData[curValue];
+    if (!find) {
+      return [
+        mergeObject(
+          temporaryTableInfomationManagement.generateEmptyObjectsBaseedOnFields(),
+          cursorValue
+        )
+      ];
+    }
+    findResult = findResult.concat(find);
+    isSearch = true;
+  }
+  return !findResult.length
+    ? [
+        mergeObject(
+          temporaryTableInfomationManagement.generateEmptyObjectsBaseedOnFields(),
+          cursorValue
+        )
+      ]
+    : findResult.map(item => ({ ...item, ...cursorValue }));
+}
+
+export function processLeftJoin(
+  cursor: CustomCursorValue,
+  temporaryTableData: Array<object>,
+  temporaryTableInfomationManagement: TemporaryTableInfomationManagement,
+  whereRawList: Array<WhereRaw>
+): Array<object> {
+  if (!getLength(temporaryTableData)) {
+    return [];
+  }
+  const {
+    tableName,
+    cursorValue,
+    temporaryTableInfomationManagement: customTemporaryTableInfomationManagement
+  } = cursor;
+  if (!cursorValue) {
+    const emptyField =
+      customTemporaryTableInfomationManagement?.generateEmptyObjectsBaseedOnFields(
+        function (field: string) {
+          if (
+            Object.prototype.hasOwnProperty.call(temporaryTableData[0], field)
+          ) {
+            return tableName + '.' + field;
+          }
+          return field;
+        }
+      );
+    return temporaryTableData.map(item => {
+      return mergeObject(item, emptyField!);
+    });
+  }
+
+  if (!getLength(whereRawList)) {
+    const result: Array<object> = [];
+    temporaryTableData.forEach(raw => {
+      result.push(mergeObject(raw, cursorValue));
+    });
+    return result;
+  }
+
+  return mergeTableDataByLeftJoin(
+    cursor,
+    temporaryTableData,
+    temporaryTableInfomationManagement,
+    whereRawList
+  );
+}
+
+function mergeTableDataByLeftJoin(
+  cursor: CustomCursorValue,
+  temporaryTableData: Array<object>,
+  temporaryTableInfomationManagement: TemporaryTableInfomationManagement,
+  whereRawList: Array<WhereRaw>
+) {
+  const {
+    tableName,
+    cursorValue,
+    temporaryTableInfomationManagement: customTemporaryTableInfomationManagement
+  } = cursor;
+  let list: Array<object> = [];
+  temporaryTableData.forEach(leftData => {
+    let result: Array<object> = [];
+    cursorValue.forEach((rightData: object) => {
+      const tableList = matchesMultipleConditions(leftData, rightData);
+      result = result.concat(tableList);
+    });
+    if (!result.length) {
+      const emptyObjecgt =
+        customTemporaryTableInfomationManagement?.generateEmptyObjectsBaseedOnFields(
+          function (field: string) {
+            if (Object.prototype.hasOwnProperty.call(leftData, field)) {
+              return tableName + '.' + field;
+            } else {
+              return field;
+            }
+          }
+        );
+      list = list.concat(mergeObject(leftData, emptyObjecgt!));
+    } else {
+      list = list.concat(result);
+    }
+  });
+  return list;
+
+  function matchesMultipleConditions(leftData: object, rightData: object) {
+    const result = [];
+    for (let index = 0; index < whereRawList.length; index++) {
+      const whereRaw: WhereRaw = whereRawList[index];
+      const rightValue =
+        rightData[whereRaw.k] || rightData[whereRaw.kStore + '.' + whereRaw.k];
+      const leftValue =
+        leftData[whereRaw.v] || leftData[whereRaw.vStore + '.' + whereRaw.v];
+      if (leftValue !== rightValue) {
+        return [];
+      }
+    }
+
+    for (const key in rightData) {
+      if (Object.prototype.hasOwnProperty.call(leftData, key)) {
+        rightData[tableName + '.' + key] = rightData[key];
+        delete rightData[key];
+      }
+    }
+    result.push(mergeObject(leftData, rightData));
+    return result;
+  }
+}
+
+export function processCrossJoin(
+  cursor: CustomCursorValue,
+  temporaryTableData: Array<object>,
+  temporaryTableInfomationManagement: TemporaryTableInfomationManagement,
+  whereRawList: Array<WhereRaw>,
+  tableIndex: MultiValueQueryIndex | undefined
+): Array<object> {
+  if (!getLength(temporaryTableData)) {
+    return [];
+  }
+
+  const { tableName, cursorValue } = cursor;
+
+  if (!cursorValue) return [];
+  for (const key in cursorValue) {
+    if (Object.prototype.hasOwnProperty.call(temporaryTableData[0], key)) {
+      cursorValue[tableName + '.' + key] = cursorValue[key];
+      delete cursorValue[key];
+    }
+  }
+  if (!getLength(whereRawList)) {
+    const result: Array<object> = [];
+    temporaryTableData.forEach(raw => {
+      result.push(mergeObject(raw, cursorValue));
+    });
+    return result;
+  }
+
+  let findResult: Array<object> = [];
+  let isSearch = false;
+  for (let index = 0; index < whereRawList.length; index++) {
+    const whereRaw: WhereRaw = whereRawList[index];
+    const curValue =
+      cursorValue[whereRaw.k] ||
+      cursorValue[whereRaw.kStore + '.' + whereRaw.k];
+    if (findResult.length) {
+      findResult = findResult.filter(item => {
+        const res = item[whereRaw.v] === curValue;
+        return res;
+      });
+      continue;
+    }
+    if (isSearch) {
+      return [];
+    }
+
+    const resultRawIndexData = tableIndex!.get(
+      whereRaw.vStore + '.' + whereRaw.v
+    );
+    if (!resultRawIndexData) return [];
+    const find = resultRawIndexData[curValue];
+    if (!find) return [];
+    findResult = findResult.concat(find);
+    isSearch = true;
+  }
+
+  return !findResult.length
+    ? []
+    : findResult.map(item => ({ ...item, ...cursorValue }));
+}
+
+export function handingDifferentTypesOfJoin(
+  cursor: CustomCursorValue,
+  temporaryTableData: Array<any>,
+  temporaryTableInfomationManagement: TemporaryTableInfomationManagement,
+  whereRawList: Array<WhereRaw>,
+  tableIndex: MultiValueQueryIndex | undefined,
+  joinType: JoinType = JoinType.CROSS_JOIN
+): Array<object> {
+  switch (joinType) {
+    case JoinType.CROSS_JOIN:
+      return processCrossJoin(
+        cursor,
+        temporaryTableData,
+        temporaryTableInfomationManagement,
+        whereRawList,
+        tableIndex
+      );
+    case JoinType.JOIN:
+    case JoinType.INNER_JOIN:
+      return processJoin(
+        cursor,
+        temporaryTableData,
+        temporaryTableInfomationManagement,
+        whereRawList,
+        tableIndex
+      );
     case JoinType.LEFT_JOIN:
     case JoinType.LEFT_OUT_JOIN:
+      return processLeftJoin(
+        cursor,
+        temporaryTableData,
+        temporaryTableInfomationManagement,
+        whereRawList
+      );
     case JoinType.RIGHT_JOIN:
     case JoinType.RIGHT_OUT_JOIN:
-      return assignJoin(
-        leftItem,
-        cleanObject(rightItem),
-        function (bol: boolean, key: string, value: unknown, newKey: string) {
-          if (!bol) return;
-          cb(true, key, value, newKey, transitionTable);
-        }
+      return processRightJoin(
+        cursor,
+        temporaryTableData,
+        temporaryTableInfomationManagement,
+        whereRawList,
+        tableIndex
       );
-
     default:
-      return false;
+      return [];
   }
 }
-
-function processMerge(
-  originObj: object,
-  targetObj: object,
-  key: string,
-  v: WhereQryValueObj,
-  eqType: JoinType,
-  transitionTable = false,
-  cb = noop
-) {
-  // debugger;
-  let { attr, value } = v;
-  key = getNakedValue(key)!; // lxh---??这儿要转换成临时表中真正的字段
-  value = getNakedValue(value)!;
-  // 是否考虑join连接？？？
-  if (!hasOwn(originObj, key) || !hasOwn(targetObj, value as string))
-    return false;
-
-  if (isRightJoin(eqType)) {
-    const t = key;
-    key = value as string;
-    value = t;
-  }
-
-  let bol = false;
-  switch (attr) {
-    case '=':
-      // 一般情况下，条件值应该为基本类型。后续考虑其他类型: > < >= <= ...
-      bol = isEqual(originObj[key], targetObj[value]);
-      break;
-    default:
-      bol = false;
-  }
-  // lxh---??? 如果是left join 或者是right join的话，是不是必须合并？？？
-  if (bol) {
-    if (transitionTable) {
-      const tmp = originObj;
-      originObj = targetObj;
-      targetObj = tmp;
-    }
-    return assignJoin(
-      originObj,
-      targetObj,
-      function (bol: boolean, key: string, value: unknown, newKey: string) {
-        if (!bol) return false;
-        cb(true, key, value, newKey, transitionTable);
-      }
-    );
-  }
-  return bol;
-}
-
-function mergeItem(
-  originObj: object,
-  targetObj: object,
-  parm: Array<joinMeta>,
-  eqType: JoinType,
-  transitionTable = false,
-  cb = noop
-) {
-  let eqV: boolean | object = false;
-  // debugger;
-  for (let index = 0; index < parm.length; index++) {
-    const parmMeta = parm[index];
-    for (const key in parmMeta) {
-      const v = parmMeta[key];
-      eqV = processMerge(
-        originObj,
-        targetObj,
-        key,
-        v as WhereQryValueObj,
-        eqType,
-        transitionTable,
-        cb
-      );
-      if (!eqV) return;
-    }
-  }
-  return eqV;
-}
-
-/**
- * 选择驱动表
- * @param tb1
- * @param tb2
- * @param eqType join condition
- * @returns
- */
-const chooseBaseTable = (
-  tb1: Array<object>,
-  tb2: Array<object>,
-  eqType: JoinType
-) => {
-  return isInnerJoin(eqType)
-    ? tb1.length > tb2.length
-      ? {
-          baseTable: tb2,
-          driveTable: tb1,
-          transitionTable: true
-        }
-      : {
-          baseTable: tb1,
-          driveTable: tb2,
-          transitionTable: false
-        }
-    : isLeftJoin(eqType)
-    ? {
-        baseTable: tb1,
-        driveTable: tb2,
-        transitionTable: false
-      }
-    : isRightJoin(eqType)
-    ? {
-        baseTable: tb2,
-        driveTable: tb1,
-        transitionTable: true
-      }
-    : {
-        baseTable: tb1,
-        driveTable: tb2,
-        transitionTable: false
-      };
-};
-
-const processJoinLogic = (
-  table: Array<object>,
-  currentTable: Array<object>,
-  where: Array<joinMeta>,
-  eqType: JoinType,
-  cb = noop
-) => {
-  const { baseTable, driveTable, transitionTable } = chooseBaseTable(
-    table,
-    currentTable,
-    eqType
-  );
-  const origin = [];
-  for (let index = 0; index < baseTable.length; index++) {
-    // debugger;
-    const baseTableItem = baseTable[index];
-    let isEq = false;
-    for (let index = 0; index < driveTable.length; index++) {
-      const rightItem = driveTable[index];
-      const eq = mergeItem(
-        clone(baseTableItem),
-        rightItem,
-        where,
-        eqType,
-        transitionTable,
-        cb
-      );
-      if (eq) {
-        origin.push(eq);
-        isEq = true;
-      }
-    }
-    if (!isEq && !isInnerJoin(eqType)) {
-      // debugger;
-      // 非 inner join
-      const result = processPushUnJoin(
-        baseTableItem,
-        driveTable[0],
-        eqType,
-        transitionTable,
-        cb
-      );
-      result && origin.push(result);
-    }
-  }
-  return origin;
-};
-
-export { processJoinLogic };

@@ -5,7 +5,7 @@
   "compilerOptions": {
     "outDir":"dist",
     "emitDeclarationOnly": false,
-    "target":"ES2016",
+    "target":"ES2020",
     "module": "ESNext",
     "moduleResolution": "node",
     "strict": true,
@@ -14,7 +14,7 @@
     "resolveJsonModule": true,
     "esModuleInterop": true,
     "jsx": "preserve",
-    "lib": ["ESNext","DOM","ES2015"],
+    "lib": ["ESNext","DOM","ES2020"],
     "baseUrl": ".",
     "suppressImplicitAnyIndexErrors":true,  //是否抑制隐式any索引的错误，
     "paths": {

@@ -1,15 +1,6 @@
 import { promise, extend } from '@webdb/shared';
 import { WhereManager } from './where';
-import { OprationContext, UpdateType } from '.';
-
-export function processUpdateAll(
-  store: IDBObjectStore,
-  qry?: OprationContext
-): Promise<any> {
-  return promise(res => {
-    res!();
-  });
-}
+import { UpdateType } from '.';
 
 export function processUpdateLogic(
   store: IDBObjectStore,

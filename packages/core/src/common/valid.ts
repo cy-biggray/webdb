@@ -13,9 +13,6 @@ export type WhereMeta = {
 
 export type WhereQryObj = {
   [key: string]: WhereQryObj | string | WhereQryValueObj;
-  // and?: WhereQryAnd;
-  // or?: WhereQryAnd;
-  // in?: WhereQryIn;
 };
 export type WhereQryArray = Array<WhereQryObj>;
 export type WhereQry = WhereQryObj | WhereQryArray | string;

@@ -12,10 +12,17 @@ export * from './setFieldAs';
 export * from './assignJoin';
 export * from './clone';
 export * from './sortBy';
-// export * from './utils';
+export * from './cursor';
+export * from './utils';
+export * from './queryIndex';
 
 export const isObject = <T>(value: T): boolean =>
   Object.prototype.toString.call(value) === '[object Object]';
+
+export const isDOMStringList = <T>(value: T): boolean => {
+  if (!value) return false;
+  return Object.prototype.toString.call(value) === '[object DOMStringList]';
+};
 
 export const isString = <T>(value: T): boolean =>
   Object.prototype.toString.call(value) === '[object String]';
@@ -88,7 +95,10 @@ export const arrayIsExistItem = (array: Array<any>, item: any) => {
 };
 export const getLength = <T extends { toString: () => string }>(
   value: T
-): number => getKeys(value).length;
+): number => {
+  if (!value) return 0;
+  return getKeys(value).length;
+};
 
 export const toArray = <T>(agm: any): Array<T> =>
   Array.prototype.slice.call(agm);
@@ -106,6 +116,28 @@ export const def = (obj: object, key: string | symbol, value: any) => {
 export const proto = (obj: object) => {
   return Object.getPrototypeOf(obj);
 };
+
+export const mergeObject = (...args: object[]) => {
+  let obj = {};
+  for (let index = 0; index < Array.from(args).length; index++) {
+    const item = Array.from(args)[index];
+    if (!isObject(item)) continue;
+    obj = { ...obj, ...item };
+  }
+  return obj;
+};
+
+export function customObject(
+  obj: object,
+  modifyField: Function = (field: string) => field
+) {
+  if (!isObject(obj)) return {};
+  const returnObject = {};
+  for (const key in obj) {
+    returnObject[modifyField(key)] = obj[key];
+  }
+  return returnObject;
+}
 
 /**
  * 去掉name记录重复的后缀

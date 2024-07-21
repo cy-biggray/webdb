@@ -1,168 +1,101 @@
-import { JoinType } from '@webdb/core';
-import { clone, getLength, promise } from '@webdb/shared';
-import {
-  BaseQry,
-  joinMergeQry,
-  joinMeta,
-  OprationContext,
-  PromiseSettledResult
-} from '.';
-import {
-  getNakedKV,
-  getPromoseSettledResult,
-  isExistJoinQry,
-  splitWhere,
-  tableWhereCondition
-} from '../help';
+import { JoinType, WhereField } from '@webdb/core';
+import { promise } from '@webdb/shared';
+import { BaseQry, joinMeta } from '.';
 import { WhereManager } from './where';
-import { processJoinLogic } from './join';
 import { MergeTableOptions } from './mergeTableOptions';
-import { queryParams } from '../types/help';
+import TemporaryTableInfomationManagement from './TemporaryTableInfomationManagement';
+import { CustomCursorValue } from '../defination/store';
+import { WhereRaw } from './where/help';
 
 export interface SelectType extends BaseQry {
   from?: string;
 }
 
-export type diffParmMeta = {
-  field: string;
-  tmpField: string;
+export type WhereUple = {
+  [name in string]: {
+    attr: WhereField;
+    value: any;
+  };
 };
 
-export type processSelectCBMetaArray = Array<PromiseSettledResult<any>>;
+export type Where = Array<WhereUple>;
 
-function transformTrueWhere(
-  joinWhere: Array<joinMeta>,
-  mergeTableOptions: MergeTableOptions,
-  currentTableName: string,
-  baseTableName: string
-) {
-  const whereArr = [];
-  for (let index = 0; index < joinWhere.length; index++) {
-    const where = joinWhere[index];
-    const whereMeta: object = {};
-    for (const key in where) {
-      const { attr, value } = where[key];
-      const { key: trueKeyTableName, value: trueKey } = getNakedKV(key);
-      const { key: trueValueTableName, value: trueValue } = getNakedKV(value);
+export type Join = {
+  name: string;
+  on?: Where;
+  type: JoinType;
+};
 
-      if (trueKeyTableName === currentTableName) {
-        let trueField = mergeTableOptions.getTrueField(
-          trueValueTableName,
-          trueValue
-        );
-        whereMeta[trueKey] = {
-          attr,
-          value: trueField || baseTableName
-        };
-      } else if (trueValueTableName === currentTableName) {
-        const trueField = mergeTableOptions.getTrueField(
-          trueKeyTableName,
-          trueKey
-        );
-        whereMeta[trueValue || baseTableName] = { attr, value: trueField };
-      } else {
-        continue;
-      }
-    }
-    if (getLength(whereMeta)) {
-      whereArr.push(whereMeta);
-    }
-  }
-  return whereArr;
+export type Having = {
+  // todo...
+};
+
+export type Field = {
+  name: string;
+  as?: string;
+};
+
+export type GroupBy = string; // table1 | table1,table2...table<n>
+
+export enum Order {
+  DESC = 'desc',
+  ASC = 'asc'
 }
 
-export type processSelectCBMetaObject = {
-  tableName: string;
-  result: Array<PromiseSettledResult<any>>;
-};
+export type Limit = string; // '6' | '6,7'
 
-export type processSelectCBMeta =
-  | processSelectCBMetaArray
-  | processSelectCBMetaObject;
+export interface queryOptions {
+  from: string;
+  fields?: Field;
+  join?: Array<Join>;
+  where?: Where;
+  having?: Having;
+  groupBy?: GroupBy;
+  order?: Order;
+  limit?: Limit;
+}
 
-export type processSelectCB = Promise<processSelectCBMeta>;
+export interface SelectOption extends queryOptions {
+  _tables?: Array<string>;
+  tMap: Map<string, boolean>;
+}
 
 export function processSelect(
   store: IDBObjectStore,
-  qry: OprationContext & queryParams,
-  joinQry: joinMergeQry = {}
-): processSelectCB {
-  const { mergeTableOptions } = qry;
-  // debugger;
-  let where = qry.where;
-  // 中间表数据
-  const { joinTableList, joinMergeTableName } = joinQry!;
-  const currentJoinMergeTableName =
-    joinMergeTableName?.concat(store.name).trim() || store.name;
-  if (isExistJoinQry(qry)) {
-    // join执行时判断where中是否有关联的条件
-    where = tableWhereCondition(store.name, qry.where!);
+  where: Where | undefined,
+  scheduler: (...args: Array<any>) => any,
+  type: JoinType = JoinType.INNER_JOIN,
+  temporaryTableInfomationManagement: TemporaryTableInfomationManagement
+): Promise<any> {
+  if (!where || !where.length) {
+    return processSelectAll(store, temporaryTableInfomationManagement);
   }
-  if (!getLength(where!)) {
-    return processSelectAll(store, qry, joinQry);
-  }
-  const { simpleWhere, joinWhere } = splitWhere(where!, qry._tables!);
-  const processJoinTableData = (res: Array<PromiseSettledResult<any>>) => {
-    function mergeData(
-      tmpTable: Array<PromiseSettledResult<any>> = [],
-      currentTable: Array<PromiseSettledResult<any>> = [],
-      type: JoinType = JoinType.JOIN
-    ) {
-      if (!getLength(tmpTable) || !getLength(currentTable)) return [];
-      // join逻辑
-      const mergeData = processJoinLogic(
-        clone(tmpTable),
-        clone(currentTable),
-        transformTrueWhere(
-          clone(joinWhere),
-          mergeTableOptions,
-          store.name,
-          qry.from!
-        ),
-        type,
-        function (bol: boolean, key: string, value: any, changeKey: string) {
-          if (!bol) return false;
-          mergeTableOptions.modifyTableField(store.name, key, changeKey);
-        }
-      );
+  where as Where;
+  const schedulerFn = function (
+    cursor: CustomCursorValue,
+    whereRaw: Array<WhereRaw>,
+    type: JoinType
+  ): Array<object> {
+    return scheduler && scheduler(cursor, whereRaw, type);
+  };
 
-      return mergeData;
-    }
-    mergeTableOptions.add(store.name, res);
-    // 将join表字段映射进去
-    return mergeData(joinTableList!, res, joinQry.type);
+  const cbFn = function (res: Array<any>) {
+    return res;
   };
-  const cbFn = (res: Array<PromiseSettledResult<any>>) => {
-    if (!getLength(joinWhere)) {
-      const { mergeTableOptions } = qry;
-      mergeTableOptions.add(store.name, res);
-      return {
-        tableName: currentJoinMergeTableName,
-        result: getPromoseSettledResult(res)
-      };
-    }
 
-    return {
-      tableName: currentJoinMergeTableName,
-      result: processJoinTableData(getPromoseSettledResult(res))
-    };
-  };
-  const schedulerFn = function <T>(this: T) {
-    return promise(res => {
-      res!();
-    });
-  };
-  const whereInstance = new WhereManager(simpleWhere, schedulerFn);
-  return whereInstance
-    .setCtx({ ...qry, store })
-    .execute()
-    .then(cbFn);
+  const whereInstance = new WhereManager(
+    where,
+    store,
+    type,
+    temporaryTableInfomationManagement,
+    schedulerFn
+  );
+  return whereInstance.execute().then(cbFn);
 }
 
 export function processSelectAll(
   store: IDBObjectStore,
-  uniteCondition?: OprationContext,
-  joinQry?: joinMergeQry
+  temporaryTableInfomationManagement: TemporaryTableInfomationManagement
 ): Promise<any> {
   return promise((res, rej) => {
     const request = store.openCursor();
@@ -172,9 +105,6 @@ export function processSelectAll(
       if (curson?.value) {
         result.push(curson.value);
       } else {
-        if (uniteCondition?.mergeTableOptions) {
-          uniteCondition.mergeTableOptions.add(store.name, result);
-        }
         res!(result);
       }
       curson?.continue();

@@ -209,7 +209,7 @@ export const executeDb = function <T>(
 ): Promise<MiddleContext> {
   const callFn = (response: typeof Promise.resolve) => {
     return this.middleware!(middleResponseContext(type, response)).then(
-      (context: MiddleContext) => context
+      (context: MiddleContext) => context.result.data
     );
   };
   const lock = (context: MiddleContext) => {

@@ -84,12 +84,12 @@ export const initDB = (qry: DataBase) => {
     const { dname, tables, version } = qry;
     normalizeParm(qry);
     if (!tables) {
-      openDb(dname, version).then(res=>callBackOptions.success(res))
+      openDb(dname, version).then(res => callBackOptions.success(res));
     }
     const tb = validateTableExist(tables);
-    if (tb){
-      openDb(dname, version, tb).then(res=>callBackOptions.success(res));
-      return
+    if (tb) {
+      openDb(dname, version, tb).then(res => callBackOptions.success(res));
+      return;
     }
     callBackOptions.success();
   });

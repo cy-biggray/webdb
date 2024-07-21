@@ -1,35 +1,108 @@
-import { isObject, isString } from '@webdb/shared';
+import { WhereField } from '@webdb/core';
+import { clone, isObject, isString } from '@webdb/shared';
+import { WhereUple } from '../select';
+
+export type WhereRaw = {
+  k: string;
+  v: string;
+  attr: WhereField;
+  kStore: string | undefined;
+  vStore: string | undefined;
+  originValue?: any; // 原值，当不是多表条件查询时(tb1.id= tb2.age)
+};
+
+export const WhereUpleToRaw = (
+  whereUple: WhereUple,
+  storeName: string
+): Array<WhereRaw> => {
+  const rawList: Array<WhereRaw> = [];
+  if (!isObject(whereUple)) return [];
+
+  function joinKey(key: string, info: WhereRaw) {
+    if (/\w+\.\w/i.test(key)) {
+      const keys = key.split('.');
+      const kStore = keys.shift();
+      const k = keys.shift();
+      info.k = k!;
+      info.kStore = kStore;
+    } else {
+      info.k = key;
+      info.kStore = storeName;
+    }
+    return info;
+  }
+
+  for (const key in whereUple) {
+    if (!key) continue;
+    const value: WhereRaw = {
+      k: '',
+      v: '',
+      attr: WhereField.EQUAL,
+      kStore: undefined,
+      vStore: undefined
+    };
+    joinKey(key, value);
+    value.attr = whereUple[key].attr;
+    value.v = whereUple[key].value;
+    computeVStoreValue(value, whereUple[key]);
+    rawList.push(clone(value));
+  }
+  function computeVStoreValue(
+    info: WhereRaw,
+    whereUpleValue: {
+      [name in keyof WhereUple[string]]: WhereUple[string][name];
+    }
+  ) {
+    info.attr = whereUpleValue.attr;
+    if (/\w+\.\w/i.test(whereUpleValue.value)) {
+      const keys = whereUpleValue.value.split('.');
+      const vStore = keys.shift();
+      const v = keys.shift();
+      info.v = v;
+      info.vStore = vStore;
+      return info;
+    }
+    if (/['"`]\w+['"`]/.test(whereUpleValue.value)) {
+      info.vStore = '';
+      info.v = '';
+      info.originValue = whereUpleValue.value.replace(/['"`]/gim, '');
+      return info;
+    }
+    // 暂时不支持等号右侧区分正常的字符|表字段
+    info.vStore = '';
+    info.v = '';
+    info.originValue = whereUpleValue.value;
+    return info;
+  }
+  return rawList;
+};
 /**
  * 获取对象的第一个值
  * @param obj
  * @param del 是否删除第一个值
  * @returns
  */
-export const getObjectFirst = (
-  obj: object,
+export const extractTheFirstValueOfWhere = (
+  whereUple: WhereUple,
   del = false
-): { k: unknown; v: unknown } => {
-  const value: { k: unknown; v: any; kStore?: string; vStore?: string } = {
-    k: undefined,
-    v: undefined,
+): WhereRaw => {
+  let value: WhereRaw = {
+    k: '',
+    v: '',
+    attr: WhereField.EQUAL,
     kStore: undefined,
     vStore: undefined
   };
-  if (!isObject(obj)) return value;
-  for (const key in obj) {
+  if (!isObject(whereUple)) return value;
+  for (const key in whereUple) {
     if (key) {
-      value.k = key.split('.').pop();
+      value.k = key.split('.').pop()!;
       value.kStore = key.split('.').shift();
-      value.v = {
-        ...obj[key],
-        value: isString(obj[key].value)
-          ? obj[key].value.split('.').pop()
-          : obj[key].value
-      };
-      value.vStore = isString(obj[key].value)
-        ? obj[key].value.split('.').shift()
+      value.v = whereUple[key].value;
+      value.vStore = isString(whereUple[key].value)
+        ? whereUple[key].value.split('.').shift()
         : '';
-      del && delete obj[key];
+      del && delete whereUple[key];
       return value;
     }
   }

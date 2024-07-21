@@ -4,26 +4,24 @@ import {
   isObject,
   isString,
   promise,
-  extend,
   isFunction,
-  isPromise,
-  promiseResolve,
   sortBy,
   hasOwn
 } from '@webdb/shared';
 import {
+  CustomCursorValue,
   IDBCursorDirection,
   IDBCursorDirectionType,
   openCurson,
   openIndex
 } from '../../defination/store';
-import { getObjectFirst } from './help';
+import { WhereRaw, WhereUpleToRaw } from './help';
 import { WhereField, FieldStringOperation } from './enum';
 import { createRange } from '../../defination/range';
 import { PromiseSettledResult } from '..';
-
-export const BASE_INNER_WHERE_FIELD = ['group_by', 'having', 'order', 'limit'];
-export const INNER_WHERE_FIELD = ['and', 'or'];
+import { Where, WhereUple } from '../select';
+import { JoinType } from '@webdb/core';
+import TemporaryTableInfomationManagement from '../TemporaryTableInfomationManagement';
 
 export type WhereQryValueObj = {
   attr: string;
@@ -36,129 +34,43 @@ type FieldMeta = {
   alias?: string;
   value?: string;
 };
-export type WhereQryAnd = {
-  [key: string]: string | WhereQryValueObj;
-};
 
-export type WhereQryOr = { [key: string]: string | WhereQryValueObj };
-export type WhereQryIn = Array<unknown> | any;
-export type WhereQryLimit = string | Array<number>;
 export type WhereQryObj = {
   [key: string]: WhereQryObj | string | WhereQryValueObj;
 };
 export type WhereQryArray = Array<WhereQryObj>;
 export type WhereQry = WhereQryObj | WhereQryArray | string;
 
-function optStringToObj(parm: string | number | boolean | WhereQryValueObj) {
-  if (!parm) return false;
-  if ((parm as WhereQryValueObj).attr && (parm as WhereQryValueObj).value)
-    return parm;
-  if (!isString(parm)) {
-    return {
-      attr: WhereField.EQUAL,
-      value: parm
-    };
-  }
-  const value: string = (parm as string).trim();
-  const parmList = value.split(' ').filter(Boolean);
-  if (!parmList.length) return false;
-  if (parmList.length <= 1) {
-    return {
-      attr: WhereField.EQUAL,
-      value: parmList[0]
-    };
-  } else {
-    const opt = WhereField[FieldStringOperation[parmList[0].toUpperCase()]];
-    return !opt
-      ? false
-      : {
-          attr: opt,
-          value: String(parmList[1])
-        };
-  }
-}
-
-function normalizeWhereObject(qry: WhereQryObj): Array<any> {
-  const arr: Array<any> = [];
-  if (!isObject(qry) || !getLength(qry)) return arr;
-  let paramList: Array<WhereQryAnd> = [];
-  let pre = 'and';
-  const add = function (k: string, v: any, type?: string) {
-    if (!paramList.length) {
-      if (type === 'atom') {
-        paramList.push({ [k]: optStringToObj(v) as WhereQryValueObj });
-      } else {
-        paramList = paramList.concat(v);
-      }
-    } else {
-      if (pre === 'or') {
-        if (type === 'atom') {
-          paramList.push({ [k]: optStringToObj(v) as WhereQryValueObj });
-        } else {
-          paramList = paramList.concat(v);
-        }
-      } else {
-        const last = paramList.pop();
-        if (type === 'atom') {
-          last![k] = optStringToObj(v) as WhereQryValueObj;
-          paramList.push(last as WhereQryAnd);
-        } else {
-          Object.assign(last as object, v[0]);
-          paramList.push(last as WhereQryAnd);
-        }
-      }
-    }
-  };
-  for (const key in qry) {
-    if (key === 'and') {
-      add(key, normalizeWhereObject(qry[key] as WhereQryObj));
-      pre = 'and';
-    } else if (key === 'or') {
-      pre = 'or';
-      add(key, normalizeWhereObject(qry[key] as WhereQryObj));
-    } else {
-      add(key, qry[key], 'atom');
-      pre = 'and';
-    }
-  }
-
-  return paramList;
-}
-
-function normalizeWhere(qry: WhereQry) {
-  // debugger;
-  if (isArray(qry)) {
-    const arr = (qry as Array<WhereQryObj>).map(
-      item => normalizeWhereObject(item)[0]
-    );
-    return arr;
-  }
-  if (isObject(qry)) {
-    return normalizeWhereObject(qry as WhereQryObj);
-  }
-  if (isString(qry)) {
-    // todo... 解析字符串  eg: where='a=1 and b=2 or c=3'
-    return [];
-  }
-  return [];
-}
-
 export type WhereMeta = {
-  attr: unknown;
+  attr: WhereField;
   value: any;
 };
 
-export type WhereOperation = {
-  [key: string]: WhereMeta;
+export type WhereContext = {
+  whereList: Where;
+  store: IDBObjectStore;
 };
 
 export class WhereManager {
-  scheduler = (cursor: any) => cursor;
+  scheduler: (
+    cursor: CustomCursorValue,
+    whereRaw: Array<WhereRaw>,
+    JoinType: JoinType
+  ) => Array<object> = (...args: any[]) => [];
   _qryCtx: any;
 
   constructor(
-    public qry?: WhereQry,
-    scheduler?: <T>(this: T, value?: any) => void
+    public whereList: Where,
+    public store: IDBObjectStore,
+    public joinType: JoinType = JoinType.INNER_JOIN,
+    public temporaryTableInfomationManagement:
+      | TemporaryTableInfomationManagement
+      | undefined,
+    scheduler?: (
+      cursor: CustomCursorValue,
+      whereRaw: Array<WhereRaw>,
+      joinType: JoinType
+    ) => Array<object>
   ) {
     scheduler &&
       isFunction(scheduler) &&
@@ -166,23 +78,23 @@ export class WhereManager {
   }
 
   setCtx(qry: any) {
-    this._qryCtx = qry || {};
     return this;
   }
 
   execute() {
-    const whereList = (this._qryCtx.whereList = normalizeWhere(this.qry!));
-    return this.executeWhereListLogic(whereList);
+    return this.executeWhereListLogic(this.whereList);
   }
 
-  executeWhereListLogic(whereList: Array<WhereOperation>) {
-    const promiseList: Array<Promise<void>> = [];
+  executeWhereListLogic(whereList: Where) {
+    const promiseList: Array<any> = [];
 
-    const mergeTableData = (res: Array<PromiseSettledResult<any>>) => {
+    const mergeTableData = (
+      tableData: Array<PromiseSettledResult<Array<object>>>
+    ): Array<any> => {
       // 合并数据
-      if (res && isArray(res) && getLength(res)) {
-        // return res;
-        const data = res!.reduce((pre, current) => {
+      if (tableData && isArray(tableData) && getLength(tableData)) {
+        // return tableData;
+        const data = tableData!.reduce((pre, current) => {
           if (!hasOwn(pre, 'value') || !hasOwn(current, 'value'))
             return current;
           'value' in current &&
@@ -190,58 +102,97 @@ export class WhereManager {
             (current.value = [...(pre.value || []), ...(current.value || [])]);
           return current;
         });
-        return [data] as unknown as Array<PromiseSettledResult<any>>;
+        return [data] as Array<PromiseSettledResult<any>>;
       } else {
-        return res as Array<PromiseSettledResult<any>>;
+        return [];
       }
     };
 
-    if (!whereList.length) {
-      promiseList.push(this.processWhereLogic({}));
-    } else {
-      for (let index = 0; index < whereList.length; index++) {
-        const where = whereList[index];
-        promiseList.push(this.processWhereLogic(where));
-      }
+    for (let index = 0; index < whereList.length; index++) {
+      const where = whereList[index];
+      promiseList.push(this.handleWhereLogic(where));
     }
 
     return Promise.allSettled<any>(promiseList).then(mergeTableData);
   }
 
-  processWhereLogic(
-    where: WhereOperation,
+  checkTheOrderOfTheTable(whereRaw: WhereRaw): WhereRaw {
+    if (!whereRaw) return whereRaw;
+    if (
+      whereRaw.kStore === this.store.name &&
+      whereRaw.vStore === this.store.name
+    ) {
+      return whereRaw;
+    }
+    if (!whereRaw.kStore && !whereRaw.vStore) {
+      return whereRaw;
+    }
+    if (
+      whereRaw.vStore === this.store.name ||
+      whereRaw.kStore !== this.store.name
+    ) {
+      const tmpStore = whereRaw.kStore;
+      whereRaw.kStore = whereRaw.vStore;
+      whereRaw.vStore = tmpStore;
+      const tmpName = whereRaw.k;
+      whereRaw.k = whereRaw.v;
+      whereRaw.v = tmpName;
+    }
+    return whereRaw;
+  }
+
+  findSimpleRaw(whereRawList: Array<WhereRaw>) {
+    let simpleRaw: WhereRaw = {
+      k: '',
+      v: '',
+      kStore: undefined,
+      vStore: undefined,
+      attr: WhereField.EQUAL
+    };
+    for (let index = 0; index < whereRawList.length; index++) {
+      const raw = whereRawList[index];
+      if (raw.originValue && raw.k) {
+        simpleRaw = raw;
+        whereRawList.splice(index, 1);
+        return simpleRaw;
+      }
+    }
+    return simpleRaw;
+  }
+
+  handleWhereLogic(
+    where: WhereUple,
     direction: IDBCursorDirection = IDBCursorDirectionType.NEXT
   ) {
     return promise((res, rej) => {
-      let range = null;
-      // todo...没有校验字段是否是store的name。判定是在入参时校验还是当前校验??
-      const firstRow = getObjectFirst(where, true);
-      // debugger;
-      const validateCursonData = (value: any, cursor: any) => {
-        // debugger;
-        if (!value) return false;
-        const status = this.validateCursonData(value, where, cursor);
-        if (status) {
-          const schedulerResult = this.scheduler(cursor);
-          if (isPromise(schedulerResult)) {
-            return schedulerResult.then((data: any) => ({ data, status }));
-          } else {
-            return promiseResolve({ status, data: '' });
-          }
-        }
-        // status && this.scheduler(cursor);
+      let range: IDBKeyRange | null = null;
 
-        return promiseResolve({ status, data: '' });
+      const whereRawList = WhereUpleToRaw(where, this.store.name);
+      whereRawList.map(whereRaw => this.checkTheOrderOfTheTable(whereRaw));
+      const simpleRaw: WhereRaw = this.findSimpleRaw(whereRawList);
+
+      const validateCursonData = (cursor: CustomCursorValue) => {
+        const result = this.validateCursonData(whereRawList, cursor);
+        return result;
       };
-      if (firstRow.k) {
-        range = createRange(firstRow.v as WhereMeta);
-        if (!range) {
+      if (
+        simpleRaw.k &&
+        simpleRaw.originValue &&
+        this.temporaryTableInfomationManagement!.tableSize() < 2
+      ) {
+        range = createRange({
+          attr: simpleRaw.attr,
+          value: simpleRaw.originValue
+        });
+        if (!range || simpleRaw.vStore) {
           // 如果fist的attr为特殊操作符，则无法创建range，那么就要再加进来,在validateCursonData中继续判断
-          where = extend(where, { [String(firstRow.k)]: firstRow.v });
+          whereRawList.unshift(simpleRaw);
+          range = null;
         }
         openCurson
           .call(
-            openIndex(this._qryCtx.store, firstRow.k as string),
+            openIndex(this.store, simpleRaw.v),
+            this.joinType,
             validateCursonData,
             range,
             direction
@@ -250,10 +201,9 @@ export class WhereManager {
           .then(res)
           .catch(rej);
       } else {
-        // 没有where,全部查询
-        // processSelectAll(this._qryCtx.store).then(res).catch(rej);
+        whereRawList.unshift(simpleRaw);
         openCurson
-          .call(this._qryCtx.store, validateCursonData)
+          .call(this.store, this.joinType, validateCursonData, null, direction)
           .then(this.handleCursorResult.bind(this))
           .then(res)
           .catch(rej);
@@ -272,25 +222,7 @@ export class WhereManager {
    * @returns
    */
   handleCursorResult(cursorData: Array<object>) {
-    // debugger;
     let result = cursorData;
-    // eslint-disable-next-line camelcase
-    const { fields, limit, order_by, tables = [] } = this._qryCtx;
-    // 过滤条件等到所有的store都操作完再执行
-    if (getLength(tables) > 1) return result;
-    // if (group_by) {
-    //   // todo... group_by....
-    // }
-    if (fields) {
-      result = this.handleSelectField(fields, result);
-    }
-    if (limit) {
-      result = this.handleSelectLimit(limit, result);
-    }
-    // eslint-disable-next-line camelcase
-    if (order_by) {
-      result = this.handleSelectOrderBy(order_by, result);
-    }
     return result;
   }
 
@@ -357,18 +289,88 @@ export class WhereManager {
    * @param value
    */
   private validateCursonData(
-    value: unknown,
-    where: WhereOperation,
-    curson: any
-  ) {
+    whereRawList: Array<WhereRaw>,
+    cursor: CustomCursorValue
+  ): Array<object> {
     let status = true;
+    const value = cursor.cursorValue;
 
-    if (!isObject(where) || !getLength(where)) return status;
-    for (const key in where) {
-      status = this.validateWhereMeta(key, where[key], value);
-      if (!status) return status;
+    if (!getLength(whereRawList)) {
+      const result = this.scheduler(cursor, [], this.joinType);
+      return result;
     }
-    return status;
+
+    const whereField = [];
+    const normalWhere = [];
+    const whereToassociateATable = [];
+
+    for (let index = 0; index < whereRawList.length; index++) {
+      const whereRaw = whereRawList[index];
+      if (whereRaw.vStore) {
+        whereField.push(whereRaw.v);
+        whereToassociateATable.push(whereRaw);
+      } else {
+        normalWhere.push(whereRaw);
+      }
+    }
+
+    if (normalWhere.length) {
+      for (const key in normalWhere) {
+        const whereRaw = normalWhere[key];
+        status = this.compareConditionValues(whereRaw, value);
+        if (!status) {
+          // cursor.cursorValue = '';
+          // const result = this.scheduler(cursor, [], this.joinType);
+          // return result;
+          break;
+        }
+      }
+    }
+
+    if (!status) {
+      cursor.cursorValue = '';
+      const result = this.scheduler(cursor, [], this.joinType);
+      return result;
+    }
+
+    const result = this.scheduler(
+      cursor,
+      whereToassociateATable,
+      this.joinType
+    );
+    return result;
+  }
+
+  private compareConditionValues(meta: WhereRaw, cursorMetaData: any): boolean {
+    const key = meta.k;
+    if (!isObject(cursorMetaData) || !cursorMetaData[key]) {
+      return false;
+    }
+    const cursorData = cursorMetaData[key];
+    const { attr, originValue: value } = meta;
+    switch (attr) {
+      case WhereField.GREATER_THAN: // >
+        return value > cursorData;
+      case WhereField.GREATER_THAN_EQUAL_TO: // >=
+        return value >= cursorData;
+      case WhereField.LESS_THAN: // <
+        return value < cursorData;
+      case WhereField.LESS_THAN_EQUAL_TO: // <=
+        return value <= cursorData;
+      case WhereField.EQUAL: // =
+        return value === cursorData;
+      case WhereField.BETWEEN: // between
+        break;
+      case WhereField.NOT_EQUAL_TO: // !=
+        return value !== cursorData;
+      case WhereField.LIKE: // like
+        return this.processCursorDataLike(value, cursorData);
+      case WhereField.IN: // in
+        return this.processCursorDataIn(value, cursorData);
+      default:
+        return false;
+    }
+    return false;
   }
 
   private validateWhereMeta(

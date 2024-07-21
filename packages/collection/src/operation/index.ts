@@ -6,36 +6,34 @@ import {
 import { resultCB, resultCollectType } from '../result';
 import { getStore, createTra, addStoreList } from '../defination';
 import {
-  isExistParm,
+  checkSelectOptions,
   noop,
-  tableWhereCondition,
   validateDelete,
-  validateSelect,
   validateUpdate
 } from '../help';
 import { deleteAll, processDeleteLogic, DeleteType } from './delete';
-import { openStore } from '../defination/store';
+import { CustomCursorValue, openStore } from '../defination/store';
 import { WhereMeta, WhereQry } from './where';
-import {
-  processSelectAll,
-  processSelect,
-  processSelectCBMeta,
-  processSelectCBMetaObject,
-  processSelectCBMetaArray
-} from './select';
+import { processSelectAll, processSelect, queryOptions, Join } from './select';
 import { processUpdateLogic } from './update';
 import {
   assignJoin,
   clone,
+  customObject,
+  domStringListToArray,
   getLength,
   hasOwn,
   isArray,
   isObject,
+  mergeObject,
+  MultiValueQueryIndex,
   promiseResolve
 } from '@webdb/shared';
 import { JoinType } from '@webdb/core';
 import { MergeTableOptions } from './mergeTableOptions';
-import { queryParams } from '../types/help';
+import TemporaryTableInfomationManagement from './TemporaryTableInfomationManagement';
+import { WhereRaw } from './where/help';
+import { handingDifferentTypesOfJoin } from './join';
 
 export interface PromiseFulfilledResult<T> {
   status: 'fulfilled';
@@ -82,18 +80,6 @@ export interface UpdateType extends BaseQry {
   from: string;
   set: SetMeta;
   where?: WhereQry;
-}
-export interface OprationContext extends BaseQry {
-  tables?: Array<string>; // 多表查询|单表查询的表name集合
-  _tables?: Array<string>;
-  mergeTableOptions: MergeTableOptions;
-}
-
-// join表连接合并中间参数
-export interface joinMergeQry {
-  joinMergeTableName?: string; // join合并中间表名称
-  joinTableList?: Array<PromiseSettledResult<any>>; // join合并中间表数据临时表
-  type?: JoinType;
 }
 
 function collectionResult(
@@ -183,11 +169,6 @@ function setQryProtoTemporaryInfo(
   }
 }
 
-function copyTables(qry: OprationContext) {
-  if (hasOwn(qry, '_tables')) return;
-  qry._tables = clone(qry.tables);
-}
-
 function createJoinReadWhere(on: Array<any>, where: Array<any>) {
   if (!getLength(where)) {
     return on;
@@ -206,116 +187,155 @@ function createJoinReadWhere(on: Array<any>, where: Array<any>) {
   }
   return realWhereList;
 }
-const getJoinTableWhere = (
-  where: WhereQry,
-  joinMeta: joinMeta,
-  preStoreName: string
-) => {
-  if (!hasOwn(joinMeta, 'on')) {
-    joinMeta = { on: [] };
-  }
-  if (!where) {
-    where = [];
-  }
-  // 让on和where的条件合并
-  const joinRealWhere = createJoinReadWhere(
-    joinMeta.on!,
-    tableWhereCondition(preStoreName, where)
-  );
-  return joinRealWhere;
-};
 
-export async function select(qry: any): Promise<any> {
-  const mergeTableOptions = new MergeTableOptions();
+export async function select(qry: queryOptions): Promise<any> {
+  // const mergeTableOptions = new MergeTableOptions();
   return resultCB(ResultType.DQL, callBackOptions => {
-    const { type, data } = validateSelect(qry);
-    copyTables(data as any as OprationContext);
-    if (type === QUERY_PARAMS_RETURN_TYPE.ERR) {
-      callBackOptions.error('store  is undefined or  unexistence');
-      return;
-    }
+    const queryOptions = checkSelectOptions(qry)!;
+    let result: Array<any> = [];
+    let tableIndex: MultiValueQueryIndex;
+    const temporaryTableInfomationManagement =
+      new TemporaryTableInfomationManagement();
 
-    function processOpenStore(
-      tableName: string,
-      type: QUERY_PARAMS_RETURN_TYPE,
-      uniteCondition?: OprationContext & queryParams,
-      joinQry?: joinMergeQry
-    ): Promise<Array<PromiseSettledResult<any>>> {
-      return openStore(tableName, IDBTransactionMode.READONLY).then(store => {
-        // debugger;
-        switch (type) {
-          case QUERY_PARAMS_RETURN_TYPE.UNDEF:
-            return processSelectAll(store, uniteCondition, joinQry)
-              .then(res => processJoin(res, store))
-              .catch(callBackOptions.error || noop);
-          case QUERY_PARAMS_RETURN_TYPE.PARAM:
-            return processSelect(store, uniteCondition!, joinQry).then(res =>
-              processJoin(res, store)
-            );
-          default:
-            return promiseResolve([]);
-        }
-      });
-    }
+    temporaryTableInfomationManagement
+      .setResult(result)
+      .setOptions(queryOptions);
 
-    const processJoin = async (
-      resultData: processSelectCBMeta,
-      store: IDBObjectStore
-    ) => {
-      let preResult: processSelectCBMetaObject;
-      // debugger;
-      if (isArray(resultData)) {
-        preResult = {
-          result: resultData as processSelectCBMetaArray,
-          tableName: store.name
-        };
-      } else {
-        preResult = resultData as processSelectCBMetaObject;
-      }
-      const { result, tableName } = preResult;
-      mergeTableOptions.add(tableName, result);
-
-      const { tables, join = [] } = data as any;
-
-      if (!getLength(join)) {
-        // 单表连接 || 解析完成
-        return promiseResolve(result);
-      }
-      let resultList: Array<PromiseSettledResult<any>> = [];
-      while (getLength(tables) > 1) {
-        const joinTableName = tables.splice(1, 1)[0];
-        const joinOnMeta = join.shift();
-        if (!hasOwn(joinOnMeta, 'name') || joinTableName !== joinOnMeta.name)
-          continue;
-        setQryProtoTemporaryInfo.call(data, result, preResult.tableName);
-        // tip: 要判断下，where和join存在相同条件，应该去除而不是合并
-        // lxh---todo ?? 应该把复杂的where条件合并成join
-        const where = getJoinTableWhere(data.where!, joinOnMeta, joinTableName);
-
-        const { type, data: uniteCondition } = isExistParm(where);
-        // 111
-        resultList = await processOpenStore(
-          joinTableName,
-          type,
-          {
-            ...data,
-            where: uniteCondition,
-            mergeTableOptions
-          },
-          {
-            joinMergeTableName: tableName,
-            joinTableList: result,
-            type: joinOnMeta.type
-          }
+    function detectingTableRowData(
+      cursor: CustomCursorValue,
+      whereRawList: Array<WhereRaw>,
+      JoinType: JoinType.CROSS_JOIN
+    ): Array<object> {
+      if (!getLength(result)) {
+        return handingDifferentTypesOfJoin(
+          cursor,
+          [],
+          temporaryTableInfomationManagement,
+          whereRawList,
+          undefined,
+          JoinType
         );
       }
-      return resultList;
-    };
+      if (!whereRawList.length) {
+        return handingDifferentTypesOfJoin(
+          cursor,
+          result,
+          temporaryTableInfomationManagement,
+          [],
+          undefined,
+          JoinType
+        );
+      }
+      if (!tableIndex) {
+        tableIndex = new MultiValueQueryIndex().arrayToIndex<
+          keyof typeof result[0]
+        >(
+          whereRawList.map(whereRaw => whereRaw.vStore + '.' + whereRaw.v),
+          result
+        );
+      }
+      const mergeData = handingDifferentTypesOfJoin(
+        cursor,
+        result,
+        temporaryTableInfomationManagement,
+        whereRawList,
+        tableIndex,
+        JoinType
+      );
+      return mergeData;
+    }
 
-    processOpenStore(data.from, type!, {
-      ...data,
-      mergeTableOptions
-    })
+    function mergeTableData(
+      temporaryTableData: Array<object>,
+      tableList: Array<object>,
+      store: IDBObjectStore
+    ) {
+      if (!temporaryTableData.length || !tableList.length) return [];
+      const list: Array<object> = [];
+      const temporaryTableInfomationManagement =
+        new TemporaryTableInfomationManagement();
+      temporaryTableInfomationManagement.add({
+        name: store.name,
+        fields: domStringListToArray(store.indexNames)
+      });
+      temporaryTableData.forEach(leftItem => {
+        tableList.forEach(rightItem => {
+          list.push(
+            mergeObject(
+              leftItem,
+              customObject(rightItem, function (field: string) {
+                if (Object.prototype.hasOwnProperty.call(leftItem, field)) {
+                  return store.name + '.' + field;
+                }
+                return field;
+              })
+            )
+          );
+        });
+      });
+      return list;
+    }
+    async function joinLogic(
+      joinList: Array<Join>,
+      temporaryTableInfomationManagement: TemporaryTableInfomationManagement
+    ) {
+      if (!joinList.length) return result;
+      for (let index = 0; index < joinList.length; index++) {
+        const join = joinList[index];
+        const store = await openStore(join.name, IDBTransactionMode.READONLY);
+        if (join.on && join.on.length) {
+          result = await processSelect(
+            store,
+            join.on,
+            detectingTableRowData,
+            join.type,
+            temporaryTableInfomationManagement
+          );
+        } else {
+          const tableList = await processSelectAll(
+            store,
+            temporaryTableInfomationManagement
+          );
+          result = mergeTableData(result, tableList, store);
+        }
+        temporaryTableInfomationManagement
+          .add({
+            name: store.name,
+            fields: domStringListToArray(store.indexNames)
+          })
+          .setResult(result);
+      }
+    }
+
+    function searchTableData(tableName: string): Promise<any> {
+      return openStore(tableName, IDBTransactionMode.READONLY).then(
+        async store => {
+          // debugger;
+          temporaryTableInfomationManagement.add({
+            name: store.name,
+            fields: domStringListToArray(store.indexNames)
+          });
+          if (false) {
+            // result = await processSelect(store,queryOptions.where)
+          } else {
+            result = await processSelectAll(
+              store,
+              temporaryTableInfomationManagement
+            );
+          }
+          if (queryOptions.join) {
+            await joinLogic(
+              queryOptions.join,
+              temporaryTableInfomationManagement
+            );
+          }
+
+          return promiseResolve(result);
+        }
+      );
+    }
+
+    searchTableData(queryOptions.from)
       .then(collectionResult.bind(callBackOptions))
       .catch(callBackOptions.error || noop);
   });
