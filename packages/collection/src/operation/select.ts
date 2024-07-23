@@ -71,11 +71,11 @@ export function processSelect(
     return processSelectAll(store, temporaryTableInfomationManagement);
   }
   where as Where;
-  const schedulerFn = function (
+  const schedulerFn = async function (
     cursor: CustomCursorValue,
     whereRaw: Array<WhereRaw>,
     type: JoinType
-  ): Array<object> {
+  ): Promise<Array<object>> {
     return scheduler && scheduler(cursor, whereRaw, type);
   };
 

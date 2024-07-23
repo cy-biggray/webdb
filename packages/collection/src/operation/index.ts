@@ -1,30 +1,33 @@
 import {
   ResultType,
   IDBTransactionMode,
-  QUERY_PARAMS_RETURN_TYPE
+  RequestParameterReturnType
 } from '../enum';
 import { resultCB, resultCollectType } from '../result';
 import { getStore, createTra, addStoreList } from '../defination';
 import {
   checkSelectOptions,
   noop,
-  validateDelete,
-  validateUpdate
+  checkDeleteOption,
+  checkUpdateOption
 } from '../help';
 import { deleteAll, processDeleteLogic, DeleteType } from './delete';
 import { CustomCursorValue, openStore } from '../defination/store';
 import { WhereMeta, WhereQry } from './where';
-import { processSelectAll, processSelect, queryOptions, Join } from './select';
+import {
+  processSelectAll,
+  processSelect,
+  queryOptions,
+  Join,
+  Where,
+  SelectOption
+} from './select';
 import { processUpdateLogic } from './update';
 import {
-  assignJoin,
-  clone,
   customObject,
   domStringListToArray,
   getLength,
   hasOwn,
-  isArray,
-  isObject,
   mergeObject,
   MultiValueQueryIndex,
   promiseResolve
@@ -50,7 +53,7 @@ export type PromiseSettledResult<T> =
   | PromiseRejectedResult;
 
 export type InsertTypeMeta = {
-  [key: string]: string;
+  [key: string]: any;
 };
 
 export type InsertType = {
@@ -60,7 +63,7 @@ export type InsertType = {
 
 export type joinMeta = {
   name?: string;
-  on?: Array<{ string: WhereMeta }>;
+  on?: Array<{ [name in string]: WhereMeta }>;
   type?: JoinType;
 };
 
@@ -76,10 +79,10 @@ export interface BaseQry {
 export type SetMeta = {
   [key: string]: any;
 };
-export interface UpdateType extends BaseQry {
+export interface UpdateType {
   from: string;
   set: SetMeta;
-  where?: WhereQry;
+  where?: Where;
 }
 
 function collectionResult(
@@ -126,13 +129,13 @@ export function addStore(qry: InsertType): Promise<boolean> {
   });
 }
 
-export const insert = (qry: InsertType) => {
+export const insert = (insertOption: InsertType) => {
   return resultCB(ResultType.DML, callBackOptions => {
-    if (!getStore(qry.into)) {
+    if (!getStore(insertOption.into)) {
       callBackOptions.error();
       return;
     }
-    addStore(qry).then(res => {
+    addStore(insertOption).then(res => {
       callBackOptions.data.result = res;
       callBackOptions.success();
     });
@@ -146,47 +149,6 @@ function processDeleteAll(store: IDBObjectStore, cbData: resultCollectType) {
     })
     .catch(cbData?.error || noop);
 }
-export const get = (name: string) => {
-  return resultCB(ResultType.DML, callBackOptions => {
-    openStore(name, IDBTransactionMode.READONLY).then(store => {
-      processSelectAll(store)
-        .then(res => callBackOptions.success(res))
-        .catch(callBackOptions.error || noop);
-    });
-  });
-};
-
-function setQryProtoTemporaryInfo(
-  this: any,
-  result: Array<object>,
-  tmpDataName: String
-) {
-  if (!hasOwn(this, 'temporaryInfo')) {
-    this.temporaryInfo = {
-      name: tmpDataName + this.tables[0],
-      result
-    };
-  }
-}
-
-function createJoinReadWhere(on: Array<any>, where: Array<any>) {
-  if (!getLength(where)) {
-    return on;
-  }
-  if (!getLength(on)) {
-    return where;
-  }
-  const realWhereList = [];
-  for (let i = 0; i < on.length; i++) {
-    const onMeta = on[i];
-    for (let j = 0; j < where.length; j++) {
-      const whereMeta = where[j];
-      if (!isObject(whereMeta)) continue;
-      realWhereList.push(assignJoin(onMeta, whereMeta));
-    }
-  }
-  return realWhereList;
-}
 
 export async function select(qry: queryOptions): Promise<any> {
   // const mergeTableOptions = new MergeTableOptions();
@@ -199,7 +161,7 @@ export async function select(qry: queryOptions): Promise<any> {
 
     temporaryTableInfomationManagement
       .setResult(result)
-      .setOptions(queryOptions);
+      .setOptions<SelectOption>(queryOptions);
 
     function detectingTableRowData(
       cursor: CustomCursorValue,
@@ -315,14 +277,11 @@ export async function select(qry: queryOptions): Promise<any> {
             name: store.name,
             fields: domStringListToArray(store.indexNames)
           });
-          if (false) {
-            // result = await processSelect(store,queryOptions.where)
-          } else {
-            result = await processSelectAll(
-              store,
-              temporaryTableInfomationManagement
-            );
-          }
+          result = await processSelectAll(
+            store,
+            temporaryTableInfomationManagement
+          );
+          temporaryTableInfomationManagement.setResult(result);
           if (queryOptions.join) {
             await joinLogic(
               queryOptions.join,
@@ -343,20 +302,28 @@ export async function select(qry: queryOptions): Promise<any> {
 
 export function del(qry?: DeleteType | string): Promise<any> {
   return resultCB(ResultType.DML, callBackOptions => {
-    const { type, data } = validateDelete(qry);
-    if (type === QUERY_PARAMS_RETURN_TYPE.ERR) {
-      callBackOptions.error('store  is undefined or  unexistence');
+    const { type, data, message } = checkDeleteOption(qry);
+    if (type === RequestParameterReturnType.ERR) {
+      callBackOptions.error(message);
       return;
     }
-    const cnFn = (data: Array<PromiseSettledResult<any>>) =>
-      collectionResult.call(callBackOptions, data);
-    openStore(data.from, IDBTransactionMode.READWRITE)
+    const temporaryTableInfomationManagement =
+      new TemporaryTableInfomationManagement();
+    const cnFn = (data: Array<PromiseSettledResult<any>>) => {
+      return collectionResult.call(callBackOptions, data);
+    };
+
+    openStore((data as DeleteType).from, IDBTransactionMode.READWRITE)
       .then(store => {
+        temporaryTableInfomationManagement.add({
+          name: store.name,
+          fields: domStringListToArray(store.indexNames)
+        });
         switch (type) {
-          case QUERY_PARAMS_RETURN_TYPE.UNDEF:
+          case RequestParameterReturnType.UNDEF:
             processDeleteAll(store, callBackOptions);
             break;
-          case QUERY_PARAMS_RETURN_TYPE.PARAM:
+          case RequestParameterReturnType.PARAM:
             processDeleteLogic(store, data as DeleteType)
               .then(cnFn)
               .catch(callBackOptions.error);
@@ -370,29 +337,35 @@ export function del(qry?: DeleteType | string): Promise<any> {
   });
 }
 
+// 当前仅智齿单表更新
 export function update(qry: UpdateType): Promise<any> {
   return resultCB(ResultType.DML, callBackOptions => {
-    const { type, data } = validateUpdate(qry);
-    if (type === QUERY_PARAMS_RETURN_TYPE.ERR) {
-      callBackOptions.error('from or set is undefined');
+    debugger;
+    const { type, data, message } = checkUpdateOption(qry);
+    if (type === RequestParameterReturnType.ERR) {
+      callBackOptions.error(message);
     }
-    const cnFn = (data: Array<PromiseSettledResult<any>>) =>
-      collectionResult.call(callBackOptions, data);
+    const temporaryTableInfomationManagement =
+      new TemporaryTableInfomationManagement();
+    temporaryTableInfomationManagement.setOptions<UpdateType>(
+      data as UpdateType
+    );
+    const cnFn = (data: Array<PromiseSettledResult<any>>) => {
+      return collectionResult.call(callBackOptions, data);
+    };
 
     const handleOpenStore = (store: IDBObjectStore) => {
       switch (type) {
-        case QUERY_PARAMS_RETURN_TYPE.UNDEF:
-          processUpdateLogic(store, data as UpdateType).then(cnFn);
-          break;
-        case QUERY_PARAMS_RETURN_TYPE.PARAM:
-          processUpdateLogic(store, data as UpdateType).then(cnFn);
+        case RequestParameterReturnType.UNDEF:
+        case RequestParameterReturnType.PARAM:
+          processUpdateLogic(store, data!).then(cnFn);
           break;
         default:
           callBackOptions.success();
           break;
       }
     };
-    openStore(data!.from!, IDBTransactionMode.READWRITE)
+    openStore(data!.from, IDBTransactionMode.READWRITE)
       .then(handleOpenStore)
       .catch(callBackOptions.error || noop);
   });

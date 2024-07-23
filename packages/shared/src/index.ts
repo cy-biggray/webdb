@@ -36,7 +36,8 @@ export const isArray = <T>(value: T): boolean =>
   Object.prototype.toString.call(value) === '[object Array]';
 
 export const isFunction = <T>(value: T): boolean =>
-  Object.prototype.toString.call(value) === '[object Function]';
+  Object.prototype.toString.call(value) === '[object Function]' ||
+  Object.prototype.toString.call(value) === '[object AsyncFunction]';
 export const isEmptyObj = <T>(value: T): boolean => !Object.keys(value!).length;
 
 export const isEmptyArr = <T extends Array<any>>(value: T): boolean =>
@@ -128,11 +129,11 @@ export const mergeObject = (...args: object[]) => {
 };
 
 export function customObject(
-  obj: object,
+  obj: { [name in string]: any },
   modifyField: Function = (field: string) => field
 ) {
   if (!isObject(obj)) return {};
-  const returnObject = {};
+  const returnObject: { [name in string]: any } = {};
   for (const key in obj) {
     returnObject[modifyField(key)] = obj[key];
   }

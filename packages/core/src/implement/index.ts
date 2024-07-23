@@ -41,7 +41,7 @@ export interface DB extends Common, BaseDatabaseProper {
   select(qry: SelectType | string): Promise<any>;
   insert(qry: InsertType): Promise<any>;
   update(qry: UpdateType): Promise<any>;
-  delete(qry: DeleteType): Promise<any>;
+  del(qry: DeleteType): Promise<any>;
   get(name: string): Promise<any>;
   set(k: string, v: any): Promise<any>;
   suppoerMethods(): Array<string>;
@@ -69,7 +69,7 @@ export abstract class AbstractDB implements DB {
   abstract select(qry: SelectType | string): Promise<any>;
   abstract insert(qry: InsertType): Promise<any>;
   abstract update(qry: UpdateType): Promise<any>;
-  abstract delete(qry: DeleteType): Promise<any>;
+  abstract del(qry: DeleteType): Promise<any>;
 
   abstract get(name: string): Promise<any>;
   abstract set(k: string, v: any): Promise<any>;

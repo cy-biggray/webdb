@@ -17,10 +17,11 @@ export function createTra(
     const storeList = isArray(storeName) ? storeName : [storeName];
     const transaction = db.transaction(storeList as Array<string>, model);
     transaction.oncomplete = function (event) {
-      rej!(event);
+      res!(event);
     };
     transaction.onerror = function (event) {
       // todo... transaction报错，这儿方法居然抓不到。eg: 给一个不存在的storename
+      transaction.abort();
       errHandle(event);
       rej!(event);
     };

@@ -61,11 +61,11 @@ export const resultCB = (
   const result = resultFactory(type);
 
   return promise((res, rej) => {
-    result.success = function <T>(data:T) {
+    result.success = function <T>(data: T) {
       data && (result.data.result = data);
       res!(result.data);
     };
-    result.error = function <T>(data:T) {
+    result.error = function <T>(data: T) {
       result.data.result = data;
 
       rej!(result.data);

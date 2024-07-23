@@ -1,31 +1,7 @@
 import { Table, DataBase, FieldType, JoinType } from '@webdb/core';
-import {
-  clone,
-  getLength,
-  hasOwn,
-  isArray,
-  isBaseType,
-  isObject,
-  isString,
-  isUnf
-} from '@webdb/shared';
-import {
-  DeleteType,
-  joinMeta,
-  SelectType,
-  UpdateType,
-  PromiseSettledResult,
-  PromiseFulfilledResult
-} from './operation';
-import { QUERY_PARAMS_RETURN_TYPE } from './enum';
-import {
-  WhereMeta,
-  WhereQry,
-  WhereQryArray,
-  WhereQryObj,
-  WhereQryValueObj
-} from './operation/where';
-import { queryParams } from './types/help';
+import { clone, isObject, isString, isUnf } from '@webdb/shared';
+import { DeleteType, UpdateType } from './operation';
+import { RequestParameterReturnType } from './enum';
 import { __internalTableField } from './common/config';
 import { queryOptions, SelectOption } from './operation/select';
 
@@ -35,7 +11,7 @@ import { queryOptions, SelectOption } from './operation/select';
  * 1. 判断表格是否存在，不存在则创建，
  * 2. 判断表结构是否一致，不一致删除老数据，添加新的表结构
  */
-export const validateTableExist = (tables: Array<Table> | undefined) => {
+export const checkTableExist = (tables: Array<Table> | undefined) => {
   const internalTableMap: Table = {
     name: __internalTableField,
     fields: [
@@ -59,28 +35,29 @@ export function normalizeParm(qry: DataBase) {
   if (!qry || qry.dname) return false;
 }
 // 请求参数
-type queryParamsType = {
-  type: QUERY_PARAMS_RETURN_TYPE;
-  data: queryParams;
+type queryParamsType<T> = {
+  type: RequestParameterReturnType;
+  data?: T;
+  message?: string;
 };
 
 export function checkSelectOptions(
-  qry: queryOptions
+  enterOption: queryOptions
 ): SelectOption | undefined {
-  if (!qry || !isObject(qry)) return undefined;
-  const option = clone(qry);
-  if (!qry.from) {
+  if (!enterOption || !isObject(enterOption)) return undefined;
+  const option = clone(enterOption);
+  if (!enterOption.from) {
     return undefined;
   }
-  const tables = qry.from.split(',');
+  const tables = enterOption.from.split(',');
   option._tables = tables.slice(0).map(table => {
     !option.tMap && (option.tMap = new Map());
     option.tMap.set(table, true);
     return table;
   });
   option.from = tables[0]!;
-  if (qry.join?.length) {
-    qry.join.forEach(join => {
+  if (enterOption.join?.length) {
+    enterOption.join.forEach(join => {
       join &&
         join.name &&
         option._tables.push(join.name) &&
@@ -97,70 +74,70 @@ export function checkSelectOptions(
   return option;
 }
 
-export function validateUpdate(qry: UpdateType) {
-  let obj: queryParamsType;
-  if (!qry.from || !qry.set || !isObject(qry.set)) {
+export function checkUpdateOption(updateOption: UpdateType) {
+  let obj: queryParamsType<UpdateType>;
+  if (!updateOption.from || !updateOption.set || !isObject(updateOption.set)) {
     obj = {
-      type: QUERY_PARAMS_RETURN_TYPE.ERR,
-      data: { from: '' }
+      type: RequestParameterReturnType.ERR,
+      message: 'Invalid parameter'
     };
     return obj;
   }
-  if (!qry.where) {
+  if (!updateOption.where) {
     obj = {
-      type: QUERY_PARAMS_RETURN_TYPE.UNDEF,
-      data: qry as queryParams
+      type: RequestParameterReturnType.UNDEF,
+      data: updateOption
     };
     return obj;
   }
-  return (obj = {
-    type: QUERY_PARAMS_RETURN_TYPE.PARAM,
-    data: qry as queryParams
-  });
+  return {
+    type: RequestParameterReturnType.PARAM,
+    data: updateOption
+  };
 }
 
 /**
- * @param qry
+ * @param deleteOption
  * @returns
  */
-export function validateDelete(qry?: DeleteType | string): queryParamsType {
-  let obj: queryParamsType;
-  if (isUnf(qry)) {
-    obj = {
-      type: QUERY_PARAMS_RETURN_TYPE.ERR,
-      data: { from: '' }
+export function checkDeleteOption(
+  deleteOption?: DeleteType | string
+): queryParamsType<DeleteType | string> {
+  let option: queryParamsType<DeleteType | string>;
+  if (isUnf(deleteOption)) {
+    option = {
+      type: RequestParameterReturnType.ERR,
+      message: 'The parameter cannot be undefined'
     };
-    return obj;
+    return option;
   }
-  if (isString(qry)) {
-    obj = {
-      type: QUERY_PARAMS_RETURN_TYPE.UNDEF,
+  if (isString(deleteOption)) {
+    option = {
+      type: RequestParameterReturnType.UNDEF,
       data: {
-        from: qry as string
+        from: deleteOption as string
       }
     };
-    return obj;
+    return option;
   }
-  if (!isObject(qry!) || !(qry as DeleteType)!.from) {
-    obj = {
-      type: QUERY_PARAMS_RETURN_TYPE.UNDEF,
-      data: { from: '' }
+  if (!isObject(deleteOption!)) {
+    option = {
+      type: RequestParameterReturnType.UNDEF,
+      data: 'The parameter must be an object'
     };
-    return obj;
+    return option;
   }
-  if (isUnf((qry as DeleteType)?.where)) {
-    obj = {
-      type: QUERY_PARAMS_RETURN_TYPE.UNDEF,
-      // @ts-ignore
-      data: qry
+  if ((deleteOption as DeleteType)?.where) {
+    option = {
+      type: RequestParameterReturnType.PARAM,
+      data: deleteOption
     };
-    return obj;
+    return option;
   }
-  return (obj = {
-    type: QUERY_PARAMS_RETURN_TYPE.PARAM,
-    // @ts-ignore
-    data: qry
-  });
+  return {
+    type: RequestParameterReturnType.UNDEF,
+    data: deleteOption
+  };
 }
 
 export const noop = (...args: any) => args;

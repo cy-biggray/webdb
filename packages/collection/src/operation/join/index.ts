@@ -74,7 +74,7 @@ export function processJoin(
 
 function getCurValue(cursorValue: object, whereRaw: WhereRaw) {
   let curValue: any;
-  if (!Object.prototype.hasOwnProperty.call(whereRaw, 'originValue')) {
+  if (!hasOwn(whereRaw, 'originValue')) {
     curValue =
       cursorValue[whereRaw.k] ||
       cursorValue[whereRaw.kStore + '.' + whereRaw.k];
@@ -93,7 +93,7 @@ function getCurValue(cursorValue: object, whereRaw: WhereRaw) {
     return curValue[whereRaw.k];
   }
   if (whereRaw.v) {
-    whereRaw.originValue;
+    return whereRaw.originValue;
   }
   return curValue;
 }

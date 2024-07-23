@@ -16,7 +16,7 @@ import {
   openIndex
 } from '../../defination/store';
 import { WhereRaw, WhereUpleToRaw } from './help';
-import { WhereField, FieldStringOperation } from './enum';
+import { WhereField } from './enum';
 import { createRange } from '../../defination/range';
 import { PromiseSettledResult } from '..';
 import { Where, WhereUple } from '../select';
@@ -28,11 +28,6 @@ export type WhereQryValueObj = {
   value: any;
   type?: 'and' | 'or'; // 预留字段
   in?: Array<any> | object; // 预留字段   eg: where a = 1 and b in (select * from table)
-};
-
-type FieldMeta = {
-  alias?: string;
-  value?: string;
 };
 
 export type WhereQryObj = {
@@ -56,8 +51,7 @@ export class WhereManager {
     cursor: CustomCursorValue,
     whereRaw: Array<WhereRaw>,
     JoinType: JoinType
-  ) => Array<object> = (...args: any[]) => [];
-  _qryCtx: any;
+  ) => Promise<Array<object>> = async (...args: any[]) => [];
 
   constructor(
     public whereList: Where,
@@ -70,7 +64,7 @@ export class WhereManager {
       cursor: CustomCursorValue,
       whereRaw: Array<WhereRaw>,
       joinType: JoinType
-    ) => Array<object>
+    ) => Promise<Array<object>>
   ) {
     scheduler &&
       isFunction(scheduler) &&
@@ -171,13 +165,14 @@ export class WhereManager {
       whereRawList.map(whereRaw => this.checkTheOrderOfTheTable(whereRaw));
       const simpleRaw: WhereRaw = this.findSimpleRaw(whereRawList);
 
-      const validateCursonData = (cursor: CustomCursorValue) => {
-        const result = this.validateCursonData(whereRawList, cursor);
+      const validateCursonData = async (cursor: CustomCursorValue) => {
+        const result = await this.validateCursonData(whereRawList, cursor);
         return result;
       };
       if (
         simpleRaw.k &&
         simpleRaw.originValue &&
+        this.temporaryTableInfomationManagement &&
         this.temporaryTableInfomationManagement!.tableSize() < 2
       ) {
         range = createRange({
@@ -222,7 +217,7 @@ export class WhereManager {
    * @returns
    */
   handleCursorResult(cursorData: Array<object>) {
-    let result = cursorData;
+    const result = cursorData;
     return result;
   }
 
@@ -237,66 +232,21 @@ export class WhereManager {
     return sortBy(result, orderBy.value, orderBy.sort || 'asc');
   }
 
-  handleSelectField(
-    fields: string | Array<string> | Array<FieldMeta>,
-    result: Array<any>
-  ): Array<any> {
-    if (!(isString(fields) || isArray(fields))) {
-      return [];
-    }
-    const add = function (item: object, fieldMeta: string) {
-      const obj = {};
-      if (!item[fieldMeta as string]) {
-        return undefined;
-      } else {
-        obj[fieldMeta as string] = item[fieldMeta as string];
-      }
-      return obj;
-    };
-    const arrayFieldMapHandle = (item: object) => {
-      // debugger;
-      const obj = {};
-      for (let index = 0; index < (fields as Array<string>).length; index++) {
-        const fieldMeta = fields[index];
-        if (isString(fieldMeta)) {
-          if (fieldMeta === '*') return item;
-          return add(item, fieldMeta as string);
-        } else if (isObject(fieldMeta) && (fieldMeta as FieldMeta).value) {
-          // 带别名的  eg: {alias:'a的别名',value:'a'}
-          if ((fieldMeta as FieldMeta).value === '*') return item;
-          return add(item, (fieldMeta as FieldMeta).value!);
-        }
-      }
-      return obj;
-    };
-    return (result = isString(fields)
-      ? result
-          .map(item =>
-            item[fields as string]
-              ? { [fields as string]: item[fields as string] }
-              : undefined
-          )
-          .filter(Boolean)
-      : isArray(fields) && fields.length
-      ? result.map(arrayFieldMapHandle).filter(Boolean)
-      : result);
-  }
-
   /**
    * 验证打开游标内的数据，
    * 1. 验证上层传递过来的scheduler
    * 2. 验证and的where条件
    * @param value
    */
-  private validateCursonData(
+  private async validateCursonData(
     whereRawList: Array<WhereRaw>,
     cursor: CustomCursorValue
-  ): Array<object> {
+  ): Promise<Array<object>> {
     let status = true;
     const value = cursor.cursorValue;
 
     if (!getLength(whereRawList)) {
-      const result = this.scheduler(cursor, [], this.joinType);
+      const result = await this.scheduler(cursor, [], this.joinType);
       return result;
     }
 
@@ -319,9 +269,6 @@ export class WhereManager {
         const whereRaw = normalWhere[key];
         status = this.compareConditionValues(whereRaw, value);
         if (!status) {
-          // cursor.cursorValue = '';
-          // const result = this.scheduler(cursor, [], this.joinType);
-          // return result;
           break;
         }
       }
@@ -329,11 +276,11 @@ export class WhereManager {
 
     if (!status) {
       cursor.cursorValue = '';
-      const result = this.scheduler(cursor, [], this.joinType);
+      const result = await this.scheduler(cursor, [], this.joinType);
       return result;
     }
 
-    const result = this.scheduler(
+    const result = await this.scheduler(
       cursor,
       whereToassociateATable,
       this.joinType
@@ -348,43 +295,6 @@ export class WhereManager {
     }
     const cursorData = cursorMetaData[key];
     const { attr, originValue: value } = meta;
-    switch (attr) {
-      case WhereField.GREATER_THAN: // >
-        return value > cursorData;
-      case WhereField.GREATER_THAN_EQUAL_TO: // >=
-        return value >= cursorData;
-      case WhereField.LESS_THAN: // <
-        return value < cursorData;
-      case WhereField.LESS_THAN_EQUAL_TO: // <=
-        return value <= cursorData;
-      case WhereField.EQUAL: // =
-        return value === cursorData;
-      case WhereField.BETWEEN: // between
-        break;
-      case WhereField.NOT_EQUAL_TO: // !=
-        return value !== cursorData;
-      case WhereField.LIKE: // like
-        return this.processCursorDataLike(value, cursorData);
-      case WhereField.IN: // in
-        return this.processCursorDataIn(value, cursorData);
-      default:
-        return false;
-    }
-    return false;
-  }
-
-  private validateWhereMeta(
-    key: string,
-    meta: WhereMeta,
-    cursorMetaData: unknown
-  ): boolean {
-    // 多表连接时，目前没有针对处理，现在这儿去掉表格
-    key = key && key.split('.').shift()!;
-    if (!isObject(cursorMetaData) || !(cursorMetaData as object)[key]) {
-      return false;
-    }
-    const cursorData = (cursorMetaData as object)[key];
-    const { attr, value } = meta;
     switch (attr) {
       case WhereField.GREATER_THAN: // >
         return value > cursorData;

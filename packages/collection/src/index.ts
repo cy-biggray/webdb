@@ -1,7 +1,7 @@
 import { DataBase, Table } from '@webdb/core';
 import { ResultType } from './enum';
 import { indexedDB, isString } from '@webdb/shared';
-import { validateTableExist, normalizeParm } from './help';
+import { checkTableExist, normalizeParm } from './help';
 import { closeDB, createStore } from './defination/index';
 import { resultCB } from './result';
 
@@ -86,7 +86,7 @@ export const initDB = (qry: DataBase) => {
     if (!tables) {
       openDb(dname, version).then(res => callBackOptions.success(res));
     }
-    const tb = validateTableExist(tables);
+    const tb = checkTableExist(tables);
     if (tb) {
       openDb(dname, version, tb).then(res => callBackOptions.success(res));
       return;
@@ -104,7 +104,7 @@ export function isConn() {
   return !!db;
 }
 export function suppoerMethods(): Array<string> {
-  return ['get', 'select', 'insert', 'update', 'delete', 'initDB'];
+  return ['select', 'insert', 'update', 'del', 'initDB'];
 }
 export function isSupportMethod(methodName: string): boolean {
   if (!methodName || !isString(methodName)) return false;
@@ -114,4 +114,4 @@ export function isSupportMethod(methodName: string): boolean {
 export * from './dcl';
 export * from './defination';
 export { CommonConfig } from './errHandle';
-export { insert, del, select, update, get } from './operation';
+export { insert, del, select, update } from './operation';

@@ -8,6 +8,7 @@ import {
 } from '@webdb/shared';
 import TemporaryTableInfomationManagement from '../operation/TemporaryTableInfomationManagement';
 import { JoinType } from '@webdb/core';
+import { isLeftJoin } from '../common/utils';
 
 export type BufferSource = ArrayBufferView | ArrayBuffer;
 export type IDBValidKey = number | string | Date | BufferSource | IDBValidKey[];
@@ -24,6 +25,7 @@ export type CustomCursorValue = {
   tableName: string;
   cursorValue?: any;
   temporaryTableInfomationManagement?: TemporaryTableInfomationManagement;
+  cursor?: IDBCursorWithValue;
 };
 
 export function clearStore(store: IDBObjectStore) {
@@ -53,20 +55,20 @@ export function openStore(
 export function openCurson(
   this: IDBObjectStore | IDBIndex,
   joinType: JoinType,
-  validateCursonData: (cursor: CustomCursorValue) => Array<object>
+  validateCursonData: (cursor: CustomCursorValue) => Promise<Array<object>>
 ): Promise<any>;
 
 export function openCurson(
   this: IDBObjectStore | IDBIndex,
   joinType: JoinType,
-  validateCursonData: (cursor: CustomCursorValue) => Array<object>,
+  validateCursonData: (cursor: CustomCursorValue) => Promise<Array<object>>,
   range?: IDBValidKey | IDBKeyRange | null
 ): Promise<any>;
 
 export function openCurson(
   this: IDBObjectStore | IDBIndex,
   joinType: JoinType,
-  validateCursonData: (cursor: CustomCursorValue) => Array<object>,
+  validateCursonData: (cursor: CustomCursorValue) => Promise<Array<object>>,
   range?: IDBValidKey | IDBKeyRange | null,
   direction?: IDBCursorDirection
 ): Promise<any>;
@@ -81,7 +83,7 @@ export function openCurson(
 export function openCurson(
   this: IDBObjectStore | IDBIndex,
   joinType: JoinType,
-  validateCursonData: (cursor: CustomCursorValue) => Array<object>,
+  validateCursonData: (cursor: CustomCursorValue) => Promise<Array<object>>,
   range?: IDBValidKey | IDBKeyRange | null,
   direction?: IDBCursorDirection
 ): Promise<any> | void {
@@ -98,11 +100,14 @@ export function openCurson(
     cursonResult.onerror = function (event) {
       rej!(event);
     };
-    cursonResult.onsuccess = function (event: any) {
-      const cursor: IDBCursorWithValue = event.target.result;
+    cursonResult.onsuccess = onSuccess;
+    async function onSuccess(event: Event) {
+      const cursor: IDBCursorWithValue = (event?.target as IDBRequest)?.result;
       if (cursor) {
         if (!temporaryTableInfomationManagement.size()) {
           const store = getStoreByCursor(cursor);
+
+          customCursor.cursor = cursor;
           customCursor.tableName = (store as IDBObjectStore).name;
           temporaryTableInfomationManagement.add({
             name: (store as IDBObjectStore).name,
@@ -113,10 +118,7 @@ export function openCurson(
         customCursor.temporaryTableInfomationManagement =
           temporaryTableInfomationManagement;
 
-        if (
-          joinType === JoinType.LEFT_JOIN ||
-          joinType === JoinType.LEFT_OUT_JOIN
-        ) {
+        if (isLeftJoin(joinType)) {
           result.push(cursor.value);
           cursor.continue();
           return;
@@ -124,7 +126,7 @@ export function openCurson(
 
         customCursor.cursorValue = cursor.value;
 
-        const data = validateCursonData(customCursor);
+        const data = await validateCursonData(customCursor);
         if (data.length) {
           result = result.concat(data);
         }
@@ -135,18 +137,33 @@ export function openCurson(
 
         customCursor.cursorValue = result;
 
-        if (
-          joinType === JoinType.LEFT_JOIN ||
-          joinType === JoinType.LEFT_OUT_JOIN
-        ) {
-          result = validateCursonData(customCursor);
+        if (isLeftJoin(joinType)) {
+          result = await validateCursonData(customCursor);
         }
 
         res!(result);
       }
-    };
+    }
   };
   return promise(cb);
+}
+
+export function updateCursor(
+  cursor: IDBCursorWithValue,
+  cursorValue: any
+): Promise<typeof cursorValue> {
+  return promise((res, rej) => {
+    if (!(cursor instanceof IDBCursorWithValue)) {
+      rej!([]);
+    }
+    const updateRequest = cursor.update(cursorValue);
+    updateRequest.onsuccess = function () {
+      res!(cursorValue);
+    };
+    updateRequest.onerror = function (event) {
+      rej!(event);
+    };
+  });
 }
 
 export { openIndex } from './indexes';

@@ -134,6 +134,7 @@ export async function createLock({ type, data }: MiddleContext['result']) {
   }
   await lock.lock(type);
   try {
+    // @ts-ignore
     const result = await activeStore![type](data);
     lock.unLock(type);
     return result;

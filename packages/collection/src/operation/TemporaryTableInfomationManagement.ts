@@ -12,7 +12,7 @@ class TemporaryTableInfomationManagement {
   intermediateFields: Array<string> = [];
   intermediateTables: Array<string> = [];
   result: Array<object> = [];
-  options: SelectOption | undefined;
+  options: any | undefined;
 
   intermediateTableMap = new Map<string, object>();
 
@@ -25,7 +25,7 @@ class TemporaryTableInfomationManagement {
     return this.result;
   }
 
-  setOptions(options: SelectOption) {
+  setOptions<T>(options: T) {
     this.options = options;
     return this;
   }
@@ -70,12 +70,15 @@ class TemporaryTableInfomationManagement {
   getField(tableName: string) {
     return this.intermediateTableMap.get(tableName);
   }
+
   tableList() {
     return this.intermediateTables;
   }
+
   size() {
     return this.intermediateTables.length;
   }
+
   hasTable(tableName: string) {
     return this.intermediateTableMap.has(tableName);
   }
