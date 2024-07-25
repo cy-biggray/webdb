@@ -5,18 +5,24 @@ export class MultiValueQueryIndex {
   constructor() {
     this.index = new Map();
   }
+
   get keys() {
     return Array.from(this.index.entries()).map((item: Array<any>) =>
       item.shift()
     );
   }
 
-  get(key = ''): { [name in string]: Array<object> } | undefined {
+  get(key = ''): Record<string, Array<object>> | undefined {
     if (!key) return undefined;
     return this.index.get(key);
   }
 
-  add<T>(key: string, data: T) {
+  has(key = ''): boolean {
+    if (!key) return false;
+    return this.index.has(key);
+  }
+
+  add<T extends Record<string, any>>(key: string, data: T) {
     if (!this.index.has(key)) {
       this.index.set(key, {});
     }
@@ -37,7 +43,10 @@ export class MultiValueQueryIndex {
     return this;
   }
 
-  arrayToIndex<T>(keys: string | Array<string>, arr: Array<T>): this {
+  arrayToIndex<T extends Record<string, any>>(
+    keys: string | Array<string>,
+    arr: Array<T>
+  ): this {
     if (!arr.length) return this;
     for (let index = 0; index < arr.length; index++) {
       const data = arr[index];

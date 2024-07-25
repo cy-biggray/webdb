@@ -1,5 +1,5 @@
 import { hasOwn, promise } from '@webdb/shared';
-import { WhereManager, WhereQry } from './where';
+import { WhereManager } from './where';
 import { Where } from './select';
 import { CustomCursorValue } from '../defination/store';
 import { WhereRaw } from './where/help';

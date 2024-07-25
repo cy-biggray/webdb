@@ -2,7 +2,6 @@ import {
   getLength,
   isArray,
   isObject,
-  isString,
   promise,
   isFunction,
   sortBy,
@@ -22,6 +21,7 @@ import { PromiseSettledResult } from '..';
 import { Where, WhereUple } from '../select';
 import { JoinType } from '@webdb/core';
 import TemporaryTableInfomationManagement from '../TemporaryTableInfomationManagement';
+import { isRightType } from '../../common/utils';
 
 export type WhereQryValueObj = {
   attr: string;
@@ -69,10 +69,6 @@ export class WhereManager {
     scheduler &&
       isFunction(scheduler) &&
       (this.scheduler = scheduler.bind(this));
-  }
-
-  setCtx(qry: any) {
-    return this;
   }
 
   execute() {
@@ -135,14 +131,8 @@ export class WhereManager {
     return whereRaw;
   }
 
-  findSimpleRaw(whereRawList: Array<WhereRaw>) {
-    let simpleRaw: WhereRaw = {
-      k: '',
-      v: '',
-      kStore: undefined,
-      vStore: undefined,
-      attr: WhereField.EQUAL
-    };
+  findSimpleRaw(whereRawList: Array<WhereRaw>): WhereRaw | undefined {
+    let simpleRaw;
     for (let index = 0; index < whereRawList.length; index++) {
       const raw = whereRawList[index];
       if (raw.originValue && raw.k) {
@@ -163,13 +153,14 @@ export class WhereManager {
 
       const whereRawList = WhereUpleToRaw(where, this.store.name);
       whereRawList.map(whereRaw => this.checkTheOrderOfTheTable(whereRaw));
-      const simpleRaw: WhereRaw = this.findSimpleRaw(whereRawList);
+      const simpleRaw: WhereRaw | undefined = this.findSimpleRaw(whereRawList);
 
       const validateCursonData = async (cursor: CustomCursorValue) => {
         const result = await this.validateCursonData(whereRawList, cursor);
         return result;
       };
       if (
+        simpleRaw &&
         simpleRaw.k &&
         simpleRaw.originValue &&
         this.temporaryTableInfomationManagement &&
@@ -196,7 +187,7 @@ export class WhereManager {
           .then(res)
           .catch(rej);
       } else {
-        whereRawList.unshift(simpleRaw);
+        simpleRaw && whereRawList.unshift(simpleRaw);
         openCurson
           .call(this.store, this.joinType, validateCursonData, null, direction)
           .then(this.handleCursorResult.bind(this))
@@ -267,6 +258,22 @@ export class WhereManager {
     if (normalWhere.length) {
       for (const key in normalWhere) {
         const whereRaw = normalWhere[key];
+        if (isArray(value)) {
+          for (let index = value.length - 1; index > 0; index--) {
+            const meta = value[index];
+            status = this.compareConditionValues(whereRaw, meta);
+            if (!status) {
+              // break;
+              value.splice(index, 1);
+            }
+          }
+          if (!getLength(value)) {
+            status = false;
+            break;
+          }
+          status = true;
+          continue;
+        }
         status = this.compareConditionValues(whereRaw, value);
         if (!status) {
           break;
@@ -275,6 +282,9 @@ export class WhereManager {
     }
 
     if (!status) {
+      if (isRightType(this.joinType)) {
+        cursor.violatingValue = cursor.cursorValue;
+      }
       cursor.cursorValue = '';
       const result = await this.scheduler(cursor, [], this.joinType);
       return result;

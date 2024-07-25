@@ -1,6 +1,6 @@
 import { JoinType, WhereField } from '@webdb/core';
 import { promise } from '@webdb/shared';
-import { BaseQry, joinMeta } from '.';
+import { BaseQry } from '.';
 import { WhereManager } from './where';
 import { MergeTableOptions } from './mergeTableOptions';
 import TemporaryTableInfomationManagement from './TemporaryTableInfomationManagement';
@@ -11,12 +11,13 @@ export interface SelectType extends BaseQry {
   from?: string;
 }
 
-export type WhereUple = {
-  [name in string]: {
+export type WhereUple = Record<
+  string,
+  {
     attr: WhereField;
     value: any;
-  };
-};
+  }
+>;
 
 export type Where = Array<WhereUple>;
 

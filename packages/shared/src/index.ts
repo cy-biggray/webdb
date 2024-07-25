@@ -1,3 +1,5 @@
+import { clone } from './clone';
+
 export * from './err';
 export * from './typeFlag';
 export * from './globalthis';
@@ -83,6 +85,15 @@ export const isEqual = (obj1: any, obj2: any) => {
   return true;
 };
 
+export function objectClean(obj: Record<string, any>, clearOneSelf: boolean) {
+  if (!isObject(obj)) return {};
+  const result = clearOneSelf ? obj : clone(obj);
+  for (const key in result) {
+    result[key] = undefined;
+  }
+  return result;
+}
+
 export const hasOwn = (obj: object, key: PropertyKey) => {
   if (!obj || !isObject(obj)) return false;
   return Object.prototype.hasOwnProperty.call(obj, key);
@@ -129,11 +140,11 @@ export const mergeObject = (...args: object[]) => {
 };
 
 export function customObject(
-  obj: { [name in string]: any },
+  obj: Record<string, any>,
   modifyField: Function = (field: string) => field
 ) {
   if (!isObject(obj)) return {};
-  const returnObject: { [name in string]: any } = {};
+  const returnObject: Record<string, any> = {};
   for (const key in obj) {
     returnObject[modifyField(key)] = obj[key];
   }

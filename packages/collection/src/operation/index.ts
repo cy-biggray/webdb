@@ -63,7 +63,7 @@ export type InsertType = {
 
 export type joinMeta = {
   name?: string;
-  on?: Array<{ [name in string]: WhereMeta }>;
+  on?: Array<Record<string, WhereMeta>>;
   type?: JoinType;
 };
 
@@ -189,9 +189,7 @@ export async function select(qry: queryOptions): Promise<any> {
         );
       }
       if (!tableIndex) {
-        tableIndex = new MultiValueQueryIndex().arrayToIndex<
-          keyof typeof result[0]
-        >(
+        tableIndex = new MultiValueQueryIndex().arrayToIndex<typeof result[0]>(
           whereRawList.map(whereRaw => whereRaw.vStore + '.' + whereRaw.v),
           result
         );
@@ -288,6 +286,7 @@ export async function select(qry: queryOptions): Promise<any> {
               temporaryTableInfomationManagement
             );
           }
+          // await optimizationResult();
 
           return promiseResolve(result);
         }

@@ -26,6 +26,7 @@ export type CustomCursorValue = {
   cursorValue?: any;
   temporaryTableInfomationManagement?: TemporaryTableInfomationManagement;
   cursor?: IDBCursorWithValue;
+  violatingValue?: any; // 不合法的数据。 rg: right join判断条件时，虽然简单查询条件不满足，但是仍然要返回当前行的合并数据
 };
 
 export function clearStore(store: IDBObjectStore) {

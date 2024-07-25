@@ -9,30 +9,31 @@ export function processUpdateLogic(
   store: IDBObjectStore,
   option: UpdateType
 ): Promise<any> {
+  function updateData(cursor: CustomCursorValue) {
+    return promise(async res => {
+      const set = option.set;
+      if (!hasOwn(cursor, 'cursorValue')) {
+        return res!([]);
+      }
+      const cursorValue = cursor.cursorValue;
+      for (const key in set) {
+        if (hasOwn(cursorValue, key)) {
+          cursorValue[key] = set[key];
+        }
+      }
+      try {
+        await updateCursor(cursor.cursor!, cursorValue).then(res);
+      } catch (error) {
+        return [];
+      }
+    });
+  }
   async function updateScheduler(
     cursor: CustomCursorValue,
     WhereRaw: WhereRaw[]
   ): Promise<Array<object>> {
     if (!cursor) return [];
-    function updateData() {
-      return promise(async (res, rej) => {
-        const set = option.set;
-        if (!hasOwn(cursor, 'cursorValue')) {
-          return res!([]);
-        }
-        const cursorValue = cursor.cursorValue;
-        for (const key in set) {
-          if (hasOwn(cursorValue, key)) {
-            cursorValue[key] = set[key];
-          }
-        }
-        try {
-          await updateCursor(cursor.cursor!, cursorValue).then(res);
-        } catch (error) {
-          return [];
-        }
-      });
-    }
+
     if (WhereRaw.length) {
       for (let index = 0; index < WhereRaw.length; index++) {
         const raw = WhereRaw[index];
@@ -40,10 +41,10 @@ export function processUpdateLogic(
           return [];
         }
       }
-      await updateData();
+      await updateData(cursor);
       return [];
     }
-    await updateData();
+    await updateData(cursor);
     return [];
   }
   const whereInstance = new WhereManager(

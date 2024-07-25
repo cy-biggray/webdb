@@ -1,5 +1,3 @@
-import { SelectOption } from './select';
-
 export interface TableInfo {
   name: string;
   fields: Array<string>;
@@ -50,7 +48,7 @@ class TemporaryTableInfomationManagement {
     }
     this.intermediateTables.push(name);
     if (!fields.length) return this;
-    const intermediateTableFields: object = {};
+    const intermediateTableFields: Record<string, any> = {};
     for (let index = 0; index < fields.length; index++) {
       const field = fields[index];
       if (
@@ -89,9 +87,9 @@ class TemporaryTableInfomationManagement {
 
   generateEmptyObjectsBaseedOnFields(
     modifyFieldFn: Function = (field: string) => field
-  ) {
+  ): object {
     if (!this.fields()) return {};
-    const emptyObject = {};
+    const emptyObject: Record<string, any> = {};
     this.fields().forEach(field => {
       emptyObject[modifyFieldFn(field)] = undefined;
     });

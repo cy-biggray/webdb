@@ -23,6 +23,7 @@ export function assignJoin(
   if (!isArray(source)) source = [source];
 
   for (let index = 0; index < (source as Array<any>).length; index++) {
+    // @ts-ignore
     const item = source[index];
     if (item === null || isBaseType(item)) continue;
     for (const key in item) {
@@ -42,3 +43,5 @@ export function assignJoin(
   }
   return res;
 }
+
+export const assign = Object.assign;
