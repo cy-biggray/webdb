@@ -59,20 +59,14 @@ async function apiExtractorGenerate(name) {
   });
 
   if (!isExist) {
-    log.error('API Extractor not find index.d.ts');
+    console.error('API Extractor not find index.d.ts');
     return;
   }
 
   if (extractorResult.succeeded) {
-    fs.rm(typesPath, { recursive: true }, err => {
-      if (err) {
-        console.log('del types fail', err);
-      } else {
-        console.log('completex api successfully!!!', err);
-      }
-    });
+    cleanResource(typesPath);
   } else {
-    log.error(
+    console.error(
       `API Extractor completed with ${extractorResult.errorCount} errors` +
         ` and ${extractorResult.warningCount} warnings`
     );
@@ -84,6 +78,7 @@ async function start() {
   await compileFile(rollupConfigPath, rollupConfigCompilePath);
   await buildAll(targets.length ? formatTarget(targets) : defaultTargets);
   await cleanResource(rollupConfigCompilePath);
+  console.log('build success!!!');
 }
 
 start();
@@ -97,7 +92,6 @@ async function buildAll(targets = []) {
 
 async function build(target, sourceMap) {
   await env({ target, formats: '', sourceMap });
-  let a = requireFetch(rollupConfigCompilePath);
   const configs = requireFetch(rollupConfigCompilePath).default;
   if (!Array.isArray(configs || !configs.length)) {
     throw new Error('unknow config file!!!');

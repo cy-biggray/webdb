@@ -64,7 +64,7 @@ export function processJoin(
   let isSearch = false;
   for (let index = 0; index < whereRawList.length; index++) {
     const raw: WhereRaw = whereRawList[index];
-    let curValue = [];
+    let curValue: any = [];
     const {
       find: findValue,
       value,
@@ -471,7 +471,7 @@ export function processCrossJoin(
     // const curValue =
     //   cursorValue[raw.k] ||
     //   cursorValue[raw.kStore + '.' + raw.k];
-    let curValue = [];
+    let curValue: any = [];
     const {
       find: findValue,
       value,

@@ -1,5 +1,5 @@
 import { KVDB } from '@webdb/core';
-import { promise } from '@webdb/shared';
+import { promise, promiseResolve } from '@webdb/shared';
 
 // 是否需要将localdb做结构化？
 // https://github.com/knadh/localStorageDB
@@ -18,11 +18,11 @@ export default class LocalDB implements KVDB {
     });
   }
 
-  set(parm: { k: string; v: any }): boolean {
+  set(k: string, v: any): Promise<any> {
     // debugger;
     try {
-      localStorage.setItem(parm.k, parm.v);
-      return true;
+      localStorage.setItem(k, v);
+      return promiseResolve(true);
     } catch (error) {
       throw new Error(error as string);
     }

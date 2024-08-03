@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "node ./scripts/dev.js  -s webdb",
     "build": "node ./scripts/build.js core",
-    "buildAll":"node ./scripts/build",
+    "build-all":"node ./scripts/build",
     "lint": "eslint --ext .ts --ext .js  packages/*/{src}/**.ts scripts/*.js",
     "format": "prettier --write --parser typescript \"packages/**/*.ts?(x)\" \"scripts/*.js\"",
     "check": "tsc --noEmit"

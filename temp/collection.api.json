@@ -921,36 +921,6 @@
           }
         },
         {
-          "kind": "Variable",
-          "canonicalReference": "@webdb/collection!get:var",
-          "docComment": "",
-          "excerptTokens": [
-            {
-              "kind": "Content",
-              "text": "get: "
-            },
-            {
-              "kind": "Content",
-              "text": "(name: string) => "
-            },
-            {
-              "kind": "Reference",
-              "text": "Promise",
-              "canonicalReference": "!Promise:interface"
-            },
-            {
-              "kind": "Content",
-              "text": "<any>"
-            }
-          ],
-          "releaseTag": "Public",
-          "name": "get",
-          "variableTypeTokenRange": {
-            "startIndex": 1,
-            "endIndex": 4
-          }
-        },
-        {
           "kind": "Function",
           "canonicalReference": "@webdb/collection!getStore:function(1)",
           "docComment": "",
@@ -1043,7 +1013,7 @@
             },
             {
               "kind": "Content",
-              "text": "(qry: "
+              "text": "(insertOption: "
             },
             {
               "kind": "Reference",
@@ -1312,8 +1282,9 @@
               "text": "export declare function select(qry: "
             },
             {
-              "kind": "Content",
-              "text": "any"
+              "kind": "Reference",
+              "text": "queryOptions",
+              "canonicalReference": "@webdb/collection!queryOptions:interface"
             },
             {
               "kind": "Content",

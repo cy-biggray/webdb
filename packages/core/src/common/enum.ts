@@ -34,14 +34,15 @@ export type extraKeyToKeyAndCamelCaseToSnakeCase<T> = {
 export type MethodOfextraKeyToKeyAndCamelCaseToSnakeCase =
   extraKeyToKeyAndCamelCaseToSnakeCase<extraKeyAsKey<AbstractDatabaseOptional>>;
 
+export type MethodAggregation = ExtractKey<AbstractDatabaseOptional>;
 export enum SupportCapacity {
   USE_SIZE = 'useSize',
   RESUDUE_SIZE = 'residueSize',
   DB_LIST = 'DBList',
-  DEL_DB = 'delDB',
+  DEL_DB = 'delDb',
   CREATE_DB = 'createDB',
-  UPDATE_DB = 'updateDB',
-  OPEN_DB = 'openDB',
+  UPDATE_DB = 'updateDb',
+  OPEN_DB = 'openDb',
   INIT_DB = 'initDB',
   SELECT = 'select', // select
   INSERT = 'insert',

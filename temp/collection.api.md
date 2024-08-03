@@ -6,8 +6,9 @@
 
 import { DataBase } from '@webdb/core';
 import { FieldMeta } from '@webdb/core';
-import { JOIN_TYPE_ENUM } from '@webdb/core';
+import { JoinType } from '@webdb/core';
 import { Table } from '@webdb/core';
+import { WhereField } from '@webdb/core';
 
 // @public (undocumented)
 export const acceptType = "sql";
@@ -77,9 +78,6 @@ export const delDB: (name: string) => Promise<any>;
 export const delIndex: (store: IDBObjectStore, index: string) => void;
 
 // @public (undocumented)
-export const get: (name: string) => Promise<any>;
-
-// @public (undocumented)
 export function getStore(name: string): boolean;
 
 // @public (undocumented)
@@ -88,7 +86,7 @@ export const initDB: (qry: DataBase) => Promise<any>;
 // Warning: (ae-forgotten-export) The symbol "InsertType" needs to be exported by the entry point index.d.ts
 //
 // @public (undocumented)
-export const insert: (qry: InsertType) => Promise<any>;
+export const insert: (insertOption: InsertType) => Promise<any>;
 
 // @public (undocumented)
 export function isConn(): boolean;
@@ -113,8 +111,10 @@ export const residueSize: () => Promise<any>;
 // @public (undocumented)
 export let resultCollect: resultDDLType | resultDMLType | resultDQLType;
 
+// Warning: (ae-forgotten-export) The symbol "queryOptions" needs to be exported by the entry point index.d.ts
+//
 // @public (undocumented)
-export function select(qry: any): Promise<any>;
+export function select(qry: queryOptions): Promise<any>;
 
 // @public (undocumented)
 export function storeContainer(): DOMStringList;

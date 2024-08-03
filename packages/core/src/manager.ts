@@ -21,7 +21,7 @@ import {
   normalizeDelete,
   normalizeInsert
 } from './help';
-import { ReturnType } from './common/enum';
+import { ReturnType, MethodAggregation } from './common/enum';
 import { InsertType, SelectType, UpdateType, DeleteType } from './common/valid';
 import { goTransformSQL, SQLResponse } from './transform/transform';
 import { TransformSQLOption } from './common/type';
@@ -119,7 +119,7 @@ export const createQueryManager = (app: APP): AbstractDatabaseOptional => {
       return optionLogic(SupportCapacity.UPDATE, parmObj.data);
     },
 
-    async delete(qry: DeleteType) {
+    async del(qry: DeleteType) {
       const parmObj = normalizeDelete(qry);
       if (parmObj.type === ReturnType.ERR) {
         return promiseReject(parmObj.data);
@@ -151,7 +151,7 @@ export const createQueryManager = (app: APP): AbstractDatabaseOptional => {
       return version;
     },
     // 切换store源
-    switchOrigin(storeName: string) {
+    switchOrigin(storeName: MethodAggregation) {
       // if (!storeName) return { type: -1, message: 'storename Can be empty' };
       if (!storeName) return false;
       if (storeCollectionKeys.indexOf(storeName) < 0) {
@@ -162,10 +162,10 @@ export const createQueryManager = (app: APP): AbstractDatabaseOptional => {
       // return { type: 0, result: qryManager };
       return true;
     },
-    existMethod: function (name: string): boolean {
+    existMethod: function (name: MethodAggregation): boolean {
       return !!this[name];
     },
-    isSupportMethod: function (name: string): boolean {
+    isSupportMethod: function (name: MethodAggregation): boolean {
       return !!this[name];
     }
   };

@@ -5,6 +5,7 @@
     "module": "dist/core.esm-bundler.js",
     "unpkg": "dist/core.global.js",
     "author": "lvxiaohui",
+    "types": "dist/core.d.ts",
     "buildOptions": {
         "name": "webdbcore",
         "types":true,

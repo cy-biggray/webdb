@@ -65,13 +65,14 @@ interface UpdateSetMeta {
 }
 
 export default class Sql {
-  parse(sql: string) {
+  parse<T>(sql: T) {
     // debugger;
     const obj: ParserMeta = {
       ast: {},
-      sql,
+      sql: '',
       data: {}
     };
+    if (isString(sql)) return obj;
     if (!sql) return {};
     try {
       const ast = (obj.ast = parser(sql));

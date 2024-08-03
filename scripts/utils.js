@@ -35,17 +35,17 @@ async function cleanResource(filePath, recursive = true) {
     if (stat.isFile()) {
       fs.unlinkSync(filePath);
       return resolve();
-    }
-    if (stat.isDirectory()) {
-      fs.rm(filePath, { recursive }, err => {
+    } else if (stat.isDirectory()) {
+      fs.rmdir(filePath, { recursive }, err => {
         if (err) {
           return reject(err);
         }
         return resolve();
       });
+      // return resolve();
+    } else {
       return resolve();
     }
-    return resolve();
   });
 }
 

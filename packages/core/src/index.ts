@@ -68,6 +68,7 @@ function middleRequestContext(type: string, data: any): object;
 function middleRequestContext(context: { type: string; data: any }): object;
 
 function middleRequestContext(): MiddleContext {
+  // eslint-disable-next-line prefer-rest-params
   const args = Array.prototype.slice.call(arguments);
   let type: string, data;
   const firstArg = args.shift();
@@ -153,7 +154,7 @@ export type TransformSQLReturn = {
 function processStoreAcceptNormalRequest<T>(type: string, parm: T) {
   if (isString(parm) && isSql(parm)) {
     // debugger;
-    const { type: sqlType, data } = sqlParse.parse(parm as string);
+    const { type: sqlType, data } = sqlParse.parse<T>(parm);
 
     if (!sqlType || !data || !isObject(data)) return { type, data: false };
     return { type: sqlType, data };

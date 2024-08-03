@@ -7,7 +7,7 @@ export type WhereQryValueObj = {
 };
 
 export type WhereMeta = {
-  attr: unknown;
+  attr: any;
   value: any;
 };
 

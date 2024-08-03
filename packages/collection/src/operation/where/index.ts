@@ -212,7 +212,7 @@ export class WhereManager {
     return result;
   }
 
-  handleSelectLimit(limit: number | Array<number>, result: Array<any>) {
+  handleSelectLimit(limit: Array<number>, result: Array<any>) {
     return result.slice(limit[0], limit[1]);
   }
 
