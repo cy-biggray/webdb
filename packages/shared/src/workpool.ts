@@ -1,92 +1,115 @@
-// import WebWorker from 'web-worker:./worker.ts';
-import WebWorker from '@webdb/core/src/worker';
+import MethodWorker from 'webworker::@webdb/collection';
+import { PromiseResolve, PromiseReject, promise } from './promise';
+import { suppoerWorkers } from '.';
 
-enum WORK_STATUS {
-  'IDLE' = 1,
-  'BUSY' = 2
+export const DEFAULT_MAX_SIZE = 1;
+
+function WorkerFactory(workerUrl?: string): Worker {
+  if (workerUrl) {
+    return new Worker(workerUrl);
+  }
+  const worker: Worker = new MethodWorker();
+  return worker;
 }
-// 返回的状态
-export enum ReturnStatus {
-  NROMAL = 0,
-  WAIT = 1
-}
 
-const DEFAULT_MAX_SIZE = 2;
+type Task = [any, PromiseResolve, PromiseReject];
 
-type WorkMeta = {
-  worker: object;
-  status: WORK_STATUS;
-};
+export class WorkerPool {
+  private workers: Array<Worker> = [];
+  private idleWorkers: Array<Worker> = [];
+  private ongoingTasking: Map<Worker, any> = new Map();
+  private taskQueue: Array<Task> = [];
+  workerUrl: string | undefined;
 
-export class WorkPool {
-  private workers: Array<WorkMeta> = [];
-  private status: WORK_STATUS = WORK_STATUS.IDLE;
-  private blockRequestQueue: Array<(v: unknown) => any> = [];
-  workUrl: string | undefined;
-
-  constructor(private maxSize = DEFAULT_MAX_SIZE, private url?: string) {
+  constructor(private maxSize = DEFAULT_MAX_SIZE, workerUrl?: string) {
     this.init();
+    this.workerUrl = workerUrl;
   }
 
-  private get workList() {
-    return this.workers.length;
+  get idleWorkerLength() {
+    return this.idleWorkers.length;
   }
 
-  private get queueList() {
-    return this.blockRequestQueue.length;
+  get overload() {
+    return !this.idleWorkers.length;
+  }
+
+  get taskList() {
+    return !this.taskQueue.length;
   }
 
   init() {
     for (let index = 0; index < this.maxSize; index++) {
-      this.workers.push({
-        worker: this.url ? new Worker(this.url) : new WebWorker(),
-        status: WORK_STATUS.IDLE
-      });
+      this.createWorker();
+    }
+    this.listener();
+  }
+
+  createWorker() {
+    const worker = WorkerFactory(this.workerUrl);
+    this.workers.push(worker);
+    this.idleWorkers.push(worker);
+  }
+
+  recycleWorker(worker: Worker) {
+    if (!this.idleWorkers.includes(worker)) {
+      this.idleWorkers.push(worker);
     }
   }
 
-  updateWorkStatus() {
-    let sum = 0;
-    for (let index = 0; index < this.workList; index++) {
-      const work = this.workers[index];
-      work.status === WORK_STATUS.BUSY && sum++;
-    }
-    this.status = sum === this.workList ? WORK_STATUS.BUSY : WORK_STATUS.IDLE;
-  }
-
-  assign() {
-    if (this.status === WORK_STATUS.BUSY) {
-      let res: (value?: unknown) => void = v => v;
-      const promise = new Promise(resolve => {
-        res = resolve;
-      });
-      this.blockRequestQueue.push(res);
-      return {
-        type: ReturnStatus.WAIT,
-        handle: promise
-      };
-    } else {
-      for (let index = 0; index < this.workList; index++) {
-        const work = this.workers[index];
-        if (work.status === WORK_STATUS.IDLE) {
-          work.status = WORK_STATUS.BUSY;
-          this.updateWorkStatus();
-          return {
-            type: ReturnStatus.NROMAL,
-            work: work.worker,
-            index
-          };
-        }
+  destroy() {
+    this.workers.forEach(worker => {
+      if (worker) {
+        worker.terminate();
       }
+    });
+    this.workers = [];
+    this.idleWorkers = [];
+    this.taskQueue = [];
+  }
+
+  listener() {
+    for (let index = 0; index < this.workers.length; index++) {
+      const worker = this.workers[index];
+      const recycling = (task: any) => {
+        this.recycleWorker(worker);
+        this.ongoingTasking.delete(task);
+        this.processTaskQueue();
+      };
+
+      worker.onmessage = e => {
+        const { resolve, task } = this.ongoingTasking.get(worker);
+        resolve && resolve(e.data);
+        recycling(task);
+      };
+      worker.onerror = error => {
+        const { reject, task } = this.ongoingTasking.get(worker);
+        reject(error);
+        recycling(task);
+      };
     }
   }
 
-  release(index: number) {
-    this.workers[index].status = WORK_STATUS.IDLE;
-    if (this.blockRequestQueue.length) {
-      // @ts-ignore 必须给一个v？ 调试时再说
-      this.blockRequestQueue.shift()!();
+  processTaskQueue() {
+    while (this.taskQueue.length > 0 && this.idleWorkers.length > 0) {
+      const [task, resolve] = this.taskQueue.shift()!;
+      const worker = this.idleWorkers.shift()!;
+      this.ongoingTasking.set(worker!, { task, resolve });
+      worker.postMessage(task);
     }
-    this.status = WORK_STATUS.IDLE;
   }
+
+  send(task: any) {
+    return promise((resolve, reject) => {
+      this.taskQueue.push([task, resolve!, reject!]);
+      this.processTaskQueue();
+    });
+  }
+}
+
+export let workerPool: WorkerPool | undefined;
+export function initWorker(pool = DEFAULT_MAX_SIZE, url?: string) {
+  if (!suppoerWorkers()) return;
+  if (workerPool) return workerPool;
+  return (workerPool = new WorkerPool(pool, url));
 }

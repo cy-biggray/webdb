@@ -66,6 +66,10 @@ export function dbVersion(): number;
 // @public (undocumented)
 export const dclfn: (qry: object) => boolean;
 
+// @public (undocumented)
+const _default: () => boolean;
+export default _default;
+
 // Warning: (ae-forgotten-export) The symbol "DeleteType" needs to be exported by the entry point index.d.ts
 //
 // @public (undocumented)

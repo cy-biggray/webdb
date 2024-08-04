@@ -1,17 +1,17 @@
 const minimist = require('minimist');
-const execa = require('execa');
 const args = minimist(process.argv.slice(2));
 const {
   defaultTargets,
   formatTarget,
   cleanResource,
-  requireFetch
+  requireFetch,
+  codeIndent
 } = require('./utils');
 const { env } = require('./buildEnv');
 const { rollup } = require('rollup');
 const fs = require('fs');
 const path = require('path');
-const { compileFile } = require('./compiler');
+const { compileFile, workerEnterFile } = require('./compiler');
 const { Extractor, ExtractorConfig } = require('@microsoft/api-extractor');
 
 const targets = args._;
@@ -84,10 +84,27 @@ async function start() {
 start();
 
 async function buildAll(targets = []) {
+  // eslint-disable-next-line no-debugger
+  debugger;
   for (let index = 0; index < targets.length; index++) {
     const target = targets[index];
     await build(target, sourceMap[target]);
   }
+}
+
+async function buildWorker(target) {
+  const pkgRoot = path.resolve(__dirname, `../packages/${target}`);
+  const pkg = require(path.resolve(pkgRoot, `./package.json`));
+  const compilerWorker = pkg.buildOptions.worker;
+  if (!compilerWorker) return;
+  const fileOut = path.resolve(pkgRoot, `./dist/${target}.worker.js`);
+  // const fileRequire = path.resolve(pkgRoot, `./dist/${target}.cjs.js`);
+  const workerPath = await workerEnterFile(
+    `./${target}.cjs.js`,
+    fileOut,
+    pkg.buildOptions.name
+  );
+  await codeIndent(workerPath);
 }
 
 async function build(target, sourceMap) {
@@ -102,20 +119,6 @@ async function build(target, sourceMap) {
     const bundle = await rollup(config);
     await bundle.write(config.output);
   }
-
+  await buildWorker(target);
   await apiExtractorGenerate(target);
 }
-
-// execa(
-//   'rollup',
-//   [
-//     '-c',
-//     '--environment',
-//     [`TARGET:${target}`, `FORMATS:${formats}`, `SOURCEMAP:${!!sourceMap}`]
-//       .filter(Boolean)
-//       .join(',')
-//   ],
-//   {
-//     stdio: 'inherit'
-//   }
-// );

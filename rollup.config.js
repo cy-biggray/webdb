@@ -7,10 +7,10 @@ import { nodeResolve } from '@rollup/plugin-node-resolve';
 import commonjs from '@rollup/plugin-commonjs';
 import replace from '@rollup/plugin-replace';
 import babel from '@rollup/plugin-babel';
-import webWorkerLoader from 'rollup-plugin-web-worker-loader';
 import nodePolyfills from 'rollup-plugin-polyfill-node';
 import { terser } from 'rollup-plugin-terser';
 import cleanup from 'rollup-plugin-cleanup';
+import webWorker from './scripts/rollup-plugin-webworker';
 
 const masterVersion = require('./package.json').version;
 const packageFormats = process.env.formats && process.env.formats.split(',');
@@ -42,9 +42,9 @@ const outputConfig = {
   }
 };
 const plugins = [
-  terser(),
+  webWorker(),
+  // terser(),
   nodePolyfills(),
-  webWorkerLoader(),
   createReplacePlugin(),
   json(),
   typescript({

@@ -1,4 +1,4 @@
-declare module 'web-worker:*' {
+declare module 'webworker::*' {
   const WorkerFactory: new () => Worker;
   export default WorkerFactory;
 }

@@ -2,11 +2,11 @@
     "name": "@webdb/sql",
     "version": "1.0.0",
     "main": "index.js",
-    "module": "dist/shared.esm-bunder.js",
-    "unpkg": "dist/shared.global.js",
+    "module": "dist/sql.esm-bunder.js",
+    "unpkg": "dist/sql.global.js",
     "author": "lvxiaohui",
     "buildOptions": {
-        "name": "webdbshared",
+        "name": "webdbsql",
         "types":true,
         "formats": [
             "esm-bundler",

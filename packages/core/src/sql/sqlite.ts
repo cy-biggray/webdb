@@ -72,7 +72,7 @@ export default class Sql {
       sql: '',
       data: {}
     };
-    if (isString(sql)) return obj;
+    if (!isString(sql)) return obj;
     if (!sql) return {};
     try {
       const ast = (obj.ast = parser(sql));

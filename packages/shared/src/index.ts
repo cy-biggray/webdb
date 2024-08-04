@@ -17,6 +17,7 @@ export * from './sortBy';
 export * from './cursor';
 export * from './utils';
 export * from './queryIndex';
+export * from './buffer';
 
 export const isObject = <T>(value: T): boolean =>
   Object.prototype.toString.call(value) === '[object Object]';
@@ -149,6 +150,10 @@ export function customObject(
     returnObject[modifyField(key)] = obj[key];
   }
   return returnObject;
+}
+
+export function suppoerWorkers() {
+  return window.Worker;
 }
 
 /**

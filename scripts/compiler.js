@@ -1,8 +1,9 @@
 const babel = require('@babel/core');
 const fs = require('fs');
-const { resolve } = require('path');
 const path = require('path');
 const { cleanResource, readFile } = require('./utils');
+const ejs = require('ejs');
+const { write } = require('./utils');
 
 const configFilePath = path.resolve(__dirname, '../rollup.config.js');
 
@@ -27,17 +28,6 @@ async function compiler(source) {
   });
 }
 
-async function write(path, code) {
-  return new Promise(resolve => {
-    fs.writeFile(path, code, 'utf-8', (err, data) => {
-      if (err) {
-        throw new Error('compiler confiig file fail from write', err);
-      }
-      resolve(data);
-    });
-  });
-}
-
 async function compileFile(inputFilePath, outputFilePath) {
   try {
     cleanResource(outputFilePath);
@@ -45,10 +35,30 @@ async function compileFile(inputFilePath, outputFilePath) {
     const code = await compiler(result);
     await write(outputFilePath, code);
   } catch (error) {
-    throw new Error('compiler config file fail', err);
+    throw new Error('compiler config file fail', error);
   }
 }
 
+async function workerEnterFile(filePath = '', outPath = '', pckName = '') {
+  return new Promise((resolve, reject) => {
+    if (!outPath) return reject(new Error('The params invalid'));
+    const file = path.resolve(process.cwd(), './worker.ejs');
+    ejs.renderFile(
+      file,
+      { requirePath: filePath, coreMethod: pckName },
+      function (err, code) {
+        if (err) {
+          return reject(new Error('generator worker file fail'));
+        }
+        fs.writeFileSync(outPath, code);
+        resolve(outPath);
+      }
+    );
+  });
+}
+
 module.exports = {
-  compileFile
+  compileFile,
+  workerEnterFile,
+  write
 };

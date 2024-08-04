@@ -84,11 +84,15 @@ export const initDB = (qry: DataBase) => {
     const { dname, tables, version } = qry;
     normalizeParm(qry);
     if (!tables) {
-      openDb(dname, version).then(res => callBackOptions.success(res));
+      openDb(dname, version).then(res =>
+        callBackOptions.success(res.result.name)
+      );
     }
     const tb = checkTableExist(tables);
     if (tb) {
-      openDb(dname, version, tb).then(res => callBackOptions.success(res));
+      openDb(dname, version, tb).then(res =>
+        callBackOptions.success(res.result.name)
+      );
       return;
     }
     callBackOptions.success();
@@ -115,3 +119,5 @@ export * from './dcl';
 export * from './defination';
 export { CommonConfig } from './errHandle';
 export { insert, del, select, update } from './operation';
+
+export default () => true;

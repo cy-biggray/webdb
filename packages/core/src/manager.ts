@@ -21,7 +21,7 @@ import {
   normalizeDelete,
   normalizeInsert
 } from './help';
-import { ReturnType, MethodAggregation } from './common/enum';
+import { ReturnType, collectionMethodNames } from './common/enum';
 import { InsertType, SelectType, UpdateType, DeleteType } from './common/valid';
 import { goTransformSQL, SQLResponse } from './transform/transform';
 import { TransformSQLOption } from './common/type';
@@ -31,17 +31,19 @@ export const sqlParse = new Sql();
 
 export const createOptionLogic = (app: APP) => {
   const { config } = app;
-  let executeFn: <T>(type: SupportCapacity, data: T) => Promise<MiddleContext>;
+  let executeFn: <T>(
+    type: collectionMethodNames,
+    data: T
+  ) => Promise<MiddleContext>;
 
-  const processNormal = <T>(type: SupportCapacity, data: T) => {
+  const processNormal = <T>(type: collectionMethodNames, data: T) => {
     // 直接执行db
-    return executeDb.call(app._context, type, data);
+    return executeDb.call(app._context, type, data, false);
   };
-  const processWorker = <T>(type: SupportCapacity, data: T) => {
+  const processWorker = <T>(type: collectionMethodNames, data: T) => {
     // initWorker() 初始化worker然后再执行db
-    return executeDb.call(app._context, type, data);
+    return executeDb.call(app._context, type, data, true);
   };
-  // @ts-ignore
   switch (config.model) {
     case UseModel.WORKER:
       executeFn = processWorker;
@@ -52,7 +54,7 @@ export const createOptionLogic = (app: APP) => {
       executeFn = processNormal;
       break;
   }
-  return function optionLogic<T>(type: SupportCapacity, data?: T) {
+  return function optionLogic<T>(type: collectionMethodNames, data?: T) {
     return executeFn<T>(type, data!);
   };
 };
@@ -151,7 +153,7 @@ export const createQueryManager = (app: APP): AbstractDatabaseOptional => {
       return version;
     },
     // 切换store源
-    switchOrigin(storeName: MethodAggregation) {
+    switchOrigin(storeName: collectionMethodNames) {
       // if (!storeName) return { type: -1, message: 'storename Can be empty' };
       if (!storeName) return false;
       if (storeCollectionKeys.indexOf(storeName) < 0) {
@@ -162,10 +164,10 @@ export const createQueryManager = (app: APP): AbstractDatabaseOptional => {
       // return { type: 0, result: qryManager };
       return true;
     },
-    existMethod: function (name: MethodAggregation): boolean {
+    existMethod: function (name: collectionMethodNames): boolean {
       return !!this[name];
     },
-    isSupportMethod: function (name: MethodAggregation): boolean {
+    isSupportMethod: function (name: collectionMethodNames): boolean {
       return !!this[name];
     }
   };

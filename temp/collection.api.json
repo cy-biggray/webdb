@@ -171,6 +171,27 @@
       "members": [
         {
           "kind": "Variable",
+          "canonicalReference": "@webdb/collection!_default:var",
+          "docComment": "",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "_default: "
+            },
+            {
+              "kind": "Content",
+              "text": "() => boolean"
+            }
+          ],
+          "releaseTag": "Public",
+          "name": "_default",
+          "variableTypeTokenRange": {
+            "startIndex": 1,
+            "endIndex": 2
+          }
+        },
+        {
+          "kind": "Variable",
           "canonicalReference": "@webdb/collection!acceptType:var",
           "docComment": "",
           "excerptTokens": [

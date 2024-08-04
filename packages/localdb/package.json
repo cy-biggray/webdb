@@ -2,11 +2,11 @@
     "name": "@webdb/localdb",
     "version": "1.0.0",
     "main": "index.js",
-    "module": "dist/shared.esm-bunder.js",
-    "unpkg": "dist/shared.global.js",
+    "module": "dist/localdb.esm-bunder.js",
+    "unpkg": "dist/localdb.global.js",
     "author": "lvxiaohui",
     "buildOptions": {
-        "name": "webdbshared",
+        "name": "webdblocaldb",
         "types":true,
         "formats": [
             "esm-bundler",

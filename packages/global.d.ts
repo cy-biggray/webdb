@@ -1,3 +1,3 @@
 declare var __DEV__: boolean;
 declare var __VERSION__: string;
-declare var global:any
+declare var global: any;

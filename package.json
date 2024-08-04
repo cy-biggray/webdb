@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "node ./scripts/dev.js  -s webdb",
     "build": "node ./scripts/build.js core",
-    "build-all":"node ./scripts/build",
+    "build-all": "node ./scripts/build",
     "lint": "eslint --ext .ts --ext .js  packages/*/{src}/**.ts scripts/*.js",
     "format": "prettier --write --parser typescript \"packages/**/*.ts?(x)\" \"scripts/*.js\"",
     "check": "tsc --noEmit"
@@ -59,6 +59,7 @@
     "eslint-plugin-lx": "^0.0.0",
     "eslint-plugin-prettier": "3.1.4",
     "execa": "4",
+    "magic-string": "^0.30.11",
     "minimist": "^1.2.6",
     "prettier": "^2.7.1",
     "rollup": "^2.75.6",

@@ -1,6 +1,8 @@
 {
   "include": [
-    "packages/**/*.ts"
+    "packages/**/*.ts",
+    "workers.d.ts",
+    "packages/global.d.ts"
   ],
   "compilerOptions": {
     "outDir":"dist",
@@ -11,7 +13,7 @@
     "strict": true,
     "experimentalDecorators": true,
     "allowJs":true,
-    "resolveJsonModule": true,
+     "resolveJsonModule": true,  
     "esModuleInterop": true,
     "jsx": "preserve",
     "lib": ["ESNext","DOM","ES2020"],

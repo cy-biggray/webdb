@@ -10,6 +10,7 @@ export class CommonConfig {
     errHandler: noop, // 全局异常捕获器
     warnHandler: noop,
     model: UseModel.NORMAL, // 默认process使用模式
+    // model: UseModel.WORKER, // 默认process使用模式
     storeType: DefaultStore // 默认storeType
   };
 

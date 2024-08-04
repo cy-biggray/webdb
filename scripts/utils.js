@@ -14,6 +14,11 @@ const defaultTargets = (() => {
     return !source.private && source.buildOptions;
   });
 })();
+
+function effectivePackage(name = '') {
+  if (!name) return false;
+  return defaultTargets.indexOf(name) > -1;
+}
 function formatTarget(targets) {
   if (!targets.length) return defaultTargets;
   const map = {};
@@ -36,7 +41,7 @@ async function cleanResource(filePath, recursive = true) {
       fs.unlinkSync(filePath);
       return resolve();
     } else if (stat.isDirectory()) {
-      fs.rmdir(filePath, { recursive }, err => {
+      fs.rm(filePath, { recursive }, err => {
         if (err) {
           return reject(err);
         }
@@ -49,9 +54,9 @@ async function cleanResource(filePath, recursive = true) {
   });
 }
 
-async function readFile(inputFilePath) {
+async function readFile(inputFilePath, encode = 'utf-8') {
   return new Promise((resolve, reject) => {
-    fs.readFile(inputFilePath, 'utf-8', function (err, data) {
+    fs.readFile(inputFilePath, encode, function (err, data) {
       if (err) {
         reject(err);
       }
@@ -65,10 +70,46 @@ function requireFetch(path) {
   return require(path);
 }
 
+function base64ToBlob(base64, contentType = '') {
+  const byteChar = atob(base64.splt(';base64,')[1]);
+  const byteArrays = new Uint8Array(byteChar.length);
+  for (let index = 0; index < byteChar.length; index++) {
+    byteArrays[index] = byteChar.charCodeAt(index);
+  }
+  return new Blob([byteArrays], { type: contentType });
+}
+
+async function codeIndent(filePath = '') {
+  if (!filePath) return false;
+  if (!fs.existsSync(filePath)) return false;
+  try {
+    let code = await readFile(filePath);
+    code = code.replace(/\r|\n/g, '').replace(/\s+/g, ' ');
+    await write(filePath, code);
+  } catch (error) {
+    throw new Error('Failed to compile worker file. Procedure!');
+  }
+}
+
+async function write(path, code) {
+  return new Promise(resolve => {
+    fs.writeFile(path, code, 'utf-8', (err, data) => {
+      if (err) {
+        throw new Error('compiler confiig file fail from write', err);
+      }
+      resolve(data);
+    });
+  });
+}
+
 module.exports = {
+  write,
+  codeIndent,
+  base64ToBlob,
   requireFetch,
   readFile,
   defaultTargets,
   formatTarget,
-  cleanResource
+  cleanResource,
+  effectivePackage
 };

@@ -2,12 +2,13 @@
     "name": "@webdb/collection",
     "version": "1.0.0",
     "main": "index.js",
-    "module": "dist/shared.esm-bunder.js",
-    "unpkg": "dist/shared.global.js",
+    "module": "dist/collection.esm-bunder.js",
+    "unpkg": "dist/collection.global.js",
     "author": "lvxiaohui",
     "buildOptions": {
         "name": "webdbcollection",
         "types":true,
+        "worker":true,
         "formats": [
             "esm-bundler",
             "cjs",

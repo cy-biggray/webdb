@@ -1,6 +1,6 @@
 import { Middle } from '@webdb/core/src/constructor';
 import { isArray, isFunction, promiseResolve } from '.';
-import { errHandler } from '@webdb/core';
+import { collectionMethodNames, errHandler } from '@webdb/core';
 
 export enum MiddleContextType {
   REQUEST = 'request',
@@ -10,7 +10,7 @@ export enum MiddleContextType {
 export type MiddleContext = {
   type: MiddleContextType;
   result: {
-    type: string;
+    type: collectionMethodNames;
     data: any;
   };
 };

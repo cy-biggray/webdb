@@ -1,6 +1,10 @@
 import { noop } from './noop';
+
+export type PromiseResolve = (value?: any) => void;
+export type PromiseReject = (reason?: any) => void;
+
 export const promise = (
-  cb: (resolve?: (value?: any) => void, reject?: (reason?: any) => void) => any
+  cb: (resolve?: PromiseResolve, reject?: PromiseReject) => any
 ): Promise<any> => new Promise(cb);
 
 export const promiseAll = (promises: Array<Promise<any>>): Promise<any> =>

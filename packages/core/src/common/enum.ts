@@ -34,7 +34,7 @@ export type extraKeyToKeyAndCamelCaseToSnakeCase<T> = {
 export type MethodOfextraKeyToKeyAndCamelCaseToSnakeCase =
   extraKeyToKeyAndCamelCaseToSnakeCase<extraKeyAsKey<AbstractDatabaseOptional>>;
 
-export type MethodAggregation = ExtractKey<AbstractDatabaseOptional>;
+export type collectionMethodNames = ExtractKey<AbstractDatabaseOptional>;
 export enum SupportCapacity {
   USE_SIZE = 'useSize',
   RESUDUE_SIZE = 'residueSize',
