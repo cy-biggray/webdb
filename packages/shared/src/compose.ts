@@ -1,19 +1,9 @@
-import { Middle } from '@webdb/core/src/constructor';
-import { isArray, isFunction, promiseResolve } from '.';
-import { collectionMethodNames, errHandler } from '@webdb/core';
-
-export enum MiddleContextType {
-  REQUEST = 'request',
-  RESPONSE = 'response'
+import { isArray, isFunction, promiseResolve, Middle, MiddleContext } from '.';
+// import { collectionMethodNames, errHandler } from '@webdb/core';
+import { collectionMethodNames } from '@webdb/core';
+function errHandler(str: string) {
+  return str;
 }
-
-export type MiddleContext = {
-  type: MiddleContextType;
-  result: {
-    type: collectionMethodNames;
-    data: any;
-  };
-};
 
 export type Compose = (
   context: MiddleContext,
@@ -39,10 +29,7 @@ export const compose = (middleware: Array<Middle>): Compose => {
       if (i < index)
         return Promise.reject(errHandler('next() called multiple times'));
       index = i;
-      let fn: (
-        context: MiddleContext,
-        fn?: () => Promise<any> | undefined
-      ) => any = middleware[i];
+      let fn: Middle = middleware[i];
       if (i === middleware.length) (fn as middleFn) = next;
       if (!fn) {
         return Promise.resolve(context);

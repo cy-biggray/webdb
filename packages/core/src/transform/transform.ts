@@ -1,20 +1,19 @@
 import { getLength, isArray, isObject, isString } from '@webdb/shared';
-import { jointSql } from '@webdb/sql';
-import { DataBase, FieldMeta, Table } from '..';
+import { DataBase, TableFieldMeta, Table } from '..';
 import { FieldType } from '../common/enum';
 import { TransformSQLOption } from '../common/type';
-import { createDBSql } from './help';
+import { createDBSql, jointSql } from './help';
 import { CREATE_TABLE } from './sql';
+import { FieldMeta as FieldMetaValid } from '../common/valid';
 import {
   DeleteType,
-  FieldMeta as FieldMetaValid,
   InsertType,
   InsertTypeMeta,
-  SelectType,
+  queryOptions,
   SetMeta,
   UpdateType,
   WhereMeta
-} from '../common/valid';
+} from '@webdb/collection';
 
 export type SQLResponse = {
   type: number;
@@ -66,7 +65,7 @@ function addStr(str: any) {
   }
 }
 
-function joinField(field: FieldMeta): string {
+function joinField(field: TableFieldMeta): string {
   // debugger;
   let str = `${field.name} ${getFieldType(field.type as string)}`;
 
@@ -85,7 +84,7 @@ function joinField(field: FieldMeta): string {
   return str.replace(/\s{2}/gi, ' ');
 }
 
-function createField(fields: Array<FieldMeta>) {
+function createField(fields: Array<TableFieldMeta>) {
   if (!Array.isArray(fields) || !fields.length) return '';
   let fieldStr = '';
   for (let index = 0; index < fields.length; index++) {
@@ -179,7 +178,7 @@ function processCreateWheresSql(wheres: Array<WhereMeta>) {
 }
 
 // v1.0 只支持单表
-function processTransformSelect(parm: SelectType): SQLResponse {
+function processTransformSelect(parm: queryOptions): SQLResponse {
   const { fields, from, where } = parm;
   let sql = 'select ';
   if (!isArray(fields) || !fields!.length) return { type: -1 };

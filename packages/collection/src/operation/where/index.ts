@@ -23,27 +23,9 @@ import { JoinType } from '@webdb/core';
 import TemporaryTableInfomationManagement from '../TemporaryTableInfomationManagement';
 import { isRightType } from '../../common/utils';
 
-export type WhereQryValueObj = {
-  attr: string;
-  value: any;
-  type?: 'and' | 'or'; // 预留字段
-  in?: Array<any> | object; // 预留字段   eg: where a = 1 and b in (select * from table)
-};
-
-export type WhereQryObj = {
-  [key: string]: WhereQryObj | string | WhereQryValueObj;
-};
-export type WhereQryArray = Array<WhereQryObj>;
-export type WhereQry = WhereQryObj | WhereQryArray | string;
-
 export type WhereMeta = {
   attr: WhereField;
   value: any;
-};
-
-export type WhereContext = {
-  whereList: Where;
-  store: IDBObjectStore;
 };
 
 export class WhereManager {
@@ -83,7 +65,6 @@ export class WhereManager {
     ): Array<any> => {
       // 合并数据
       if (tableData && isArray(tableData) && getLength(tableData)) {
-        // return tableData;
         const data = tableData!.reduce((pre, current) => {
           if (!hasOwn(pre, 'value') || !hasOwn(current, 'value'))
             return current;

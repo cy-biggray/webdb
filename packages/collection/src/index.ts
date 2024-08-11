@@ -118,6 +118,6 @@ export function isSupportMethod(methodName: string): boolean {
 export * from './dcl';
 export * from './defination';
 export { CommonConfig } from './errHandle';
-export { insert, del, select, update } from './operation';
+export * from './operation';
 
 export default () => true;

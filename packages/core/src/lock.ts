@@ -5,7 +5,10 @@
 //   { type: 'insert', list: ['insert'], lockFn: res,res,p:promise }
 //   { type: 'select', list: ['select'], lockFn: res，res,p:promise }
 
-import { isObject } from '@webdb/shared';
+// import { isObject } from '@webdb/shared';
+const isObject = <T>(value: T): boolean =>
+  Object.prototype.toString.call(value) === '[object Object]';
+
 // 需要分组的操作
 export const GROUP_BY_OPERATION = ['select'];
 type WaitListMeta = {

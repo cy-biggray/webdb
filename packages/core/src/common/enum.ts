@@ -1,3 +1,4 @@
+import { getEnumValues } from '@webdb/shared';
 import { AbstractDatabaseOptional } from '../implement';
 
 export type ExtractKValueType<T> = {
@@ -60,7 +61,7 @@ export enum UseModel {
   AUTO = 'auto'
 }
 // 删除参数的类型
-export enum ReturnType {
+export enum ParameterReturnType {
   UNDEF = 0, // 无参数
   PARAM = 1, // 有参数
   ERR = 2 // 异常
@@ -78,6 +79,10 @@ export enum WhereField {
   NOT_EQUAL_TO = '!=',
   LIKE = 'like',
   IN = 'in'
+}
+
+export function isWhereFieldType(type: string) {
+  return (getEnumValues(WhereField) as string[]).includes(type);
 }
 
 // where字段值是字符串时，产生的操作符  eg: where:{name:'> 1'}
@@ -123,4 +128,8 @@ export enum JoinType {
   LEFT_OUT_JOIN = 'left out join',
   RIGHT_JOIN = 'right join',
   RIGHT_OUT_JOIN = 'right out join'
+}
+
+export function isJoinType(type: string) {
+  return (getEnumValues(JoinType) as string[]).includes(type);
 }

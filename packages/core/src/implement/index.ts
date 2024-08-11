@@ -1,7 +1,12 @@
-import { InsertType, SelectType } from 'packages/collection/src/operation';
+import {
+  InsertType,
+  queryOptions,
+  UpdateType,
+  DeleteType
+} from '@webdb/collection';
+
 import { ACCEPT_TYPE, DataBase } from '..';
 import { TransformSQLOption } from '../common/type';
-import { DeleteType, UpdateType } from '../common/valid';
 import { SQLResponse } from '../transform/transform';
 
 // kv结构的
@@ -38,7 +43,7 @@ export interface DB extends Common, BaseDatabaseProper {
   createDB(qry: any): Promise<any>;
   openDb(name: string, version: number): Promise<any>;
   initDB(qry: DataBase): Promise<any>;
-  select(qry: SelectType | string): Promise<any>;
+  select(qry: queryOptions | string): Promise<any>;
   insert(qry: InsertType): Promise<any>;
   update(qry: UpdateType): Promise<any>;
   del(qry: DeleteType): Promise<any>;
@@ -66,7 +71,7 @@ export abstract class AbstractDB implements DB {
   abstract createDB(qry: any): Promise<any>;
   abstract openDb(name: string, version: number): Promise<any>;
   abstract initDB(qry: DataBase): Promise<any>;
-  abstract select(qry: SelectType | string): Promise<any>;
+  abstract select(qry: queryOptions | string): Promise<any>;
   abstract insert(qry: InsertType): Promise<any>;
   abstract update(qry: UpdateType): Promise<any>;
   abstract del(qry: DeleteType): Promise<any>;

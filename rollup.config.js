@@ -14,7 +14,7 @@ import webWorker from './scripts/rollup-plugin-webworker';
 
 const masterVersion = require('./package.json').version;
 const packageFormats = process.env.formats && process.env.formats.split(',');
-const sourceMap = !!process.env.sourceMap;
+const sourceMap = process.env.sourceMap === 'true';
 const target = process.env.target;
 
 const packagsDir = path.resolve(__dirname, 'packages');

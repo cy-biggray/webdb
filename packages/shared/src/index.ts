@@ -18,6 +18,7 @@ export * from './cursor';
 export * from './utils';
 export * from './queryIndex';
 export * from './buffer';
+export * from './middle';
 
 export const isObject = <T>(value: T): boolean =>
   Object.prototype.toString.call(value) === '[object Object]';
@@ -35,8 +36,7 @@ export const isBaseType = <T>(value: T): boolean => typeof value !== 'object';
 export const isNum = <T>(value: T): boolean =>
   Object.prototype.toString.call(value) === '[object Number]';
 
-export const isArray = <T>(value: T): boolean =>
-  Object.prototype.toString.call(value) === '[object Array]';
+export const isArray = <T>(value: T): boolean => Array.isArray(value);
 
 export const isFunction = <T>(value: T): boolean =>
   Object.prototype.toString.call(value) === '[object Function]' ||
@@ -85,6 +85,19 @@ export const isEqual = (obj1: any, obj2: any) => {
   }
   return true;
 };
+
+export function get(obj: object, prop = '', defaultValue: any = undefined) {
+  if (!isObject(obj)) return defaultValue;
+  if (!prop) return obj;
+  const props = prop.split('.');
+  for (let index = 0; index < props.length; index++) {
+    const meta = props[index];
+    if (!hasOwn(obj, meta)) return defaultValue;
+    const tmpValue = obj[meta as keyof typeof obj];
+    obj = tmpValue;
+  }
+  return obj;
+}
 
 export function objectClean(obj: Record<string, any>, clearOneSelf: boolean) {
   if (!isObject(obj)) return {};

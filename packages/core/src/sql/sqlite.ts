@@ -8,7 +8,6 @@
 
 import {
   assignJoin,
-  clone,
   getLength,
   isArray,
   isObject,
@@ -17,7 +16,7 @@ import {
 import { JoinType, SupportCapacity } from '..';
 // @ts-ignore
 import parser from 'sqlite-parser';
-import { joinMeta } from 'packages/collection/src/operation';
+import { joinMeta } from '@webdb/collection';
 interface Unit<T extends string | object | unknown> {
   type: string;
   value: T;

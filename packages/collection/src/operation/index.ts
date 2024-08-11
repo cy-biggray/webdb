@@ -13,7 +13,7 @@ import {
 } from '../help';
 import { deleteAll, processDeleteLogic, DeleteType } from './delete';
 import { CustomCursorValue, openStore } from '../defination/store';
-import { WhereMeta, WhereQry } from './where';
+import { WhereMeta } from './where';
 import {
   processSelectAll,
   processSelect,
@@ -30,7 +30,8 @@ import {
   hasOwn,
   mergeObject,
   MultiValueQueryIndex,
-  promiseResolve
+  promiseResolve,
+  isObject
 } from '@webdb/shared';
 import { JoinType } from '@webdb/core';
 import { MergeTableOptions } from './mergeTableOptions';
@@ -56,6 +57,11 @@ export type InsertTypeMeta = {
   [key: string]: any;
 };
 
+export function isInsertValueType(value: InsertTypeMeta) {
+  if (!value || !isObject(value)) return false;
+  return true;
+}
+
 export type InsertType = {
   into: string;
   values?: Array<InsertTypeMeta>;
@@ -67,18 +73,15 @@ export type joinMeta = {
   type?: JoinType;
 };
 
-export interface BaseQry {
-  order?: 'asc' | 'desc';
-  groupBy?: string | Array<string>;
-  limit?: number | Array<number>;
-  having?: object;
-  where?: WhereQry;
-  join?: Array<joinMeta>;
-}
-
 export type SetMeta = {
   [key: string]: any;
 };
+
+export function isUpdateSetMetaType(updateSetMeta: SetMeta) {
+  if (!updateSetMeta || !isObject(updateSetMeta)) return false;
+  return true;
+}
+
 export interface UpdateType {
   from: string;
   set: SetMeta;
@@ -121,7 +124,7 @@ function collectionResult(
   this.success();
 }
 
-export function addStore(qry: InsertType): Promise<boolean> {
+export function addTableData(qry: InsertType): Promise<boolean> {
   const { into, values } = qry;
   return createTra(into, IDBTransactionMode.READWRITE).then(res => {
     const objectStore: IDBObjectStore = res.objectStore(into);
@@ -135,7 +138,7 @@ export const insert = (insertOption: InsertType) => {
       callBackOptions.error();
       return;
     }
-    addStore(insertOption).then(res => {
+    addTableData(insertOption).then(res => {
       callBackOptions.data.result = res;
       callBackOptions.success();
     });
@@ -339,7 +342,6 @@ export function del(qry?: DeleteType | string): Promise<any> {
 // 当前仅智齿单表更新
 export function update(qry: UpdateType): Promise<any> {
   return resultCB(ResultType.DML, callBackOptions => {
-    debugger;
     const { type, data, message } = checkUpdateOption(qry);
     if (type === RequestParameterReturnType.ERR) {
       callBackOptions.error(message);
@@ -370,5 +372,8 @@ export function update(qry: UpdateType): Promise<any> {
   });
 }
 
-export { DeleteType } from './delete';
-export { SelectType } from './select';
+export * from './select';
+export * from './delete';
+export * from './update';
+export * from './where';
+export * from './join';

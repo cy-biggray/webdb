@@ -1,11 +1,11 @@
 import {
+  isObject,
   LRU,
   arrayIsExistItem,
   promise,
   noop,
   compose,
   promiseResolve,
-  isObject,
   isString,
   promiseReject,
   getLength,
@@ -14,7 +14,8 @@ import {
   MiddleContextType,
   initWorker,
   WorkerPool,
-  workerPool
+  workerPool,
+  omitMiddle
 } from '@webdb/shared';
 import {
   APP,
@@ -26,10 +27,9 @@ import {
 } from './constructor';
 import { executeProxyHandle } from './executeProxyHandle';
 import { collectionMethodNames, SupportCapacity } from './common/enum';
-// import WebWorker from 'web-worker:./worker.ts';
 
 import { registerBuiltInStore, DefaultStore } from './builtInStore';
-import { createQueryManager, sqlParse } from './manager';
+import { createQueryManager } from './manager';
 import ReadWriteLock from './lock';
 import { AbstractDatabaseOptional } from './implement/index';
 import { isSql } from './utils';
@@ -37,19 +37,22 @@ import { goTransformSQL } from './transform/transform';
 import { TransformSQLOption } from './common/type';
 import { CommonConfig } from './common/config';
 import { err } from './warning';
+import Sql from './sql/sqlite';
 
 const lock = ReadWriteLock.init();
 
-export { DataBase, Table, FieldMeta } from './constructor';
+export const sqlParse = new Sql();
+
+export { DataBase, Table, TableFieldMeta } from './constructor';
 export const storeCollection: Map<string, AbstractDatabaseOptional> = new Map();
 export const storeCollectionKeys: Array<string> = [];
 export const version = __VERSION__;
 export let activeStore: AbstractDatabaseOptional | null = null;
 export let activeDB: IDBDatabase;
 // todo... 使用时再new。 因为合并config使用app.exe开始的。
-// export const stageDb = new LRU(CommonConfig.config.catchCount);
+export const stageDb = new LRU(CommonConfig.config.catchCount);
 
-export const stageDb = new Map();
+// export const stageDb = new Map();
 
 export enum ACCEPT_TYPE {
   SQL = 'sql',
@@ -289,7 +292,7 @@ export const registerMiddleware = (app: APP) => {
   if (!_context) return noop;
   const { middles } = _context;
   return (_context.middleware =
-    compose(middles) || ((cb: any) => promiseResolve(cb)));
+    compose(omitMiddle(middles)) || ((cb: any) => promiseResolve(cb)));
 };
 
 export const createDB = (dBase: DataBase): APP => {
@@ -309,5 +312,6 @@ export const createDB = (dBase: DataBase): APP => {
 export * from './implement/index';
 export * from './common/enum';
 export { err as errHandler, warn as warnHandler } from './warning';
+export * from './warning';
 // export * from './common/valid';
 // export * from './common/type';

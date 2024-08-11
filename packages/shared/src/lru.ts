@@ -1,5 +1,9 @@
+import { isNum } from '.';
+
 import { AbstractDatabaseOptional } from '@webdb/core';
-import { isObject, isNum } from '.';
+const isObject = <T>(value: T): boolean =>
+  Object.prototype.toString.call(value) === '[object Object]';
+
 type optType = {
   maxSize?: number;
 };

@@ -9,7 +9,10 @@
     "build-all": "node ./scripts/build",
     "lint": "eslint --ext .ts --ext .js  packages/*/{src}/**.ts scripts/*.js",
     "format": "prettier --write --parser typescript \"packages/**/*.ts?(x)\" \"scripts/*.js\"",
-    "check": "tsc --noEmit"
+    "check": "tsc --noEmit",
+    "cleans":"node ./scripts/cleans",
+    "init":"node ./scripts/install",
+    "middle-all":"node ./middle"
   },
   "keywords": [
     "indexdb",
@@ -18,8 +21,8 @@
     "js",
     "ts"
   ],
-  "author": "",
-  "license": "ISC",
+  "author": "lvxiaohui",
+  "license": "MIT",
   "gitHooks": {
     "pre-commit": "lint-staged"
   },

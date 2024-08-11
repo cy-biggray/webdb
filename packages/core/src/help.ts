@@ -1,39 +1,38 @@
-import { Middle, DatabasePlugin, Store } from './constructor';
-import {
-  isObject,
-  isFunction,
-  isString,
-  getLength,
-  isUnf,
-  isArray
-} from '@webdb/shared';
+import { DatabasePlugin, Store } from './constructor';
+import { isObject, isFunction, isString, isArray, hasOwn } from '@webdb/shared';
 import { warn } from './warning';
+import { ReturnOptions } from './common/valid';
 import {
-  SelectType,
-  validType,
-  UpdateType,
-  DeleteType,
   InsertType,
-  WhereQry,
-  WhereQryObj,
-  WhereQryValueObj,
-  WhereQryAnd,
-  FieldMeta
-} from './common/valid';
-import { ReturnType, WhereField, FieldStringOperation } from './common/enum';
+  UpdateType,
+  queryOptions,
+  DeleteType,
+  Field,
+  Join,
+  Where,
+  Having,
+  GroupBy,
+  Order,
+  Limit,
+  isOrderType,
+  isGroupByType,
+  isHavingType,
+  WhereUple,
+  WhereUpleValue,
+  SetMeta,
+  isUpdateSetMetaType,
+  isInsertValueType
+} from '@webdb/collection';
+import {
+  ParameterReturnType,
+  isJoinType,
+  isWhereFieldType
+} from './common/enum';
 
 export function checkStore(store: Store) {
   if (!isObject(store)) return false;
   if (!store?.name) return false;
   if (!isObject(store?.instance)) return false;
-  return true;
-}
-
-export function checkMiddle(middle: Middle): boolean {
-  if (!middle.name || !isFunction(middle)) {
-    __DEV__ && warn('middle name不存在或不是一个函数');
-    return false;
-  }
   return true;
 }
 
@@ -49,273 +48,269 @@ export function checkPlugin(plugin: DatabasePlugin) {
   return true;
 }
 
-function optStringToObj(parm: string | number | boolean | WhereQryValueObj) {
-  if (!parm) return false;
-  if ((parm as WhereQryValueObj).attr && (parm as WhereQryValueObj).value)
-    return parm;
-  if (!isString(parm)) {
-    return {
-      attr: WhereField.EQUAL,
-      value: parm
-    };
+export function normalizeOptionWhereMeta(
+  whereMeta: WhereUple
+): WhereUple | undefined {
+  if (!whereMeta || !isObject(whereMeta)) return undefined;
+  const whereMetaObj: WhereUple = {};
+  function checkMetaValue(metaValue: WhereUpleValue) {
+    const { attr, value } = metaValue;
+    if (!attr || !value) return undefined;
+    if (!isWhereFieldType(attr)) return undefined;
+    return { attr, value };
   }
-  const value: string = (parm as string).trim();
-  const parmList = value.split(' ').filter(Boolean);
-  if (!parmList.length) return false;
-  if (parmList.length <= 1) {
-    return {
-      attr: WhereField.EQUAL,
-      value: parmList[0]
-    };
-  } else {
-    const opt = WhereField[FieldStringOperation[parmList[0].toUpperCase()]];
-    return !opt
-      ? false
-      : {
-          attr: opt,
-          value: String(parmList[1])
-        };
+  for (const key in whereMeta) {
+    const metaValue = whereMeta[key];
+    if (!isObject(metaValue)) continue;
+    const result = checkMetaValue(metaValue);
+    if (!result) continue;
+    whereMetaObj[key] = result;
   }
+  return whereMetaObj;
 }
 
-function normalizeWhereObject(qry: WhereQryObj): Array<any> {
-  // debugger;
-  const arr: Array<any> = [];
-  if (!isObject(qry) || !getLength(qry)) return arr;
-  let paramList: Array<WhereQryAnd> = [];
-  let pre = 'and';
-  const add = function (k: string, v: any, type?: string) {
-    if (!paramList.length) {
-      if (type === 'atom') {
-        paramList.push({ [k]: optStringToObj(v) as WhereQryValueObj });
-      } else {
-        paramList = paramList.concat(v);
-      }
-    } else {
-      if (pre === 'or') {
-        if (type === 'atom') {
-          paramList.push({ [k]: optStringToObj(v) as WhereQryValueObj });
-        } else {
-          paramList = paramList.concat(v);
-        }
-      } else {
-        const last = paramList.pop();
-        if (type === 'atom') {
-          last![k] = optStringToObj(v) as WhereQryValueObj;
-          paramList.push(last as WhereQryAnd);
-        } else {
-          Object.assign(last as object, v[0]);
-          paramList.push(last as WhereQryAnd);
-        }
-      }
+export function normalizeOptionWhere(wheres: Where | undefined) {
+  if (!wheres || !isArray(wheres)) return [];
+  const whereList = [];
+  for (let index = 0; index < wheres.length; index++) {
+    const where = wheres[index];
+    const result = normalizeOptionWhereMeta(where);
+    result && whereList.push(where);
+  }
+  return whereList;
+}
+
+export function normalizeOptionLimit(
+  limit: Limit | undefined
+): Limit | undefined {
+  if (!limit || !isString(limit)) return undefined;
+  if (!/^\s*(\d+)\s*(,\s*\d+)?\s*$/.test(limit)) return undefined;
+  return limit;
+}
+
+export function normalizeOptionOrder(
+  order: Order | undefined
+): Order | undefined {
+  if (!order || !isOrderType(order)) return undefined;
+  return order;
+}
+
+export function normalizeOptionGroupBy(
+  groupBy: GroupBy | undefined
+): GroupBy | undefined {
+  if (!groupBy || !isGroupByType(groupBy)) return undefined;
+  return groupBy;
+}
+
+export function normalizeOptionHaving(
+  having: Having | undefined
+): Having | undefined {
+  if (!having || !isHavingType(having)) return undefined;
+  return having;
+}
+
+export function normalizeOptionJoinMeta(join: Join): Join | undefined {
+  if (!join || !isObject(join)) return undefined;
+  const { name, on, type } = join;
+  if (!name) return undefined;
+  if (!isJoinType(type)) return undefined;
+  const result = normalizeOptionWhere(on);
+  if (!result) {
+    delete join.on;
+  }
+  return join;
+}
+
+export function normalizeOptionJoin(join: Array<Join> | undefined) {
+  if (!join || !isArray(join)) return undefined;
+  const joinList = [];
+  for (let index = 0; index < join.length; index++) {
+    const joinMeta = join[index];
+    const result = normalizeOptionJoinMeta(joinMeta);
+    result && joinList.push(result);
+  }
+  return joinList;
+}
+
+export function normalizeOptionField(field: Field | string): Field | undefined {
+  if (!field) return undefined;
+  if (isString(field)) return { name: field as string, as: '' };
+  if (!isObject(field)) return undefined;
+  const { name, as } = field as Field;
+  if (!name) return undefined;
+  return { name, as };
+}
+export function normalizeOptionFields(
+  fields: Array<Field | string> | undefined
+): Array<Field> {
+  if (!fields || !isArray(fields) || !fields.length) return [];
+  const fieldList = [];
+  let all = false;
+  for (let index = 0; index < fields.length; index++) {
+    const field = fields[index];
+    const checkField = normalizeOptionField(field);
+    if (!checkField) continue;
+    if (checkField.name === '*') {
+      all = true;
+      break;
     }
+    fieldList.push(checkField);
+  }
+  if (all) return [{ name: '*', as: '' }];
+  return fieldList;
+}
+
+export function normalizeSelectOptions(
+  options: queryOptions | string
+): ReturnOptions<queryOptions> {
+  const returnOption: ReturnOptions<queryOptions> = {
+    type: ParameterReturnType.PARAM
   };
-  for (const key in qry) {
-    if (key === 'and') {
-      add(key, normalizeWhereObject(qry[key] as WhereQryObj));
-      pre = 'and';
-    } else if (key === 'or') {
-      pre = 'or';
-      add(key, normalizeWhereObject(qry[key] as WhereQryObj));
-    } else {
-      add(key, qry[key], 'atom');
-      pre = 'and';
-    }
+  if (!options) {
+    returnOption.type = ParameterReturnType.ERR;
+    returnOption.message = 'pararmeter cannot be empty!';
+    return returnOption;
   }
-
-  return paramList;
+  if (!isString(options)) {
+    returnOption.type = ParameterReturnType.UNDEF;
+    returnOption.data = {
+      from: options as string
+    };
+    return returnOption;
+  }
+  const enterOptinos = options as queryOptions;
+  if (!isObject(options) || !enterOptinos.from) {
+    returnOption.type = ParameterReturnType.ERR;
+    returnOption.message = 'Invalid parameters or non-existent from!';
+    return returnOption;
+  }
+  if (hasOwn(enterOptinos, 'fields')) {
+    enterOptinos.fields = normalizeOptionFields(enterOptinos.fields);
+  }
+  if (hasOwn(enterOptinos, 'join')) {
+    enterOptinos.join = normalizeOptionJoin(enterOptinos.join);
+  }
+  if (hasOwn(enterOptinos, 'where')) {
+    enterOptinos.where = normalizeOptionWhere(enterOptinos.where);
+  }
+  if (hasOwn(enterOptinos, 'having')) {
+    enterOptinos.having = normalizeOptionHaving(enterOptinos.having);
+  }
+  if (hasOwn(enterOptinos, 'groupBy')) {
+    enterOptinos.groupBy = normalizeOptionGroupBy(enterOptinos.groupBy);
+  }
+  if (hasOwn(enterOptinos, 'order')) {
+    enterOptinos.order = normalizeOptionOrder(enterOptinos.order);
+  }
+  if (hasOwn(enterOptinos, 'limit')) {
+    enterOptinos.limit = normalizeOptionLimit(enterOptinos.limit);
+  }
+  returnOption.data = enterOptinos;
+  return returnOption;
 }
 
-function normalizeWhere(qry: WhereQry) {
-  // debugger;
-  if (isArray(qry)) {
-    const arr = (qry as Array<WhereQryObj>).map(
-      item => normalizeWhereObject(item)[0]
-    );
-    return arr;
-  }
-  if (isObject(qry)) {
-    return normalizeWhereObject(qry as WhereQryObj);
-  }
-  if (isString(qry)) {
-    // todo... 解析字符串  eg: where='a=1 and b=2 or c=3'
-    return [];
-  }
-  return [];
+export function normalizeUpdateSet(updateSet: SetMeta): SetMeta | undefined {
+  if (!updateSet || !isUpdateSetMetaType(updateSet)) return undefined;
+  return updateSet;
 }
-function normalizeField(
-  fields: string | Array<string> | Array<FieldMeta>
-): Array<any> {
-  if (!(isString(fields) || isArray(fields))) {
-    return [];
-  }
 
-  const handleStringField = (field: string) => {
-    const fields = field.split(',').filter(Boolean);
-    if (fields.indexOf('*') > -1) {
-      return [{ value: '*', alias: '' }];
-    }
-    return fields.map(item => ({ value: item, alias: '' }));
+export function normalizeUpdate(
+  options: UpdateType
+): ReturnOptions<UpdateType> {
+  const returnOption: ReturnOptions<UpdateType> = {
+    type: ParameterReturnType.PARAM
   };
-  const handleArrayField = (field: Array<any>) => {
-    return field
-      .map(item => {
-        if (isString(item)) {
-          return handleStringField(item)[0];
-        } else if (isObject(item)) {
-          if (item.value) {
-            return {
-              value: item.value,
-              alias: item.alias || ''
-            };
-          } else {
-            return '';
-          }
-        } else {
-          return '';
-        }
-      })
-      .filter(Boolean);
-  };
-  return isString(fields)
-    ? handleStringField(fields as string)
-    : isArray(fields) && fields.length
-    ? handleArrayField(fields as Array<any>)
-    : [];
+  if (!options || !isObject(options)) {
+    returnOption.type = ParameterReturnType.ERR;
+    returnOption.message = 'pInvalid parameters or non-existent from!';
+    return returnOption;
+  }
+
+  const enterOptions = options as UpdateType;
+
+  if (!enterOptions.from) {
+    returnOption.type = ParameterReturnType.ERR;
+    returnOption.message = 'cannot find from source!';
+    return returnOption;
+  }
+  const checkSet = normalizeUpdateSet(enterOptions.set);
+  if (!checkSet) {
+    returnOption.type = ParameterReturnType.ERR;
+    returnOption.message = 'Parameter set incorrect!';
+    return returnOption;
+  }
+  if (enterOptions.where) {
+    const where = normalizeOptionWhere(enterOptions.where);
+    where && (enterOptions.where = where);
+  }
+  return returnOption;
 }
 
-export function normalizeSelect(qry?: SelectType | string): validType {
-  let obj: validType = {};
-  if (!qry || (isObject(qry) && !(qry as SelectType).from)) {
-    obj = {
-      type: ReturnType.ERR,
-      data: 'qry不存在或者没有from'
-    };
-    return obj;
-  }
-  if (isString(qry)) {
-    obj = {
-      type: ReturnType.UNDEF,
-      data: {
-        from: qry
-      }
-    };
-    return obj;
-  }
-  if (isObject(qry) && getLength(qry) === 1 && (qry! as SelectType).from) {
-    obj = {
-      type: ReturnType.UNDEF,
-      data: qry
-    };
-    return obj;
-  }
-  if ((qry as SelectType).where) {
-    (qry as SelectType).where = normalizeWhere((qry as SelectType).where!);
-  }
-  if ((qry as SelectType).fields) {
-    // todo... 仅支持普通字段，不支持函数等
-    (qry as SelectType).fields = normalizeField((qry as SelectType).fields!);
-  }
-  return {
-    type: ReturnType.PARAM,
-    data: isObject(qry) ? qry : {}
+export function normalizeDelete(
+  options: DeleteType | string
+): ReturnOptions<DeleteType> {
+  const returnOption: ReturnOptions<DeleteType> = {
+    type: ParameterReturnType.PARAM
   };
+  if (!options || !isObject(options)) {
+    returnOption.type = ParameterReturnType.ERR;
+    returnOption.message = 'pInvalid parameters or non-existent from!';
+    return returnOption;
+  }
+
+  if (isString(options)) {
+    returnOption.type = ParameterReturnType.UNDEF;
+    returnOption.data = {
+      from: options as string
+    };
+    return returnOption;
+  }
+  const enterOptions = options as DeleteType;
+  if (!enterOptions.from) {
+    returnOption.type = ParameterReturnType.ERR;
+    returnOption.message = 'cannot find from source!';
+    return returnOption;
+  }
+  if (enterOptions.where) {
+    const where = normalizeOptionWhere(enterOptions.where);
+    where && (enterOptions.where = where);
+  }
+  return returnOption;
 }
 
-export function normalizeUpdate(qry: UpdateType) {
-  let obj: validType = {};
-  if (!qry.from || !qry.set || !isObject(qry.set)) {
-    obj = {
-      type: ReturnType.ERR,
-      data: '参数不存在或者缺少from或者缺少set'
-    };
-    return obj;
-  }
-  if (!qry.where) {
-    obj = {
-      type: ReturnType.UNDEF,
-      data: qry
-    };
-    return obj;
-  }
-  if (qry.where) {
-    qry.where = normalizeWhere((qry as SelectType).where!);
-  }
-  return (obj = {
-    type: ReturnType.PARAM,
-    data: qry
-  });
-}
-export function normalizeDelete(qry?: DeleteType | string) {
-  let obj: validType = {};
-  if (isUnf(qry)) {
-    obj = {
-      type: ReturnType.ERR,
-      data: '参数不正确'
-    };
-    return obj;
-  }
-  if (isString(qry)) {
-    obj = {
-      type: ReturnType.UNDEF,
-      data: {
-        from: qry
-      }
-    };
-    return obj;
-  }
-  if (!isObject(qry!) || !(qry as DeleteType)!.from) {
-    obj = {
-      type: ReturnType.UNDEF,
-      data: {}
-    };
-    return obj;
-  }
-  if (isUnf((qry as DeleteType)?.where)) {
-    obj = {
-      type: ReturnType.UNDEF,
-      data: qry
-    };
-    return obj;
-  }
-  if ((qry as DeleteType).where) {
-    (qry as DeleteType).where = normalizeWhere((qry as DeleteType).where!);
-  }
-  return (obj = {
-    type: ReturnType.PARAM,
-    data: qry
-  });
-}
-
-export function normalizeInsert(qry: InsertType): validType {
-  let obj: validType = {};
-  if (!isObject(qry)) {
-    obj = {
-      type: ReturnType.ERR,
-      data: '参数类型不正确'
-    };
-    return obj;
-  }
-  if (!qry.into || !qry.values) {
-    obj = {
-      type: ReturnType.ERR,
-      data: '参数缺少into或者values'
-    };
-    return obj;
-  }
-  if (!isArray(qry.values)) {
-    obj = {
-      type: ReturnType.ERR,
-      data: '参数类型不正确'
-    };
-    return obj;
-  }
-  if (qry.where) {
-    qry.where = normalizeWhere(qry.where!);
-  }
-  obj = {
-    type: ReturnType.PARAM,
-    data: qry
+export function normalizeInsert(
+  options: InsertType
+): ReturnOptions<InsertType> {
+  const returnOption: ReturnOptions<InsertType> = {
+    type: ParameterReturnType.PARAM
   };
-  return obj;
+  if (!options || !isObject(options)) {
+    returnOption.type = ParameterReturnType.ERR;
+    returnOption.message = 'pInvalid parameters or non-existent from!';
+    return returnOption;
+  }
+  const { into, values } = options;
+  if (!into) {
+    returnOption.type = ParameterReturnType.ERR;
+    returnOption.message = 'Invalid parameters into!';
+    return returnOption;
+  }
+  if (!values || !isArray(values) || !values.length) {
+    returnOption.type = ParameterReturnType.ERR;
+    returnOption.message = 'Invalid parameters values!';
+    return returnOption;
+  }
+  const valueList = [];
+  for (let index = 0; index < values.length; index++) {
+    const insertValue = values[index];
+    if (!isInsertValueType(insertValue)) continue;
+    valueList.push(insertValue);
+  }
+  if (!valueList.length) {
+    returnOption.type = ParameterReturnType.ERR;
+    returnOption.message = 'Invalid parameters values!';
+    return returnOption;
+  }
+  returnOption.data = { into, values: valueList };
+  return returnOption;
 }

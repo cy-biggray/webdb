@@ -1,11 +1,6 @@
 import { createTra } from './transaction';
 import { IDBTransactionMode } from '../enum';
-import {
-  domStringListToArray,
-  getStoreByCursor,
-  isString,
-  promise
-} from '@webdb/shared';
+import { domStringListToArray, getStoreByCursor, promise } from '@webdb/shared';
 import TemporaryTableInfomationManagement from '../operation/TemporaryTableInfomationManagement';
 import { JoinType } from '@webdb/core';
 import { isLeftJoin } from '../common/utils';

@@ -2,7 +2,8 @@
   "include": [
     "packages/**/*.ts",
     "workers.d.ts",
-    "packages/global.d.ts"
+    "packages/global.d.ts",
+    "middles/**/*.ts"
   ],
   "compilerOptions": {
     "outDir":"dist",

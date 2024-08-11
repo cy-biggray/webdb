@@ -1,23 +1,16 @@
 import { JoinType, WhereField } from '@webdb/core';
-import { promise } from '@webdb/shared';
-import { BaseQry } from '.';
+import { isString, promise } from '@webdb/shared';
 import { WhereManager } from './where';
 import { MergeTableOptions } from './mergeTableOptions';
 import TemporaryTableInfomationManagement from './TemporaryTableInfomationManagement';
 import { CustomCursorValue } from '../defination/store';
 import { WhereRaw } from './where/help';
 
-export interface SelectType extends BaseQry {
-  from?: string;
-}
-
-export type WhereUple = Record<
-  string,
-  {
-    attr: WhereField;
-    value: any;
-  }
->;
+export type WhereUpleValue = {
+  attr: WhereField;
+  value: any;
+};
+export type WhereUple = Record<string, WhereUpleValue>;
 
 export type Where = Array<WhereUple>;
 
@@ -31,6 +24,10 @@ export type Having = {
   // todo...
 };
 
+export function isHavingType(having: Having) {
+  return true;
+}
+
 export type Field = {
   name: string;
   as?: string;
@@ -38,16 +35,24 @@ export type Field = {
 
 export type GroupBy = string; // table1 | table1,table2...table<n>
 
+export function isGroupByType(groupBy: GroupBy) {
+  return isString(groupBy);
+}
+
 export enum Order {
   DESC = 'desc',
   ASC = 'asc'
+}
+
+export function isOrderType(order: Order) {
+  return order === Order.DESC || order === Order.ASC;
 }
 
 export type Limit = string; // '6' | '6,7'
 
 export interface queryOptions {
   from: string;
-  fields?: Field;
+  fields?: Array<Field | string>;
   join?: Array<Join>;
   where?: Where;
   having?: Having;

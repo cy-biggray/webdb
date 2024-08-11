@@ -1,13 +1,13 @@
 import { version, DB, AbstractDatabaseOptional } from '.';
-import { warn } from './warning';
-import { checkMiddle, checkPlugin, checkStore } from './help';
+import { checkPlugin, checkStore } from './help';
 import { UseModel } from './common/enum';
 import { FieldType } from './common/type';
 import { CommonConfig } from './common/config';
+import { warn } from './warning';
 import { DefaultDatabase } from './builtInStore';
-import { Compose } from '@webdb/shared';
+import { checkMiddle, Compose, MiddleConfig } from '@webdb/shared';
 
-export interface FieldMeta {
+export interface TableFieldMeta {
   name: string;
   primaryKey?: boolean;
   autoIncrement?: boolean;
@@ -29,7 +29,7 @@ export type ColumnMeta = {
 };
 export interface Table {
   name: string;
-  fields?: Array<FieldMeta>;
+  fields?: Array<TableFieldMeta>;
   primaryKey?: string;
   auto?: boolean; // 主键是否自动递增
 }
@@ -57,7 +57,6 @@ export type DatabasePlugin = {
 };
 
 // todo...context类型
-export type Middle = (context: any) => any;
 export interface DatabaseConfig {
   model?: UseModel;
   errHandler?: (info: any, activeStore: DB, ...args: any) => void;
@@ -68,7 +67,7 @@ export interface DatabaseConfig {
 
 export interface DatabaseContext {
   config: DatabaseConfig;
-  middles: Array<Middle>;
+  middles: Array<MiddleConfig>;
   plugins: Map<string, DatabasePlugin>;
   stores: Map<string, Store>;
   middleware?: Compose;
@@ -83,7 +82,7 @@ export interface APP {
   _context: DatabaseContext;
   use: (plugin: DatabasePlugin) => APP;
   useStore: (store: Store) => APP;
-  applyMiddle: (middle: Middle) => APP;
+  applyMiddle: (middle: MiddleConfig) => APP;
   setStore: (storeName: string) => APP;
   storeKeys?: Array<string>;
   exec?: () => Promise<AbstractDatabaseOptional>;
@@ -130,13 +129,14 @@ export function createAPP(dBase: DataBase) {
       context.stores.set(store.name, store);
       return this;
     },
-    applyMiddle(middle: Middle) {
-      if (!checkMiddle(middle)) return this;
+    applyMiddle(middle: MiddleConfig) {
+      const normalMiddle = checkMiddle(middle);
+      if (!normalMiddle) return this;
       const isExistMiddle = context.middles.filter(
-        middle => middle.name === middle?.name
+        middle => middle.name === (normalMiddle as MiddleConfig)?.name
       );
       if (isExistMiddle) __DEV__ && warn(`middle ${middle.name || ''} exist `);
-      context.middles.push(middle);
+      context.middles.push(normalMiddle as MiddleConfig);
       return this;
     },
     setStore(storeName: string) {

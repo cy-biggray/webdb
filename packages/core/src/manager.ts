@@ -7,27 +7,29 @@ import {
   storeCollectionKeys,
   setCurrentActive,
   version,
-  DB,
   storeCollection,
   activeDB,
   AbstractDatabaseOptional,
   ACCEPT_TYPE
 } from '.';
 import { def, MiddleContext, promiseReject } from '@webdb/shared';
-import Sql from './sql/sqlite';
 import {
-  normalizeSelect,
   normalizeUpdate,
   normalizeDelete,
-  normalizeInsert
+  normalizeInsert,
+  normalizeSelectOptions
 } from './help';
-import { ReturnType, collectionMethodNames } from './common/enum';
-import { InsertType, SelectType, UpdateType, DeleteType } from './common/valid';
+import { ParameterReturnType, collectionMethodNames } from './common/enum';
 import { goTransformSQL, SQLResponse } from './transform/transform';
 import { TransformSQLOption } from './common/type';
 import { APP } from './constructor';
 
-export const sqlParse = new Sql();
+import {
+  InsertType,
+  queryOptions,
+  UpdateType,
+  DeleteType
+} from '@webdb/collection';
 
 export const createOptionLogic = (app: APP) => {
   const { config } = app;
@@ -97,9 +99,9 @@ export const createQueryManager = (app: APP): AbstractDatabaseOptional => {
       return result;
     },
 
-    async select(qry: SelectType | string) {
-      const parmObj = normalizeSelect(qry);
-      if (parmObj.type === ReturnType.ERR) {
+    async select(qry: queryOptions | string) {
+      const parmObj = normalizeSelectOptions(qry);
+      if (parmObj.type === ParameterReturnType.ERR) {
         return promiseReject(parmObj.data);
       }
       return optionLogic(SupportCapacity.SELECT, parmObj.data);
@@ -107,7 +109,7 @@ export const createQueryManager = (app: APP): AbstractDatabaseOptional => {
 
     async insert(qry: InsertType) {
       const parmObj = normalizeInsert(qry);
-      if (parmObj.type === ReturnType.ERR) {
+      if (parmObj.type === ParameterReturnType.ERR) {
         return promiseReject(parmObj.data);
       }
       return optionLogic(SupportCapacity.INSERT, parmObj.data);
@@ -115,7 +117,7 @@ export const createQueryManager = (app: APP): AbstractDatabaseOptional => {
 
     async update(qry: UpdateType) {
       const parmObj = normalizeUpdate(qry);
-      if (parmObj.type === ReturnType.ERR) {
+      if (parmObj.type === ParameterReturnType.ERR) {
         return promiseReject(parmObj.data);
       }
       return optionLogic(SupportCapacity.UPDATE, parmObj.data);
@@ -123,7 +125,7 @@ export const createQueryManager = (app: APP): AbstractDatabaseOptional => {
 
     async del(qry: DeleteType) {
       const parmObj = normalizeDelete(qry);
-      if (parmObj.type === ReturnType.ERR) {
+      if (parmObj.type === ParameterReturnType.ERR) {
         return promiseReject(parmObj.data);
       }
       return optionLogic(SupportCapacity.DELETE, parmObj.data);

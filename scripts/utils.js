@@ -1,7 +1,26 @@
 const fs = require('fs');
 const path = require('path');
+const { exec: execCommand } = require('node:child_process');
 
 const dir = path.resolve(__dirname, '../packages');
+
+function exec(command = '') {
+  return new Promise((resolve, reject) => {
+    execCommand(command, (err, stdout, stderr) => {
+      if (err) {
+        console.err(`exec error: ${err}`);
+        reject(err);
+        return false;
+      }
+      if (stderr) {
+        console.err(`stderr: ${stderr}`);
+        reject(stderr);
+        return false;
+      }
+      return resolve();
+    });
+  });
+}
 
 const defaultTargets = (() => {
   return fs.readdirSync(dir).filter(f => {
@@ -102,7 +121,22 @@ async function write(path, code) {
   });
 }
 
+async function cleanDirs(dir, directoryName) {
+  const pkgNameList = fs.readdirSync(dir);
+  for (let index = 0; index < pkgNameList.length; index++) {
+    const f = pkgNameList[index];
+    let distPath = `${dir}/${f}`;
+    if (directoryName) {
+      distPath += `/${directoryName}`;
+    }
+    await cleanResource(distPath);
+  }
+}
+
 module.exports = {
+  exec,
+  cleanDirs,
+  dir,
   write,
   codeIndent,
   base64ToBlob,

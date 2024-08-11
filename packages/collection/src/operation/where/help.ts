@@ -86,7 +86,7 @@ export const extractTheFirstValueOfWhere = (
   whereUple: WhereUple,
   del = false
 ): WhereRaw => {
-  let value: WhereRaw = {
+  const value: WhereRaw = {
     k: '',
     v: '',
     attr: WhereField.EQUAL,
