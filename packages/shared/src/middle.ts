@@ -28,6 +28,16 @@ export function isMiddleModel(model: string) {
   return hasOwn(mMap, model);
 }
 
+export function isPreMiddleModel(model: string) {
+  return model === 'pre';
+}
+export function isNormalMiddleModel(model: string) {
+  return model === 'normal';
+}
+export function isLastMiddleModel(model: string) {
+  return model === 'last';
+}
+
 // 获取枚举所有值
 export function getEnumValues<T>(enumObj: {
   [key in keyof T]: T[key];
@@ -42,7 +52,7 @@ export function isMiddleType(type: string): Boolean {
   return (getEnumValues(MiddleContextType) as string[]).includes(type);
 }
 
-export function omitMiddle(middles: Array<MiddleConfig>): Array<Middle> {
+export function pickMiddle(middles: Array<MiddleConfig>): Array<Middle> {
   if (!isArray(middles) || !middles.length) return [];
   return middles.map(middle => middle.setup);
 }

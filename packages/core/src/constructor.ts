@@ -136,7 +136,7 @@ export function createAPP(dBase: DataBase) {
         middle => middle.name === (normalMiddle as MiddleConfig)?.name
       );
       if (isExistMiddle) __DEV__ && warn(`middle ${middle.name || ''} exist `);
-      context.middles.push(normalMiddle as MiddleConfig);
+      context.middles.unshift(normalMiddle as MiddleConfig);
       return this;
     },
     setStore(storeName: string) {

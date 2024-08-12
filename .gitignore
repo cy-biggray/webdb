@@ -24,3 +24,8 @@ temp
 .env
 
 rollup.config.compile.js
+
+collection.api.json
+collection.api.md
+
+temp/*

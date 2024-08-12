@@ -1,17 +1,17 @@
 import { DB } from '@webdb/core';
-export const errHandle = (
+export function errHandle(
   info: any,
   active?: DB | undefined,
   type?: string
-): void => {
+): void {
   // eslint-disable-next-line no-unreachable
   // console[type!](info);
-};
-export const warnHandle = (
+}
+export function warnHandle(
   info: any,
   active: DB | undefined,
   type?: string
-): void => {
+): void {
   // eslint-disable-next-line no-unreachable
   console[type!](info);
-};
+}

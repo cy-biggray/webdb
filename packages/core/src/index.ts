@@ -15,7 +15,7 @@ import {
   initWorker,
   WorkerPool,
   workerPool,
-  omitMiddle
+  pickMiddle
 } from '@webdb/shared';
 import {
   APP,
@@ -292,7 +292,7 @@ export const registerMiddleware = (app: APP) => {
   if (!_context) return noop;
   const { middles } = _context;
   return (_context.middleware =
-    compose(omitMiddle(middles)) || ((cb: any) => promiseResolve(cb)));
+    compose(pickMiddle(middles)) || ((cb: any) => promiseResolve(cb)));
 };
 
 export const createDB = (dBase: DataBase): APP => {

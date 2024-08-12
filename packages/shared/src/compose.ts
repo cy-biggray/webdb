@@ -1,6 +1,5 @@
 import { isArray, isFunction, promiseResolve, Middle, MiddleContext } from '.';
 // import { collectionMethodNames, errHandler } from '@webdb/core';
-import { collectionMethodNames } from '@webdb/core';
 function errHandler(str: string) {
   return str;
 }

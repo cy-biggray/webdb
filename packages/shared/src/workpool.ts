@@ -83,6 +83,10 @@ export class WorkerPool {
         recycling(task);
       };
       worker.onerror = error => {
+        if (!this.ongoingTasking.size) {
+          // 代码内部错误引起的。 eg: 打包后的代码依赖顺序错误导致的代码运行时报错
+          return;
+        }
         const { reject, task } = this.ongoingTasking.get(worker);
         reject(error);
         recycling(task);
