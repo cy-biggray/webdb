@@ -1,11 +1,13 @@
 const minimist = require('minimist');
 const args = minimist(process.argv.slice(2));
 const {
-  defaultTargets,
+  getDefaultTargets,
   formatTarget,
   cleanResource,
   requireFetch,
-  codeIndent
+  codeIndent,
+  getRootDir,
+  existPath
 } = require('./utils');
 const { env } = require('./buildEnv');
 const { rollup } = require('rollup');
@@ -13,11 +15,15 @@ const fs = require('fs');
 const path = require('path');
 const { compileFile, workerEnterFile } = require('./compiler');
 const { Extractor, ExtractorConfig } = require('@microsoft/api-extractor');
+const { DEFAULT_BUILD_PACKAGE } = require('./constants')
 
 const targets = args._;
+const b = args.b || DEFAULT_BUILD_PACKAGE;
+const rootDir = getRootDir(b);
+const defaultTargets = getDefaultTargets(rootDir)
 const sourceMap = (s => {
   const map = {};
-  defaultTargets.map(target => (map[target] = false));
+  getDefaultTargets.map(target => (map[target] = false));
   if (!s) return map;
   const list = s.split('|');
   if (!list.length) return map;
@@ -36,10 +42,10 @@ const rollupConfigCompilePath = path.resolve(
 );
 
 async function apiExtractorGenerate(name) {
-  const rootPath = path.resolve(__dirname, `../packages/${name}`);
+  const rootPath = path.resolve(__dirname, `../${b}/${name}`);
   const inputFilePath = rootPath + '/api-extractor.json';
   const typesPath = path.resolve(rootPath, './dist/types');
-
+  if (!existPath(typesPath)) return;
   const extractorConfig = ExtractorConfig.loadFileAndPrepare(inputFilePath);
   const extractorResult = Extractor.invoke(extractorConfig, {
     localBuild: true,
@@ -68,7 +74,7 @@ async function apiExtractorGenerate(name) {
   } else {
     console.error(
       `API Extractor completed with ${extractorResult.errorCount} errors` +
-        ` and ${extractorResult.warningCount} warnings`
+      ` and ${extractorResult.warningCount} warnings`
     );
   }
 }
@@ -76,7 +82,7 @@ async function apiExtractorGenerate(name) {
 async function start() {
   await cleanResource(rollupConfigCompilePath);
   await compileFile(rollupConfigPath, rollupConfigCompilePath);
-  await buildAll(targets.length ? formatTarget(targets) : defaultTargets);
+  await buildAll(targets.length ? formatTarget(targets, rootDir) : defaultTargets);
   await cleanResource(rollupConfigCompilePath);
   console.log('build success!!!');
 }
@@ -93,7 +99,7 @@ async function buildAll(targets = []) {
 }
 
 async function buildWorker(target) {
-  const pkgRoot = path.resolve(__dirname, `../packages/${target}`);
+  const pkgRoot = path.resolve(__dirname, `../${b}/${target}`);
   const pkg = require(path.resolve(pkgRoot, `./package.json`));
   const compilerWorker = pkg.buildOptions.worker;
   if (!compilerWorker) return;
@@ -108,12 +114,12 @@ async function buildWorker(target) {
 }
 
 async function build(target, sourceMap) {
-  await env({ target, formats: '', sourceMap });
+  await env({ target, formats: '', sourceMap, b });
   const configs = requireFetch(rollupConfigCompilePath).default;
   if (!Array.isArray(configs || !configs.length)) {
     throw new Error('unknow config file!!!');
   }
-  await cleanResource(path.resolve(__dirname, `../packages/${target}/dist`));
+  await cleanResource(path.resolve(__dirname, `../${b}/${target}/dist`));
   for (let index = 0; index < configs.length; index++) {
     const config = configs[index];
     const bundle = await rollup(config);

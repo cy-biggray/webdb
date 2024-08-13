@@ -3,10 +3,43 @@
   "version": "1.0.0",
   "description": "webdb middleware",
   "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+  "types": "dist/index.d.ts",
+  "module": "dist/index.esm-bundler.js",
+  "unpkg": "dist/index.global.js",
+  "files": [
+    "index.js",
+    "index.mjs",
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "import": {
+        "node": "./index.mjs",
+        "default": "./index.js"
+      },
+      "require": "./index.js",
+      "types": "./index.d.ts"
+    },
+    "./dist/*": "./dist/*",
+    "./package.json": "./package.json",
+    "./macros": "./macros.d.ts",
+    "./macros-global": "./macros-global.d.ts"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC"
+  "buildOptions": {
+    "name": "webdbMiddleEncryption",
+    "formats": [
+      "esm-bundler",
+      "cjs",
+      "global"
+    ]
+  },
+  "scripts": {
+    "build": "node build"
+  },
+  "keywords": [
+    "webdb",
+    "middleware"
+  ],
+  "author": "lvxiaohui",
+  "license": "MIT"
 }

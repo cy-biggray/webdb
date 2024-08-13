@@ -10,14 +10,18 @@ import babel from '@rollup/plugin-babel';
 import nodePolyfills from 'rollup-plugin-polyfill-node';
 import { terser } from 'rollup-plugin-terser';
 import cleanup from 'rollup-plugin-cleanup';
-import webWorker from './scripts/rollup-plugin-webworker';
+import webWorker from './scripts/plugins/rollup-plugin-webworker';
+
+const { DEFAULT_BUILD_PACKAGE } = require('./scripts/constants')
 
 const masterVersion = require('./package.json').version;
 const packageFormats = process.env.formats && process.env.formats.split(',');
 const sourceMap = process.env.sourceMap === 'true';
 const target = process.env.target;
 
-const packagsDir = path.resolve(__dirname, 'packages');
+const b = process.env.b || DEFAULT_BUILD_PACKAGE
+
+const packagsDir = path.resolve(__dirname, b);
 const packageDir = path.resolve(packagsDir, target); // 入口
 const pkgName = path.basename(packageDir);
 
@@ -25,7 +29,7 @@ const resolve = p => path.resolve(packageDir, p);
 
 const pkg = require(resolve('package.json'));
 
-const declarationDir = `packages/${target}/dist/types`;
+const declarationDir = `${b}/${target}/dist/types`;
 
 const outputConfig = {
   'esm-bundler': {

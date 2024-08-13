@@ -31,7 +31,7 @@ module.exports = {
     '@typescript-eslint/ban-ts-comment': 'off',
     '@typescript-eslint/no-non-null-assertion': 'off',
     '@typescript-eslint/no-empty-function': 'warn',
-    'no-redeclare': 'off', // todo...是否考虑打开？目前重载时会冲突
+    'no-redeclare': 'off',
     'no-new-func': 'off',
     // '@typescript-eslint/no-empty-function': 'warn'
     '@typescript-eslint/ban-types': 'off',

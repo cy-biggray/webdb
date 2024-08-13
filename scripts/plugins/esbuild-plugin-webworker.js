@@ -4,7 +4,7 @@
 const path = require('path');
 const esbuild = require('esbuild');
 const fs = require('fs');
-const { readFile } = require('./utils');
+const { readFile } = require('../utils');
 
 const fileReg = /^webworker::@webdb\//;
 

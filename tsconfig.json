@@ -6,25 +6,34 @@
     "middles/**/*.ts"
   ],
   "compilerOptions": {
-    "outDir":"dist",
+    "outDir": "dist",
     "emitDeclarationOnly": false,
-    "target":"ES2020",
+    "target": "ES2020",
     "module": "ESNext",
     "moduleResolution": "node",
     "strict": true,
     "experimentalDecorators": true,
-    "allowJs":true,
-     "resolveJsonModule": true,  
+    "allowJs": true,
+    "resolveJsonModule": true,
     "esModuleInterop": true,
     "jsx": "preserve",
-    "lib": ["ESNext","DOM","ES2020"],
+    "lib": [
+      "ESNext",
+      "DOM",
+      "ES2020"
+    ],
     "baseUrl": ".",
-    "suppressImplicitAnyIndexErrors":true,  
-    // "noImplicitAny": true,
+    "suppressImplicitAnyIndexErrors": true,
     "paths": {
-      "@types/*":["packages/*/src/types"],
-      "@webdb/*":["packages/*/src"],
-      "tslib":["node_modules/tslib/tslib.d.ts"]
+      "@types/*": [
+        "packages/*/src/types"
+      ],
+      "@webdb/*": [
+        "packages/*/src"
+      ],
+      "tslib": [
+        "node_modules/tslib/tslib.d.ts"
+      ]
     },
   },
 }

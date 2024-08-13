@@ -163,6 +163,7 @@ function processCreateFieldsSql(fields: Array<FieldMetaValid>): string {
 function processCreateWhereSql(where: WhereMeta) {
   let sql = '';
   for (const key in where) {
+    // @ts-ignore
     const meta = where[key];
     sql += ` and ${key}${meta.attr}${meta.value}`;
   }
@@ -198,6 +199,7 @@ function processCreateInsertValuesSql(values: Array<InsertTypeMeta>) {
     const meta = values[index];
     let metaVaueStr = '';
     for (const key in meta) {
+      // @ts-ignore
       fieldsObj[key] = key;
       metaVaueStr += `,${addStr(meta[key])}`;
     }
@@ -242,6 +244,7 @@ function processTransformUpdate(parm: UpdateType): SQLResponse {
   sql += processCreateUpdateSetSql(set);
 
   if (where) {
+    // @ts-ignore
     sql += ' where ' + processCreateWheresSql(where as Array<WhereMeta>);
   }
   return { type: 0, result: [sql.replace(/\s{2}/g, ' ')] };
@@ -253,6 +256,7 @@ function processTransformDelete(parm: DeleteType): SQLResponse {
   if (!from) return { type: -1 };
   let sql = `delete from ${from} `;
   if (where) {
+    // @ts-ignore
     sql += ' where ' + processCreateWheresSql(where as Array<WhereMeta>);
   }
   return { type: 0, result: [sql.replace(/\s{2}/g, ' ')] };

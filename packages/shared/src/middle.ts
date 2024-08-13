@@ -37,6 +37,14 @@ export function isNormalMiddleModel(model: string) {
 export function isLastMiddleModel(model: string) {
   return model === 'last';
 }
+export function isRequestMiddle(middleType: string | undefined) {
+  if (!middleType) return false;
+  return middleType === MiddleContextType.REQUEST
+}
+export function isReponseMiddle(middleType: string | undefined) {
+  if (!middleType) return false;
+  return middleType === MiddleContextType.RESPONSE
+}
 
 // 获取枚举所有值
 export function getEnumValues<T>(enumObj: {
@@ -45,7 +53,7 @@ export function getEnumValues<T>(enumObj: {
   return Object.keys(enumObj).map(key => enumObj[key as keyof T]);
 }
 export function getEnumKeys<T>(enumObj: T) {
-  return Object.keys(enumObj as object).map(key => key);
+  return Object.keys(enumObj as unknown as object).map(key => key);
 }
 
 export function isMiddleType(type: string): Boolean {
@@ -59,7 +67,66 @@ export function pickMiddle(middles: Array<MiddleConfig>): Array<Middle> {
 
 export function sortMiddle(middles: Array<MiddleConfig> = []) {
   if (!isArray(middles) || !middles.length) return [];
+  const requestPreMiddle: Array<MiddleConfig> = []
+  const responsePreMiddle: Array<MiddleConfig> = []
+  const requestNormalMiddle: Array<MiddleConfig> = []
+  const responseNormalMiddle: Array<MiddleConfig> = []
+  const requestLastMiddle: Array<MiddleConfig> = []
+  const responseLastMiddle: Array<MiddleConfig> = []
+  let requestMiddle: Array<MiddleConfig> = []
+  let responseMiddle: Array<MiddleConfig> = []
+  function setRequestMiddle(middle: MiddleConfig) {
+    const model = middle.model!;
+    if (isPreMiddleModel(model)) {
+      requestPreMiddle.unshift(middle)
+    }
+    if (isNormalMiddleModel(model)) {
+      requestNormalMiddle.unshift(middle)
+    }
+    if (isLastMiddleModel(model)) {
+      requestLastMiddle.unshift(middle)
+    }
+
+    requestMiddle = requestPreMiddle.concat(requestNormalMiddle, requestLastMiddle)
+
+  }
+  function setResponseMiddle(middle: MiddleConfig) {
+    const model = middle.model!;
+    if (isPreMiddleModel(model)) {
+      responsePreMiddle.unshift(middle)
+    }
+    if (isNormalMiddleModel(model)) {
+      responseNormalMiddle.unshift(middle)
+    }
+    if (isLastMiddleModel(model)) {
+      responseLastMiddle.unshift(middle)
+    }
+
+    responseMiddle = responsePreMiddle.concat(responseNormalMiddle, responseLastMiddle)
+
+  }
+  function categoryMiddle(middle: MiddleConfig, type: MiddleContextType) {
+    switch (type) {
+      case MiddleContextType.REQUEST:
+        setRequestMiddle(middle)
+        break;
+      case MiddleContextType.RESPONSE:
+        setResponseMiddle(middle)
+        break;
+    }
+  }
+
+  for (let index = 0; index < middles.length; index++) {
+    const middle = middles[index];
+    categoryMiddle(middle, middle.type!)
+  }
+
+  return requestMiddle.concat(responseMiddle)
+
+
 }
+
+
 
 export function parseRequestMiddle(context: MiddleContext, prop = '') {
   if (!isRequestContext(context)) return undefined;

@@ -5,14 +5,14 @@
   "description": "",
   "scripts": {
     "dev": "node ./scripts/dev.js  -s webdb",
-    "build": "node ./scripts/build.js core",
+    "build": "node ./scripts/build.js webdb",
     "build-all": "node ./scripts/build",
     "lint": "eslint --ext .ts --ext .js  packages/*/{src}/**.ts scripts/*.js",
     "format": "prettier --write --parser typescript \"packages/**/*.ts?(x)\" \"scripts/*.js\"",
     "check": "tsc --noEmit",
-    "cleans":"node ./scripts/cleans",
-    "init":"node ./scripts/install",
-    "middle-all":"node ./middle"
+    "cleans": "node ./scripts/cleans",
+    "init": "node ./scripts/install",
+    "middle": "npm run build-all -- -b=middles"
   },
   "keywords": [
     "indexdb",

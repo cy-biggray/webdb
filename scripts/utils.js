@@ -4,6 +4,17 @@ const { exec: execCommand } = require('node:child_process');
 
 const dir = path.resolve(__dirname, '../packages');
 
+const middlesDir = path.resolve(__dirname, '../middles');
+
+const dirMap = {
+  middles: middlesDir,
+  packages: dir
+}
+
+function getRootDir(pkg) {
+  return dirMap[pkg] || dir
+}
+
 function exec(command = '') {
   return new Promise((resolve, reject) => {
     execCommand(command, (err, stdout, stderr) => {
@@ -22,9 +33,12 @@ function exec(command = '') {
   });
 }
 
-const defaultTargets = (() => {
-  return fs.readdirSync(dir).filter(f => {
-    const dirPath = `${dir}/${f}`;
+const getDefaultTargets = (rootDir) => {
+  if (!rootDir) {
+    rootDir = dir
+  }
+  return fs.readdirSync(rootDir).filter(f => {
+    const dirPath = `${rootDir}/${f}`;
     const pckPath = `${dirPath}/package.json`;
 
     if (!fs.existsSync(dirPath) || !fs.existsSync(pckPath)) return false;
@@ -32,24 +46,28 @@ const defaultTargets = (() => {
     const source = require(pckPath);
     return !source.private && source.buildOptions;
   });
-})();
-
-function effectivePackage(name = '') {
-  if (!name) return false;
-  return defaultTargets.indexOf(name) > -1;
 }
-function formatTarget(targets) {
-  if (!targets.length) return defaultTargets;
+
+function effectivePackage(name = '', path) {
+  if (!name) return false;
+  return getDefaultTargets(path).indexOf(name) > -1;
+}
+function formatTarget(targets, path) {
+  if (!targets.length) return getDefaultTargets(path);
   const map = {};
   for (let index = 0; index < targets.length; index++) {
     const target = targets[index];
     map[target] = true;
   }
-  const list = defaultTargets.filter(target => map[target]);
+  const list = getDefaultTargets(path).filter(target => map[target]);
   if (list.length) {
     return list;
   }
-  return defaultTargets;
+  return getDefaultTargets(path);
+}
+
+function existPath(filePath) {
+  return fs.existsSync(filePath)
 }
 
 async function cleanResource(filePath, recursive = true) {
@@ -137,13 +155,16 @@ module.exports = {
   exec,
   cleanDirs,
   dir,
+  middlesDir,
   write,
   codeIndent,
   base64ToBlob,
   requireFetch,
   readFile,
-  defaultTargets,
+  getDefaultTargets,
   formatTarget,
   cleanResource,
-  effectivePackage
+  effectivePackage,
+  getRootDir,
+  existPath
 };
