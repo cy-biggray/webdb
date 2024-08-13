@@ -5,19 +5,20 @@
 ```ts
 
 import { DataBase } from '@webdb/core';
-import { FieldMeta } from '@webdb/core';
 import { JoinType } from '@webdb/core';
+import { MultiValueQueryIndex } from '@webdb/shared';
 import { Table } from '@webdb/core';
-import { WhereField } from '@webdb/core';
+import { TableFieldMeta } from '@webdb/core';
+import { WhereField as WhereField_2 } from '@webdb/core';
 
 // @public (undocumented)
 export const acceptType = "sql";
 
 // @public
-export const addField: (store: IDBObjectStore, field: FieldMeta) => void;
+export const addField: (store: IDBObjectStore, field: TableFieldMeta) => void;
 
 // @public
-export const addFields: (store: IDBObjectStore, fields: Array<FieldMeta>) => void;
+export const addFields: (store: IDBObjectStore, fields: Array<TableFieldMeta>) => void;
 
 // @public (undocumented)
 export function addStore(store: IDBObjectStore, meta: object): Promise<any>;
@@ -26,7 +27,17 @@ export function addStore(store: IDBObjectStore, meta: object): Promise<any>;
 export function addStoreList(store: IDBObjectStore, list: Array<object>): Promise<any>;
 
 // @public (undocumented)
+export function addTableData(qry: InsertType): Promise<boolean>;
+
+// @public (undocumented)
+type BufferSource_2 = ArrayBufferView | ArrayBuffer;
+export { BufferSource_2 as BufferSource }
+
+// @public (undocumented)
 export function clear(store: IDBObjectStore): IDBRequest;
+
+// @public (undocumented)
+export function clearStore(store: IDBObjectStore): void;
 
 // @public (undocumented)
 export function closeDB(): void;
@@ -43,6 +54,9 @@ export const createBaseStore: (table: Table) => void;
 // @public (undocumented)
 export const createDB: (qry: DataBase) => Promise<any>;
 
+// @public (undocumented)
+export function createRange(obj: WhereMeta): IDBKeyRange | null;
+
 // @public
 export const createStore: (tables: Array<Table>) => void;
 
@@ -50,6 +64,15 @@ export const createStore: (tables: Array<Table>) => void;
 //
 // @public
 export function createTra(storeName: Array<string> | string, model?: IDBTransactionMode_2): Promise<any>;
+
+// @public (undocumented)
+export type CustomCursorValue = {
+    tableName: string;
+    cursorValue?: any;
+    temporaryTableInfomationManagement?: TemporaryTableInfomationManagement;
+    cursor?: IDBCursorWithValue;
+    violatingValue?: any;
+};
 
 // @public (undocumented)
 export let db: IDBDatabase;
@@ -70,40 +93,234 @@ export const dclfn: (qry: object) => boolean;
 const _default: () => boolean;
 export default _default;
 
-// Warning: (ae-forgotten-export) The symbol "DeleteType" needs to be exported by the entry point index.d.ts
-//
 // @public (undocumented)
 export function del(qry?: DeleteType | string): Promise<any>;
 
 // @public (undocumented)
 export const delDB: (name: string) => Promise<any>;
 
+// @public (undocumented)
+export function deleteAll(store: IDBObjectStore): Promise<any>;
+
+// @public (undocumented)
+export interface DeleteType {
+    // (undocumented)
+    from: string;
+    // (undocumented)
+    where?: Where;
+}
+
 // @public
 export const delIndex: (store: IDBObjectStore, index: string) => void;
+
+// @public (undocumented)
+export type Field = {
+    name: string;
+    as?: string;
+};
 
 // @public (undocumented)
 export function getStore(name: string): boolean;
 
 // @public (undocumented)
-export const initDB: (qry: DataBase) => Promise<any>;
+export type GroupBy = string;
 
-// Warning: (ae-forgotten-export) The symbol "InsertType" needs to be exported by the entry point index.d.ts
+// Warning: (ae-forgotten-export) The symbol "WhereRaw" needs to be exported by the entry point index.d.ts
 //
 // @public (undocumented)
+export function handingDifferentTypesOfJoin(cursor: CustomCursorValue, temporaryTableData: Array<any>, temporaryTableInfomationManagement: TemporaryTableInfomationManagement, whereRawList: Array<WhereRaw>, tableIndex: MultiValueQueryIndex | undefined, joinType?: JoinType): Array<object>;
+
+// @public (undocumented)
+export type Having = {};
+
+// @public (undocumented)
+type IDBCursorDirection_2 = 'next' | 'nextunique' | 'prev' | 'prevunique';
+export { IDBCursorDirection_2 as IDBCursorDirection }
+
+// @public (undocumented)
+export enum IDBCursorDirectionType {
+    // (undocumented)
+    NEXT = "next",
+    // (undocumented)
+    NEXT_TUNIQUE = "nextunique",
+    // (undocumented)
+    PREV = "prev",
+    // (undocumented)
+    PREV_UNIQUE = "prevunique"
+}
+
+// @public (undocumented)
+type IDBValidKey_2 = number | string | Date | BufferSource_2 | IDBValidKey_2[];
+export { IDBValidKey_2 as IDBValidKey }
+
+// @public (undocumented)
+export function indexCount(index: IDBIndex): IDBRequest<number>;
+
+// @public (undocumented)
+export function indexGet(this: IDBIndex, value: string): Promise<any>;
+
+// @public (undocumented)
+export function indexGetAll(this: IDBIndex): Promise<any>;
+
+// @public (undocumented)
+export function indexOpenCurson(this: IDBIndex, validateCursonData: (value: unknown) => boolean): Promise<any>;
+
+// @public (undocumented)
+export function indexOpenCurson(this: IDBIndex, validateCursonData: (value: unknown) => boolean, range: IDBValidKey_2 | IDBKeyRange | null): Promise<any>;
+
+// @public (undocumented)
+export function indexOpenCurson(this: IDBIndex, validateCursonData: (value: unknown) => boolean, range: IDBValidKey_2 | IDBKeyRange | null, direction: IDBCursorDirection_2): Promise<any>;
+
+// @public (undocumented)
+export const initDB: (qry: DataBase) => Promise<any>;
+
+// @public (undocumented)
 export const insert: (insertOption: InsertType) => Promise<any>;
+
+// @public (undocumented)
+export type InsertType = {
+    into: string;
+    values?: Array<InsertTypeMeta>;
+};
+
+// @public (undocumented)
+export type InsertTypeMeta = {
+    [key: string]: any;
+};
 
 // @public (undocumented)
 export function isConn(): boolean;
 
 // @public (undocumented)
+export function isGroupByType(groupBy: GroupBy): boolean;
+
+// @public (undocumented)
+export function isHavingType(having: Having): boolean;
+
+// @public (undocumented)
+export function isInsertValueType(value: InsertTypeMeta): boolean;
+
+// @public (undocumented)
+export function isOrderType(order: Order): boolean;
+
+// @public (undocumented)
 export function isSupportMethod(methodName: string): boolean;
+
+// @public (undocumented)
+export function isUpdateSetMetaType(updateSetMeta: SetMeta): boolean;
+
+// @public (undocumented)
+export type Join = {
+    name: string;
+    on?: Where;
+    type: JoinType;
+};
+
+// @public (undocumented)
+export type joinMeta = {
+    name?: string;
+    on?: Array<Record<string, WhereMeta>>;
+    type?: JoinType;
+};
+
+// @public (undocumented)
+export type Limit = string;
 
 // @public (undocumented)
 const name_2 = "indexeddb";
 export { name_2 as name }
 
 // @public (undocumented)
+export function openCurson(this: IDBObjectStore | IDBIndex, joinType: JoinType, validateCursonData: (cursor: CustomCursorValue) => Promise<Array<object>>): Promise<any>;
+
+// @public (undocumented)
+export function openCurson(this: IDBObjectStore | IDBIndex, joinType: JoinType, validateCursonData: (cursor: CustomCursorValue) => Promise<Array<object>>, range?: IDBValidKey_2 | IDBKeyRange | null): Promise<any>;
+
+// @public (undocumented)
+export function openCurson(this: IDBObjectStore | IDBIndex, joinType: JoinType, validateCursonData: (cursor: CustomCursorValue) => Promise<Array<object>>, range?: IDBValidKey_2 | IDBKeyRange | null, direction?: IDBCursorDirection_2): Promise<any>;
+
+// @public (undocumented)
+export function openIndex(store: IDBObjectStore, name: string): IDBIndex;
+
+// @public (undocumented)
+export function openStore(name: string, model?: IDBTransactionMode_2): Promise<IDBObjectStore>;
+
+// @public (undocumented)
+export enum Order {
+    // (undocumented)
+    ASC = "asc",
+    // (undocumented)
+    DESC = "desc"
+}
+
+// @public (undocumented)
+export function processCrossJoin(cursor: CustomCursorValue, temporaryTableData: Array<object>, temporaryTableInfomationManagement: TemporaryTableInfomationManagement, whereRawList: Array<WhereRaw>, tableIndex: MultiValueQueryIndex | undefined): Array<object>;
+
+// @public (undocumented)
+export function processDeleteLogic(store: IDBObjectStore, option?: DeleteType): Promise<any>;
+
+// @public (undocumented)
+export function processJoin(cursor: CustomCursorValue, temporaryTableData: Array<object>, temporaryTableInfomationManagement: TemporaryTableInfomationManagement, whereRawList: Array<WhereRaw>, tableIndex: MultiValueQueryIndex | undefined): any[];
+
+// @public (undocumented)
+export function processLeftJoin(cursor: CustomCursorValue, temporaryTableData: Array<object>, temporaryTableInfomationManagement: TemporaryTableInfomationManagement, whereRawList: Array<WhereRaw>): Array<object>;
+
+// @public (undocumented)
+export function processRightJoin(cursor: CustomCursorValue, temporaryTableData: Array<object>, temporaryTableInfomationManagement: TemporaryTableInfomationManagement, whereRawList: Array<WhereRaw>, tableIndex: MultiValueQueryIndex | undefined): any[];
+
+// @public (undocumented)
+export function processSelect(store: IDBObjectStore, where: Where | undefined, scheduler: (...args: Array<any>) => any, type: JoinType | undefined, temporaryTableInfomationManagement: TemporaryTableInfomationManagement): Promise<any>;
+
+// @public (undocumented)
+export function processSelectAll(store: IDBObjectStore, temporaryTableInfomationManagement: TemporaryTableInfomationManagement): Promise<any>;
+
+// @public (undocumented)
+export function processUpdateLogic(store: IDBObjectStore, option: UpdateType): Promise<any>;
+
+// @public (undocumented)
+interface PromiseFulfilledResult_2<T> {
+    // (undocumented)
+    status: 'fulfilled';
+    // (undocumented)
+    value: T;
+}
+export { PromiseFulfilledResult_2 as PromiseFulfilledResult }
+
+// @public (undocumented)
+interface PromiseRejectedResult_2 {
+    // (undocumented)
+    reason: any;
+    // (undocumented)
+    status: 'rejected';
+}
+export { PromiseRejectedResult_2 as PromiseRejectedResult }
+
+// @public (undocumented)
+type PromiseSettledResult_2<T> = PromiseFulfilledResult_2<T> | PromiseRejectedResult_2;
+export { PromiseSettledResult_2 as PromiseSettledResult }
+
+// @public (undocumented)
 export function putStore(store: IDBObjectStore, key: string, value: any): void;
+
+// @public (undocumented)
+export interface queryOptions {
+    // (undocumented)
+    fields?: Array<Field | string>;
+    // (undocumented)
+    from: string;
+    // (undocumented)
+    groupBy?: GroupBy;
+    // (undocumented)
+    having?: Having;
+    // (undocumented)
+    join?: Array<Join>;
+    // (undocumented)
+    limit?: Limit;
+    // (undocumented)
+    order?: Order;
+    // (undocumented)
+    where?: Where;
+}
 
 // @public (undocumented)
 export const residueSize: () => Promise<any>;
@@ -115,10 +332,21 @@ export const residueSize: () => Promise<any>;
 // @public (undocumented)
 export let resultCollect: resultDDLType | resultDMLType | resultDQLType;
 
-// Warning: (ae-forgotten-export) The symbol "queryOptions" needs to be exported by the entry point index.d.ts
-//
 // @public (undocumented)
 export function select(qry: queryOptions): Promise<any>;
+
+// @public (undocumented)
+export interface SelectOption extends queryOptions {
+    // (undocumented)
+    _tables?: Array<string>;
+    // (undocumented)
+    tMap: Map<string, boolean>;
+}
+
+// @public (undocumented)
+export type SetMeta = {
+    [key: string]: any;
+};
 
 // @public (undocumented)
 export function storeContainer(): DOMStringList;
@@ -132,18 +360,82 @@ export function storeList(): Array<unknown>;
 // @public (undocumented)
 export function suppoerMethods(): Array<string>;
 
-// Warning: (ae-forgotten-export) The symbol "UpdateType" needs to be exported by the entry point index.d.ts
-//
 // @public (undocumented)
 export function update(qry: UpdateType): Promise<any>;
 
 // @public (undocumented)
+export function updateCursor(cursor: IDBCursorWithValue, cursorValue: any): Promise<typeof cursorValue>;
+
+// @public (undocumented)
+export interface UpdateType {
+    // (undocumented)
+    from: string;
+    // (undocumented)
+    set: SetMeta;
+    // (undocumented)
+    where?: Where;
+}
+
+// @public (undocumented)
 export const useSize: () => Promise<any>;
+
+// @public (undocumented)
+export type Where = Array<WhereUple>;
+
+// @public (undocumented)
+export class WhereManager {
+    constructor(whereList: Where, store: IDBObjectStore, joinType: JoinType, temporaryTableInfomationManagement: TemporaryTableInfomationManagement | undefined, scheduler?: (cursor: CustomCursorValue, whereRaw: Array<WhereRaw>, joinType: JoinType) => Promise<Array<object>>);
+    // (undocumented)
+    checkTheOrderOfTheTable(whereRaw: WhereRaw): WhereRaw;
+    // (undocumented)
+    execute(): Promise<any[]>;
+    // (undocumented)
+    executeWhereListLogic(whereList: Where): Promise<any[]>;
+    // (undocumented)
+    findSimpleRaw(whereRawList: Array<WhereRaw>): WhereRaw | undefined;
+    handleCursorResult(cursorData: Array<object>): object[];
+    // (undocumented)
+    handleSelectLimit(limit: Array<number>, result: Array<any>): any[];
+    // (undocumented)
+    handleSelectOrderBy(orderBy: {
+        sort: string;
+        value: string;
+    }, result: Array<any>): any[];
+    // (undocumented)
+    handleWhereLogic(where: WhereUple, direction?: IDBCursorDirection_2): Promise<any>;
+    // (undocumented)
+    joinType: JoinType;
+    // (undocumented)
+    scheduler: (cursor: CustomCursorValue, whereRaw: Array<WhereRaw>, JoinType: JoinType) => Promise<Array<object>>;
+    // (undocumented)
+    store: IDBObjectStore;
+    // (undocumented)
+    temporaryTableInfomationManagement: TemporaryTableInfomationManagement | undefined;
+    // (undocumented)
+    whereList: Where;
+}
+
+// @public (undocumented)
+export type WhereMeta = {
+    attr: WhereField;
+    value: any;
+};
+
+// @public (undocumented)
+export type WhereUple = Record<string, WhereUpleValue>;
+
+// @public (undocumented)
+export type WhereUpleValue = {
+    attr: WhereField_2;
+    value: any;
+};
 
 // Warnings were encountered during analysis:
 //
-// dist/types/collection/src/errHandle.d.ts:6:5 - (ae-forgotten-export) The symbol "registerErrhandle" needs to be exported by the entry point index.d.ts
-// dist/types/collection/src/errHandle.d.ts:7:5 - (ae-forgotten-export) The symbol "registerWarnhandle" needs to be exported by the entry point index.d.ts
+// dist/types/packages/collection/src/defination/store.d.ts:16:5 - (ae-forgotten-export) The symbol "TemporaryTableInfomationManagement" needs to be exported by the entry point index.d.ts
+// dist/types/packages/collection/src/errHandle.d.ts:6:5 - (ae-forgotten-export) The symbol "registerErrhandle" needs to be exported by the entry point index.d.ts
+// dist/types/packages/collection/src/errHandle.d.ts:7:5 - (ae-forgotten-export) The symbol "registerWarnhandle" needs to be exported by the entry point index.d.ts
+// dist/types/packages/collection/src/operation/where/index.d.ts:8:5 - (ae-forgotten-export) The symbol "WhereField" needs to be exported by the entry point index.d.ts
 
 // (No @packageDocumentation comment for this package)
 

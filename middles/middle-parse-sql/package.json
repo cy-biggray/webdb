@@ -27,6 +27,7 @@
   },
   "buildOptions": {
     "name": "webdbMiddleParseSql",
+    "types": true,
     "formats": [
       "esm-bundler",
       "cjs",

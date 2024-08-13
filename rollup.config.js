@@ -12,14 +12,14 @@ import { terser } from 'rollup-plugin-terser';
 import cleanup from 'rollup-plugin-cleanup';
 import webWorker from './scripts/plugins/rollup-plugin-webworker';
 
-const { DEFAULT_BUILD_PACKAGE } = require('./scripts/constants')
+const { DEFAULT_BUILD_PACKAGE } = require('./scripts/constants');
 
 const masterVersion = require('./package.json').version;
 const packageFormats = process.env.formats && process.env.formats.split(',');
 const sourceMap = process.env.sourceMap === 'true';
 const target = process.env.target;
 
-const b = process.env.b || DEFAULT_BUILD_PACKAGE
+const b = process.env.b || DEFAULT_BUILD_PACKAGE;
 
 const packagsDir = path.resolve(__dirname, b);
 const packageDir = path.resolve(packagsDir, target); // 入口

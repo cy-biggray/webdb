@@ -27,6 +27,7 @@
   },
   "buildOptions": {
     "name": "webdbMiddleEncryption",
+    "types": true,
     "formats": [
       "esm-bundler",
       "cjs",

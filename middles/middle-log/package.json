@@ -27,6 +27,7 @@
   },
   "buildOptions": {
     "name": "webdbMiddleLog",
+    "types": true,
     "formats": [
       "esm-bundler",
       "cjs",

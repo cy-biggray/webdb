@@ -231,8 +231,8 @@
             },
             {
               "kind": "Reference",
-              "text": "FieldMeta",
-              "canonicalReference": "@webdb/collection!FieldMeta:interface"
+              "text": "TableFieldMeta",
+              "canonicalReference": "@webdb/collection!TableFieldMeta:interface"
             },
             {
               "kind": "Content",
@@ -279,8 +279,8 @@
             },
             {
               "kind": "Reference",
-              "text": "FieldMeta",
-              "canonicalReference": "@webdb/collection!FieldMeta:interface"
+              "text": "TableFieldMeta",
+              "canonicalReference": "@webdb/collection!TableFieldMeta:interface"
             },
             {
               "kind": "Content",
@@ -429,6 +429,90 @@
         },
         {
           "kind": "Function",
+          "canonicalReference": "@webdb/collection!addTableData:function(1)",
+          "docComment": "",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare function addTableData(qry: "
+            },
+            {
+              "kind": "Reference",
+              "text": "InsertType",
+              "canonicalReference": "@webdb/collection!InsertType:type"
+            },
+            {
+              "kind": "Content",
+              "text": "): "
+            },
+            {
+              "kind": "Reference",
+              "text": "Promise",
+              "canonicalReference": "!Promise:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "<boolean>"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "returnTypeTokenRange": {
+            "startIndex": 3,
+            "endIndex": 5
+          },
+          "releaseTag": "Public",
+          "overloadIndex": 1,
+          "parameters": [
+            {
+              "parameterName": "qry",
+              "parameterTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 2
+              }
+            }
+          ],
+          "name": "addTableData"
+        },
+        {
+          "kind": "TypeAlias",
+          "canonicalReference": "@webdb/collection!BufferSource_2:type",
+          "docComment": "",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare type BufferSource = "
+            },
+            {
+              "kind": "Reference",
+              "text": "ArrayBufferView",
+              "canonicalReference": "!ArrayBufferView:interface"
+            },
+            {
+              "kind": "Content",
+              "text": " | "
+            },
+            {
+              "kind": "Reference",
+              "text": "ArrayBuffer",
+              "canonicalReference": "!ArrayBuffer:interface"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "releaseTag": "Public",
+          "name": "BufferSource_2",
+          "typeTokenRange": {
+            "startIndex": 1,
+            "endIndex": 4
+          }
+        },
+        {
+          "kind": "Function",
           "canonicalReference": "@webdb/collection!clear:function(1)",
           "docComment": "",
           "excerptTokens": [
@@ -471,6 +555,50 @@
             }
           ],
           "name": "clear"
+        },
+        {
+          "kind": "Function",
+          "canonicalReference": "@webdb/collection!clearStore:function(1)",
+          "docComment": "",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare function clearStore(store: "
+            },
+            {
+              "kind": "Reference",
+              "text": "IDBObjectStore",
+              "canonicalReference": "!IDBObjectStore:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "): "
+            },
+            {
+              "kind": "Content",
+              "text": "void"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "returnTypeTokenRange": {
+            "startIndex": 3,
+            "endIndex": 4
+          },
+          "releaseTag": "Public",
+          "overloadIndex": 1,
+          "parameters": [
+            {
+              "parameterName": "store",
+              "parameterTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 2
+              }
+            }
+          ],
+          "name": "clearStore"
         },
         {
           "kind": "Function",
@@ -608,6 +736,55 @@
           }
         },
         {
+          "kind": "Function",
+          "canonicalReference": "@webdb/collection!createRange:function(1)",
+          "docComment": "",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare function createRange(obj: "
+            },
+            {
+              "kind": "Reference",
+              "text": "WhereMeta",
+              "canonicalReference": "@webdb/collection!WhereMeta:type"
+            },
+            {
+              "kind": "Content",
+              "text": "): "
+            },
+            {
+              "kind": "Reference",
+              "text": "IDBKeyRange",
+              "canonicalReference": "!IDBKeyRange:interface"
+            },
+            {
+              "kind": "Content",
+              "text": " | null"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "returnTypeTokenRange": {
+            "startIndex": 3,
+            "endIndex": 5
+          },
+          "releaseTag": "Public",
+          "overloadIndex": 1,
+          "parameters": [
+            {
+              "parameterName": "obj",
+              "parameterTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 2
+              }
+            }
+          ],
+          "name": "createRange"
+        },
+        {
           "kind": "Variable",
           "canonicalReference": "@webdb/collection!createStore:var",
           "docComment": "/**\n * 创建表集合\n *\n * @param tables - \n */\n",
@@ -714,6 +891,49 @@
             }
           ],
           "name": "createTra"
+        },
+        {
+          "kind": "TypeAlias",
+          "canonicalReference": "@webdb/collection!CustomCursorValue:type",
+          "docComment": "",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare type CustomCursorValue = "
+            },
+            {
+              "kind": "Content",
+              "text": "{\n    tableName: string;\n    cursorValue?: any;\n    temporaryTableInfomationManagement?: "
+            },
+            {
+              "kind": "Reference",
+              "text": "TemporaryTableInfomationManagement",
+              "canonicalReference": "@webdb/collection!~TemporaryTableInfomationManagement:class"
+            },
+            {
+              "kind": "Content",
+              "text": ";\n    cursor?: "
+            },
+            {
+              "kind": "Reference",
+              "text": "IDBCursorWithValue",
+              "canonicalReference": "!IDBCursorWithValue:interface"
+            },
+            {
+              "kind": "Content",
+              "text": ";\n    violatingValue?: any;\n}"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "releaseTag": "Public",
+          "name": "CustomCursorValue",
+          "typeTokenRange": {
+            "startIndex": 1,
+            "endIndex": 6
+          }
         },
         {
           "kind": "Variable",
@@ -912,6 +1132,124 @@
           }
         },
         {
+          "kind": "Function",
+          "canonicalReference": "@webdb/collection!deleteAll:function(1)",
+          "docComment": "",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare function deleteAll(store: "
+            },
+            {
+              "kind": "Reference",
+              "text": "IDBObjectStore",
+              "canonicalReference": "!IDBObjectStore:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "): "
+            },
+            {
+              "kind": "Reference",
+              "text": "Promise",
+              "canonicalReference": "!Promise:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "<any>"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "returnTypeTokenRange": {
+            "startIndex": 3,
+            "endIndex": 5
+          },
+          "releaseTag": "Public",
+          "overloadIndex": 1,
+          "parameters": [
+            {
+              "parameterName": "store",
+              "parameterTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 2
+              }
+            }
+          ],
+          "name": "deleteAll"
+        },
+        {
+          "kind": "Interface",
+          "canonicalReference": "@webdb/collection!DeleteType:interface",
+          "docComment": "",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export interface DeleteType "
+            }
+          ],
+          "releaseTag": "Public",
+          "name": "DeleteType",
+          "members": [
+            {
+              "kind": "PropertySignature",
+              "canonicalReference": "@webdb/collection!DeleteType#from:member",
+              "docComment": "",
+              "excerptTokens": [
+                {
+                  "kind": "Content",
+                  "text": "from: "
+                },
+                {
+                  "kind": "Content",
+                  "text": "string"
+                },
+                {
+                  "kind": "Content",
+                  "text": ";"
+                }
+              ],
+              "isOptional": false,
+              "releaseTag": "Public",
+              "name": "from",
+              "propertyTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 2
+              }
+            },
+            {
+              "kind": "PropertySignature",
+              "canonicalReference": "@webdb/collection!DeleteType#where:member",
+              "docComment": "",
+              "excerptTokens": [
+                {
+                  "kind": "Content",
+                  "text": "where?: "
+                },
+                {
+                  "kind": "Reference",
+                  "text": "Where",
+                  "canonicalReference": "@webdb/collection!Where:type"
+                },
+                {
+                  "kind": "Content",
+                  "text": ";"
+                }
+              ],
+              "isOptional": true,
+              "releaseTag": "Public",
+              "name": "where",
+              "propertyTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 2
+              }
+            }
+          ],
+          "extendsTokenRanges": []
+        },
+        {
           "kind": "Variable",
           "canonicalReference": "@webdb/collection!delIndex:var",
           "docComment": "/**\n * 删除索引(在版本升级期间使用,那么就是删除索引必须升级版本)\n *\n * @param store - store的实例\n *\n * @param index - 索引名称\n */\n",
@@ -939,6 +1277,31 @@
           "variableTypeTokenRange": {
             "startIndex": 1,
             "endIndex": 4
+          }
+        },
+        {
+          "kind": "TypeAlias",
+          "canonicalReference": "@webdb/collection!Field:type",
+          "docComment": "",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare type Field = "
+            },
+            {
+              "kind": "Content",
+              "text": "{\n    name: string;\n    as?: string;\n}"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "releaseTag": "Public",
+          "name": "Field",
+          "typeTokenRange": {
+            "startIndex": 1,
+            "endIndex": 2
           }
         },
         {
@@ -983,6 +1346,810 @@
             }
           ],
           "name": "getStore"
+        },
+        {
+          "kind": "TypeAlias",
+          "canonicalReference": "@webdb/collection!GroupBy:type",
+          "docComment": "",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare type GroupBy = "
+            },
+            {
+              "kind": "Content",
+              "text": "string"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "releaseTag": "Public",
+          "name": "GroupBy",
+          "typeTokenRange": {
+            "startIndex": 1,
+            "endIndex": 2
+          }
+        },
+        {
+          "kind": "Function",
+          "canonicalReference": "@webdb/collection!handingDifferentTypesOfJoin:function(1)",
+          "docComment": "",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare function handingDifferentTypesOfJoin(cursor: "
+            },
+            {
+              "kind": "Reference",
+              "text": "CustomCursorValue",
+              "canonicalReference": "@webdb/collection!CustomCursorValue:type"
+            },
+            {
+              "kind": "Content",
+              "text": ", temporaryTableData: "
+            },
+            {
+              "kind": "Reference",
+              "text": "Array",
+              "canonicalReference": "!Array:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "<any>"
+            },
+            {
+              "kind": "Content",
+              "text": ", temporaryTableInfomationManagement: "
+            },
+            {
+              "kind": "Reference",
+              "text": "TemporaryTableInfomationManagement",
+              "canonicalReference": "@webdb/collection!~TemporaryTableInfomationManagement:class"
+            },
+            {
+              "kind": "Content",
+              "text": ", whereRawList: "
+            },
+            {
+              "kind": "Reference",
+              "text": "Array",
+              "canonicalReference": "!Array:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "<"
+            },
+            {
+              "kind": "Reference",
+              "text": "WhereRaw",
+              "canonicalReference": "@webdb/collection!WhereRaw:type"
+            },
+            {
+              "kind": "Content",
+              "text": ">"
+            },
+            {
+              "kind": "Content",
+              "text": ", tableIndex: "
+            },
+            {
+              "kind": "Reference",
+              "text": "MultiValueQueryIndex",
+              "canonicalReference": "@webdb/collection!MultiValueQueryIndex:class"
+            },
+            {
+              "kind": "Content",
+              "text": " | undefined"
+            },
+            {
+              "kind": "Content",
+              "text": ", joinType?: "
+            },
+            {
+              "kind": "Reference",
+              "text": "JoinType",
+              "canonicalReference": "@webdb/collection!JoinType:enum"
+            },
+            {
+              "kind": "Content",
+              "text": "): "
+            },
+            {
+              "kind": "Reference",
+              "text": "Array",
+              "canonicalReference": "!Array:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "<object>"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "returnTypeTokenRange": {
+            "startIndex": 18,
+            "endIndex": 20
+          },
+          "releaseTag": "Public",
+          "overloadIndex": 1,
+          "parameters": [
+            {
+              "parameterName": "cursor",
+              "parameterTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 2
+              }
+            },
+            {
+              "parameterName": "temporaryTableData",
+              "parameterTypeTokenRange": {
+                "startIndex": 3,
+                "endIndex": 5
+              }
+            },
+            {
+              "parameterName": "temporaryTableInfomationManagement",
+              "parameterTypeTokenRange": {
+                "startIndex": 6,
+                "endIndex": 7
+              }
+            },
+            {
+              "parameterName": "whereRawList",
+              "parameterTypeTokenRange": {
+                "startIndex": 8,
+                "endIndex": 12
+              }
+            },
+            {
+              "parameterName": "tableIndex",
+              "parameterTypeTokenRange": {
+                "startIndex": 13,
+                "endIndex": 15
+              }
+            },
+            {
+              "parameterName": "joinType",
+              "parameterTypeTokenRange": {
+                "startIndex": 16,
+                "endIndex": 17
+              }
+            }
+          ],
+          "name": "handingDifferentTypesOfJoin"
+        },
+        {
+          "kind": "TypeAlias",
+          "canonicalReference": "@webdb/collection!Having:type",
+          "docComment": "",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare type Having = "
+            },
+            {
+              "kind": "Content",
+              "text": "{}"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "releaseTag": "Public",
+          "name": "Having",
+          "typeTokenRange": {
+            "startIndex": 1,
+            "endIndex": 2
+          }
+        },
+        {
+          "kind": "TypeAlias",
+          "canonicalReference": "@webdb/collection!IDBCursorDirection_2:type",
+          "docComment": "",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare type IDBCursorDirection = "
+            },
+            {
+              "kind": "Content",
+              "text": "'next' | 'nextunique' | 'prev' | 'prevunique'"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "releaseTag": "Public",
+          "name": "IDBCursorDirection_2",
+          "typeTokenRange": {
+            "startIndex": 1,
+            "endIndex": 2
+          }
+        },
+        {
+          "kind": "Enum",
+          "canonicalReference": "@webdb/collection!IDBCursorDirectionType:enum",
+          "docComment": "",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare enum IDBCursorDirectionType "
+            }
+          ],
+          "releaseTag": "Public",
+          "name": "IDBCursorDirectionType",
+          "members": [
+            {
+              "kind": "EnumMember",
+              "canonicalReference": "@webdb/collection!IDBCursorDirectionType.NEXT:member",
+              "docComment": "",
+              "excerptTokens": [
+                {
+                  "kind": "Content",
+                  "text": "NEXT = "
+                },
+                {
+                  "kind": "Content",
+                  "text": "\"next\""
+                }
+              ],
+              "releaseTag": "Public",
+              "name": "NEXT",
+              "initializerTokenRange": {
+                "startIndex": 1,
+                "endIndex": 2
+              }
+            },
+            {
+              "kind": "EnumMember",
+              "canonicalReference": "@webdb/collection!IDBCursorDirectionType.NEXT_TUNIQUE:member",
+              "docComment": "",
+              "excerptTokens": [
+                {
+                  "kind": "Content",
+                  "text": "NEXT_TUNIQUE = "
+                },
+                {
+                  "kind": "Content",
+                  "text": "\"nextunique\""
+                }
+              ],
+              "releaseTag": "Public",
+              "name": "NEXT_TUNIQUE",
+              "initializerTokenRange": {
+                "startIndex": 1,
+                "endIndex": 2
+              }
+            },
+            {
+              "kind": "EnumMember",
+              "canonicalReference": "@webdb/collection!IDBCursorDirectionType.PREV:member",
+              "docComment": "",
+              "excerptTokens": [
+                {
+                  "kind": "Content",
+                  "text": "PREV = "
+                },
+                {
+                  "kind": "Content",
+                  "text": "\"prev\""
+                }
+              ],
+              "releaseTag": "Public",
+              "name": "PREV",
+              "initializerTokenRange": {
+                "startIndex": 1,
+                "endIndex": 2
+              }
+            },
+            {
+              "kind": "EnumMember",
+              "canonicalReference": "@webdb/collection!IDBCursorDirectionType.PREV_UNIQUE:member",
+              "docComment": "",
+              "excerptTokens": [
+                {
+                  "kind": "Content",
+                  "text": "PREV_UNIQUE = "
+                },
+                {
+                  "kind": "Content",
+                  "text": "\"prevunique\""
+                }
+              ],
+              "releaseTag": "Public",
+              "name": "PREV_UNIQUE",
+              "initializerTokenRange": {
+                "startIndex": 1,
+                "endIndex": 2
+              }
+            }
+          ]
+        },
+        {
+          "kind": "TypeAlias",
+          "canonicalReference": "@webdb/collection!IDBValidKey_2:type",
+          "docComment": "",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare type IDBValidKey = "
+            },
+            {
+              "kind": "Content",
+              "text": "number | string | "
+            },
+            {
+              "kind": "Reference",
+              "text": "Date",
+              "canonicalReference": "!Date:interface"
+            },
+            {
+              "kind": "Content",
+              "text": " | "
+            },
+            {
+              "kind": "Reference",
+              "text": "BufferSource",
+              "canonicalReference": "@webdb/collection!BufferSource:type"
+            },
+            {
+              "kind": "Content",
+              "text": " | "
+            },
+            {
+              "kind": "Reference",
+              "text": "IDBValidKey",
+              "canonicalReference": "@webdb/collection!IDBValidKey:type"
+            },
+            {
+              "kind": "Content",
+              "text": "[]"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "releaseTag": "Public",
+          "name": "IDBValidKey_2",
+          "typeTokenRange": {
+            "startIndex": 1,
+            "endIndex": 8
+          }
+        },
+        {
+          "kind": "Function",
+          "canonicalReference": "@webdb/collection!indexCount:function(1)",
+          "docComment": "",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare function indexCount(index: "
+            },
+            {
+              "kind": "Reference",
+              "text": "IDBIndex",
+              "canonicalReference": "!IDBIndex:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "): "
+            },
+            {
+              "kind": "Reference",
+              "text": "IDBRequest",
+              "canonicalReference": "!IDBRequest:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "<number>"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "returnTypeTokenRange": {
+            "startIndex": 3,
+            "endIndex": 5
+          },
+          "releaseTag": "Public",
+          "overloadIndex": 1,
+          "parameters": [
+            {
+              "parameterName": "index",
+              "parameterTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 2
+              }
+            }
+          ],
+          "name": "indexCount"
+        },
+        {
+          "kind": "Function",
+          "canonicalReference": "@webdb/collection!indexGet:function(1)",
+          "docComment": "",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare function indexGet(this: "
+            },
+            {
+              "kind": "Reference",
+              "text": "IDBIndex",
+              "canonicalReference": "!IDBIndex:interface"
+            },
+            {
+              "kind": "Content",
+              "text": ", value: "
+            },
+            {
+              "kind": "Content",
+              "text": "string"
+            },
+            {
+              "kind": "Content",
+              "text": "): "
+            },
+            {
+              "kind": "Reference",
+              "text": "Promise",
+              "canonicalReference": "!Promise:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "<any>"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "returnTypeTokenRange": {
+            "startIndex": 5,
+            "endIndex": 7
+          },
+          "releaseTag": "Public",
+          "overloadIndex": 1,
+          "parameters": [
+            {
+              "parameterName": "this",
+              "parameterTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 2
+              }
+            },
+            {
+              "parameterName": "value",
+              "parameterTypeTokenRange": {
+                "startIndex": 3,
+                "endIndex": 4
+              }
+            }
+          ],
+          "name": "indexGet"
+        },
+        {
+          "kind": "Function",
+          "canonicalReference": "@webdb/collection!indexGetAll:function(1)",
+          "docComment": "",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare function indexGetAll(this: "
+            },
+            {
+              "kind": "Reference",
+              "text": "IDBIndex",
+              "canonicalReference": "!IDBIndex:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "): "
+            },
+            {
+              "kind": "Reference",
+              "text": "Promise",
+              "canonicalReference": "!Promise:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "<any>"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "returnTypeTokenRange": {
+            "startIndex": 3,
+            "endIndex": 5
+          },
+          "releaseTag": "Public",
+          "overloadIndex": 1,
+          "parameters": [
+            {
+              "parameterName": "this",
+              "parameterTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 2
+              }
+            }
+          ],
+          "name": "indexGetAll"
+        },
+        {
+          "kind": "Function",
+          "canonicalReference": "@webdb/collection!indexOpenCurson:function(1)",
+          "docComment": "",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare function indexOpenCurson(this: "
+            },
+            {
+              "kind": "Reference",
+              "text": "IDBIndex",
+              "canonicalReference": "!IDBIndex:interface"
+            },
+            {
+              "kind": "Content",
+              "text": ", validateCursonData: "
+            },
+            {
+              "kind": "Content",
+              "text": "(value: unknown) => boolean"
+            },
+            {
+              "kind": "Content",
+              "text": "): "
+            },
+            {
+              "kind": "Reference",
+              "text": "Promise",
+              "canonicalReference": "!Promise:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "<any>"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "returnTypeTokenRange": {
+            "startIndex": 5,
+            "endIndex": 7
+          },
+          "releaseTag": "Public",
+          "overloadIndex": 1,
+          "parameters": [
+            {
+              "parameterName": "this",
+              "parameterTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 2
+              }
+            },
+            {
+              "parameterName": "validateCursonData",
+              "parameterTypeTokenRange": {
+                "startIndex": 3,
+                "endIndex": 4
+              }
+            }
+          ],
+          "name": "indexOpenCurson"
+        },
+        {
+          "kind": "Function",
+          "canonicalReference": "@webdb/collection!indexOpenCurson:function(2)",
+          "docComment": "",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare function indexOpenCurson(this: "
+            },
+            {
+              "kind": "Reference",
+              "text": "IDBIndex",
+              "canonicalReference": "!IDBIndex:interface"
+            },
+            {
+              "kind": "Content",
+              "text": ", validateCursonData: "
+            },
+            {
+              "kind": "Content",
+              "text": "(value: unknown) => boolean"
+            },
+            {
+              "kind": "Content",
+              "text": ", range: "
+            },
+            {
+              "kind": "Reference",
+              "text": "IDBValidKey",
+              "canonicalReference": "@webdb/collection!IDBValidKey:type"
+            },
+            {
+              "kind": "Content",
+              "text": " | "
+            },
+            {
+              "kind": "Reference",
+              "text": "IDBKeyRange",
+              "canonicalReference": "!IDBKeyRange:interface"
+            },
+            {
+              "kind": "Content",
+              "text": " | null"
+            },
+            {
+              "kind": "Content",
+              "text": "): "
+            },
+            {
+              "kind": "Reference",
+              "text": "Promise",
+              "canonicalReference": "!Promise:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "<any>"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "returnTypeTokenRange": {
+            "startIndex": 10,
+            "endIndex": 12
+          },
+          "releaseTag": "Public",
+          "overloadIndex": 2,
+          "parameters": [
+            {
+              "parameterName": "this",
+              "parameterTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 2
+              }
+            },
+            {
+              "parameterName": "validateCursonData",
+              "parameterTypeTokenRange": {
+                "startIndex": 3,
+                "endIndex": 4
+              }
+            },
+            {
+              "parameterName": "range",
+              "parameterTypeTokenRange": {
+                "startIndex": 5,
+                "endIndex": 9
+              }
+            }
+          ],
+          "name": "indexOpenCurson"
+        },
+        {
+          "kind": "Function",
+          "canonicalReference": "@webdb/collection!indexOpenCurson:function(3)",
+          "docComment": "",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare function indexOpenCurson(this: "
+            },
+            {
+              "kind": "Reference",
+              "text": "IDBIndex",
+              "canonicalReference": "!IDBIndex:interface"
+            },
+            {
+              "kind": "Content",
+              "text": ", validateCursonData: "
+            },
+            {
+              "kind": "Content",
+              "text": "(value: unknown) => boolean"
+            },
+            {
+              "kind": "Content",
+              "text": ", range: "
+            },
+            {
+              "kind": "Reference",
+              "text": "IDBValidKey",
+              "canonicalReference": "@webdb/collection!IDBValidKey:type"
+            },
+            {
+              "kind": "Content",
+              "text": " | "
+            },
+            {
+              "kind": "Reference",
+              "text": "IDBKeyRange",
+              "canonicalReference": "!IDBKeyRange:interface"
+            },
+            {
+              "kind": "Content",
+              "text": " | null"
+            },
+            {
+              "kind": "Content",
+              "text": ", direction: "
+            },
+            {
+              "kind": "Reference",
+              "text": "IDBCursorDirection",
+              "canonicalReference": "@webdb/collection!IDBCursorDirection:type"
+            },
+            {
+              "kind": "Content",
+              "text": "): "
+            },
+            {
+              "kind": "Reference",
+              "text": "Promise",
+              "canonicalReference": "!Promise:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "<any>"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "returnTypeTokenRange": {
+            "startIndex": 12,
+            "endIndex": 14
+          },
+          "releaseTag": "Public",
+          "overloadIndex": 3,
+          "parameters": [
+            {
+              "parameterName": "this",
+              "parameterTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 2
+              }
+            },
+            {
+              "parameterName": "validateCursonData",
+              "parameterTypeTokenRange": {
+                "startIndex": 3,
+                "endIndex": 4
+              }
+            },
+            {
+              "parameterName": "range",
+              "parameterTypeTokenRange": {
+                "startIndex": 5,
+                "endIndex": 9
+              }
+            },
+            {
+              "parameterName": "direction",
+              "parameterTypeTokenRange": {
+                "startIndex": 10,
+                "endIndex": 11
+              }
+            }
+          ],
+          "name": "indexOpenCurson"
         },
         {
           "kind": "Variable",
@@ -1063,6 +2230,74 @@
           }
         },
         {
+          "kind": "TypeAlias",
+          "canonicalReference": "@webdb/collection!InsertType:type",
+          "docComment": "",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare type InsertType = "
+            },
+            {
+              "kind": "Content",
+              "text": "{\n    into: string;\n    values?: "
+            },
+            {
+              "kind": "Reference",
+              "text": "Array",
+              "canonicalReference": "!Array:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "<"
+            },
+            {
+              "kind": "Reference",
+              "text": "InsertTypeMeta",
+              "canonicalReference": "@webdb/collection!InsertTypeMeta:type"
+            },
+            {
+              "kind": "Content",
+              "text": ">;\n}"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "releaseTag": "Public",
+          "name": "InsertType",
+          "typeTokenRange": {
+            "startIndex": 1,
+            "endIndex": 6
+          }
+        },
+        {
+          "kind": "TypeAlias",
+          "canonicalReference": "@webdb/collection!InsertTypeMeta:type",
+          "docComment": "",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare type InsertTypeMeta = "
+            },
+            {
+              "kind": "Content",
+              "text": "{\n    [key: string]: any;\n}"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "releaseTag": "Public",
+          "name": "InsertTypeMeta",
+          "typeTokenRange": {
+            "startIndex": 1,
+            "endIndex": 2
+          }
+        },
+        {
           "kind": "Function",
           "canonicalReference": "@webdb/collection!isConn:function(1)",
           "docComment": "",
@@ -1088,6 +2323,182 @@
           "overloadIndex": 1,
           "parameters": [],
           "name": "isConn"
+        },
+        {
+          "kind": "Function",
+          "canonicalReference": "@webdb/collection!isGroupByType:function(1)",
+          "docComment": "",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare function isGroupByType(groupBy: "
+            },
+            {
+              "kind": "Reference",
+              "text": "GroupBy",
+              "canonicalReference": "@webdb/collection!GroupBy:type"
+            },
+            {
+              "kind": "Content",
+              "text": "): "
+            },
+            {
+              "kind": "Content",
+              "text": "boolean"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "returnTypeTokenRange": {
+            "startIndex": 3,
+            "endIndex": 4
+          },
+          "releaseTag": "Public",
+          "overloadIndex": 1,
+          "parameters": [
+            {
+              "parameterName": "groupBy",
+              "parameterTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 2
+              }
+            }
+          ],
+          "name": "isGroupByType"
+        },
+        {
+          "kind": "Function",
+          "canonicalReference": "@webdb/collection!isHavingType:function(1)",
+          "docComment": "",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare function isHavingType(having: "
+            },
+            {
+              "kind": "Reference",
+              "text": "Having",
+              "canonicalReference": "@webdb/collection!Having:type"
+            },
+            {
+              "kind": "Content",
+              "text": "): "
+            },
+            {
+              "kind": "Content",
+              "text": "boolean"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "returnTypeTokenRange": {
+            "startIndex": 3,
+            "endIndex": 4
+          },
+          "releaseTag": "Public",
+          "overloadIndex": 1,
+          "parameters": [
+            {
+              "parameterName": "having",
+              "parameterTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 2
+              }
+            }
+          ],
+          "name": "isHavingType"
+        },
+        {
+          "kind": "Function",
+          "canonicalReference": "@webdb/collection!isInsertValueType:function(1)",
+          "docComment": "",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare function isInsertValueType(value: "
+            },
+            {
+              "kind": "Reference",
+              "text": "InsertTypeMeta",
+              "canonicalReference": "@webdb/collection!InsertTypeMeta:type"
+            },
+            {
+              "kind": "Content",
+              "text": "): "
+            },
+            {
+              "kind": "Content",
+              "text": "boolean"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "returnTypeTokenRange": {
+            "startIndex": 3,
+            "endIndex": 4
+          },
+          "releaseTag": "Public",
+          "overloadIndex": 1,
+          "parameters": [
+            {
+              "parameterName": "value",
+              "parameterTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 2
+              }
+            }
+          ],
+          "name": "isInsertValueType"
+        },
+        {
+          "kind": "Function",
+          "canonicalReference": "@webdb/collection!isOrderType:function(1)",
+          "docComment": "",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare function isOrderType(order: "
+            },
+            {
+              "kind": "Reference",
+              "text": "Order",
+              "canonicalReference": "@webdb/collection!Order:enum"
+            },
+            {
+              "kind": "Content",
+              "text": "): "
+            },
+            {
+              "kind": "Content",
+              "text": "boolean"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "returnTypeTokenRange": {
+            "startIndex": 3,
+            "endIndex": 4
+          },
+          "releaseTag": "Public",
+          "overloadIndex": 1,
+          "parameters": [
+            {
+              "parameterName": "order",
+              "parameterTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 2
+              }
+            }
+          ],
+          "name": "isOrderType"
         },
         {
           "kind": "Function",
@@ -1133,6 +2544,179 @@
           "name": "isSupportMethod"
         },
         {
+          "kind": "Function",
+          "canonicalReference": "@webdb/collection!isUpdateSetMetaType:function(1)",
+          "docComment": "",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare function isUpdateSetMetaType(updateSetMeta: "
+            },
+            {
+              "kind": "Reference",
+              "text": "SetMeta",
+              "canonicalReference": "@webdb/collection!SetMeta:type"
+            },
+            {
+              "kind": "Content",
+              "text": "): "
+            },
+            {
+              "kind": "Content",
+              "text": "boolean"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "returnTypeTokenRange": {
+            "startIndex": 3,
+            "endIndex": 4
+          },
+          "releaseTag": "Public",
+          "overloadIndex": 1,
+          "parameters": [
+            {
+              "parameterName": "updateSetMeta",
+              "parameterTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 2
+              }
+            }
+          ],
+          "name": "isUpdateSetMetaType"
+        },
+        {
+          "kind": "TypeAlias",
+          "canonicalReference": "@webdb/collection!Join:type",
+          "docComment": "",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare type Join = "
+            },
+            {
+              "kind": "Content",
+              "text": "{\n    name: string;\n    on?: "
+            },
+            {
+              "kind": "Reference",
+              "text": "Where",
+              "canonicalReference": "@webdb/collection!Where:type"
+            },
+            {
+              "kind": "Content",
+              "text": ";\n    type: "
+            },
+            {
+              "kind": "Reference",
+              "text": "JoinType",
+              "canonicalReference": "@webdb/collection!JoinType:enum"
+            },
+            {
+              "kind": "Content",
+              "text": ";\n}"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "releaseTag": "Public",
+          "name": "Join",
+          "typeTokenRange": {
+            "startIndex": 1,
+            "endIndex": 6
+          }
+        },
+        {
+          "kind": "TypeAlias",
+          "canonicalReference": "@webdb/collection!joinMeta:type",
+          "docComment": "",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare type joinMeta = "
+            },
+            {
+              "kind": "Content",
+              "text": "{\n    name?: string;\n    on?: "
+            },
+            {
+              "kind": "Reference",
+              "text": "Array",
+              "canonicalReference": "!Array:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "<"
+            },
+            {
+              "kind": "Reference",
+              "text": "Record",
+              "canonicalReference": "!Record:type"
+            },
+            {
+              "kind": "Content",
+              "text": "<string, "
+            },
+            {
+              "kind": "Reference",
+              "text": "WhereMeta",
+              "canonicalReference": "@webdb/collection!WhereMeta:type"
+            },
+            {
+              "kind": "Content",
+              "text": ">>;\n    type?: "
+            },
+            {
+              "kind": "Reference",
+              "text": "JoinType",
+              "canonicalReference": "@webdb/collection!JoinType:enum"
+            },
+            {
+              "kind": "Content",
+              "text": ";\n}"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "releaseTag": "Public",
+          "name": "joinMeta",
+          "typeTokenRange": {
+            "startIndex": 1,
+            "endIndex": 10
+          }
+        },
+        {
+          "kind": "TypeAlias",
+          "canonicalReference": "@webdb/collection!Limit:type",
+          "docComment": "",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare type Limit = "
+            },
+            {
+              "kind": "Content",
+              "text": "string"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "releaseTag": "Public",
+          "name": "Limit",
+          "typeTokenRange": {
+            "startIndex": 1,
+            "endIndex": 2
+          }
+        },
+        {
           "kind": "Variable",
           "canonicalReference": "@webdb/collection!name_2:var",
           "docComment": "",
@@ -1147,6 +2731,1645 @@
           "variableTypeTokenRange": {
             "startIndex": 0,
             "endIndex": 0
+          }
+        },
+        {
+          "kind": "Function",
+          "canonicalReference": "@webdb/collection!openCurson:function(1)",
+          "docComment": "",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare function openCurson(this: "
+            },
+            {
+              "kind": "Reference",
+              "text": "IDBObjectStore",
+              "canonicalReference": "!IDBObjectStore:interface"
+            },
+            {
+              "kind": "Content",
+              "text": " | "
+            },
+            {
+              "kind": "Reference",
+              "text": "IDBIndex",
+              "canonicalReference": "!IDBIndex:interface"
+            },
+            {
+              "kind": "Content",
+              "text": ", joinType: "
+            },
+            {
+              "kind": "Reference",
+              "text": "JoinType",
+              "canonicalReference": "@webdb/collection!JoinType:enum"
+            },
+            {
+              "kind": "Content",
+              "text": ", validateCursonData: "
+            },
+            {
+              "kind": "Content",
+              "text": "(cursor: "
+            },
+            {
+              "kind": "Reference",
+              "text": "CustomCursorValue",
+              "canonicalReference": "@webdb/collection!CustomCursorValue:type"
+            },
+            {
+              "kind": "Content",
+              "text": ") => "
+            },
+            {
+              "kind": "Reference",
+              "text": "Promise",
+              "canonicalReference": "!Promise:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "<"
+            },
+            {
+              "kind": "Reference",
+              "text": "Array",
+              "canonicalReference": "!Array:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "<object>>"
+            },
+            {
+              "kind": "Content",
+              "text": "): "
+            },
+            {
+              "kind": "Reference",
+              "text": "Promise",
+              "canonicalReference": "!Promise:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "<any>"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "returnTypeTokenRange": {
+            "startIndex": 15,
+            "endIndex": 17
+          },
+          "releaseTag": "Public",
+          "overloadIndex": 1,
+          "parameters": [
+            {
+              "parameterName": "this",
+              "parameterTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 4
+              }
+            },
+            {
+              "parameterName": "joinType",
+              "parameterTypeTokenRange": {
+                "startIndex": 5,
+                "endIndex": 6
+              }
+            },
+            {
+              "parameterName": "validateCursonData",
+              "parameterTypeTokenRange": {
+                "startIndex": 7,
+                "endIndex": 14
+              }
+            }
+          ],
+          "name": "openCurson"
+        },
+        {
+          "kind": "Function",
+          "canonicalReference": "@webdb/collection!openCurson:function(2)",
+          "docComment": "",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare function openCurson(this: "
+            },
+            {
+              "kind": "Reference",
+              "text": "IDBObjectStore",
+              "canonicalReference": "!IDBObjectStore:interface"
+            },
+            {
+              "kind": "Content",
+              "text": " | "
+            },
+            {
+              "kind": "Reference",
+              "text": "IDBIndex",
+              "canonicalReference": "!IDBIndex:interface"
+            },
+            {
+              "kind": "Content",
+              "text": ", joinType: "
+            },
+            {
+              "kind": "Reference",
+              "text": "JoinType",
+              "canonicalReference": "@webdb/collection!JoinType:enum"
+            },
+            {
+              "kind": "Content",
+              "text": ", validateCursonData: "
+            },
+            {
+              "kind": "Content",
+              "text": "(cursor: "
+            },
+            {
+              "kind": "Reference",
+              "text": "CustomCursorValue",
+              "canonicalReference": "@webdb/collection!CustomCursorValue:type"
+            },
+            {
+              "kind": "Content",
+              "text": ") => "
+            },
+            {
+              "kind": "Reference",
+              "text": "Promise",
+              "canonicalReference": "!Promise:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "<"
+            },
+            {
+              "kind": "Reference",
+              "text": "Array",
+              "canonicalReference": "!Array:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "<object>>"
+            },
+            {
+              "kind": "Content",
+              "text": ", range?: "
+            },
+            {
+              "kind": "Reference",
+              "text": "IDBValidKey",
+              "canonicalReference": "@webdb/collection!IDBValidKey:type"
+            },
+            {
+              "kind": "Content",
+              "text": " | "
+            },
+            {
+              "kind": "Reference",
+              "text": "IDBKeyRange",
+              "canonicalReference": "!IDBKeyRange:interface"
+            },
+            {
+              "kind": "Content",
+              "text": " | null"
+            },
+            {
+              "kind": "Content",
+              "text": "): "
+            },
+            {
+              "kind": "Reference",
+              "text": "Promise",
+              "canonicalReference": "!Promise:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "<any>"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "returnTypeTokenRange": {
+            "startIndex": 20,
+            "endIndex": 22
+          },
+          "releaseTag": "Public",
+          "overloadIndex": 2,
+          "parameters": [
+            {
+              "parameterName": "this",
+              "parameterTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 4
+              }
+            },
+            {
+              "parameterName": "joinType",
+              "parameterTypeTokenRange": {
+                "startIndex": 5,
+                "endIndex": 6
+              }
+            },
+            {
+              "parameterName": "validateCursonData",
+              "parameterTypeTokenRange": {
+                "startIndex": 7,
+                "endIndex": 14
+              }
+            },
+            {
+              "parameterName": "range",
+              "parameterTypeTokenRange": {
+                "startIndex": 15,
+                "endIndex": 19
+              }
+            }
+          ],
+          "name": "openCurson"
+        },
+        {
+          "kind": "Function",
+          "canonicalReference": "@webdb/collection!openCurson:function(3)",
+          "docComment": "",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare function openCurson(this: "
+            },
+            {
+              "kind": "Reference",
+              "text": "IDBObjectStore",
+              "canonicalReference": "!IDBObjectStore:interface"
+            },
+            {
+              "kind": "Content",
+              "text": " | "
+            },
+            {
+              "kind": "Reference",
+              "text": "IDBIndex",
+              "canonicalReference": "!IDBIndex:interface"
+            },
+            {
+              "kind": "Content",
+              "text": ", joinType: "
+            },
+            {
+              "kind": "Reference",
+              "text": "JoinType",
+              "canonicalReference": "@webdb/collection!JoinType:enum"
+            },
+            {
+              "kind": "Content",
+              "text": ", validateCursonData: "
+            },
+            {
+              "kind": "Content",
+              "text": "(cursor: "
+            },
+            {
+              "kind": "Reference",
+              "text": "CustomCursorValue",
+              "canonicalReference": "@webdb/collection!CustomCursorValue:type"
+            },
+            {
+              "kind": "Content",
+              "text": ") => "
+            },
+            {
+              "kind": "Reference",
+              "text": "Promise",
+              "canonicalReference": "!Promise:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "<"
+            },
+            {
+              "kind": "Reference",
+              "text": "Array",
+              "canonicalReference": "!Array:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "<object>>"
+            },
+            {
+              "kind": "Content",
+              "text": ", range?: "
+            },
+            {
+              "kind": "Reference",
+              "text": "IDBValidKey",
+              "canonicalReference": "@webdb/collection!IDBValidKey:type"
+            },
+            {
+              "kind": "Content",
+              "text": " | "
+            },
+            {
+              "kind": "Reference",
+              "text": "IDBKeyRange",
+              "canonicalReference": "!IDBKeyRange:interface"
+            },
+            {
+              "kind": "Content",
+              "text": " | null"
+            },
+            {
+              "kind": "Content",
+              "text": ", direction?: "
+            },
+            {
+              "kind": "Reference",
+              "text": "IDBCursorDirection",
+              "canonicalReference": "@webdb/collection!IDBCursorDirection:type"
+            },
+            {
+              "kind": "Content",
+              "text": "): "
+            },
+            {
+              "kind": "Reference",
+              "text": "Promise",
+              "canonicalReference": "!Promise:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "<any>"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "returnTypeTokenRange": {
+            "startIndex": 22,
+            "endIndex": 24
+          },
+          "releaseTag": "Public",
+          "overloadIndex": 3,
+          "parameters": [
+            {
+              "parameterName": "this",
+              "parameterTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 4
+              }
+            },
+            {
+              "parameterName": "joinType",
+              "parameterTypeTokenRange": {
+                "startIndex": 5,
+                "endIndex": 6
+              }
+            },
+            {
+              "parameterName": "validateCursonData",
+              "parameterTypeTokenRange": {
+                "startIndex": 7,
+                "endIndex": 14
+              }
+            },
+            {
+              "parameterName": "range",
+              "parameterTypeTokenRange": {
+                "startIndex": 15,
+                "endIndex": 19
+              }
+            },
+            {
+              "parameterName": "direction",
+              "parameterTypeTokenRange": {
+                "startIndex": 20,
+                "endIndex": 21
+              }
+            }
+          ],
+          "name": "openCurson"
+        },
+        {
+          "kind": "Function",
+          "canonicalReference": "@webdb/collection!openIndex:function(1)",
+          "docComment": "",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare function openIndex(store: "
+            },
+            {
+              "kind": "Reference",
+              "text": "IDBObjectStore",
+              "canonicalReference": "!IDBObjectStore:interface"
+            },
+            {
+              "kind": "Content",
+              "text": ", name: "
+            },
+            {
+              "kind": "Content",
+              "text": "string"
+            },
+            {
+              "kind": "Content",
+              "text": "): "
+            },
+            {
+              "kind": "Reference",
+              "text": "IDBIndex",
+              "canonicalReference": "!IDBIndex:interface"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "returnTypeTokenRange": {
+            "startIndex": 5,
+            "endIndex": 6
+          },
+          "releaseTag": "Public",
+          "overloadIndex": 1,
+          "parameters": [
+            {
+              "parameterName": "store",
+              "parameterTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 2
+              }
+            },
+            {
+              "parameterName": "name",
+              "parameterTypeTokenRange": {
+                "startIndex": 3,
+                "endIndex": 4
+              }
+            }
+          ],
+          "name": "openIndex"
+        },
+        {
+          "kind": "Function",
+          "canonicalReference": "@webdb/collection!openStore:function(1)",
+          "docComment": "/**\n * @param name - \n *\n * @param model - \n *\n * @returns \n */\n",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare function openStore(name: "
+            },
+            {
+              "kind": "Content",
+              "text": "string"
+            },
+            {
+              "kind": "Content",
+              "text": ", model?: "
+            },
+            {
+              "kind": "Reference",
+              "text": "IDBTransactionMode",
+              "canonicalReference": "@webdb/collection!IDBTransactionMode:enum"
+            },
+            {
+              "kind": "Content",
+              "text": "): "
+            },
+            {
+              "kind": "Reference",
+              "text": "Promise",
+              "canonicalReference": "!Promise:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "<"
+            },
+            {
+              "kind": "Reference",
+              "text": "IDBObjectStore",
+              "canonicalReference": "!IDBObjectStore:interface"
+            },
+            {
+              "kind": "Content",
+              "text": ">"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "returnTypeTokenRange": {
+            "startIndex": 5,
+            "endIndex": 9
+          },
+          "releaseTag": "Public",
+          "overloadIndex": 1,
+          "parameters": [
+            {
+              "parameterName": "name",
+              "parameterTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 2
+              }
+            },
+            {
+              "parameterName": "model",
+              "parameterTypeTokenRange": {
+                "startIndex": 3,
+                "endIndex": 4
+              }
+            }
+          ],
+          "name": "openStore"
+        },
+        {
+          "kind": "Enum",
+          "canonicalReference": "@webdb/collection!Order:enum",
+          "docComment": "",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare enum Order "
+            }
+          ],
+          "releaseTag": "Public",
+          "name": "Order",
+          "members": [
+            {
+              "kind": "EnumMember",
+              "canonicalReference": "@webdb/collection!Order.ASC:member",
+              "docComment": "",
+              "excerptTokens": [
+                {
+                  "kind": "Content",
+                  "text": "ASC = "
+                },
+                {
+                  "kind": "Content",
+                  "text": "\"asc\""
+                }
+              ],
+              "releaseTag": "Public",
+              "name": "ASC",
+              "initializerTokenRange": {
+                "startIndex": 1,
+                "endIndex": 2
+              }
+            },
+            {
+              "kind": "EnumMember",
+              "canonicalReference": "@webdb/collection!Order.DESC:member",
+              "docComment": "",
+              "excerptTokens": [
+                {
+                  "kind": "Content",
+                  "text": "DESC = "
+                },
+                {
+                  "kind": "Content",
+                  "text": "\"desc\""
+                }
+              ],
+              "releaseTag": "Public",
+              "name": "DESC",
+              "initializerTokenRange": {
+                "startIndex": 1,
+                "endIndex": 2
+              }
+            }
+          ]
+        },
+        {
+          "kind": "Function",
+          "canonicalReference": "@webdb/collection!processCrossJoin:function(1)",
+          "docComment": "",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare function processCrossJoin(cursor: "
+            },
+            {
+              "kind": "Reference",
+              "text": "CustomCursorValue",
+              "canonicalReference": "@webdb/collection!CustomCursorValue:type"
+            },
+            {
+              "kind": "Content",
+              "text": ", temporaryTableData: "
+            },
+            {
+              "kind": "Reference",
+              "text": "Array",
+              "canonicalReference": "!Array:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "<object>"
+            },
+            {
+              "kind": "Content",
+              "text": ", temporaryTableInfomationManagement: "
+            },
+            {
+              "kind": "Reference",
+              "text": "TemporaryTableInfomationManagement",
+              "canonicalReference": "@webdb/collection!~TemporaryTableInfomationManagement:class"
+            },
+            {
+              "kind": "Content",
+              "text": ", whereRawList: "
+            },
+            {
+              "kind": "Reference",
+              "text": "Array",
+              "canonicalReference": "!Array:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "<"
+            },
+            {
+              "kind": "Reference",
+              "text": "WhereRaw",
+              "canonicalReference": "@webdb/collection!WhereRaw:type"
+            },
+            {
+              "kind": "Content",
+              "text": ">"
+            },
+            {
+              "kind": "Content",
+              "text": ", tableIndex: "
+            },
+            {
+              "kind": "Reference",
+              "text": "MultiValueQueryIndex",
+              "canonicalReference": "@webdb/collection!MultiValueQueryIndex:class"
+            },
+            {
+              "kind": "Content",
+              "text": " | undefined"
+            },
+            {
+              "kind": "Content",
+              "text": "): "
+            },
+            {
+              "kind": "Reference",
+              "text": "Array",
+              "canonicalReference": "!Array:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "<object>"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "returnTypeTokenRange": {
+            "startIndex": 16,
+            "endIndex": 18
+          },
+          "releaseTag": "Public",
+          "overloadIndex": 1,
+          "parameters": [
+            {
+              "parameterName": "cursor",
+              "parameterTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 2
+              }
+            },
+            {
+              "parameterName": "temporaryTableData",
+              "parameterTypeTokenRange": {
+                "startIndex": 3,
+                "endIndex": 5
+              }
+            },
+            {
+              "parameterName": "temporaryTableInfomationManagement",
+              "parameterTypeTokenRange": {
+                "startIndex": 6,
+                "endIndex": 7
+              }
+            },
+            {
+              "parameterName": "whereRawList",
+              "parameterTypeTokenRange": {
+                "startIndex": 8,
+                "endIndex": 12
+              }
+            },
+            {
+              "parameterName": "tableIndex",
+              "parameterTypeTokenRange": {
+                "startIndex": 13,
+                "endIndex": 15
+              }
+            }
+          ],
+          "name": "processCrossJoin"
+        },
+        {
+          "kind": "Function",
+          "canonicalReference": "@webdb/collection!processDeleteLogic:function(1)",
+          "docComment": "",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare function processDeleteLogic(store: "
+            },
+            {
+              "kind": "Reference",
+              "text": "IDBObjectStore",
+              "canonicalReference": "!IDBObjectStore:interface"
+            },
+            {
+              "kind": "Content",
+              "text": ", option?: "
+            },
+            {
+              "kind": "Reference",
+              "text": "DeleteType",
+              "canonicalReference": "@webdb/collection!DeleteType:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "): "
+            },
+            {
+              "kind": "Reference",
+              "text": "Promise",
+              "canonicalReference": "!Promise:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "<any>"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "returnTypeTokenRange": {
+            "startIndex": 5,
+            "endIndex": 7
+          },
+          "releaseTag": "Public",
+          "overloadIndex": 1,
+          "parameters": [
+            {
+              "parameterName": "store",
+              "parameterTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 2
+              }
+            },
+            {
+              "parameterName": "option",
+              "parameterTypeTokenRange": {
+                "startIndex": 3,
+                "endIndex": 4
+              }
+            }
+          ],
+          "name": "processDeleteLogic"
+        },
+        {
+          "kind": "Function",
+          "canonicalReference": "@webdb/collection!processJoin:function(1)",
+          "docComment": "",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare function processJoin(cursor: "
+            },
+            {
+              "kind": "Reference",
+              "text": "CustomCursorValue",
+              "canonicalReference": "@webdb/collection!CustomCursorValue:type"
+            },
+            {
+              "kind": "Content",
+              "text": ", temporaryTableData: "
+            },
+            {
+              "kind": "Reference",
+              "text": "Array",
+              "canonicalReference": "!Array:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "<object>"
+            },
+            {
+              "kind": "Content",
+              "text": ", temporaryTableInfomationManagement: "
+            },
+            {
+              "kind": "Reference",
+              "text": "TemporaryTableInfomationManagement",
+              "canonicalReference": "@webdb/collection!~TemporaryTableInfomationManagement:class"
+            },
+            {
+              "kind": "Content",
+              "text": ", whereRawList: "
+            },
+            {
+              "kind": "Reference",
+              "text": "Array",
+              "canonicalReference": "!Array:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "<"
+            },
+            {
+              "kind": "Reference",
+              "text": "WhereRaw",
+              "canonicalReference": "@webdb/collection!WhereRaw:type"
+            },
+            {
+              "kind": "Content",
+              "text": ">"
+            },
+            {
+              "kind": "Content",
+              "text": ", tableIndex: "
+            },
+            {
+              "kind": "Reference",
+              "text": "MultiValueQueryIndex",
+              "canonicalReference": "@webdb/collection!MultiValueQueryIndex:class"
+            },
+            {
+              "kind": "Content",
+              "text": " | undefined"
+            },
+            {
+              "kind": "Content",
+              "text": "): "
+            },
+            {
+              "kind": "Content",
+              "text": "any[]"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "returnTypeTokenRange": {
+            "startIndex": 16,
+            "endIndex": 17
+          },
+          "releaseTag": "Public",
+          "overloadIndex": 1,
+          "parameters": [
+            {
+              "parameterName": "cursor",
+              "parameterTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 2
+              }
+            },
+            {
+              "parameterName": "temporaryTableData",
+              "parameterTypeTokenRange": {
+                "startIndex": 3,
+                "endIndex": 5
+              }
+            },
+            {
+              "parameterName": "temporaryTableInfomationManagement",
+              "parameterTypeTokenRange": {
+                "startIndex": 6,
+                "endIndex": 7
+              }
+            },
+            {
+              "parameterName": "whereRawList",
+              "parameterTypeTokenRange": {
+                "startIndex": 8,
+                "endIndex": 12
+              }
+            },
+            {
+              "parameterName": "tableIndex",
+              "parameterTypeTokenRange": {
+                "startIndex": 13,
+                "endIndex": 15
+              }
+            }
+          ],
+          "name": "processJoin"
+        },
+        {
+          "kind": "Function",
+          "canonicalReference": "@webdb/collection!processLeftJoin:function(1)",
+          "docComment": "",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare function processLeftJoin(cursor: "
+            },
+            {
+              "kind": "Reference",
+              "text": "CustomCursorValue",
+              "canonicalReference": "@webdb/collection!CustomCursorValue:type"
+            },
+            {
+              "kind": "Content",
+              "text": ", temporaryTableData: "
+            },
+            {
+              "kind": "Reference",
+              "text": "Array",
+              "canonicalReference": "!Array:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "<object>"
+            },
+            {
+              "kind": "Content",
+              "text": ", temporaryTableInfomationManagement: "
+            },
+            {
+              "kind": "Reference",
+              "text": "TemporaryTableInfomationManagement",
+              "canonicalReference": "@webdb/collection!~TemporaryTableInfomationManagement:class"
+            },
+            {
+              "kind": "Content",
+              "text": ", whereRawList: "
+            },
+            {
+              "kind": "Reference",
+              "text": "Array",
+              "canonicalReference": "!Array:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "<"
+            },
+            {
+              "kind": "Reference",
+              "text": "WhereRaw",
+              "canonicalReference": "@webdb/collection!WhereRaw:type"
+            },
+            {
+              "kind": "Content",
+              "text": ">"
+            },
+            {
+              "kind": "Content",
+              "text": "): "
+            },
+            {
+              "kind": "Reference",
+              "text": "Array",
+              "canonicalReference": "!Array:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "<object>"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "returnTypeTokenRange": {
+            "startIndex": 13,
+            "endIndex": 15
+          },
+          "releaseTag": "Public",
+          "overloadIndex": 1,
+          "parameters": [
+            {
+              "parameterName": "cursor",
+              "parameterTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 2
+              }
+            },
+            {
+              "parameterName": "temporaryTableData",
+              "parameterTypeTokenRange": {
+                "startIndex": 3,
+                "endIndex": 5
+              }
+            },
+            {
+              "parameterName": "temporaryTableInfomationManagement",
+              "parameterTypeTokenRange": {
+                "startIndex": 6,
+                "endIndex": 7
+              }
+            },
+            {
+              "parameterName": "whereRawList",
+              "parameterTypeTokenRange": {
+                "startIndex": 8,
+                "endIndex": 12
+              }
+            }
+          ],
+          "name": "processLeftJoin"
+        },
+        {
+          "kind": "Function",
+          "canonicalReference": "@webdb/collection!processRightJoin:function(1)",
+          "docComment": "",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare function processRightJoin(cursor: "
+            },
+            {
+              "kind": "Reference",
+              "text": "CustomCursorValue",
+              "canonicalReference": "@webdb/collection!CustomCursorValue:type"
+            },
+            {
+              "kind": "Content",
+              "text": ", temporaryTableData: "
+            },
+            {
+              "kind": "Reference",
+              "text": "Array",
+              "canonicalReference": "!Array:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "<object>"
+            },
+            {
+              "kind": "Content",
+              "text": ", temporaryTableInfomationManagement: "
+            },
+            {
+              "kind": "Reference",
+              "text": "TemporaryTableInfomationManagement",
+              "canonicalReference": "@webdb/collection!~TemporaryTableInfomationManagement:class"
+            },
+            {
+              "kind": "Content",
+              "text": ", whereRawList: "
+            },
+            {
+              "kind": "Reference",
+              "text": "Array",
+              "canonicalReference": "!Array:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "<"
+            },
+            {
+              "kind": "Reference",
+              "text": "WhereRaw",
+              "canonicalReference": "@webdb/collection!WhereRaw:type"
+            },
+            {
+              "kind": "Content",
+              "text": ">"
+            },
+            {
+              "kind": "Content",
+              "text": ", tableIndex: "
+            },
+            {
+              "kind": "Reference",
+              "text": "MultiValueQueryIndex",
+              "canonicalReference": "@webdb/collection!MultiValueQueryIndex:class"
+            },
+            {
+              "kind": "Content",
+              "text": " | undefined"
+            },
+            {
+              "kind": "Content",
+              "text": "): "
+            },
+            {
+              "kind": "Content",
+              "text": "any[]"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "returnTypeTokenRange": {
+            "startIndex": 16,
+            "endIndex": 17
+          },
+          "releaseTag": "Public",
+          "overloadIndex": 1,
+          "parameters": [
+            {
+              "parameterName": "cursor",
+              "parameterTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 2
+              }
+            },
+            {
+              "parameterName": "temporaryTableData",
+              "parameterTypeTokenRange": {
+                "startIndex": 3,
+                "endIndex": 5
+              }
+            },
+            {
+              "parameterName": "temporaryTableInfomationManagement",
+              "parameterTypeTokenRange": {
+                "startIndex": 6,
+                "endIndex": 7
+              }
+            },
+            {
+              "parameterName": "whereRawList",
+              "parameterTypeTokenRange": {
+                "startIndex": 8,
+                "endIndex": 12
+              }
+            },
+            {
+              "parameterName": "tableIndex",
+              "parameterTypeTokenRange": {
+                "startIndex": 13,
+                "endIndex": 15
+              }
+            }
+          ],
+          "name": "processRightJoin"
+        },
+        {
+          "kind": "Function",
+          "canonicalReference": "@webdb/collection!processSelect:function(1)",
+          "docComment": "",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare function processSelect(store: "
+            },
+            {
+              "kind": "Reference",
+              "text": "IDBObjectStore",
+              "canonicalReference": "!IDBObjectStore:interface"
+            },
+            {
+              "kind": "Content",
+              "text": ", where: "
+            },
+            {
+              "kind": "Reference",
+              "text": "Where",
+              "canonicalReference": "@webdb/collection!Where:type"
+            },
+            {
+              "kind": "Content",
+              "text": " | undefined"
+            },
+            {
+              "kind": "Content",
+              "text": ", scheduler: "
+            },
+            {
+              "kind": "Content",
+              "text": "(...args: "
+            },
+            {
+              "kind": "Reference",
+              "text": "Array",
+              "canonicalReference": "!Array:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "<any>) => any"
+            },
+            {
+              "kind": "Content",
+              "text": ", type: "
+            },
+            {
+              "kind": "Reference",
+              "text": "JoinType",
+              "canonicalReference": "@webdb/collection!JoinType:enum"
+            },
+            {
+              "kind": "Content",
+              "text": " | undefined"
+            },
+            {
+              "kind": "Content",
+              "text": ", temporaryTableInfomationManagement: "
+            },
+            {
+              "kind": "Reference",
+              "text": "TemporaryTableInfomationManagement",
+              "canonicalReference": "@webdb/collection!~TemporaryTableInfomationManagement:class"
+            },
+            {
+              "kind": "Content",
+              "text": "): "
+            },
+            {
+              "kind": "Reference",
+              "text": "Promise",
+              "canonicalReference": "!Promise:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "<any>"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "returnTypeTokenRange": {
+            "startIndex": 15,
+            "endIndex": 17
+          },
+          "releaseTag": "Public",
+          "overloadIndex": 1,
+          "parameters": [
+            {
+              "parameterName": "store",
+              "parameterTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 2
+              }
+            },
+            {
+              "parameterName": "where",
+              "parameterTypeTokenRange": {
+                "startIndex": 3,
+                "endIndex": 5
+              }
+            },
+            {
+              "parameterName": "scheduler",
+              "parameterTypeTokenRange": {
+                "startIndex": 6,
+                "endIndex": 9
+              }
+            },
+            {
+              "parameterName": "type",
+              "parameterTypeTokenRange": {
+                "startIndex": 10,
+                "endIndex": 12
+              }
+            },
+            {
+              "parameterName": "temporaryTableInfomationManagement",
+              "parameterTypeTokenRange": {
+                "startIndex": 13,
+                "endIndex": 14
+              }
+            }
+          ],
+          "name": "processSelect"
+        },
+        {
+          "kind": "Function",
+          "canonicalReference": "@webdb/collection!processSelectAll:function(1)",
+          "docComment": "",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare function processSelectAll(store: "
+            },
+            {
+              "kind": "Reference",
+              "text": "IDBObjectStore",
+              "canonicalReference": "!IDBObjectStore:interface"
+            },
+            {
+              "kind": "Content",
+              "text": ", temporaryTableInfomationManagement: "
+            },
+            {
+              "kind": "Reference",
+              "text": "TemporaryTableInfomationManagement",
+              "canonicalReference": "@webdb/collection!~TemporaryTableInfomationManagement:class"
+            },
+            {
+              "kind": "Content",
+              "text": "): "
+            },
+            {
+              "kind": "Reference",
+              "text": "Promise",
+              "canonicalReference": "!Promise:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "<any>"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "returnTypeTokenRange": {
+            "startIndex": 5,
+            "endIndex": 7
+          },
+          "releaseTag": "Public",
+          "overloadIndex": 1,
+          "parameters": [
+            {
+              "parameterName": "store",
+              "parameterTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 2
+              }
+            },
+            {
+              "parameterName": "temporaryTableInfomationManagement",
+              "parameterTypeTokenRange": {
+                "startIndex": 3,
+                "endIndex": 4
+              }
+            }
+          ],
+          "name": "processSelectAll"
+        },
+        {
+          "kind": "Function",
+          "canonicalReference": "@webdb/collection!processUpdateLogic:function(1)",
+          "docComment": "",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare function processUpdateLogic(store: "
+            },
+            {
+              "kind": "Reference",
+              "text": "IDBObjectStore",
+              "canonicalReference": "!IDBObjectStore:interface"
+            },
+            {
+              "kind": "Content",
+              "text": ", option: "
+            },
+            {
+              "kind": "Reference",
+              "text": "UpdateType",
+              "canonicalReference": "@webdb/collection!UpdateType:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "): "
+            },
+            {
+              "kind": "Reference",
+              "text": "Promise",
+              "canonicalReference": "!Promise:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "<any>"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "returnTypeTokenRange": {
+            "startIndex": 5,
+            "endIndex": 7
+          },
+          "releaseTag": "Public",
+          "overloadIndex": 1,
+          "parameters": [
+            {
+              "parameterName": "store",
+              "parameterTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 2
+              }
+            },
+            {
+              "parameterName": "option",
+              "parameterTypeTokenRange": {
+                "startIndex": 3,
+                "endIndex": 4
+              }
+            }
+          ],
+          "name": "processUpdateLogic"
+        },
+        {
+          "kind": "Interface",
+          "canonicalReference": "@webdb/collection!PromiseFulfilledResult_2:interface",
+          "docComment": "",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export interface PromiseFulfilledResult<T> "
+            }
+          ],
+          "releaseTag": "Public",
+          "typeParameters": [
+            {
+              "typeParameterName": "T",
+              "constraintTokenRange": {
+                "startIndex": 0,
+                "endIndex": 0
+              },
+              "defaultTypeTokenRange": {
+                "startIndex": 0,
+                "endIndex": 0
+              }
+            }
+          ],
+          "name": "PromiseFulfilledResult_2",
+          "members": [
+            {
+              "kind": "PropertySignature",
+              "canonicalReference": "@webdb/collection!PromiseFulfilledResult_2#status:member",
+              "docComment": "",
+              "excerptTokens": [
+                {
+                  "kind": "Content",
+                  "text": "status: "
+                },
+                {
+                  "kind": "Content",
+                  "text": "'fulfilled'"
+                },
+                {
+                  "kind": "Content",
+                  "text": ";"
+                }
+              ],
+              "isOptional": false,
+              "releaseTag": "Public",
+              "name": "status",
+              "propertyTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 2
+              }
+            },
+            {
+              "kind": "PropertySignature",
+              "canonicalReference": "@webdb/collection!PromiseFulfilledResult_2#value:member",
+              "docComment": "",
+              "excerptTokens": [
+                {
+                  "kind": "Content",
+                  "text": "value: "
+                },
+                {
+                  "kind": "Content",
+                  "text": "T"
+                },
+                {
+                  "kind": "Content",
+                  "text": ";"
+                }
+              ],
+              "isOptional": false,
+              "releaseTag": "Public",
+              "name": "value",
+              "propertyTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 2
+              }
+            }
+          ],
+          "extendsTokenRanges": []
+        },
+        {
+          "kind": "Interface",
+          "canonicalReference": "@webdb/collection!PromiseRejectedResult_2:interface",
+          "docComment": "",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export interface PromiseRejectedResult "
+            }
+          ],
+          "releaseTag": "Public",
+          "name": "PromiseRejectedResult_2",
+          "members": [
+            {
+              "kind": "PropertySignature",
+              "canonicalReference": "@webdb/collection!PromiseRejectedResult_2#reason:member",
+              "docComment": "",
+              "excerptTokens": [
+                {
+                  "kind": "Content",
+                  "text": "reason: "
+                },
+                {
+                  "kind": "Content",
+                  "text": "any"
+                },
+                {
+                  "kind": "Content",
+                  "text": ";"
+                }
+              ],
+              "isOptional": false,
+              "releaseTag": "Public",
+              "name": "reason",
+              "propertyTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 2
+              }
+            },
+            {
+              "kind": "PropertySignature",
+              "canonicalReference": "@webdb/collection!PromiseRejectedResult_2#status:member",
+              "docComment": "",
+              "excerptTokens": [
+                {
+                  "kind": "Content",
+                  "text": "status: "
+                },
+                {
+                  "kind": "Content",
+                  "text": "'rejected'"
+                },
+                {
+                  "kind": "Content",
+                  "text": ";"
+                }
+              ],
+              "isOptional": false,
+              "releaseTag": "Public",
+              "name": "status",
+              "propertyTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 2
+              }
+            }
+          ],
+          "extendsTokenRanges": []
+        },
+        {
+          "kind": "TypeAlias",
+          "canonicalReference": "@webdb/collection!PromiseSettledResult_2:type",
+          "docComment": "",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare type PromiseSettledResult<T> = "
+            },
+            {
+              "kind": "Reference",
+              "text": "PromiseFulfilledResult",
+              "canonicalReference": "@webdb/collection!PromiseFulfilledResult:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "<T> | "
+            },
+            {
+              "kind": "Reference",
+              "text": "PromiseRejectedResult",
+              "canonicalReference": "@webdb/collection!PromiseRejectedResult:interface"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "releaseTag": "Public",
+          "name": "PromiseSettledResult_2",
+          "typeParameters": [
+            {
+              "typeParameterName": "T",
+              "constraintTokenRange": {
+                "startIndex": 0,
+                "endIndex": 0
+              },
+              "defaultTypeTokenRange": {
+                "startIndex": 0,
+                "endIndex": 0
+              }
+            }
+          ],
+          "typeTokenRange": {
+            "startIndex": 1,
+            "endIndex": 4
           }
         },
         {
@@ -1222,6 +4445,263 @@
             }
           ],
           "name": "putStore"
+        },
+        {
+          "kind": "Interface",
+          "canonicalReference": "@webdb/collection!queryOptions:interface",
+          "docComment": "",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export interface queryOptions "
+            }
+          ],
+          "releaseTag": "Public",
+          "name": "queryOptions",
+          "members": [
+            {
+              "kind": "PropertySignature",
+              "canonicalReference": "@webdb/collection!queryOptions#fields:member",
+              "docComment": "",
+              "excerptTokens": [
+                {
+                  "kind": "Content",
+                  "text": "fields?: "
+                },
+                {
+                  "kind": "Reference",
+                  "text": "Array",
+                  "canonicalReference": "!Array:interface"
+                },
+                {
+                  "kind": "Content",
+                  "text": "<"
+                },
+                {
+                  "kind": "Reference",
+                  "text": "Field",
+                  "canonicalReference": "@webdb/collection!Field:type"
+                },
+                {
+                  "kind": "Content",
+                  "text": " | string>"
+                },
+                {
+                  "kind": "Content",
+                  "text": ";"
+                }
+              ],
+              "isOptional": true,
+              "releaseTag": "Public",
+              "name": "fields",
+              "propertyTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 5
+              }
+            },
+            {
+              "kind": "PropertySignature",
+              "canonicalReference": "@webdb/collection!queryOptions#from:member",
+              "docComment": "",
+              "excerptTokens": [
+                {
+                  "kind": "Content",
+                  "text": "from: "
+                },
+                {
+                  "kind": "Content",
+                  "text": "string"
+                },
+                {
+                  "kind": "Content",
+                  "text": ";"
+                }
+              ],
+              "isOptional": false,
+              "releaseTag": "Public",
+              "name": "from",
+              "propertyTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 2
+              }
+            },
+            {
+              "kind": "PropertySignature",
+              "canonicalReference": "@webdb/collection!queryOptions#groupBy:member",
+              "docComment": "",
+              "excerptTokens": [
+                {
+                  "kind": "Content",
+                  "text": "groupBy?: "
+                },
+                {
+                  "kind": "Reference",
+                  "text": "GroupBy",
+                  "canonicalReference": "@webdb/collection!GroupBy:type"
+                },
+                {
+                  "kind": "Content",
+                  "text": ";"
+                }
+              ],
+              "isOptional": true,
+              "releaseTag": "Public",
+              "name": "groupBy",
+              "propertyTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 2
+              }
+            },
+            {
+              "kind": "PropertySignature",
+              "canonicalReference": "@webdb/collection!queryOptions#having:member",
+              "docComment": "",
+              "excerptTokens": [
+                {
+                  "kind": "Content",
+                  "text": "having?: "
+                },
+                {
+                  "kind": "Reference",
+                  "text": "Having",
+                  "canonicalReference": "@webdb/collection!Having:type"
+                },
+                {
+                  "kind": "Content",
+                  "text": ";"
+                }
+              ],
+              "isOptional": true,
+              "releaseTag": "Public",
+              "name": "having",
+              "propertyTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 2
+              }
+            },
+            {
+              "kind": "PropertySignature",
+              "canonicalReference": "@webdb/collection!queryOptions#join:member",
+              "docComment": "",
+              "excerptTokens": [
+                {
+                  "kind": "Content",
+                  "text": "join?: "
+                },
+                {
+                  "kind": "Reference",
+                  "text": "Array",
+                  "canonicalReference": "!Array:interface"
+                },
+                {
+                  "kind": "Content",
+                  "text": "<"
+                },
+                {
+                  "kind": "Reference",
+                  "text": "Join",
+                  "canonicalReference": "@webdb/collection!Join:type"
+                },
+                {
+                  "kind": "Content",
+                  "text": ">"
+                },
+                {
+                  "kind": "Content",
+                  "text": ";"
+                }
+              ],
+              "isOptional": true,
+              "releaseTag": "Public",
+              "name": "join",
+              "propertyTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 5
+              }
+            },
+            {
+              "kind": "PropertySignature",
+              "canonicalReference": "@webdb/collection!queryOptions#limit:member",
+              "docComment": "",
+              "excerptTokens": [
+                {
+                  "kind": "Content",
+                  "text": "limit?: "
+                },
+                {
+                  "kind": "Reference",
+                  "text": "Limit",
+                  "canonicalReference": "@webdb/collection!Limit:type"
+                },
+                {
+                  "kind": "Content",
+                  "text": ";"
+                }
+              ],
+              "isOptional": true,
+              "releaseTag": "Public",
+              "name": "limit",
+              "propertyTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 2
+              }
+            },
+            {
+              "kind": "PropertySignature",
+              "canonicalReference": "@webdb/collection!queryOptions#order:member",
+              "docComment": "",
+              "excerptTokens": [
+                {
+                  "kind": "Content",
+                  "text": "order?: "
+                },
+                {
+                  "kind": "Reference",
+                  "text": "Order",
+                  "canonicalReference": "@webdb/collection!Order:enum"
+                },
+                {
+                  "kind": "Content",
+                  "text": ";"
+                }
+              ],
+              "isOptional": true,
+              "releaseTag": "Public",
+              "name": "order",
+              "propertyTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 2
+              }
+            },
+            {
+              "kind": "PropertySignature",
+              "canonicalReference": "@webdb/collection!queryOptions#where:member",
+              "docComment": "",
+              "excerptTokens": [
+                {
+                  "kind": "Content",
+                  "text": "where?: "
+                },
+                {
+                  "kind": "Reference",
+                  "text": "Where",
+                  "canonicalReference": "@webdb/collection!Where:type"
+                },
+                {
+                  "kind": "Content",
+                  "text": ";"
+                }
+              ],
+              "isOptional": true,
+              "releaseTag": "Public",
+              "name": "where",
+              "propertyTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 2
+              }
+            }
+          ],
+          "extendsTokenRanges": []
         },
         {
           "kind": "Variable",
@@ -1341,6 +4821,123 @@
             }
           ],
           "name": "select"
+        },
+        {
+          "kind": "Interface",
+          "canonicalReference": "@webdb/collection!SelectOption:interface",
+          "docComment": "",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export interface SelectOption extends "
+            },
+            {
+              "kind": "Reference",
+              "text": "queryOptions",
+              "canonicalReference": "@webdb/collection!queryOptions:interface"
+            },
+            {
+              "kind": "Content",
+              "text": " "
+            }
+          ],
+          "releaseTag": "Public",
+          "name": "SelectOption",
+          "members": [
+            {
+              "kind": "PropertySignature",
+              "canonicalReference": "@webdb/collection!SelectOption#_tables:member",
+              "docComment": "",
+              "excerptTokens": [
+                {
+                  "kind": "Content",
+                  "text": "_tables?: "
+                },
+                {
+                  "kind": "Reference",
+                  "text": "Array",
+                  "canonicalReference": "!Array:interface"
+                },
+                {
+                  "kind": "Content",
+                  "text": "<string>"
+                },
+                {
+                  "kind": "Content",
+                  "text": ";"
+                }
+              ],
+              "isOptional": true,
+              "releaseTag": "Public",
+              "name": "_tables",
+              "propertyTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 3
+              }
+            },
+            {
+              "kind": "PropertySignature",
+              "canonicalReference": "@webdb/collection!SelectOption#tMap:member",
+              "docComment": "",
+              "excerptTokens": [
+                {
+                  "kind": "Content",
+                  "text": "tMap: "
+                },
+                {
+                  "kind": "Reference",
+                  "text": "Map",
+                  "canonicalReference": "!Map:interface"
+                },
+                {
+                  "kind": "Content",
+                  "text": "<string, boolean>"
+                },
+                {
+                  "kind": "Content",
+                  "text": ";"
+                }
+              ],
+              "isOptional": false,
+              "releaseTag": "Public",
+              "name": "tMap",
+              "propertyTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 3
+              }
+            }
+          ],
+          "extendsTokenRanges": [
+            {
+              "startIndex": 1,
+              "endIndex": 3
+            }
+          ]
+        },
+        {
+          "kind": "TypeAlias",
+          "canonicalReference": "@webdb/collection!SetMeta:type",
+          "docComment": "",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare type SetMeta = "
+            },
+            {
+              "kind": "Content",
+              "text": "{\n    [key: string]: any;\n}"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "releaseTag": "Public",
+          "name": "SetMeta",
+          "typeTokenRange": {
+            "startIndex": 1,
+            "endIndex": 2
+          }
         },
         {
           "kind": "Function",
@@ -1519,6 +5116,175 @@
           "name": "update"
         },
         {
+          "kind": "Function",
+          "canonicalReference": "@webdb/collection!updateCursor:function(1)",
+          "docComment": "",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare function updateCursor(cursor: "
+            },
+            {
+              "kind": "Reference",
+              "text": "IDBCursorWithValue",
+              "canonicalReference": "!IDBCursorWithValue:interface"
+            },
+            {
+              "kind": "Content",
+              "text": ", cursorValue: "
+            },
+            {
+              "kind": "Content",
+              "text": "any"
+            },
+            {
+              "kind": "Content",
+              "text": "): "
+            },
+            {
+              "kind": "Reference",
+              "text": "Promise",
+              "canonicalReference": "!Promise:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "<typeof "
+            },
+            {
+              "kind": "Reference",
+              "text": "cursorValue",
+              "canonicalReference": "@webdb/collection!~cursorValue:var"
+            },
+            {
+              "kind": "Content",
+              "text": ">"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "returnTypeTokenRange": {
+            "startIndex": 5,
+            "endIndex": 9
+          },
+          "releaseTag": "Public",
+          "overloadIndex": 1,
+          "parameters": [
+            {
+              "parameterName": "cursor",
+              "parameterTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 2
+              }
+            },
+            {
+              "parameterName": "cursorValue",
+              "parameterTypeTokenRange": {
+                "startIndex": 3,
+                "endIndex": 4
+              }
+            }
+          ],
+          "name": "updateCursor"
+        },
+        {
+          "kind": "Interface",
+          "canonicalReference": "@webdb/collection!UpdateType:interface",
+          "docComment": "",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export interface UpdateType "
+            }
+          ],
+          "releaseTag": "Public",
+          "name": "UpdateType",
+          "members": [
+            {
+              "kind": "PropertySignature",
+              "canonicalReference": "@webdb/collection!UpdateType#from:member",
+              "docComment": "",
+              "excerptTokens": [
+                {
+                  "kind": "Content",
+                  "text": "from: "
+                },
+                {
+                  "kind": "Content",
+                  "text": "string"
+                },
+                {
+                  "kind": "Content",
+                  "text": ";"
+                }
+              ],
+              "isOptional": false,
+              "releaseTag": "Public",
+              "name": "from",
+              "propertyTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 2
+              }
+            },
+            {
+              "kind": "PropertySignature",
+              "canonicalReference": "@webdb/collection!UpdateType#set:member",
+              "docComment": "",
+              "excerptTokens": [
+                {
+                  "kind": "Content",
+                  "text": "set: "
+                },
+                {
+                  "kind": "Reference",
+                  "text": "SetMeta",
+                  "canonicalReference": "@webdb/collection!SetMeta:type"
+                },
+                {
+                  "kind": "Content",
+                  "text": ";"
+                }
+              ],
+              "isOptional": false,
+              "releaseTag": "Public",
+              "name": "set",
+              "propertyTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 2
+              }
+            },
+            {
+              "kind": "PropertySignature",
+              "canonicalReference": "@webdb/collection!UpdateType#where:member",
+              "docComment": "",
+              "excerptTokens": [
+                {
+                  "kind": "Content",
+                  "text": "where?: "
+                },
+                {
+                  "kind": "Reference",
+                  "text": "Where",
+                  "canonicalReference": "@webdb/collection!Where:type"
+                },
+                {
+                  "kind": "Content",
+                  "text": ";"
+                }
+              ],
+              "isOptional": true,
+              "releaseTag": "Public",
+              "name": "where",
+              "propertyTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 2
+              }
+            }
+          ],
+          "extendsTokenRanges": []
+        },
+        {
           "kind": "Variable",
           "canonicalReference": "@webdb/collection!useSize:var",
           "docComment": "",
@@ -1544,6 +5310,965 @@
           "releaseTag": "Public",
           "name": "useSize",
           "variableTypeTokenRange": {
+            "startIndex": 1,
+            "endIndex": 4
+          }
+        },
+        {
+          "kind": "TypeAlias",
+          "canonicalReference": "@webdb/collection!Where:type",
+          "docComment": "",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare type Where = "
+            },
+            {
+              "kind": "Reference",
+              "text": "Array",
+              "canonicalReference": "!Array:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "<"
+            },
+            {
+              "kind": "Reference",
+              "text": "WhereUple",
+              "canonicalReference": "@webdb/collection!WhereUple:type"
+            },
+            {
+              "kind": "Content",
+              "text": ">"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "releaseTag": "Public",
+          "name": "Where",
+          "typeTokenRange": {
+            "startIndex": 1,
+            "endIndex": 5
+          }
+        },
+        {
+          "kind": "Class",
+          "canonicalReference": "@webdb/collection!WhereManager:class",
+          "docComment": "",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare class WhereManager "
+            }
+          ],
+          "releaseTag": "Public",
+          "name": "WhereManager",
+          "members": [
+            {
+              "kind": "Constructor",
+              "canonicalReference": "@webdb/collection!WhereManager:constructor(1)",
+              "docComment": "/**\n * Constructs a new instance of the `WhereManager` class\n */\n",
+              "excerptTokens": [
+                {
+                  "kind": "Content",
+                  "text": "constructor(whereList: "
+                },
+                {
+                  "kind": "Reference",
+                  "text": "Where",
+                  "canonicalReference": "@webdb/collection!Where:type"
+                },
+                {
+                  "kind": "Content",
+                  "text": ", store: "
+                },
+                {
+                  "kind": "Reference",
+                  "text": "IDBObjectStore",
+                  "canonicalReference": "!IDBObjectStore:interface"
+                },
+                {
+                  "kind": "Content",
+                  "text": ", joinType: "
+                },
+                {
+                  "kind": "Reference",
+                  "text": "JoinType",
+                  "canonicalReference": "@webdb/collection!JoinType:enum"
+                },
+                {
+                  "kind": "Content",
+                  "text": ", temporaryTableInfomationManagement: "
+                },
+                {
+                  "kind": "Reference",
+                  "text": "TemporaryTableInfomationManagement",
+                  "canonicalReference": "@webdb/collection!~TemporaryTableInfomationManagement:class"
+                },
+                {
+                  "kind": "Content",
+                  "text": " | undefined"
+                },
+                {
+                  "kind": "Content",
+                  "text": ", scheduler?: "
+                },
+                {
+                  "kind": "Content",
+                  "text": "(cursor: "
+                },
+                {
+                  "kind": "Reference",
+                  "text": "CustomCursorValue",
+                  "canonicalReference": "@webdb/collection!CustomCursorValue:type"
+                },
+                {
+                  "kind": "Content",
+                  "text": ", whereRaw: "
+                },
+                {
+                  "kind": "Reference",
+                  "text": "Array",
+                  "canonicalReference": "!Array:interface"
+                },
+                {
+                  "kind": "Content",
+                  "text": "<"
+                },
+                {
+                  "kind": "Reference",
+                  "text": "WhereRaw",
+                  "canonicalReference": "@webdb/collection!WhereRaw:type"
+                },
+                {
+                  "kind": "Content",
+                  "text": ">, joinType: "
+                },
+                {
+                  "kind": "Reference",
+                  "text": "JoinType",
+                  "canonicalReference": "@webdb/collection!JoinType:enum"
+                },
+                {
+                  "kind": "Content",
+                  "text": ") => "
+                },
+                {
+                  "kind": "Reference",
+                  "text": "Promise",
+                  "canonicalReference": "!Promise:interface"
+                },
+                {
+                  "kind": "Content",
+                  "text": "<"
+                },
+                {
+                  "kind": "Reference",
+                  "text": "Array",
+                  "canonicalReference": "!Array:interface"
+                },
+                {
+                  "kind": "Content",
+                  "text": "<object>>"
+                },
+                {
+                  "kind": "Content",
+                  "text": ");"
+                }
+              ],
+              "releaseTag": "Public",
+              "overloadIndex": 1,
+              "parameters": [
+                {
+                  "parameterName": "whereList",
+                  "parameterTypeTokenRange": {
+                    "startIndex": 1,
+                    "endIndex": 2
+                  }
+                },
+                {
+                  "parameterName": "store",
+                  "parameterTypeTokenRange": {
+                    "startIndex": 3,
+                    "endIndex": 4
+                  }
+                },
+                {
+                  "parameterName": "joinType",
+                  "parameterTypeTokenRange": {
+                    "startIndex": 5,
+                    "endIndex": 6
+                  }
+                },
+                {
+                  "parameterName": "temporaryTableInfomationManagement",
+                  "parameterTypeTokenRange": {
+                    "startIndex": 7,
+                    "endIndex": 9
+                  }
+                },
+                {
+                  "parameterName": "scheduler",
+                  "parameterTypeTokenRange": {
+                    "startIndex": 10,
+                    "endIndex": 23
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "Method",
+              "canonicalReference": "@webdb/collection!WhereManager#checkTheOrderOfTheTable:member(1)",
+              "docComment": "",
+              "excerptTokens": [
+                {
+                  "kind": "Content",
+                  "text": "checkTheOrderOfTheTable(whereRaw: "
+                },
+                {
+                  "kind": "Reference",
+                  "text": "WhereRaw",
+                  "canonicalReference": "@webdb/collection!WhereRaw:type"
+                },
+                {
+                  "kind": "Content",
+                  "text": "): "
+                },
+                {
+                  "kind": "Reference",
+                  "text": "WhereRaw",
+                  "canonicalReference": "@webdb/collection!WhereRaw:type"
+                },
+                {
+                  "kind": "Content",
+                  "text": ";"
+                }
+              ],
+              "isOptional": false,
+              "isStatic": false,
+              "returnTypeTokenRange": {
+                "startIndex": 3,
+                "endIndex": 4
+              },
+              "releaseTag": "Public",
+              "overloadIndex": 1,
+              "parameters": [
+                {
+                  "parameterName": "whereRaw",
+                  "parameterTypeTokenRange": {
+                    "startIndex": 1,
+                    "endIndex": 2
+                  }
+                }
+              ],
+              "name": "checkTheOrderOfTheTable"
+            },
+            {
+              "kind": "Method",
+              "canonicalReference": "@webdb/collection!WhereManager#execute:member(1)",
+              "docComment": "",
+              "excerptTokens": [
+                {
+                  "kind": "Content",
+                  "text": "execute(): "
+                },
+                {
+                  "kind": "Reference",
+                  "text": "Promise",
+                  "canonicalReference": "!Promise:interface"
+                },
+                {
+                  "kind": "Content",
+                  "text": "<any[]>"
+                },
+                {
+                  "kind": "Content",
+                  "text": ";"
+                }
+              ],
+              "isOptional": false,
+              "isStatic": false,
+              "returnTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 3
+              },
+              "releaseTag": "Public",
+              "overloadIndex": 1,
+              "parameters": [],
+              "name": "execute"
+            },
+            {
+              "kind": "Method",
+              "canonicalReference": "@webdb/collection!WhereManager#executeWhereListLogic:member(1)",
+              "docComment": "",
+              "excerptTokens": [
+                {
+                  "kind": "Content",
+                  "text": "executeWhereListLogic(whereList: "
+                },
+                {
+                  "kind": "Reference",
+                  "text": "Where",
+                  "canonicalReference": "@webdb/collection!Where:type"
+                },
+                {
+                  "kind": "Content",
+                  "text": "): "
+                },
+                {
+                  "kind": "Reference",
+                  "text": "Promise",
+                  "canonicalReference": "!Promise:interface"
+                },
+                {
+                  "kind": "Content",
+                  "text": "<any[]>"
+                },
+                {
+                  "kind": "Content",
+                  "text": ";"
+                }
+              ],
+              "isOptional": false,
+              "isStatic": false,
+              "returnTypeTokenRange": {
+                "startIndex": 3,
+                "endIndex": 5
+              },
+              "releaseTag": "Public",
+              "overloadIndex": 1,
+              "parameters": [
+                {
+                  "parameterName": "whereList",
+                  "parameterTypeTokenRange": {
+                    "startIndex": 1,
+                    "endIndex": 2
+                  }
+                }
+              ],
+              "name": "executeWhereListLogic"
+            },
+            {
+              "kind": "Method",
+              "canonicalReference": "@webdb/collection!WhereManager#findSimpleRaw:member(1)",
+              "docComment": "",
+              "excerptTokens": [
+                {
+                  "kind": "Content",
+                  "text": "findSimpleRaw(whereRawList: "
+                },
+                {
+                  "kind": "Reference",
+                  "text": "Array",
+                  "canonicalReference": "!Array:interface"
+                },
+                {
+                  "kind": "Content",
+                  "text": "<"
+                },
+                {
+                  "kind": "Reference",
+                  "text": "WhereRaw",
+                  "canonicalReference": "@webdb/collection!WhereRaw:type"
+                },
+                {
+                  "kind": "Content",
+                  "text": ">"
+                },
+                {
+                  "kind": "Content",
+                  "text": "): "
+                },
+                {
+                  "kind": "Reference",
+                  "text": "WhereRaw",
+                  "canonicalReference": "@webdb/collection!WhereRaw:type"
+                },
+                {
+                  "kind": "Content",
+                  "text": " | undefined"
+                },
+                {
+                  "kind": "Content",
+                  "text": ";"
+                }
+              ],
+              "isOptional": false,
+              "isStatic": false,
+              "returnTypeTokenRange": {
+                "startIndex": 6,
+                "endIndex": 8
+              },
+              "releaseTag": "Public",
+              "overloadIndex": 1,
+              "parameters": [
+                {
+                  "parameterName": "whereRawList",
+                  "parameterTypeTokenRange": {
+                    "startIndex": 1,
+                    "endIndex": 5
+                  }
+                }
+              ],
+              "name": "findSimpleRaw"
+            },
+            {
+              "kind": "Method",
+              "canonicalReference": "@webdb/collection!WhereManager#handleCursorResult:member(1)",
+              "docComment": "/**\n * 处理游标结果集 1. select的field 暂时在这儿处理 2. 一些工具函数，比如: select count(age) 3. 后期持续对外放的一些方法; eg: toArray(),等等... 4. limit 暂时放这儿处理 ...\n *\n * @param cursorData - \n *\n * @returns \n */\n",
+              "excerptTokens": [
+                {
+                  "kind": "Content",
+                  "text": "handleCursorResult(cursorData: "
+                },
+                {
+                  "kind": "Reference",
+                  "text": "Array",
+                  "canonicalReference": "!Array:interface"
+                },
+                {
+                  "kind": "Content",
+                  "text": "<object>"
+                },
+                {
+                  "kind": "Content",
+                  "text": "): "
+                },
+                {
+                  "kind": "Content",
+                  "text": "object[]"
+                },
+                {
+                  "kind": "Content",
+                  "text": ";"
+                }
+              ],
+              "isOptional": false,
+              "isStatic": false,
+              "returnTypeTokenRange": {
+                "startIndex": 4,
+                "endIndex": 5
+              },
+              "releaseTag": "Public",
+              "overloadIndex": 1,
+              "parameters": [
+                {
+                  "parameterName": "cursorData",
+                  "parameterTypeTokenRange": {
+                    "startIndex": 1,
+                    "endIndex": 3
+                  }
+                }
+              ],
+              "name": "handleCursorResult"
+            },
+            {
+              "kind": "Method",
+              "canonicalReference": "@webdb/collection!WhereManager#handleSelectLimit:member(1)",
+              "docComment": "",
+              "excerptTokens": [
+                {
+                  "kind": "Content",
+                  "text": "handleSelectLimit(limit: "
+                },
+                {
+                  "kind": "Reference",
+                  "text": "Array",
+                  "canonicalReference": "!Array:interface"
+                },
+                {
+                  "kind": "Content",
+                  "text": "<number>"
+                },
+                {
+                  "kind": "Content",
+                  "text": ", result: "
+                },
+                {
+                  "kind": "Reference",
+                  "text": "Array",
+                  "canonicalReference": "!Array:interface"
+                },
+                {
+                  "kind": "Content",
+                  "text": "<any>"
+                },
+                {
+                  "kind": "Content",
+                  "text": "): "
+                },
+                {
+                  "kind": "Content",
+                  "text": "any[]"
+                },
+                {
+                  "kind": "Content",
+                  "text": ";"
+                }
+              ],
+              "isOptional": false,
+              "isStatic": false,
+              "returnTypeTokenRange": {
+                "startIndex": 7,
+                "endIndex": 8
+              },
+              "releaseTag": "Public",
+              "overloadIndex": 1,
+              "parameters": [
+                {
+                  "parameterName": "limit",
+                  "parameterTypeTokenRange": {
+                    "startIndex": 1,
+                    "endIndex": 3
+                  }
+                },
+                {
+                  "parameterName": "result",
+                  "parameterTypeTokenRange": {
+                    "startIndex": 4,
+                    "endIndex": 6
+                  }
+                }
+              ],
+              "name": "handleSelectLimit"
+            },
+            {
+              "kind": "Method",
+              "canonicalReference": "@webdb/collection!WhereManager#handleSelectOrderBy:member(1)",
+              "docComment": "",
+              "excerptTokens": [
+                {
+                  "kind": "Content",
+                  "text": "handleSelectOrderBy(orderBy: "
+                },
+                {
+                  "kind": "Content",
+                  "text": "{\n        sort: string;\n        value: string;\n    }"
+                },
+                {
+                  "kind": "Content",
+                  "text": ", result: "
+                },
+                {
+                  "kind": "Reference",
+                  "text": "Array",
+                  "canonicalReference": "!Array:interface"
+                },
+                {
+                  "kind": "Content",
+                  "text": "<any>"
+                },
+                {
+                  "kind": "Content",
+                  "text": "): "
+                },
+                {
+                  "kind": "Content",
+                  "text": "any[]"
+                },
+                {
+                  "kind": "Content",
+                  "text": ";"
+                }
+              ],
+              "isOptional": false,
+              "isStatic": false,
+              "returnTypeTokenRange": {
+                "startIndex": 6,
+                "endIndex": 7
+              },
+              "releaseTag": "Public",
+              "overloadIndex": 1,
+              "parameters": [
+                {
+                  "parameterName": "orderBy",
+                  "parameterTypeTokenRange": {
+                    "startIndex": 1,
+                    "endIndex": 2
+                  }
+                },
+                {
+                  "parameterName": "result",
+                  "parameterTypeTokenRange": {
+                    "startIndex": 3,
+                    "endIndex": 5
+                  }
+                }
+              ],
+              "name": "handleSelectOrderBy"
+            },
+            {
+              "kind": "Method",
+              "canonicalReference": "@webdb/collection!WhereManager#handleWhereLogic:member(1)",
+              "docComment": "",
+              "excerptTokens": [
+                {
+                  "kind": "Content",
+                  "text": "handleWhereLogic(where: "
+                },
+                {
+                  "kind": "Reference",
+                  "text": "WhereUple",
+                  "canonicalReference": "@webdb/collection!WhereUple:type"
+                },
+                {
+                  "kind": "Content",
+                  "text": ", direction?: "
+                },
+                {
+                  "kind": "Reference",
+                  "text": "IDBCursorDirection",
+                  "canonicalReference": "@webdb/collection!IDBCursorDirection:type"
+                },
+                {
+                  "kind": "Content",
+                  "text": "): "
+                },
+                {
+                  "kind": "Reference",
+                  "text": "Promise",
+                  "canonicalReference": "!Promise:interface"
+                },
+                {
+                  "kind": "Content",
+                  "text": "<any>"
+                },
+                {
+                  "kind": "Content",
+                  "text": ";"
+                }
+              ],
+              "isOptional": false,
+              "isStatic": false,
+              "returnTypeTokenRange": {
+                "startIndex": 5,
+                "endIndex": 7
+              },
+              "releaseTag": "Public",
+              "overloadIndex": 1,
+              "parameters": [
+                {
+                  "parameterName": "where",
+                  "parameterTypeTokenRange": {
+                    "startIndex": 1,
+                    "endIndex": 2
+                  }
+                },
+                {
+                  "parameterName": "direction",
+                  "parameterTypeTokenRange": {
+                    "startIndex": 3,
+                    "endIndex": 4
+                  }
+                }
+              ],
+              "name": "handleWhereLogic"
+            },
+            {
+              "kind": "Property",
+              "canonicalReference": "@webdb/collection!WhereManager#joinType:member",
+              "docComment": "",
+              "excerptTokens": [
+                {
+                  "kind": "Content",
+                  "text": "joinType: "
+                },
+                {
+                  "kind": "Reference",
+                  "text": "JoinType",
+                  "canonicalReference": "@webdb/collection!JoinType:enum"
+                },
+                {
+                  "kind": "Content",
+                  "text": ";"
+                }
+              ],
+              "isOptional": false,
+              "releaseTag": "Public",
+              "name": "joinType",
+              "propertyTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 2
+              },
+              "isStatic": false
+            },
+            {
+              "kind": "Property",
+              "canonicalReference": "@webdb/collection!WhereManager#scheduler:member",
+              "docComment": "",
+              "excerptTokens": [
+                {
+                  "kind": "Content",
+                  "text": "scheduler: "
+                },
+                {
+                  "kind": "Content",
+                  "text": "(cursor: "
+                },
+                {
+                  "kind": "Reference",
+                  "text": "CustomCursorValue",
+                  "canonicalReference": "@webdb/collection!CustomCursorValue:type"
+                },
+                {
+                  "kind": "Content",
+                  "text": ", whereRaw: "
+                },
+                {
+                  "kind": "Reference",
+                  "text": "Array",
+                  "canonicalReference": "!Array:interface"
+                },
+                {
+                  "kind": "Content",
+                  "text": "<"
+                },
+                {
+                  "kind": "Reference",
+                  "text": "WhereRaw",
+                  "canonicalReference": "@webdb/collection!WhereRaw:type"
+                },
+                {
+                  "kind": "Content",
+                  "text": ">, JoinType: "
+                },
+                {
+                  "kind": "Reference",
+                  "text": "JoinType",
+                  "canonicalReference": "@webdb/collection!JoinType:enum"
+                },
+                {
+                  "kind": "Content",
+                  "text": ") => "
+                },
+                {
+                  "kind": "Reference",
+                  "text": "Promise",
+                  "canonicalReference": "!Promise:interface"
+                },
+                {
+                  "kind": "Content",
+                  "text": "<"
+                },
+                {
+                  "kind": "Reference",
+                  "text": "Array",
+                  "canonicalReference": "!Array:interface"
+                },
+                {
+                  "kind": "Content",
+                  "text": "<object>>"
+                },
+                {
+                  "kind": "Content",
+                  "text": ";"
+                }
+              ],
+              "isOptional": false,
+              "releaseTag": "Public",
+              "name": "scheduler",
+              "propertyTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 14
+              },
+              "isStatic": false
+            },
+            {
+              "kind": "Property",
+              "canonicalReference": "@webdb/collection!WhereManager#store:member",
+              "docComment": "",
+              "excerptTokens": [
+                {
+                  "kind": "Content",
+                  "text": "store: "
+                },
+                {
+                  "kind": "Reference",
+                  "text": "IDBObjectStore",
+                  "canonicalReference": "!IDBObjectStore:interface"
+                },
+                {
+                  "kind": "Content",
+                  "text": ";"
+                }
+              ],
+              "isOptional": false,
+              "releaseTag": "Public",
+              "name": "store",
+              "propertyTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 2
+              },
+              "isStatic": false
+            },
+            {
+              "kind": "Property",
+              "canonicalReference": "@webdb/collection!WhereManager#temporaryTableInfomationManagement:member",
+              "docComment": "",
+              "excerptTokens": [
+                {
+                  "kind": "Content",
+                  "text": "temporaryTableInfomationManagement: "
+                },
+                {
+                  "kind": "Reference",
+                  "text": "TemporaryTableInfomationManagement",
+                  "canonicalReference": "@webdb/collection!~TemporaryTableInfomationManagement:class"
+                },
+                {
+                  "kind": "Content",
+                  "text": " | undefined"
+                },
+                {
+                  "kind": "Content",
+                  "text": ";"
+                }
+              ],
+              "isOptional": false,
+              "releaseTag": "Public",
+              "name": "temporaryTableInfomationManagement",
+              "propertyTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 3
+              },
+              "isStatic": false
+            },
+            {
+              "kind": "Property",
+              "canonicalReference": "@webdb/collection!WhereManager#whereList:member",
+              "docComment": "",
+              "excerptTokens": [
+                {
+                  "kind": "Content",
+                  "text": "whereList: "
+                },
+                {
+                  "kind": "Reference",
+                  "text": "Where",
+                  "canonicalReference": "@webdb/collection!Where:type"
+                },
+                {
+                  "kind": "Content",
+                  "text": ";"
+                }
+              ],
+              "isOptional": false,
+              "releaseTag": "Public",
+              "name": "whereList",
+              "propertyTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 2
+              },
+              "isStatic": false
+            }
+          ],
+          "implementsTokenRanges": []
+        },
+        {
+          "kind": "TypeAlias",
+          "canonicalReference": "@webdb/collection!WhereMeta:type",
+          "docComment": "",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare type WhereMeta = "
+            },
+            {
+              "kind": "Content",
+              "text": "{\n    attr: "
+            },
+            {
+              "kind": "Reference",
+              "text": "WhereField",
+              "canonicalReference": "@webdb/collection!WhereField:enum"
+            },
+            {
+              "kind": "Content",
+              "text": ";\n    value: any;\n}"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "releaseTag": "Public",
+          "name": "WhereMeta",
+          "typeTokenRange": {
+            "startIndex": 1,
+            "endIndex": 4
+          }
+        },
+        {
+          "kind": "TypeAlias",
+          "canonicalReference": "@webdb/collection!WhereUple:type",
+          "docComment": "",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare type WhereUple = "
+            },
+            {
+              "kind": "Reference",
+              "text": "Record",
+              "canonicalReference": "!Record:type"
+            },
+            {
+              "kind": "Content",
+              "text": "<string, "
+            },
+            {
+              "kind": "Reference",
+              "text": "WhereUpleValue",
+              "canonicalReference": "@webdb/collection!WhereUpleValue:type"
+            },
+            {
+              "kind": "Content",
+              "text": ">"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "releaseTag": "Public",
+          "name": "WhereUple",
+          "typeTokenRange": {
+            "startIndex": 1,
+            "endIndex": 5
+          }
+        },
+        {
+          "kind": "TypeAlias",
+          "canonicalReference": "@webdb/collection!WhereUpleValue:type",
+          "docComment": "",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare type WhereUpleValue = "
+            },
+            {
+              "kind": "Content",
+              "text": "{\n    attr: "
+            },
+            {
+              "kind": "Reference",
+              "text": "WhereField",
+              "canonicalReference": "@webdb/collection!WhereField:enum"
+            },
+            {
+              "kind": "Content",
+              "text": ";\n    value: any;\n}"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "releaseTag": "Public",
+          "name": "WhereUpleValue",
+          "typeTokenRange": {
             "startIndex": 1,
             "endIndex": 4
           }

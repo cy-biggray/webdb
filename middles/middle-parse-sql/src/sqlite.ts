@@ -74,6 +74,7 @@ export default class Sql {
     if (!isString(sql)) return obj;
     if (!sql) return {};
     try {
+      // @ts-ignore
       const ast = (obj.ast = parser(sql));
       const { data, type } = this.toObject(ast);
       if (!type) return {};
@@ -178,9 +179,11 @@ export default class Sql {
       switch (variant) {
         // todo... 直解析字符串和数字，其他类型，函数等暂时不解析。
         case 'decimal':
+          // @ts-ignore
           item[k] = Number(value);
           break;
         case 'text':
+          // @ts-ignore
           item[k] = value;
       }
     };
@@ -287,6 +290,7 @@ export default class Sql {
         });
       } else {
         const last: object = list.length ? list.pop() : {};
+        // @ts-ignore
         last[(where.left as WhereMeta).name as string] = {
           attr: where.operation,
           value: setValue(where.right as WhereMeta)
@@ -429,6 +433,7 @@ export default class Sql {
       sort: 'asc',
       value: ''
     };
+    // @ts-ignore
     const value = orderBy[0];
     obj.sort = value.direction || 'asc';
     obj.value = value.expression.name;

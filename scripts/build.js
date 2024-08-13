@@ -23,7 +23,7 @@ const rootDir = getRootDir(b);
 const defaultTargets = getDefaultTargets(rootDir)
 const sourceMap = (s => {
   const map = {};
-  getDefaultTargets.map(target => (map[target] = false));
+  defaultTargets.map(target => (map[target] = false));
   if (!s) return map;
   const list = s.split('|');
   if (!list.length) return map;
