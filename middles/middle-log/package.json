@@ -42,5 +42,8 @@
     "middleware"
   ],
   "author": "lvxiaohui",
-  "license": "MIT"
+  "license": "MIT",
+  "dependencies": {
+    "@webdb/shared":"workspace:^"
+  }
 }

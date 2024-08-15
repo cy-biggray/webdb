@@ -73,16 +73,16 @@ export const delDB = (name: string) => {
 };
 
 /**
- * @param qry
+ * @param options
  * @returns
  */
-export const initDB = (qry: DataBase) => {
+export const initDB = (options: DataBase) => {
   return resultCB(ResultType.DDL, callBackOptions => {
     // 如果当前有连接，则强制关闭
     if (isConn()) closeDB();
-    if (!qry) return false;
-    const { dname, tables, version } = qry;
-    normalizeParm(qry);
+    if (!options) return false;
+    const { dname, tables, version } = options;
+    normalizeParm(options);
     if (!tables) {
       openDb(dname, version).then(res =>
         callBackOptions.success(res.result.name)
@@ -98,9 +98,9 @@ export const initDB = (qry: DataBase) => {
     callBackOptions.success();
   });
 };
-export const createDB = (qry: DataBase) => {
+export const createDB = (options: DataBase) => {
   // todo...有问题。 见问题1
-  return initDB(qry);
+  return initDB(options);
 };
 
 // 是否有db连接

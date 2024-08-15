@@ -37,8 +37,8 @@ async function buildCode(target, format, option = { worker: false }) {
   const outputFormat = format.startsWith('global')
     ? 'iife'
     : format === 'cjs'
-      ? 'cjs'
-      : 'esm';
+    ? 'cjs'
+    : 'esm';
   const pkgRoot = path.resolve(__dirname, `../packages/${target}`);
   const pkg = require(path.resolve(pkgRoot, `./package.json`));
   let external = [];

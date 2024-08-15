@@ -52,7 +52,7 @@ export const CommonConfig: {
 export const createBaseStore: (table: Table) => void;
 
 // @public (undocumented)
-export const createDB: (qry: DataBase) => Promise<any>;
+export const createDB: (options: DataBase) => Promise<any>;
 
 // @public (undocumented)
 export function createRange(obj: WhereMeta): IDBKeyRange | null;
@@ -172,7 +172,7 @@ export function indexOpenCurson(this: IDBIndex, validateCursonData: (value: unkn
 export function indexOpenCurson(this: IDBIndex, validateCursonData: (value: unknown) => boolean, range: IDBValidKey_2 | IDBKeyRange | null, direction: IDBCursorDirection_2): Promise<any>;
 
 // @public (undocumented)
-export const initDB: (qry: DataBase) => Promise<any>;
+export const initDB: (options: DataBase) => Promise<any>;
 
 // @public (undocumented)
 export const insert: (insertOption: InsertType) => Promise<any>;

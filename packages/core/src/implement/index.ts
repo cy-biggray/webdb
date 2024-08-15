@@ -5,7 +5,7 @@ import {
   DeleteType
 } from '@webdb/collection';
 
-import { ACCEPT_TYPE, DataBase } from '..';
+import { AcceptType, DataBase } from '..';
 import { TransformSQLOption } from '../common/type';
 import { SQLResponse } from '../transform/transform';
 
@@ -33,7 +33,7 @@ export abstract class AbstractKVDB implements KVDB, Common {
 
 export interface BaseDatabaseProper {
   name: string;
-  accept: ACCEPT_TYPE;
+  accept: AcceptType;
 }
 
 // 必须实现
@@ -66,7 +66,7 @@ export interface DbOptional {
 // 必须要实现的抽象类
 export abstract class AbstractDB implements DB {
   abstract name: string;
-  abstract accept: ACCEPT_TYPE;
+  abstract accept: AcceptType;
   abstract delDb(name: string): Promise<any>;
   abstract createDB(qry: any): Promise<any>;
   abstract openDb(name: string, version: number): Promise<any>;
@@ -88,10 +88,7 @@ export abstract class AbstractDatabaseOptional
   extends AbstractDB
   implements DB
 {
-  activeDB?: IDBDatabase;
-
   abstract sql(sql: string): Promise<any>;
-  // abstract qry(): Promise<any>;
   abstract useSize(): Promise<any>;
   abstract residueSize(): Promise<any>;
   abstract updateDb(qry: any): Promise<any>;

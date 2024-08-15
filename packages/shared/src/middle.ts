@@ -13,7 +13,12 @@ export type MiddleContext = {
   };
 };
 
-export type Middle = (context: MiddleContext, next: Function) => MiddleContext;
+export type Context = {
+  request: MiddleContext;
+  response: MiddleContext | undefined;
+};
+
+export type Middle = (context: Context, next: Function) => MiddleContext;
 
 export type MiddleModel = 'pre' | 'normal' | 'last';
 
@@ -39,11 +44,11 @@ export function isLastMiddleModel(model: string) {
 }
 export function isRequestMiddle(middleType: string | undefined) {
   if (!middleType) return false;
-  return middleType === MiddleContextType.REQUEST
+  return middleType === MiddleContextType.REQUEST;
 }
 export function isReponseMiddle(middleType: string | undefined) {
   if (!middleType) return false;
-  return middleType === MiddleContextType.RESPONSE
+  return middleType === MiddleContextType.RESPONSE;
 }
 
 // 获取枚举所有值
@@ -67,66 +72,66 @@ export function pickMiddle(middles: Array<MiddleConfig>): Array<Middle> {
 
 export function sortMiddle(middles: Array<MiddleConfig> = []) {
   if (!isArray(middles) || !middles.length) return [];
-  const requestPreMiddle: Array<MiddleConfig> = []
-  const responsePreMiddle: Array<MiddleConfig> = []
-  const requestNormalMiddle: Array<MiddleConfig> = []
-  const responseNormalMiddle: Array<MiddleConfig> = []
-  const requestLastMiddle: Array<MiddleConfig> = []
-  const responseLastMiddle: Array<MiddleConfig> = []
-  let requestMiddle: Array<MiddleConfig> = []
-  let responseMiddle: Array<MiddleConfig> = []
+  const requestPreMiddle: Array<MiddleConfig> = [];
+  const responsePreMiddle: Array<MiddleConfig> = [];
+  const requestNormalMiddle: Array<MiddleConfig> = [];
+  const responseNormalMiddle: Array<MiddleConfig> = [];
+  const requestLastMiddle: Array<MiddleConfig> = [];
+  const responseLastMiddle: Array<MiddleConfig> = [];
+  let requestMiddle: Array<MiddleConfig> = [];
+  let responseMiddle: Array<MiddleConfig> = [];
   function setRequestMiddle(middle: MiddleConfig) {
     const model = middle.model!;
     if (isPreMiddleModel(model)) {
-      requestPreMiddle.unshift(middle)
+      requestPreMiddle.unshift(middle);
     }
     if (isNormalMiddleModel(model)) {
-      requestNormalMiddle.unshift(middle)
+      requestNormalMiddle.unshift(middle);
     }
     if (isLastMiddleModel(model)) {
-      requestLastMiddle.unshift(middle)
+      requestLastMiddle.unshift(middle);
     }
 
-    requestMiddle = requestPreMiddle.concat(requestNormalMiddle, requestLastMiddle)
-
+    requestMiddle = requestPreMiddle.concat(
+      requestNormalMiddle,
+      requestLastMiddle
+    );
   }
   function setResponseMiddle(middle: MiddleConfig) {
     const model = middle.model!;
     if (isPreMiddleModel(model)) {
-      responsePreMiddle.unshift(middle)
+      responsePreMiddle.unshift(middle);
     }
     if (isNormalMiddleModel(model)) {
-      responseNormalMiddle.unshift(middle)
+      responseNormalMiddle.unshift(middle);
     }
     if (isLastMiddleModel(model)) {
-      responseLastMiddle.unshift(middle)
+      responseLastMiddle.unshift(middle);
     }
 
-    responseMiddle = responsePreMiddle.concat(responseNormalMiddle, responseLastMiddle)
-
+    responseMiddle = responsePreMiddle.concat(
+      responseNormalMiddle,
+      responseLastMiddle
+    );
   }
   function categoryMiddle(middle: MiddleConfig, type: MiddleContextType) {
     switch (type) {
       case MiddleContextType.REQUEST:
-        setRequestMiddle(middle)
+        setRequestMiddle(middle);
         break;
       case MiddleContextType.RESPONSE:
-        setResponseMiddle(middle)
+        setResponseMiddle(middle);
         break;
     }
   }
 
   for (let index = 0; index < middles.length; index++) {
     const middle = middles[index];
-    categoryMiddle(middle, middle.type!)
+    categoryMiddle(middle, middle.type!);
   }
 
-  return requestMiddle.concat(responseMiddle)
-
-
+  return requestMiddle.concat(responseMiddle);
 }
-
-
 
 export function parseRequestMiddle(context: MiddleContext, prop = '') {
   if (!isRequestContext(context)) return undefined;

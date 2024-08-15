@@ -8,15 +8,14 @@ import {
   setCurrentActive,
   version,
   storeCollection,
-  activeDB,
   AbstractDatabaseOptional,
-  ACCEPT_TYPE
+  AcceptType
 } from '.';
-import { def, MiddleContext, promiseReject } from '@webdb/shared';
+import { def, initWorker, MiddleContext, promiseReject } from '@webdb/shared';
 import {
-  normalizeUpdate,
-  normalizeDelete,
-  normalizeInsert,
+  normalizeUpdateOptions,
+  normalizeDeleteOptions,
+  normalizeInsertOptions,
   normalizeSelectOptions
 } from './help';
 import { ParameterReturnType, collectionMethodNames } from './common/enum';
@@ -31,112 +30,110 @@ import {
   DeleteType
 } from '@webdb/collection';
 
-export const createOptionLogic = (app: APP) => {
+export const createExecManager = (app: APP) => {
   const { config } = app;
   let executeFn: <T>(
     type: collectionMethodNames,
     data: T
   ) => Promise<MiddleContext>;
 
-  const processNormal = <T>(type: collectionMethodNames, data: T) => {
-    // 直接执行db
+  const execDB = <T>(type: collectionMethodNames, data: T) => {
     return executeDb.call(app._context, type, data, false);
   };
-  const processWorker = <T>(type: collectionMethodNames, data: T) => {
-    // initWorker() 初始化worker然后再执行db
+  const execDBByWorker = <T>(type: collectionMethodNames, data: T) => {
     return executeDb.call(app._context, type, data, true);
   };
   switch (config.model) {
     case UseModel.WORKER:
-      executeFn = processWorker;
+      initWorker();
+      executeFn = execDBByWorker;
       break;
     case UseModel.NORMAL:
-    case UseModel.AUTO:
     default:
-      executeFn = processNormal;
+      executeFn = execDB;
       break;
   }
-  return function optionLogic<T>(type: collectionMethodNames, data?: T) {
+  return function exec<T>(type: collectionMethodNames, data?: T) {
     return executeFn<T>(type, data!);
   };
 };
 export const createQueryManager = (app: APP): AbstractDatabaseOptional => {
-  const optionLogic = createOptionLogic(app);
+  const exec = createExecManager(app);
   const qryManager: AbstractDatabaseOptional = {
     name: 'execManager',
-    accept: ACCEPT_TYPE.NORMAL,
+    accept: AcceptType.NORMAL,
     suppoerMethods() {
       return Object.keys(this);
     },
     async sql(sql: string) {
       // 当前只支持crud，后续持续开发
-      return optionLogic(SupportCapacity.SQL, sql);
+      return exec(SupportCapacity.SQL, sql);
     },
     async useSize() {
-      return optionLogic(SupportCapacity.USE_SIZE);
+      return exec(SupportCapacity.USE_SIZE);
     },
 
     async residueSize() {
-      return optionLogic(SupportCapacity.RESUDUE_SIZE);
+      return exec(SupportCapacity.RESUDUE_SIZE);
     },
-    async updateDb(qry: any) {
-      return optionLogic(SupportCapacity.UPDATE_DB, qry);
+    async updateDb(options: any) {
+      return exec(SupportCapacity.UPDATE_DB, options);
     },
 
     async delDb(name: string) {
-      return optionLogic(SupportCapacity.DEL_DB, name);
+      return exec(SupportCapacity.DEL_DB, name);
     },
-    async createDB(qry: any) {
-      const result = await optionLogic(SupportCapacity.CREATE_DB, qry);
+    async createDB(options: DataBase) {
+      const result = await exec(SupportCapacity.CREATE_DB, options);
       return result;
     },
     async openDb(name: string, version: number) {
-      return optionLogic(SupportCapacity.OPEN_DB, { name, version });
+      return exec(SupportCapacity.OPEN_DB, { name, version });
     },
 
-    async initDB(qry: DataBase) {
-      const result = await optionLogic(SupportCapacity.INIT_DB, qry);
+    async initDB(options: DataBase) {
+      const result = await exec(SupportCapacity.INIT_DB, options);
       return result;
     },
 
-    async select(qry: queryOptions | string) {
-      const parmObj = normalizeSelectOptions(qry);
+    async select(options: queryOptions | string) {
+      const parmObj = normalizeSelectOptions(options);
       if (parmObj.type === ParameterReturnType.ERR) {
         return promiseReject(parmObj.data);
       }
-      return optionLogic(SupportCapacity.SELECT, parmObj.data);
+      return exec(SupportCapacity.SELECT, parmObj.data);
     },
 
-    async insert(qry: InsertType) {
-      const parmObj = normalizeInsert(qry);
+    async insert(options: InsertType) {
+      const parmObj = normalizeInsertOptions(options);
       if (parmObj.type === ParameterReturnType.ERR) {
         return promiseReject(parmObj.data);
       }
-      return optionLogic(SupportCapacity.INSERT, parmObj.data);
+      return exec(SupportCapacity.INSERT, parmObj.data);
     },
 
-    async update(qry: UpdateType) {
-      const parmObj = normalizeUpdate(qry);
+    async update(options: UpdateType) {
+      const parmObj = normalizeUpdateOptions(options);
       if (parmObj.type === ParameterReturnType.ERR) {
         return promiseReject(parmObj.data);
       }
-      return optionLogic(SupportCapacity.UPDATE, parmObj.data);
+      return exec(SupportCapacity.UPDATE, parmObj.data);
     },
 
-    async del(qry: DeleteType) {
-      const parmObj = normalizeDelete(qry);
+    async del(options: DeleteType) {
+      const parmObj = normalizeDeleteOptions(options);
       if (parmObj.type === ParameterReturnType.ERR) {
         return promiseReject(parmObj.data);
       }
-      return optionLogic(SupportCapacity.DELETE, parmObj.data);
+      return exec(SupportCapacity.DELETE, parmObj.data);
     },
 
     async get(name: string) {
-      return optionLogic(SupportCapacity.GET, name);
+      return exec(SupportCapacity.GET, name);
     },
 
     async set(k: string, v: any) {
-      return optionLogic(SupportCapacity.SET, { k, v });
+      return exec(SupportCapacity.SET, { k, v });
     },
 
     toSql(parm: TransformSQLOption): SQLResponse {
@@ -148,22 +145,17 @@ export const createQueryManager = (app: APP): AbstractDatabaseOptional => {
     get currentStoreName() {
       return activeStore!.name;
     },
-    get activeDB() {
-      return activeDB;
-    },
+
     version() {
       return version;
     },
     // 切换store源
     switchOrigin(storeName: collectionMethodNames) {
-      // if (!storeName) return { type: -1, message: 'storename Can be empty' };
       if (!storeName) return false;
       if (storeCollectionKeys.indexOf(storeName) < 0) {
-        // return { type: -1, message: 'store no exist' };
         return false;
       }
       setCurrentActive(storeCollection.get(storeName)!);
-      // return { type: 0, result: qryManager };
       return true;
     },
     existMethod: function (name: collectionMethodNames): boolean {

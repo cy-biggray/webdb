@@ -1,11 +1,18 @@
-import { isArray, isFunction, promiseResolve, Middle, MiddleContext } from '.';
+import {
+  isArray,
+  isFunction,
+  promiseResolve,
+  Middle,
+  MiddleContext,
+  Context
+} from '.';
 // import { collectionMethodNames, errHandler } from '@webdb/core';
 function errHandler(str: string) {
   return str;
 }
 
 export type Compose = (
-  context: MiddleContext,
+  context: Context,
   next?: () => any | undefined
 ) => Promise<any>;
 
@@ -20,13 +27,15 @@ export const compose = (middleware: Array<Middle>): Compose => {
   }
 
   type middleFn = Middle | undefined;
-  return function (context: MiddleContext, next?: () => any | undefined) {
+  return function (context: Context, next?: () => any | undefined) {
     // debugger;
     let index = -1;
     return dispatch(0);
     function dispatch(i: number): Promise<any> {
-      if (i < index)
+      if (i < index) {
         return Promise.reject(errHandler('next() called multiple times'));
+      }
+
       index = i;
       let fn: Middle = middleware[i];
       if (i === middleware.length) (fn as middleFn) = next;
@@ -34,7 +43,8 @@ export const compose = (middleware: Array<Middle>): Compose => {
         return Promise.resolve(context);
       }
       try {
-        return Promise.resolve(fn(context, dispatch.bind(null, i + 1)));
+        fn(context, dispatch.bind(null, i + 1));
+        return Promise.resolve(context);
       } catch (error) {
         return Promise.reject(errHandler);
       }

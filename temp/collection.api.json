@@ -483,7 +483,7 @@
           "excerptTokens": [
             {
               "kind": "Content",
-              "text": "export declare type BufferSource = "
+              "text": "export type BufferSource = "
             },
             {
               "kind": "Reference",
@@ -707,7 +707,7 @@
             },
             {
               "kind": "Content",
-              "text": "(qry: "
+              "text": "(options: "
             },
             {
               "kind": "Reference",
@@ -899,7 +899,7 @@
           "excerptTokens": [
             {
               "kind": "Content",
-              "text": "export declare type CustomCursorValue = "
+              "text": "export type CustomCursorValue = "
             },
             {
               "kind": "Content",
@@ -1286,7 +1286,7 @@
           "excerptTokens": [
             {
               "kind": "Content",
-              "text": "export declare type Field = "
+              "text": "export type Field = "
             },
             {
               "kind": "Content",
@@ -1354,7 +1354,7 @@
           "excerptTokens": [
             {
               "kind": "Content",
-              "text": "export declare type GroupBy = "
+              "text": "export type GroupBy = "
             },
             {
               "kind": "Content",
@@ -1529,7 +1529,7 @@
           "excerptTokens": [
             {
               "kind": "Content",
-              "text": "export declare type Having = "
+              "text": "export type Having = "
             },
             {
               "kind": "Content",
@@ -1554,7 +1554,7 @@
           "excerptTokens": [
             {
               "kind": "Content",
-              "text": "export declare type IDBCursorDirection = "
+              "text": "export type IDBCursorDirection = "
             },
             {
               "kind": "Content",
@@ -1678,7 +1678,7 @@
           "excerptTokens": [
             {
               "kind": "Content",
-              "text": "export declare type IDBValidKey = "
+              "text": "export type IDBValidKey = "
             },
             {
               "kind": "Content",
@@ -2154,7 +2154,7 @@
         {
           "kind": "Variable",
           "canonicalReference": "@webdb/collection!initDB:var",
-          "docComment": "/**\n * @param qry - \n *\n * @returns \n */\n",
+          "docComment": "/**\n * @param options - \n *\n * @returns \n */\n",
           "excerptTokens": [
             {
               "kind": "Content",
@@ -2162,7 +2162,7 @@
             },
             {
               "kind": "Content",
-              "text": "(qry: "
+              "text": "(options: "
             },
             {
               "kind": "Reference",
@@ -2236,7 +2236,7 @@
           "excerptTokens": [
             {
               "kind": "Content",
-              "text": "export declare type InsertType = "
+              "text": "export type InsertType = "
             },
             {
               "kind": "Content",
@@ -2279,7 +2279,7 @@
           "excerptTokens": [
             {
               "kind": "Content",
-              "text": "export declare type InsertTypeMeta = "
+              "text": "export type InsertTypeMeta = "
             },
             {
               "kind": "Content",
@@ -2594,7 +2594,7 @@
           "excerptTokens": [
             {
               "kind": "Content",
-              "text": "export declare type Join = "
+              "text": "export type Join = "
             },
             {
               "kind": "Content",
@@ -2637,7 +2637,7 @@
           "excerptTokens": [
             {
               "kind": "Content",
-              "text": "export declare type joinMeta = "
+              "text": "export type joinMeta = "
             },
             {
               "kind": "Content",
@@ -2698,7 +2698,7 @@
           "excerptTokens": [
             {
               "kind": "Content",
-              "text": "export declare type Limit = "
+              "text": "export type Limit = "
             },
             {
               "kind": "Content",
@@ -4331,7 +4331,7 @@
           "excerptTokens": [
             {
               "kind": "Content",
-              "text": "export declare type PromiseSettledResult<T> = "
+              "text": "export type PromiseSettledResult<T> = "
             },
             {
               "kind": "Reference",
@@ -4921,7 +4921,7 @@
           "excerptTokens": [
             {
               "kind": "Content",
-              "text": "export declare type SetMeta = "
+              "text": "export type SetMeta = "
             },
             {
               "kind": "Content",
@@ -5321,7 +5321,7 @@
           "excerptTokens": [
             {
               "kind": "Content",
-              "text": "export declare type Where = "
+              "text": "export type Where = "
             },
             {
               "kind": "Reference",
@@ -6173,7 +6173,7 @@
           "excerptTokens": [
             {
               "kind": "Content",
-              "text": "export declare type WhereMeta = "
+              "text": "export type WhereMeta = "
             },
             {
               "kind": "Content",
@@ -6207,7 +6207,7 @@
           "excerptTokens": [
             {
               "kind": "Content",
-              "text": "export declare type WhereUple = "
+              "text": "export type WhereUple = "
             },
             {
               "kind": "Reference",
@@ -6246,7 +6246,7 @@
           "excerptTokens": [
             {
               "kind": "Content",
-              "text": "export declare type WhereUpleValue = "
+              "text": "export type WhereUpleValue = "
             },
             {
               "kind": "Content",

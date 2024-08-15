@@ -15,12 +15,12 @@ const fs = require('fs');
 const path = require('path');
 const { compileFile, workerEnterFile } = require('./compiler');
 const { Extractor, ExtractorConfig } = require('@microsoft/api-extractor');
-const { DEFAULT_BUILD_PACKAGE } = require('./constants')
+const { DEFAULT_BUILD_PACKAGE } = require('./constants');
 
 const targets = args._;
 const b = args.b || DEFAULT_BUILD_PACKAGE;
 const rootDir = getRootDir(b);
-const defaultTargets = getDefaultTargets(rootDir)
+const defaultTargets = getDefaultTargets(rootDir);
 const sourceMap = (s => {
   const map = {};
   defaultTargets.map(target => (map[target] = false));
@@ -42,6 +42,7 @@ const rollupConfigCompilePath = path.resolve(
 );
 
 async function apiExtractorGenerate(name) {
+  debugger;
   const rootPath = path.resolve(__dirname, `../${b}/${name}`);
   const inputFilePath = rootPath + '/api-extractor.json';
   const typesPath = path.resolve(rootPath, './dist/types');
@@ -74,7 +75,7 @@ async function apiExtractorGenerate(name) {
   } else {
     console.error(
       `API Extractor completed with ${extractorResult.errorCount} errors` +
-      ` and ${extractorResult.warningCount} warnings`
+        ` and ${extractorResult.warningCount} warnings`
     );
   }
 }
@@ -82,7 +83,9 @@ async function apiExtractorGenerate(name) {
 async function start() {
   await cleanResource(rollupConfigCompilePath);
   await compileFile(rollupConfigPath, rollupConfigCompilePath);
-  await buildAll(targets.length ? formatTarget(targets, rootDir) : defaultTargets);
+  await buildAll(
+    targets.length ? formatTarget(targets, rootDir) : defaultTargets
+  );
   await cleanResource(rollupConfigCompilePath);
   console.log('build success!!!');
 }

@@ -16,7 +16,9 @@ import {
   WorkerPool,
   workerPool,
   pickMiddle,
-  sortMiddle
+  sortMiddle,
+  Context,
+  get
 } from '@webdb/shared';
 import {
   APP,
@@ -39,6 +41,7 @@ import { TransformSQLOption } from './common/type';
 import { CommonConfig } from './common/config';
 import { err } from './warning';
 import Sql from './sql/sqlite';
+import { createStore } from '../../collection/src/defination/index';
 
 const lock = ReadWriteLock.init();
 
@@ -49,24 +52,13 @@ export const storeCollection: Map<string, AbstractDatabaseOptional> = new Map();
 export const storeCollectionKeys: Array<string> = [];
 export const version = __VERSION__;
 export let activeStore: AbstractDatabaseOptional | null = null;
-export let activeDB: IDBDatabase;
-// todo... 使用时再new。 因为合并config使用app.exe开始的。
-export const stageDb = new LRU(CommonConfig.config.catchCount);
 
-// export const stageDb = new Map();
-
-export enum ACCEPT_TYPE {
+export enum AcceptType {
   SQL = 'sql',
   NORMAL = 'normal'
 }
 
-function selectSource(
-  isWorker: boolean
-): WorkerPool | AbstractDatabaseOptional {
-  let source = null;
-  if (source) return source;
-  return (source = isWorker ? workerPool || activeStore : activeStore)!;
-}
+const selectSource = createSource();
 
 export function createWorkerResultFactory() {
   return function workResultCollect(name: SupportCapacity) {
@@ -79,11 +71,24 @@ export function createWorkerResultFactory() {
   };
 }
 
-function middleRequestContext(type: string, data: any): object;
+function createSource(): Function {
+  let source: WorkerPool | AbstractDatabaseOptional;
+  return function selectSource(
+    useWorker: boolean
+  ): WorkerPool | AbstractDatabaseOptional {
+    if (source) return source;
+    return (source = useWorker ? workerPool || activeStore! : activeStore!)!;
+  };
+}
 
-function middleRequestContext(context: { type: string; data: any }): object;
+function createRequestMiddleContext(type: string, data: any): Context;
 
-function middleRequestContext(): MiddleContext {
+function createRequestMiddleContext(context: {
+  type: string;
+  data: any;
+}): Context;
+
+function createRequestMiddleContext(): Context {
   // eslint-disable-next-line prefer-rest-params
   const args = Array.prototype.slice.call(arguments);
   let type: collectionMethodNames, data;
@@ -102,12 +107,16 @@ function middleRequestContext(): MiddleContext {
       data
     }
   };
-  return context;
+  return {
+    request: context,
+    response: undefined
+  };
 }
 function middleResponseContext(
   type: collectionMethodNames,
-  result: typeof Promise.resolve
-): MiddleContext {
+  result: typeof Promise.resolve,
+  requestContext: MiddleContext
+): Context {
   const context = {
     type: MiddleContextType.RESPONSE,
     result: {
@@ -115,7 +124,10 @@ function middleResponseContext(
       data: result
     }
   };
-  return context;
+  return {
+    request: requestContext,
+    response: context
+  };
 }
 
 function createStoreInstance(app: APP): AbstractDatabaseOptional {
@@ -131,7 +143,7 @@ function createStoreInstance(app: APP): AbstractDatabaseOptional {
 export const registerStore = (app: APP): AbstractDatabaseOptional => {
   const { _context } = app;
   const { stores } = _context;
-  // 加载顺序要保证内置store优先进入，放置注册的store重名
+  // 加载顺序要保证内置store优先进入，防止注册的store重名
   registerBuiltInStore();
   stores.forEach((value: Store, key: string) => {
     if (!arrayIsExistItem(storeCollectionKeys, key)) {
@@ -157,7 +169,7 @@ async function sendData(
 }
 export async function createLock(
   { type, data }: MiddleContext['result'],
-  worker: boolean
+  useWorker: boolean
 ) {
   const { isSupportMethod = noop } = activeStore!;
   if (!isFunction(isSupportMethod) || !isSupportMethod(type)) {
@@ -166,8 +178,7 @@ export async function createLock(
   }
   await lock.lock(type);
   try {
-    // @ts-ignore
-    const result = await sendData(selectSource(worker), type, data);
+    const result = await sendData(selectSource(useWorker), type, data);
     lock.unLock(type);
     return result;
   } catch (error) {
@@ -224,11 +235,11 @@ function normalizeMiddleRequestOptions<T>(
   // set get不参与
   if (type === SupportCapacity.SET || type === SupportCapacity.GET)
     return { type, data };
-  const { accept = ACCEPT_TYPE.NORMAL } = activeStore!;
+  const { accept = AcceptType.NORMAL } = activeStore!;
   switch (accept) {
-    case ACCEPT_TYPE.NORMAL:
+    case AcceptType.NORMAL:
       return { ...processStoreAcceptNormalRequest<T>(type, data) };
-    case ACCEPT_TYPE.SQL:
+    case AcceptType.SQL:
       return { ...processStoreAcceptSqlRequest<T>(type, data) };
     default:
       return { type, data };
@@ -239,23 +250,27 @@ export const executeDb = function <T>(
   this: DatabaseContext,
   type: collectionMethodNames,
   data: T,
-  worker = false
+  useWorker = false
 ): Promise<MiddleContext> {
+  let requestContext: Context;
+  let responseContext: Context;
   const callFn = (response: typeof Promise.resolve) => {
-    return this.middleware!(middleResponseContext(type, response)).then(
-      (context: MiddleContext) => context.result.data
+    responseContext = middleResponseContext(
+      type,
+      response,
+      requestContext.request
+    );
+    return this.middleware!(responseContext).then((context: MiddleContext) =>
+      get(context, 'response.result.data', '')
     );
   };
-  const lock = (context: MiddleContext) => {
-    return createLock(context.result, worker).then(callFn);
+  const lock = (context: Context) => {
+    return createLock(context.request.result, useWorker).then(callFn);
   };
   try {
     if (activeStore) {
-      return this.middleware!(
-        middleRequestContext(
-          normalizeMiddleRequestOptions<T>(type, data)
-        ) as MiddleContext
-      ).then(lock);
+      requestContext = createRequestMiddleContext(type, data);
+      return this.middleware!(requestContext).then(lock);
     } else {
       err('not find activeStore');
       return promise(noop);
@@ -269,9 +284,7 @@ export const executeDb = function <T>(
 export const setCurrentActive = (db: AbstractDatabaseOptional) => {
   activeStore = db;
 };
-export const addStageInstance = (db: AbstractDatabaseOptional) => {
-  // stageDb.put(db.name, db);
-};
+
 export const cleanActiveDb = () => {
   activeStore = null;
 };
@@ -283,7 +296,6 @@ function loadConfig(config: DatabaseConfig) {
 function createExecuteManager(app: APP): AbstractDatabaseOptional {
   const activeInstance = registerStore(app);
   const qryManager = createQueryManager(app);
-  addStageInstance(activeInstance);
   setCurrentActive(activeInstance!);
   return new Proxy(qryManager, executeProxyHandle);
 }
@@ -292,20 +304,21 @@ export const registerMiddleware = (app: APP) => {
   const { _context } = app;
   if (!_context) return noop;
   const { middles } = _context;
-  return (_context.middleware =
-    compose(pickMiddle(sortMiddle(middles))) || ((cb: any) => promiseResolve(cb)));
+  return (_context.middleware = compose(pickMiddle(sortMiddle(middles))));
 };
 
 export const createDB = (dBase: DataBase): APP => {
   const app = createAPP(dBase);
-  initWorker();
   const exeManager = createExecuteManager(app);
-  registerMiddleware(app);
-  loadConfig(app.config);
-  app.exec = async (): Promise<AbstractDatabaseOptional> => {
-    const { result } = await exeManager.initDB(dBase);
-    activeDB = result;
+  app.start = function () {
+    registerMiddleware(app);
+    loadConfig(app.config);
     return exeManager;
+  };
+
+  app.exec = async (): Promise<any> => {
+    const { result } = await exeManager.initDB(dBase);
+    return result;
   };
   return app;
 };

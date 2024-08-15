@@ -9,10 +9,10 @@ const middlesDir = path.resolve(__dirname, '../middles');
 const dirMap = {
   middles: middlesDir,
   packages: dir
-}
+};
 
 function getRootDir(pkg) {
-  return dirMap[pkg] || dir
+  return dirMap[pkg] || dir;
 }
 
 function exec(command = '') {
@@ -33,9 +33,9 @@ function exec(command = '') {
   });
 }
 
-const getDefaultTargets = (rootDir) => {
+const getDefaultTargets = rootDir => {
   if (!rootDir) {
-    rootDir = dir
+    rootDir = dir;
   }
   return fs.readdirSync(rootDir).filter(f => {
     const dirPath = `${rootDir}/${f}`;
@@ -46,7 +46,7 @@ const getDefaultTargets = (rootDir) => {
     const source = require(pckPath);
     return !source.private && source.buildOptions;
   });
-}
+};
 
 function effectivePackage(name = '', path) {
   if (!name) return false;
@@ -67,7 +67,7 @@ function formatTarget(targets, path) {
 }
 
 function existPath(filePath) {
-  return fs.existsSync(filePath)
+  return fs.existsSync(filePath);
 }
 
 async function cleanResource(filePath, recursive = true) {

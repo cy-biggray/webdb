@@ -214,7 +214,7 @@ export function normalizeUpdateSet(updateSet: SetMeta): SetMeta | undefined {
   return updateSet;
 }
 
-export function normalizeUpdate(
+export function normalizeUpdateOptions(
   options: UpdateType
 ): ReturnOptions<UpdateType> {
   const returnOption: ReturnOptions<UpdateType> = {
@@ -246,7 +246,7 @@ export function normalizeUpdate(
   return returnOption;
 }
 
-export function normalizeDelete(
+export function normalizeDeleteOptions(
   options: DeleteType | string
 ): ReturnOptions<DeleteType> {
   const returnOption: ReturnOptions<DeleteType> = {
@@ -278,7 +278,7 @@ export function normalizeDelete(
   return returnOption;
 }
 
-export function normalizeInsert(
+export function normalizeInsertOptions(
   options: InsertType
 ): ReturnOptions<InsertType> {
   const returnOption: ReturnOptions<InsertType> = {

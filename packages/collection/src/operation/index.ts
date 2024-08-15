@@ -192,7 +192,9 @@ export async function select(qry: queryOptions): Promise<any> {
         );
       }
       if (!tableIndex) {
-        tableIndex = new MultiValueQueryIndex().arrayToIndex<typeof result[0]>(
+        tableIndex = new MultiValueQueryIndex().arrayToIndex<
+          (typeof result)[0]
+        >(
           whereRawList.map(whereRaw => whereRaw.vStore + '.' + whereRaw.v),
           result
         );

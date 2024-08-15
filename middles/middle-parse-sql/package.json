@@ -42,5 +42,11 @@
     "middleware"
   ],
   "author": "lvxiaohui",
-  "license": "MIT"
+  "license": "MIT",
+  "dependencies": {
+    "@webdb/shared":"workspace:^",
+    "@webdb/core":"workspace:^",
+    "@webdb/collection":"workspace:^",
+    "sqlite-parser":"^1.0.1"
+  }
 }

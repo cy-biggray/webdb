@@ -82,10 +82,11 @@ export interface APP {
   _context: DatabaseContext;
   use: (plugin: DatabasePlugin) => APP;
   useStore: (store: Store) => APP;
-  applyMiddle: (middle: MiddleConfig) => APP;
+  addMiddle: (middle: MiddleConfig) => APP;
   setStore: (storeName: string) => APP;
   storeKeys?: Array<string>;
-  exec?: () => Promise<AbstractDatabaseOptional>;
+  exec?: () => Promise<any>;
+  start?: () => AbstractDatabaseOptional;
 }
 
 export function createContext(): DatabaseContext {
@@ -129,14 +130,14 @@ export function createAPP(dBase: DataBase) {
       context.stores.set(store.name, store);
       return this;
     },
-    applyMiddle(middle: MiddleConfig) {
+    addMiddle(middle: MiddleConfig) {
       const normalMiddle = checkMiddle(middle);
       if (!normalMiddle) return this;
       const isExistMiddle = context.middles.filter(
         middle => middle.name === (normalMiddle as MiddleConfig)?.name
       );
       if (isExistMiddle) __DEV__ && warn(`middle ${middle.name || ''} exist `);
-      context.middles.unshift(normalMiddle as MiddleConfig);
+      context.middles.push(normalMiddle as MiddleConfig);
       return this;
     },
     setStore(storeName: string) {

@@ -13,7 +13,7 @@ function setup(context: MiddleContext, next: Function) {
 }
 function parseSql() {
   return {
-    name: '@webdb/middle-encryption',
+    name: '@webdb/middle-encryptor',
     model: 'pre',
     setup
   };
