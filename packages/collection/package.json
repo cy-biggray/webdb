@@ -5,15 +5,25 @@
     "module": "dist/collection.esm-bunder.js",
     "unpkg": "dist/collection.global.js",
     "author": "lvxiaohui",
+    "types": "dist/collection.d.ts",
     "buildOptions": {
         "name": "webdbcollection",
         "types":true,
         "worker":true,
+        "workerFile":"collection.global.js",
         "formats": [
             "esm-bundler",
             "cjs",
             "global"
         ]
+    },
+    "files": [
+        "index.js",
+        "dist"
+    ],
+    "repository": {
+        "type": "git",
+        "url": "https://gitee.com/changyuxiaohui/webdb"
     },
     "dependencies": {
         "@webdb/core": "workspace:^1.0.0"

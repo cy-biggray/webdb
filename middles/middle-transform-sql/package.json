@@ -1,0 +1,42 @@
+{
+  "name": "@webdb/middle-transform-sql",
+  "version": "1.0.0",
+  "description": "webdb middleware",
+  "main": "index.js",
+  "types": "dist/middle-transform-sql.d.ts",
+  "module": "dist/middle-transform-sql.esm-bundler.js",
+  "unpkg": "dist/middle-transform-sql.global.js",
+  "files": [
+    "index.js",
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "import": "./index.js",
+      "require": "./index.js",
+      "types": "./dist/middle-transform-sql.d.ts"
+    },
+    "./dist/*": "./dist/*",
+    "./package.json": "./package.json"
+  },
+  "buildOptions": {
+    "name": "webdbMiddleTransformSql",
+    "types": true,
+    "formats": [
+      "esm-bundler",
+      "cjs",
+      "global"
+    ]
+  },
+  "keywords": [
+    "webdb",
+    "middleware"
+  ],
+  "author": "lvxiaohui",
+  "license": "MIT",
+  "dependencies": {
+    "@webdb/shared":"workspace:^",
+    "@webdb/core":"workspace:^",
+    "@webdb/collection":"workspace:^"
+  }
+}

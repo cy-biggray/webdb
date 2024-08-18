@@ -6,8 +6,6 @@ import {
 } from '@webdb/collection';
 
 import { AcceptType, DataBase } from '..';
-import { TransformSQLOption } from '../common/type';
-import { SQLResponse } from '../transform/transform';
 
 // kv结构的
 export interface KVDB {
@@ -92,7 +90,6 @@ export abstract class AbstractDatabaseOptional
   abstract useSize(): Promise<any>;
   abstract residueSize(): Promise<any>;
   abstract updateDb(qry: any): Promise<any>;
-  abstract toSql?(parm: TransformSQLOption): SQLResponse;
   abstract storeNames?(): Array<string>;
   abstract version?(): string;
   abstract switchOrigin?(storeName: string): boolean;

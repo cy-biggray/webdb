@@ -7,13 +7,21 @@
     "author": "lvxiaohui",
     "buildOptions": {
         "name": "webdbshared",
-        "types":true,
+        "types": true,
         "formats": [
             "esm-bundler",
             "cjs",
             "global"
         ]
     },
+    "repository": {
+        "type": "git",
+        "url": "https://gitee.com/changyuxiaohui/webdb"
+    },
+    "files": [
+        "index.js",
+        "dist"
+    ],
     "dependencies": {
         "@webdb/core": "workspace:^1.0.0"
     }

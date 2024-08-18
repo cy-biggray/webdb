@@ -7,7 +7,12 @@ const {
   requireFetch,
   codeIndent,
   getRootDir,
-  existPath
+  existPath,
+  resolve,
+  generateTemplateFile,
+  copyFile,
+  exec,
+  setFileAuthority
 } = require('./utils');
 const { env } = require('./buildEnv');
 const { rollup } = require('rollup');
@@ -15,7 +20,12 @@ const fs = require('fs');
 const path = require('path');
 const { compileFile, workerEnterFile } = require('./compiler');
 const { Extractor, ExtractorConfig } = require('@microsoft/api-extractor');
-const { DEFAULT_BUILD_PACKAGE } = require('./constants');
+const {
+  DEFAULT_BUILD_PACKAGE,
+  BUILD_SOURCE,
+  API_TEMPLATE_NAME,
+  ENTER_FILE
+} = require('./constants');
 
 const targets = args._;
 const b = args.b || DEFAULT_BUILD_PACKAGE;
@@ -35,19 +45,52 @@ const sourceMap = (s => {
   }
   return map;
 })(args.s);
-const rollupConfigPath = path.resolve(__dirname, '../rollup.config.js');
-const rollupConfigCompilePath = path.resolve(
+const rollupConfigPath = resolve(__dirname, '../rollup.config.js');
+const rollupConfigCompilePath = resolve(
   __dirname,
   '../rollup.config.compile.js'
 );
 
+async function copyWorkerDTS(path) {
+  if (!path) return false;
+  const inputFile = resolve(process.cwd(), 'workers.d.ts');
+  await setFileAuthority(inputFile);
+  await setFileAuthority(path);
+  await copyFile(inputFile, path);
+}
+
+async function createApiFile(rootPath, pkgName) {
+  const inputFilePath = resolve(rootPath, BUILD_SOURCE, API_TEMPLATE_NAME);
+  const outputFilePath = resolve(rootPath, pkgName, API_TEMPLATE_NAME);
+  await cleanResource(outputFilePath);
+  await generateTemplateFile(inputFilePath, {}, outputFilePath);
+  return outputFilePath;
+}
+
+async function generateEnterFile(pkgName) {
+  const rootPath = resolve(__dirname, `../${b}`);
+  // const pkg = require(resolve(rootPath, pkgName, `package.json`));
+  const inputFilePath = resolve(rootPath, BUILD_SOURCE, ENTER_FILE);
+  const outputFilePath = resolve(rootPath, pkgName, 'index.js');
+  await cleanResource(outputFilePath);
+  await generateTemplateFile(
+    inputFilePath,
+    {
+      devjs: pkgName + '.esm-bunder.js',
+      prodjs: pkgName + '.cjs.js'
+    },
+    outputFilePath
+  );
+  return outputFilePath;
+}
+
 async function apiExtractorGenerate(name) {
-  debugger;
-  const rootPath = path.resolve(__dirname, `../${b}/${name}`);
-  const inputFilePath = rootPath + '/api-extractor.json';
-  const typesPath = path.resolve(rootPath, './dist/types');
+  const rootPath = path.resolve(__dirname, `../${b}`);
+  const apiPath = await createApiFile(rootPath, name);
+  const typesPath = path.resolve(rootPath, name, './dist/types');
   if (!existPath(typesPath)) return;
-  const extractorConfig = ExtractorConfig.loadFileAndPrepare(inputFilePath);
+  const extractorConfig = ExtractorConfig.loadFileAndPrepare(apiPath);
+  await cleanResource(apiPath);
   const extractorResult = Extractor.invoke(extractorConfig, {
     localBuild: true,
     showVerboseMessages: true
@@ -71,7 +114,7 @@ async function apiExtractorGenerate(name) {
   }
 
   if (extractorResult.succeeded) {
-    cleanResource(typesPath);
+    await cleanResource(typesPath);
   } else {
     console.error(
       `API Extractor completed with ${extractorResult.errorCount} errors` +
@@ -81,9 +124,10 @@ async function apiExtractorGenerate(name) {
 }
 
 async function start() {
+  debugger;
   await cleanResource(rollupConfigCompilePath);
   await compileFile(rollupConfigPath, rollupConfigCompilePath);
-  await buildAll(
+  await buildPackage(
     targets.length ? formatTarget(targets, rootDir) : defaultTargets
   );
   await cleanResource(rollupConfigCompilePath);
@@ -92,7 +136,7 @@ async function start() {
 
 start();
 
-async function buildAll(targets = []) {
+async function buildPackage(targets = []) {
   // eslint-disable-next-line no-debugger
   debugger;
   for (let index = 0; index < targets.length; index++) {
@@ -101,15 +145,28 @@ async function buildAll(targets = []) {
   }
 }
 
+async function compile(configs) {
+  if (!configs) return false;
+  if (!Array.isArray(configs)) {
+    configs = [configs];
+  }
+  for (let index = 0; index < configs.length; index++) {
+    const config = configs[index];
+    const bundle = await rollup(config);
+    await bundle.write(config.output);
+  }
+}
+
 async function buildWorker(target) {
-  const pkgRoot = path.resolve(__dirname, `../${b}/${target}`);
-  const pkg = require(path.resolve(pkgRoot, `./package.json`));
+  const pkgRoot = resolve(__dirname, `../${b}/${target}`);
+  const pkg = require(resolve(pkgRoot, `./package.json`));
   const compilerWorker = pkg.buildOptions.worker;
   if (!compilerWorker) return;
-  const fileOut = path.resolve(pkgRoot, `./dist/${target}.worker.js`);
-  // const fileRequire = path.resolve(pkgRoot, `./dist/${target}.cjs.js`);
+  // copyWorkerDTS(resolve(pkgRoot, `dist`));
+  const workFile = pkg.buildOptions.workerFile;
+  const fileOut = resolve(pkgRoot, `./dist/${target}.worker.js`);
   const workerPath = await workerEnterFile(
-    `./${target}.cjs.js`,
+    workFile,
     fileOut,
     pkg.buildOptions.name
   );
@@ -122,12 +179,10 @@ async function build(target, sourceMap) {
   if (!Array.isArray(configs || !configs.length)) {
     throw new Error('unknow config file!!!');
   }
-  await cleanResource(path.resolve(__dirname, `../${b}/${target}/dist`));
-  for (let index = 0; index < configs.length; index++) {
-    const config = configs[index];
-    const bundle = await rollup(config);
-    await bundle.write(config.output);
-  }
+  await cleanResource(resolve(__dirname, `../${b}/${target}/dist`));
+  await compile(configs);
+
   await buildWorker(target);
   await apiExtractorGenerate(target);
+  await generateEnterFile(target);
 }

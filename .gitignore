@@ -28,4 +28,10 @@ rollup.config.compile.js
 collection.api.json
 collection.api.md
 
+packages/*/index.js
+packages/*/api-extractor.json
+
+middles/*/index.js
+middles/*/api-extractor.json
+
 temp/*

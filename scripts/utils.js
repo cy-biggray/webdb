@@ -1,10 +1,14 @@
 const fs = require('fs');
 const path = require('path');
+const ejs = require('ejs');
 const { exec: execCommand } = require('node:child_process');
+const { BUILD_SOURCE, SOURCE_CONFIG_NAME } = require('./constants');
 
-const dir = path.resolve(__dirname, '../packages');
+const resolve = path.resolve;
 
-const middlesDir = path.resolve(__dirname, '../middles');
+const dir = resolve(__dirname, '../packages');
+
+const middlesDir = resolve(__dirname, '../middles');
 
 const dirMap = {
   middles: middlesDir,
@@ -31,6 +35,13 @@ function exec(command = '') {
       return resolve();
     });
   });
+}
+async function setFileAuthority(path, mode = '777') {
+  try {
+    await fs.promises.chmod(path, mode);
+  } catch (error) {
+    throw new Error(`Failed to set file/folder permissions: path:${path}`);
+  }
 }
 
 const getDefaultTargets = rootDir => {
@@ -102,6 +113,16 @@ async function readFile(inputFilePath, encode = 'utf-8') {
   });
 }
 
+async function readJsonFile(inputFilePath, encode = 'utf-8') {
+  try {
+    const file = await readFile(inputFilePath, encode);
+    const json = JSON.parse(file);
+    return json;
+  } catch (error) {
+    return {};
+  }
+}
+
 function requireFetch(path) {
   delete require.cache[require.resolve(path)];
   return require(path);
@@ -151,7 +172,48 @@ async function cleanDirs(dir, directoryName) {
   }
 }
 
+async function generateTemplateFile(filePath = '', options = {}, outPath = '') {
+  return new Promise((resolve, reject) => {
+    if (!filePath || !outPath) return reject(new Error('The params invalid'));
+    ejs.renderFile(filePath, options, function (err, code) {
+      if (err) {
+        return reject(new Error('generator template file fail'));
+      }
+      fs.writeFileSync(outPath, code);
+      resolve(outPath);
+    });
+  });
+}
+
+async function copyFile(inputFile, outputFile) {
+  try {
+    await fs.promises.copyFile(inputFile, outputFile);
+    console.log('copy file success!!');
+  } catch (error) {
+    throw new Error(`Copy file failed,err:${error}`);
+  }
+}
+
+async function loadModuleConfig(moduleName) {
+  if (!moduleName) return {};
+  const filePath = resolve(
+    process.cwd(),
+    moduleName,
+    BUILD_SOURCE,
+    SOURCE_CONFIG_NAME
+  );
+  if (!existPath(filePath)) return {};
+  const json = readJsonFile(filePath);
+  return json;
+}
+
 module.exports = {
+  setFileAuthority,
+  copyFile,
+  resolve,
+  loadModuleConfig,
+  generateTemplateFile,
+  readJsonFile,
   exec,
   cleanDirs,
   dir,

@@ -22,7 +22,7 @@ const target = process.env.target;
 const b = process.env.b || DEFAULT_BUILD_PACKAGE;
 
 const packagsDir = path.resolve(__dirname, b);
-const packageDir = path.resolve(packagsDir, target); // 入口
+const packageDir = path.resolve(packagsDir, target);
 const pkgName = path.basename(packageDir);
 
 const resolve = p => path.resolve(packageDir, p);

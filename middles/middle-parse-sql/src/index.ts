@@ -1,5 +1,12 @@
-import { get, isObject, isRequestContext, MiddleContext } from '@webdb/shared';
+import {
+  Context,
+  get,
+  isObject,
+  isRequestContext,
+  MiddleContext
+} from '@webdb/shared';
 import Sql from './sqlite';
+import { collectionMethodNames } from '@webdb/core';
 
 function processRequest(context: MiddleContext) {
   const contextResult = get(context, 'result', {});
@@ -10,15 +17,18 @@ function processRequest(context: MiddleContext) {
   const parse = new Sql();
   const { type: sqlType, data } = parse.parse(param);
   if (!sqlType || !data || !isObject(data)) throw new Error('parse sql fail');
-  context.result.data = data;
+  context.result = {
+    type: sqlType as collectionMethodNames,
+    data
+  };
   return context;
 }
 
-function setup(context: MiddleContext, next: Function) {
-  if (!isRequestContext(context)) {
+function setup(context: Context, next: Function) {
+  if (!isRequestContext(context.request)) {
     next();
   }
-  processRequest(context);
+  processRequest(context.request);
   next();
 }
 function parseSql() {

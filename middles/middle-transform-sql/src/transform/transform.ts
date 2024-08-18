@@ -1,10 +1,14 @@
 import { getLength, isArray, isObject, isString } from '@webdb/shared';
-import { DataBase, TableFieldMeta, Table } from '..';
-import { FieldType } from '../common/enum';
-import { TransformSQLOption } from '../common/type';
 import { createDBSql, jointSql } from './help';
 import { CREATE_TABLE } from './sql';
-import { FieldMeta as FieldMetaValid } from '../common/valid';
+import {
+  DataBase,
+  TableFieldMeta,
+  Table,
+  FieldType,
+  FieldMeta as FieldMetaValid,
+  TransformSQLOption
+} from '@webdb/core';
 import {
   DeleteType,
   InsertType,
@@ -21,7 +25,7 @@ export type SQLResponse = {
   message?: any;
 };
 
-export function goTransformSQL(data: TransformSQLOption): SQLResponse {
+export function transformSQL(data: TransformSQLOption): SQLResponse {
   if (!isObject(data) || !data.type) return { type: -1 };
   const { type, parm = {} } = data;
   // debugger;

@@ -33,7 +33,11 @@
       ],
       "tslib": [
         "node_modules/tslib/tslib.d.ts"
-      ]
+      ],
+      "@midle/*": [
+        "middles/*/src"
+      ],
+
     },
   },
 }

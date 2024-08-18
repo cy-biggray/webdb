@@ -43,8 +43,10 @@ module.exports = function (enterOption) {
       while ((match = codeReg.exec(code)) !== null) {
         const matchStart = match.index;
         const matchEnd = match.index + match[0].length;
+        // const newFN = `
+        //       new Worker('${fromPath}/${pckName}.worker.js')`;
         const newFN = `
-              new Worker('${fromPath}/${pckName}.worker.js')`;
+        new Worker('../../${pckName}/dist/${pckName}.worker.js')`;
         sm.overwrite(matchStart, matchEnd, newFN);
       }
       return {

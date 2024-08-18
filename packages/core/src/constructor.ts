@@ -1,11 +1,11 @@
 import { version, DB, AbstractDatabaseOptional } from '.';
 import { checkPlugin, checkStore } from './help';
 import { UseModel } from './common/enum';
-import { FieldType } from './common/type';
+import { TableFieldType } from './common/type';
 import { CommonConfig } from './common/config';
 import { warn } from './warning';
 import { DefaultDatabase } from './builtInStore';
-import { checkMiddle, Compose, MiddleConfig } from '@webdb/shared';
+import { checkMiddle, Compose, getLength, MiddleConfig } from '@webdb/shared';
 
 export interface TableFieldMeta {
   name: string;
@@ -13,7 +13,7 @@ export interface TableFieldMeta {
   autoIncrement?: boolean;
   auto?: boolean; // 和autoIncrement一样
   unique?: boolean;
-  type?: FieldType;
+  type?: TableFieldType;
 
   notNull?: boolean;
   dataType?: string;
@@ -136,7 +136,8 @@ export function createAPP(dBase: DataBase) {
       const isExistMiddle = context.middles.filter(
         middle => middle.name === (normalMiddle as MiddleConfig)?.name
       );
-      if (isExistMiddle) __DEV__ && warn(`middle ${middle.name || ''} exist `);
+      if (getLength(isExistMiddle))
+        __DEV__ && warn(`middle ${middle.name || ''} exist `);
       context.middles.push(normalMiddle as MiddleConfig);
       return this;
     },

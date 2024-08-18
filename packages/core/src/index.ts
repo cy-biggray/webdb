@@ -1,18 +1,13 @@
 import {
-  isObject,
-  LRU,
   arrayIsExistItem,
   promise,
   noop,
   compose,
-  promiseResolve,
-  isString,
   promiseReject,
   getLength,
   isFunction,
   MiddleContext,
   MiddleContextType,
-  initWorker,
   WorkerPool,
   workerPool,
   pickMiddle,
@@ -28,24 +23,17 @@ import {
   DatabaseContext,
   Store
 } from './constructor';
-import { executeProxyHandle } from './executeProxyHandle';
+import { executeProxyHandle } from './execManagerProxy';
 import { collectionMethodNames, SupportCapacity } from './common/enum';
 
 import { registerBuiltInStore, DefaultStore } from './builtInStore';
 import { createQueryManager } from './manager';
 import ReadWriteLock from './lock';
 import { AbstractDatabaseOptional } from './implement/index';
-import { isSql } from './utils';
-import { goTransformSQL } from './transform/transform';
-import { TransformSQLOption } from './common/type';
 import { CommonConfig } from './common/config';
 import { err } from './warning';
-import Sql from './sql/sqlite';
-import { createStore } from '../../collection/src/defination/index';
 
 const lock = ReadWriteLock.init();
-
-export const sqlParse = new Sql();
 
 export { DataBase, Table, TableFieldMeta } from './constructor';
 export const storeCollection: Map<string, AbstractDatabaseOptional> = new Map();
@@ -174,7 +162,7 @@ export async function createLock(
   const { isSupportMethod = noop } = activeStore!;
   if (!isFunction(isSupportMethod) || !isSupportMethod(type)) {
     err('current store db no exist method!');
-    return promiseReject('no existent method!');
+    return promiseReject(`no existent method!,type:${type}`);
   }
   await lock.lock(type);
   try {
@@ -188,70 +176,13 @@ export async function createLock(
   }
 }
 
-export type TransformSQLReturn = {
-  type: string;
-  data: any;
-};
-
-function processStoreAcceptNormalRequest<T>(type: string, parm: T) {
-  if (isString(parm) && isSql(parm)) {
-    // debugger;
-    const { type: sqlType, data } = sqlParse.parse<T>(parm);
-
-    if (!sqlType || !data || !isObject(data)) return { type, data: false };
-    return { type: sqlType, data };
-  }
-  return { type, data: parm };
-}
-
-function processStoreAcceptSqlRequest<T>(
-  type: string,
-  data: T
-): TransformSQLReturn {
-  if (isSql(data)) return { type, data };
-  const {
-    type: code,
-    result: sql,
-    message
-  } = goTransformSQL({
-    type,
-    parm: data
-  } as TransformSQLOption);
-  if (code !== 0) {
-    let errTip = `sql parse fail, code: ${code}`;
-    if (message) {
-      errTip += ' message: ' + message;
-    }
-    err(errTip);
-    throw new Error(errTip);
-  }
-  return { type, data: sql![0] };
-}
-
-function normalizeMiddleRequestOptions<T>(
-  type: collectionMethodNames,
-  data: T
-): { type: string; data: any } {
-  // set get不参与
-  if (type === SupportCapacity.SET || type === SupportCapacity.GET)
-    return { type, data };
-  const { accept = AcceptType.NORMAL } = activeStore!;
-  switch (accept) {
-    case AcceptType.NORMAL:
-      return { ...processStoreAcceptNormalRequest<T>(type, data) };
-    case AcceptType.SQL:
-      return { ...processStoreAcceptSqlRequest<T>(type, data) };
-    default:
-      return { type, data };
-  }
-}
-
 export const executeDb = function <T>(
   this: DatabaseContext,
   type: collectionMethodNames,
   data: T,
   useWorker = false
 ): Promise<MiddleContext> {
+  // eslint-disable-next-line prefer-const
   let requestContext: Context;
   let responseContext: Context;
   const callFn = (response: typeof Promise.resolve) => {
@@ -324,8 +255,6 @@ export const createDB = (dBase: DataBase): APP => {
 };
 
 export * from './implement/index';
-export * from './common/enum';
+export * from './common';
 export { err as errHandler, warn as warnHandler } from './warning';
 export * from './warning';
-// export * from './common/valid';
-// export * from './common/type';

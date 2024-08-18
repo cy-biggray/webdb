@@ -3,7 +3,7 @@ export type TransformSQLOption = {
   parm: any;
 };
 
-export type FieldType =
+export type TableFieldType =
   | 'STRING'
   | 'NUMBER'
   | 'CHAR'
@@ -16,10 +16,3 @@ export type FieldType =
   | 'DOUBLR'
   | 'DATE'
   | 'DATETIME';
-
-export type JoinType =
-  | 'JOIN'
-  | 'CROSS JOIN'
-  | 'INNER JOIN'
-  | 'LEFY JOIN'
-  | 'RIGHT JOIN';

@@ -5,10 +5,14 @@ export const executeProxyHandle = {
     if (key === '_qryApp') return {};
     return Reflect.get(target, key, receiver);
   },
-  set(target: AbstractDatabaseOptional, key: string, value: any) {
+  set(
+    target: AbstractDatabaseOptional,
+    key: keyof AbstractDatabaseOptional,
+    value: any
+  ) {
     __DEV__ && target[key]
-      ? warn(`${key}无法修改为${value}`)
-      : warn(`不能自定义方法`);
+      ? warn(`${key} Cannot be modfiend to ${value}`)
+      : warn(`cannot customize methods`);
     return false;
   },
   has() {

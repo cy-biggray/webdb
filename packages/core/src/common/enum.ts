@@ -61,9 +61,9 @@ export enum UseModel {
 }
 // 删除参数的类型
 export enum ParameterReturnType {
-  UNDEF = 0, // 无参数
-  PARAM = 1, // 有参数
-  ERR = 2 // 异常
+  UNDEF = 0,
+  PARAM = 1,
+  ERR = 2
 }
 
 // where field匹配操作符
@@ -82,25 +82,6 @@ export enum WhereField {
 
 export function isWhereFieldType(type: string) {
   return (getEnumValues(WhereField) as string[]).includes(type);
-}
-
-// where字段值是字符串时，产生的操作符  eg: where:{name:'> 1'}
-export enum FieldStringOperation {
-  '!=' = 'NOT_EQUAL_TO',
-  'NOT_EQUAL_TO' = 'NOT_EQUAL_TO',
-  'IN' = 'IN',
-  'LIKE' = 'LIKE',
-  'BETWEEN' = 'BETWEEN',
-  '=' = 'EQUAL',
-  'EQUAL' = 'EQUAL',
-  '<=' = 'LESS_THAN_EQUAL_TO',
-  'LESS_THAN_EQUAL_TO' = 'LESS_THAN_EQUAL_TO',
-  '<' = 'LESS_THAN',
-  'LESS_THAN' = 'LESS_THAN',
-  '>=' = 'GREATER_THAN_EQUAL_TO',
-  'GREATER_THAN_EQUAL_TO' = 'GREATER_THAN_EQUAL_TO',
-  '>' = 'GREATER_THAN',
-  'GREATER_THAN' = 'GREATER_THAN'
 }
 
 export enum FieldType {

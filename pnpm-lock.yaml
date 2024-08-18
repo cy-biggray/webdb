@@ -145,6 +145,18 @@ importers:
         specifier: ^1.0.1
         version: 1.0.1
 
+  middles/middle-transform-sql:
+    dependencies:
+      '@webdb/collection':
+        specifier: workspace:^
+        version: link:../../packages/collection
+      '@webdb/core':
+        specifier: workspace:^
+        version: link:../../packages/core
+      '@webdb/shared':
+        specifier: workspace:^
+        version: link:../../packages/shared
+
   packages/collection:
     dependencies:
       '@webdb/core':

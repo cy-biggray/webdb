@@ -19,8 +19,6 @@ import {
   normalizeSelectOptions
 } from './help';
 import { ParameterReturnType, collectionMethodNames } from './common/enum';
-import { goTransformSQL, SQLResponse } from './transform/transform';
-import { TransformSQLOption } from './common/type';
 import { APP } from './constructor';
 
 import {
@@ -40,13 +38,13 @@ export const createExecManager = (app: APP) => {
   const execDB = <T>(type: collectionMethodNames, data: T) => {
     return executeDb.call(app._context, type, data, false);
   };
-  const execDBByWorker = <T>(type: collectionMethodNames, data: T) => {
+  const execWorker = <T>(type: collectionMethodNames, data: T) => {
     return executeDb.call(app._context, type, data, true);
   };
   switch (config.model) {
     case UseModel.WORKER:
       initWorker();
-      executeFn = execDBByWorker;
+      executeFn = execWorker;
       break;
     case UseModel.NORMAL:
     default:
@@ -59,14 +57,14 @@ export const createExecManager = (app: APP) => {
 };
 export const createQueryManager = (app: APP): AbstractDatabaseOptional => {
   const exec = createExecManager(app);
-  const qryManager: AbstractDatabaseOptional = {
+  const api: AbstractDatabaseOptional = {
     name: 'execManager',
     accept: AcceptType.NORMAL,
     suppoerMethods() {
       return Object.keys(this);
     },
     async sql(sql: string) {
-      // 当前只支持crud，后续持续开发
+      // 仅当use @webdb/middle-parse-sql 时才可以正常执行
       return exec(SupportCapacity.SQL, sql);
     },
     async useSize() {
@@ -133,12 +131,10 @@ export const createQueryManager = (app: APP): AbstractDatabaseOptional => {
     },
 
     async set(k: string, v: any) {
+      // 暂时不支持 get/set 操作
       return exec(SupportCapacity.SET, { k, v });
     },
 
-    toSql(parm: TransformSQLOption): SQLResponse {
-      return goTransformSQL(parm);
-    },
     storeNames() {
       return storeCollectionKeys;
     },
@@ -165,6 +161,6 @@ export const createQueryManager = (app: APP): AbstractDatabaseOptional => {
       return !!this[name];
     }
   };
-  def(qryManager, '_app', app);
-  return qryManager;
+  def(api, '__root', app);
+  return api;
 };

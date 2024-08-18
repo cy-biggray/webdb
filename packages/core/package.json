@@ -15,6 +15,14 @@
             "global"
         ]
     },
+    "repository": {
+        "type": "git",
+        "url": "https://gitee.com/changyuxiaohui/webdb"
+    },
+    "files": [
+        "index.js",
+        "dist"
+    ],
     "dependencies": {
         "@webdb/collection": "workspace:^1.0.0",
         "@webdb/localdb": "workspace:^1.0.0",
