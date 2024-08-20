@@ -203,7 +203,7 @@ async function publishPackage(rootPath, selectVersion) {
     );
     return false;
   }
-  const pkg = readJsonFile(pkgPath);
+  const pkg = await readJsonFile(pkgPath);
   if (!pkg || pkg.private) {
     return false;
   }
@@ -215,7 +215,7 @@ async function publishPackage(rootPath, selectVersion) {
       '--new-version',
       selectVersion,
       '--access',
-      'publish'
+      'public'
     );
   } catch (error) {
     log(chalk.red(`publish packag ${pkg.name} fail`));
