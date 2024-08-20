@@ -1,0 +1,246 @@
+const fs = require('fs');
+const minimist = require('minimist');
+const { prompt } = require('enquirer');
+const { DEFAULT_BUILD_PACKAGE } = require('./constants');
+const {
+  resolve,
+  write,
+  log,
+  existPath,
+  getDefaultTargets,
+  readJsonFile,
+  exec
+} = require('./utils');
+const chalk = require('chalk');
+const args = minimist(process.argv.slice(2));
+const list = args._;
+let inputVersion = list[0];
+const skipBuild = args.skipBuild;
+const curVersion = require('../package.json').version;
+
+const message = msg => log(chalk.cyan(msg));
+
+// eslint-disable-next-line no-useless-escape
+const depReg = /^\^?\@webdb/im;
+
+let m = args.m;
+if (m) {
+  m = m.split(',');
+} else {
+  m = [DEFAULT_BUILD_PACKAGE];
+}
+
+async function chooseVersion() {
+  message('\n select version');
+  let selectVersion;
+  const { release } = await prompt({
+    type: 'select',
+    name: 'release',
+    message: 'select release type',
+    choices: ['custom', 'patch']
+  });
+  if (release === 'custom') {
+    const { version } = await prompt({
+      type: 'input',
+      name: 'version',
+      message: 'input custom version',
+      initial: curVersion
+    });
+    // todo....
+    // selectVersion = version;
+    selectVersion = '1.0.1';
+  } else {
+    selectVersion = release.match(/\((.*)\)/)[1];
+  }
+
+  const { yes } = await prompt({
+    type: 'confirm',
+    name: 'yes',
+    message: `releasing v${selectVersion}. confirm?`,
+    initial: true
+  });
+  if (!yes) {
+    process.exit(-1);
+  }
+  return selectVersion;
+}
+
+function updateDeps(pkg, deps, version) {
+  if (!pkg || !version) return false;
+  if (!Array.isArray(deps)) {
+    deps = [deps];
+  }
+  for (let index = 0; index < deps.length; index++) {
+    const dep = deps[index];
+    const depContent = pkg[dep];
+    if (!depContent) continue;
+    for (const key in depContent) {
+      if (depReg.test(key)) {
+        log(chalk.yellow(`${pkg.name} -> ${depContent[key]} -> ${version}`));
+        depContent[key] = version;
+      }
+    }
+  }
+}
+
+async function updatePackage(root, selectVersion) {
+  const pkgPath = resolve(root, 'package.json');
+  const pkg = await readJsonFile(pkgPath);
+  message(`\n update package version,package name: ${pkg.name}`);
+  pkg.version = selectVersion;
+  updateDeps(pkg, ['devDependencies', 'dependencies'], selectVersion);
+  await write(pkgPath, JSON.stringify(pkg, null, 2) + '\n');
+}
+
+function findModuleSource(moduleName) {
+  const modulePath = resolve(__dirname, `../${moduleName}`);
+  if (!existPath(modulePath)) return false;
+  const moduleSource = getDefaultTargets(modulePath);
+  if (!Array.isArray(moduleSource)) return false;
+  return { source: moduleSource, path: modulePath };
+}
+
+async function updateModulePackage(selectVersion) {
+  for (let index = 0; index < m.length; index++) {
+    const moduleName = m[index];
+    const moduleSource = findModuleSource(moduleName);
+    if (!moduleSource || !moduleSource.source) {
+      log(chalk.red(`module not found ${moduleName}`));
+      continue;
+    }
+    const { source } = moduleSource || {};
+    for (let index = 0; index < source.length; index++) {
+      const packageName = source[index];
+      await updatePackage(
+        resolve(__dirname, `../${moduleName}/${packageName}`),
+        selectVersion
+      );
+    }
+  }
+}
+
+async function start() {
+  debugger;
+  if (!inputVersion) {
+    const version = await chooseVersion();
+    if (!version) {
+      log(`The version number entered is incorrect. inputVersion:${version}`);
+      process.exit(1);
+    }
+    inputVersion = version;
+  }
+
+  //   await updateVersions(inputVersion);
+//   await moduleInstall();
+//   await buildModules();
+  await updateFile(inputVersion);
+  await publishModules(inputVersion);
+}
+
+start();
+
+async function updateVersions(selectVersion) {
+  message('\n update global deps version');
+  await updatePackage(resolve(__dirname, '..'), selectVersion);
+  message('\n update modules deps version');
+  await updateModulePackage(selectVersion);
+}
+
+async function moduleInstall() {
+  message('\n modules install');
+  if (skipBuild) {
+    log(chalk.yellow(`skip modules install`));
+    return true;
+  }
+  await exec(`npm run i -- -m`);
+}
+
+async function buildModules() {
+  message('\n build modules');
+  if (skipBuild) {
+    log(chalk.yellow(`skip build modules`));
+    return true;
+  }
+  for (let index = 0; index < m.length; index++) {
+    const moduleName = m[index];
+    const moduleSource = findModuleSource(moduleName);
+    if (!moduleSource || !moduleSource.source) {
+      log(chalk.red(`module not found ${moduleName}`));
+      continue;
+    }
+    if (moduleName === 'packages') {
+      await exec(`npm run build-all`);
+    } else {
+      await exec(`npm run ${moduleName}`);
+    }
+  }
+  message(`Compilation completed!`);
+}
+
+async function updateFile(selectVersion) {
+  message('\n update file start');
+
+  try {
+    const diff = await exec('git diff');
+    if (diff) {
+      await exec('git add -A');
+    //   await exec(`git commit -m 'feat(release): release ${selectVersion}'`);
+      await exec('git', 'commit', '-m', `release: ${selectVersion}`)
+    }
+  } catch (error) {
+    log(chalk.red('update file fail: version:' + selectVersion));
+    throw new Error(error);
+  }
+}
+
+async function publishPackage(rootPath, selectVersion) {
+  const pkgPath = resolve(rootPath, 'package.json');
+  if (!existPath(pkgPath)) {
+    log(
+      chalk.red(
+        `publish package err,Package. json not found. path: ${rootPath}`
+      )
+    );
+    return false;
+  }
+  const pkg = readJsonFile(pkgPath);
+  if (!pkg || pkg.private) {
+    return false;
+  }
+  message(`publish ${pkg.name}`);
+  try {
+    await exec(
+      'npm',
+      'publish',
+      '--new-version',
+      selectVersion,
+      '--access',
+      'publish'
+    );
+  } catch (error) {
+    log(chalk.red(`publish packag ${pkg.name} fail`));
+    throw error;
+  }
+}
+
+async function publishPackages(rootPath, packages, selectVersion) {
+  for (let index = 0; index < packages.length; index++) {
+    const package = packages[index];
+    const packagePath = resolve(rootPath, package);
+    publishPackage(packagePath, selectVersion);
+  }
+}
+
+async function publishModules(selectVersion) {
+  message('\n publish modules start');
+  for (let index = 0; index < m.length; index++) {
+    const moduleName = m[index];
+    const moduleSource = findModuleSource(moduleName);
+    if (!moduleSource || !moduleSource.source) {
+      log(chalk.red(`module not found ${moduleName}`));
+      continue;
+    }
+    const { source, path: modulePath } = moduleSource;
+    await publishPackages(modulePath, source, selectVersion);
+  }
+}

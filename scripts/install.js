@@ -9,7 +9,11 @@ async function install() {
   if (args.m) {
     await cleanDirs(middlesDir, 'node_modules');
   }
-  await exec('pnpm install');
+  try {
+    await exec('pnpm install');
+  } catch (error) {
+    throw new Error('install fail', error);
+  }
   console.log('init success!!');
 }
 install();

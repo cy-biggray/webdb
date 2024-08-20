@@ -11,7 +11,6 @@ const {
   resolve,
   generateTemplateFile,
   copyFile,
-  exec,
   setFileAuthority
 } = require('./utils');
 const { env } = require('./buildEnv');
@@ -117,8 +116,8 @@ async function apiExtractorGenerate(name) {
     await cleanResource(typesPath);
   } else {
     console.error(
-      `API Extractor completed with ${extractorResult.errorCount} errors` +
-        ` and ${extractorResult.warningCount} warnings`
+      `API Extractor completed with ${extractorResult.errorCount} errors 
+       and ${extractorResult.warningCount} warnings`
     );
   }
 }

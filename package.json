@@ -1,18 +1,21 @@
 {
   "name": "webdb",
   "private": true,
-  "version": "1.0.0",
-  "description": "",
+  "version": "1.0.1",
+  "description": "Web data storage solution",
   "scripts": {
-    "dev": "node ./scripts/dev.js  -s webdb",
-    "build": "node ./scripts/build.js webdb",
-    "build-all": "node ./scripts/build",
+    "dev": "node scripts/dev.js  -s webdb",
+    "build": "node scripts/build.js webdb",
+    "build-all": "node scripts/build",
     "lint": "eslint --ext .ts --ext .js  packages/*/{src}/**.ts scripts/*.js",
     "format": "prettier --write --parser typescript \"packages/**/*.ts?(x)\" \"scripts/*.js\"",
     "check": "tsc --noEmit",
-    "cleans": "node ./scripts/cleans",
-    "i": "node ./scripts/install -m",
-    "middle": "npm run build-all -- -b=middles"
+    "cleans": "node scripts/cleans",
+    "i": "node scripts/install -m",
+    "middle": "npm run build-all -- -b=middles",
+    "release": "node scripts/release",
+    "release:middle": "npm run release -- -m=middles",
+    "verify-commit": "node scripts/verify-commit"
   },
   "keywords": [
     "indexdb",
@@ -24,7 +27,8 @@
   "author": "lvxiaohui",
   "license": "MIT",
   "gitHooks": {
-    "pre-commit": "lint-staged"
+    "pre-commit": "lint-staged",
+    "commit-msg": "node scripts/verify-commit.js"
   },
   "engines": {
     "node": ">=14.5.0",
@@ -53,8 +57,10 @@
     "@rollup/plugin-replace": "^4.0.0",
     "@typescript-eslint/eslint-plugin": "^5.30.5",
     "@typescript-eslint/parser": "^5.30.6",
+    "chalk": "^4.1.0",
     "dotenv": "^16.4.5",
     "ejs": "^3.1.10",
+    "enquirer": "^2.4.1",
     "esbuild": "^0.15.1",
     "eslint": "7.11.0",
     "eslint-config-lx": "^1.0.31",

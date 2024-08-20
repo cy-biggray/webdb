@@ -1,10 +1,11 @@
 const fs = require('fs');
 const path = require('path');
 const ejs = require('ejs');
-const { exec: execCommand } = require('node:child_process');
+const chalk = require('chalk');
+const { exec: execCommand, spawn } = require('node:child_process');
 const { BUILD_SOURCE, SOURCE_CONFIG_NAME } = require('./constants');
-
 const resolve = path.resolve;
+const log = console.log;
 
 const dir = resolve(__dirname, '../packages');
 
@@ -21,18 +22,42 @@ function getRootDir(pkg) {
 
 function exec(command = '') {
   return new Promise((resolve, reject) => {
-    execCommand(command, (err, stdout, stderr) => {
-      if (err) {
-        console.err(`exec error: ${err}`);
-        reject(err);
-        return false;
-      }
-      if (stderr) {
-        console.err(`stderr: ${stderr}`);
-        reject(stderr);
-        return false;
-      }
-      return resolve();
+    if (arguments.length <= 1) {
+      execCommand(command, (err, stdout, stderr) => {
+        if (err) {
+          console.err(`exec error: ${err}`);
+          reject(err);
+          return false;
+        }
+        if (stderr) {
+          // 跳过调试模式报错&警告
+          if (
+            stderr.includes('Debugger listening on ws://') ||
+            stderr.includes('warning:')
+          ) {
+            log(chalk.yellow(`stderr: ${stderr}`));
+            return resolve(stdout);
+          }
+          console.log(`stderr: ${stderr}`);
+          reject(stderr);
+          return false;
+        }
+        return resolve(stdout);
+      });
+      return true;
+    }
+    const child = spawn(command, Array.from(arguments).slice(1));
+    child.stdout.setEncoding('utf-8');
+    const { stdout, stderr } = child || {};
+    stdout.on('data', data => {
+      resolve(data);
+    });
+    stderr.on('data', data => {
+      reject(data);
+    });
+    child.on('close', code => {
+      log(chalk.yellow(`CCommand interrupt exit: code:${code}`));
+      reject(new Error(`Abnormal exit, code:${code}`));
     });
   });
 }
@@ -104,6 +129,9 @@ async function cleanResource(filePath, recursive = true) {
 
 async function readFile(inputFilePath, encode = 'utf-8') {
   return new Promise((resolve, reject) => {
+    if (!existPath(inputFilePath)) {
+      return resolve(undefined);
+    }
     fs.readFile(inputFilePath, encode, function (err, data) {
       if (err) {
         reject(err);
@@ -115,11 +143,12 @@ async function readFile(inputFilePath, encode = 'utf-8') {
 
 async function readJsonFile(inputFilePath, encode = 'utf-8') {
   try {
+    if (!inputFilePath) return undefined;
     const file = await readFile(inputFilePath, encode);
     const json = JSON.parse(file);
     return json;
   } catch (error) {
-    return {};
+    return undefined;
   }
 }
 
@@ -208,6 +237,7 @@ async function loadModuleConfig(moduleName) {
 }
 
 module.exports = {
+  log,
   setFileAuthority,
   copyFile,
   resolve,
