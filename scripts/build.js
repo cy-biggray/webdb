@@ -116,14 +116,13 @@ async function apiExtractorGenerate(name) {
     await cleanResource(typesPath);
   } else {
     console.error(
-      `API Extractor completed with ${extractorResult.errorCount} errors 
+      `API Extractor completed with ${extractorResult.errorCount} errors
        and ${extractorResult.warningCount} warnings`
     );
   }
 }
 
 async function start() {
-  debugger;
   await cleanResource(rollupConfigCompilePath);
   await compileFile(rollupConfigPath, rollupConfigCompilePath);
   await buildPackage(
