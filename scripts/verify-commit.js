@@ -1,8 +1,6 @@
 const chalk = require('chalk');
 const { log, readFile } = require('./utils');
-debugger;
-const msgPath = process.env.GIT_PARAMS;
-const msg = readFile(msgPath);
+const commitMessage = process.env.COMMIT_MSG;
 const message = [
   {
     type: 'build',
@@ -67,9 +65,9 @@ const message = [
 ];
 
 const reg = new RegExp(
-  `^(${message.filter(meta => meta.type).join('|')})(\\(.+\\))?: .{1,50}`
+  `^(${message.map(meta => meta.type).join('|')})(\\(.+\\))?: .{1,50}`
 );
-if (!reg.test(msg)) {
+if (!reg.test(commitMessage)) {
   log(
     chalk.red(
       ` Incorrect submission format\n` +
@@ -85,8 +83,5 @@ if (!reg.test(msg)) {
       [chalk.cyan('commit: description')]: meta.eg
     }))
   );
-  process.exit(1);
-} else {
-  console.log('111111111111111111111111');
   process.exit(1);
 }

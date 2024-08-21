@@ -10,7 +10,7 @@ const log = console.log;
 const dir = resolve(__dirname, '../packages');
 
 const middlesDir = resolve(__dirname, '../middles');
-
+chalk.level = 1;
 const dirMap = {
   middles: middlesDir,
   packages: dir

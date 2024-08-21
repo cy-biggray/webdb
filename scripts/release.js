@@ -19,7 +19,7 @@ const skipBuild = args.skipBuild;
 const curVersion = require('../package.json').version;
 
 const message = msg => log(chalk.cyan(msg));
-
+chalk.level = 1;
 // eslint-disable-next-line no-useless-escape
 const depReg = /^\^?\@webdb/im;
 
@@ -131,8 +131,8 @@ async function start() {
   }
 
   //   await updateVersions(inputVersion);
-//   await moduleInstall();
-//   await buildModules();
+  //   await moduleInstall();
+  //   await buildModules();
   await updateFile(inputVersion);
   await publishModules(inputVersion);
 }
@@ -184,8 +184,8 @@ async function updateFile(selectVersion) {
     const diff = await exec('git diff');
     if (diff) {
       await exec('git add -A');
-    //   await exec(`git commit -m 'feat(release): release ${selectVersion}'`);
-      await exec('git', 'commit', '-m', `release: ${selectVersion}`)
+      //   await exec(`git commit -m 'feat(release): release ${selectVersion}'`);
+      await exec('git', 'commit', '-m', `release: ${selectVersion}`);
     }
   } catch (error) {
     log(chalk.red('update file fail: version:' + selectVersion));

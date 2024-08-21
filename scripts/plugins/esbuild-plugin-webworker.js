@@ -1,5 +1,5 @@
 /**
- * 内部定制化插件
+ * 内部定制化插件,不适用于通用项目
  */
 const path = require('path');
 const esbuild = require('esbuild');
@@ -86,7 +86,7 @@ const webWorkerPlugin = function (options) {
               bytes[index] = binaryString.charCodeAt(index);
             }
             return bytes.buffer;
-          } 
+          }
           const arrayBuffer = base64ToArrayBuffer('${base64}');
           const blob = new Blob([arrayBuffer], { type: 'text/javascript' });
           let url = URL.createObjectURL(blob);
@@ -97,7 +97,7 @@ const webWorkerPlugin = function (options) {
                     return worker;
                 }
           }
-          
+
           `
         };
       });

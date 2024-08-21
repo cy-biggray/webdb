@@ -7,15 +7,16 @@
     "dev": "node scripts/dev.js  -s webdb",
     "build": "node scripts/build.js webdb",
     "build-all": "node scripts/build",
-    "lint": "eslint --ext .ts --ext .js  packages/*/{src}/**.ts scripts/*.js",
-    "format": "prettier --write --parser typescript \"packages/**/*.ts?(x)\" \"scripts/*.js\"",
+    "lint": "eslint --ext .ts --ext .js  packages/**/*.ts scripts/*.js",
+    "format": "prettier --write --parser typescript \"packages/**/*.ts?(x)\" \"scripts/*.js\" \"middles/*.js\"",
     "check": "tsc --noEmit",
+    "verify-commit":"node scripts/verify-commit",
     "cleans": "node scripts/cleans",
     "i": "node scripts/install -m",
     "middle": "npm run build-all -- -b=middles",
+    "prepare": "husky",
     "release": "node scripts/release",
-    "release:middle": "npm run release -- -m=middles",
-    "verify-commit": "node scripts/verify-commit"
+    "release:middle": "npm run release -- -m=middles"
   },
   "keywords": [
     "indexdb",
@@ -27,21 +28,11 @@
   "author": "lvxiaohui",
   "license": "MIT",
   "gitHooks": {
-    "pre-commit": "lint-staged",
-    "commit-msg": "node scripts/verify-commit.js"
+    "pre-commit": "lint-staged"
   },
   "engines": {
     "node": ">=14.5.0",
     "npm": ">=6.14.5"
-  },
-  "lint-staged": {
-    "*.js": [
-      "prettier --write"
-    ],
-    "*.ts?(x)": [
-      "eslint",
-      "prettier --parser=typescript --write"
-    ]
   },
   "devDependencies": {
     "@babel/core": "^7.18.6",
@@ -68,6 +59,8 @@
     "eslint-plugin-lx": "^0.0.0",
     "eslint-plugin-prettier": "3.1.4",
     "execa": "4",
+    "husky": "^9.1.5",
+    "lint-staged": "^15.2.9",
     "magic-string": "^0.30.11",
     "minimist": "^1.2.6",
     "prettier": "^2.7.1",
