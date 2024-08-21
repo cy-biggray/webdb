@@ -120,7 +120,6 @@ async function updateModulePackage(selectVersion) {
 }
 
 async function start() {
-  debugger;
   if (!inputVersion) {
     const version = await chooseVersion();
     if (!version) {
