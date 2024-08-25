@@ -58,8 +58,7 @@ function exec(command = '') {
     child.stdout.setEncoding('utf-8');
     const { stdout, stderr } = child || {};
     stdout.on('data', data => {
-      // resolve(data);
-      skipStdErr(data) ? resolve(data) : reject(data);
+      resolve(data);
     });
     stderr.on('data', data => {
       skipStdErr(data) ? resolve(data) : reject(data);
