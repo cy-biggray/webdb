@@ -120,15 +120,15 @@ async function updateModulePackage(selectVersion) {
 async function start() {
   // eslint-disable-next-line no-debugger
   debugger;
-  // if (!inputVersion) {
-  //   const version = await chooseVersion();
-  //   if (!version) {
-  //     log(`The version number entered is incorrect. inputVersion:${version}`);
-  //     process.exit(1);
-  //   }
-  //   inputVersion = version;
-  // }
-  inputVersion = '1.0.26';
+  if (!inputVersion) {
+    const version = await chooseVersion();
+    if (!version) {
+      log(`The version number entered is incorrect. inputVersion:${version}`);
+      process.exit(1);
+    }
+    inputVersion = version;
+  }
+  // inputVersion = '1.0.26';
   await updateVersions(inputVersion);
   await updateFile(inputVersion);
   await moduleInstall();
@@ -188,7 +188,7 @@ async function updateFile(selectVersion) {
       await exec('git', ['commit', '-m', `release: ${selectVersion}`]);
       // todo...
       // await exec('git', ['tag', `v${selectVersion}`]);
-      await exec('git push');
+      // await exec('git push');
     }
   } catch (error) {
     log(chalk.red('update file fail: version:' + selectVersion));
