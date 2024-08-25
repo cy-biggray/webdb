@@ -22,6 +22,9 @@ function getRootDir(pkg) {
 
 function exec(command = '') {
   function skipStdErr(stderr) {
+    if (Buffer.isBuffer(stderr)) {
+      stderr = stderr.toString();
+    }
     if (
       stderr.includes('Debugger listening on ws://') ||
       stderr.includes('warning:') ||
@@ -58,8 +61,7 @@ function exec(command = '') {
     child.stdout.setEncoding('utf-8');
     const { stdout, stderr } = child || {};
     stdout.on('data', data => {
-      // resolve(data);
-      skipStdErr(data) ? resolve(data) : reject(data);
+      resolve(data);
     });
     stderr.on('data', data => {
       skipStdErr(data) ? resolve(data) : reject(data);
