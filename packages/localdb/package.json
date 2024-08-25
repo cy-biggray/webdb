@@ -1,6 +1,6 @@
 {
   "name": "@dswda/localdb",
-  "version": "1.0.21",
+  "version": "1.0.22",
   "main": "index.js",
   "module": "dist/localdb.esm-bunder.js",
   "unpkg": "dist/localdb.global.js",
@@ -26,6 +26,6 @@
     "access": "public"
   },
   "dependencies": {
-    "@dswda/core": "1.0.21"
+    "@dswda/core": "1.0.22"
   }
 }

@@ -128,7 +128,7 @@ async function start() {
   //   }
   //   inputVersion = version;
   // }
-  inputVersion = '1.0.21';
+  inputVersion = '1.0.22';
   await updateVersions(inputVersion);
   await moduleInstall();
   await buildModules();

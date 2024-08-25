@@ -20,32 +20,33 @@ function getRootDir(pkg) {
   return dirMap[pkg] || dir;
 }
 
-function exec(command = '') {
-  function skipStdErr(stderr) {
-    if (Buffer.isBuffer(stderr)) {
-      stderr = stderr.toString();
-    }
-    if (
-      stderr.includes('Debugger listening on ws://') ||
-      stderr.includes('warning:') ||
-      stderr.includes('npm notice') ||
-      stderr.includes('remote: Powered')
-    ) {
-      log(chalk.yellow(`stderr: ${stderr}`));
-      return true;
-    }
-    // todo... Temporary solution)
-    if (stderr.includes('Circular dependency')) {
-      log(chalk.yellow(`stderr: ${stderr}`));
-      return true;
-    }
-    // npm run link warning
-    if (stderr.includes('npm run lint')) {
-      log(chalk.yellow(`stderr: ${stderr}`));
-      return true;
-    }
-    return false;
+function skipStdErr(stderr) {
+  if (Buffer.isBuffer(stderr)) {
+    stderr = stderr.toString();
   }
+  if (
+    stderr.includes('Debugger listening on ws://') ||
+    stderr.includes('warning:') ||
+    stderr.includes('npm notice') ||
+    stderr.includes('remote: Powered')
+  ) {
+    log(chalk.yellow(`stderr: ${stderr}`));
+    return true;
+  }
+  // todo... Temporary solution)
+  if (stderr.includes('Circular dependency')) {
+    log(chalk.yellow(`stderr: ${stderr}`));
+    return true;
+  }
+  // npm run link warning
+  if (stderr.includes('npm run lint')) {
+    log(chalk.yellow(`stderr: ${stderr}`));
+    return true;
+  }
+  return false;
+}
+
+function exec(command = '') {
   return new Promise((resolve, reject) => {
     if (arguments.length <= 1) {
       execCommand(command, (err, stdout, stderr) => {

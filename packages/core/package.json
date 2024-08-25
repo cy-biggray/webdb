@@ -1,6 +1,6 @@
 {
   "name": "@dswda/core",
-  "version": "1.0.21",
+  "version": "1.0.22",
   "main": "index.js",
   "module": "dist/core.esm-bundler.js",
   "unpkg": "dist/core.global.js",
@@ -27,9 +27,9 @@
     "dist"
   ],
   "dependencies": {
-    "@dswda/collection": "1.0.21",
-    "@dswda/localdb": "1.0.21",
-    "@dswda/shared": "1.0.21",
+    "@dswda/collection": "1.0.22",
+    "@dswda/localdb": "1.0.22",
+    "@dswda/shared": "1.0.22",
     "sqlite-parser": "^1.0.1"
   }
 }

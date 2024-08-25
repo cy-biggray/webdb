@@ -1,6 +1,6 @@
 {
   "name": "dswda",
-  "version": "1.0.21",
+  "version": "1.0.22",
   "main": "index.js",
   "module": "dist/dswda.esm-bunder.js",
   "unpkg": "dist/dswda.global.js",
@@ -23,7 +23,7 @@
     "dist"
   ],
   "dependencies": {
-    "@dswda/core": "1.0.21",
-    "@dswda/shared": "1.0.21"
+    "@dswda/core": "1.0.22",
+    "@dswda/shared": "1.0.22"
   }
 }
