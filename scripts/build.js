@@ -123,7 +123,6 @@ async function apiExtractorGenerate(name) {
 }
 
 async function start() {
-  // debugger;
   await cleanResource(rollupConfigCompilePath);
   await compileFile(rollupConfigPath, rollupConfigCompilePath);
   await buildPackage(
