@@ -128,12 +128,12 @@ async function start() {
   //   }
   //   inputVersion = version;
   // }
-  inputVersion = '1.0.23';
+  inputVersion = '1.0.24';
   await updateVersions(inputVersion);
   await moduleInstall();
   await buildModules();
   await updateFile(inputVersion);
-  await publishModules(inputVersion);
+  // await publishModules(inputVersion);
   log('release success!!');
 }
 
