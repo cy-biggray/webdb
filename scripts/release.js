@@ -1,4 +1,3 @@
-const fs = require('fs');
 const minimist = require('minimist');
 const { prompt } = require('enquirer');
 const { DEFAULT_BUILD_PACKAGE } = require('./constants');
@@ -195,7 +194,7 @@ async function updateFile(selectVersion) {
   }
 }
 
-async function publishPackage(rootPath, selectVersion) {
+async function publishPackage(rootPath) {
   const pkgPath = resolve(rootPath, 'package.json');
   if (!existPath(pkgPath)) {
     log(
@@ -214,7 +213,7 @@ async function publishPackage(rootPath, selectVersion) {
     const result = await exec('npm publish --access public');
     return result;
   } catch (error) {
-    log(chalk.red(`publish packag ${pkg.name} fail`));
+    log(chalk.red(`publish packag ${pkg.name} fail`), error);
     throw error;
   }
 }
@@ -224,7 +223,6 @@ async function publishPackages(rootPath, packages, selectVersion) {
   for (let index = 0; index < packages.length; index++) {
     const package = packages[index];
     const packagePath = resolve(rootPath, package);
-    const curPath = __dirname;
     await changeDirectory(packagePath);
     await publishPackage(packagePath, selectVersion);
     await changeDirectory(__dirname);
