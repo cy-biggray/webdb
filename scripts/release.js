@@ -128,12 +128,14 @@ async function start() {
   //   }
   //   inputVersion = version;
   // }
-  inputVersion = '1.0.24';
+  inputVersion = '1.0.25';
   await updateVersions(inputVersion);
-  await moduleInstall();
-  await buildModules();
   await updateFile(inputVersion);
+  await moduleInstall();
+
+  // await buildModules();
   // await publishModules(inputVersion);
+  await pushCommit(inputVersion);
   log('release success!!');
 }
 
@@ -191,6 +193,16 @@ async function updateFile(selectVersion) {
     }
   } catch (error) {
     log(chalk.red('update file fail: version:' + selectVersion));
+    throw new Error(error);
+  }
+}
+async function pushCommit(selectVersion) {
+  message('\n update file start');
+
+  try {
+    await exec('git push');
+  } catch (error) {
+    log(chalk.red('push commit fail: version:' + selectVersion));
     throw new Error(error);
   }
 }
