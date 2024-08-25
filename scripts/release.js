@@ -127,11 +127,10 @@ async function start() {
     }
     inputVersion = version;
   }
-  // inputVersion = '1.0.13';
   await updateVersions(inputVersion);
   await moduleInstall();
-  // await buildModules();
-  // await updateFile(inputVersion);
+  await buildModules();
+  await updateFile(inputVersion);
   await publishModules(inputVersion);
   log('release success!!');
 }

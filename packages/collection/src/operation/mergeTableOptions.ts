@@ -6,7 +6,7 @@ export class MergeTableOptions {
     // debugger;
     if (!name || !Array.isArray(table) || !table.length) return;
     const tableMeta = table[0];
-    const keys: object = {};
+    const keys: typeof tableMeta = {};
     for (const key in tableMeta) {
       keys[key] = key;
     }
@@ -16,7 +16,7 @@ export class MergeTableOptions {
 
   modifyTableField(tableName: string, key: string, newKey: string) {
     if (!this.tables.has(tableName)) return false;
-    const keys = this.tables.get(tableName);
+    const keys: Record<string, any> = this.tables.get(tableName)!;
     keys![key] = newKey;
     this.tables.set(tableName, keys!);
   }
@@ -36,7 +36,7 @@ export class MergeTableOptions {
   }
 
   getTrueField(tableName: string, field: string): string {
-    const tableKey = this.getKeysByName(tableName);
+    const tableKey: Record<string, any> = this.getKeysByName(tableName)!;
     if (!tableKey) return '';
     return tableKey[field];
   }

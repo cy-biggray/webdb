@@ -39,6 +39,11 @@ function exec(command = '') {
             log(chalk.yellow(`stderr: ${stderr}`));
             return resolve(stdout);
           }
+          // todo... Temporary solution)
+          if (stderr.includes('Circular dependency')) {
+            log(chalk.yellow(`stderr: ${stderr}`));
+            return resolve(stdout);
+          }
           console.log(`stderr111: ${stderr}`);
           reject(stderr);
           return false;
