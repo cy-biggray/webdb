@@ -25,7 +25,7 @@ function exec(command = '') {
     if (arguments.length <= 1) {
       execCommand(command, (err, stdout, stderr) => {
         if (err) {
-          console.err(`exec error: ${err}`);
+          console.log(`exec error: ${err}`);
           reject(err);
           return false;
         }
@@ -33,12 +33,13 @@ function exec(command = '') {
           // 跳过调试模式报错&警告
           if (
             stderr.includes('Debugger listening on ws://') ||
-            stderr.includes('warning:')
+            stderr.includes('warning:') ||
+            stderr.includes('npm notice')
           ) {
             log(chalk.yellow(`stderr: ${stderr}`));
             return resolve(stdout);
           }
-          console.log(`stderr: ${stderr}`);
+          console.log(`stderr111: ${stderr}`);
           reject(stderr);
           return false;
         }
@@ -46,7 +47,8 @@ function exec(command = '') {
       });
       return true;
     }
-    const child = spawn(command, Array.from(arguments).slice(1));
+    const args = Array.from(arguments).slice(1);
+    const child = spawn(command, ...args);
     child.stdout.setEncoding('utf-8');
     const { stdout, stderr } = child || {};
     stdout.on('data', data => {
@@ -236,7 +238,12 @@ async function loadModuleConfig(moduleName) {
   return json;
 }
 
+async function changeDirectory(path) {
+  await process.chdir(path);
+}
+
 module.exports = {
+  changeDirectory,
   log,
   setFileAuthority,
   copyFile,

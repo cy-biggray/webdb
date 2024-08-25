@@ -5,13 +5,13 @@
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>test db</title>
-  <script src="../packages/webdb/dist/webdb.global.js"></script>
+  <script src="../packages/dswda/dist/dswda.global.js"></script>
   <script src="../middles/middle-parse-sql/dist/middle-parse-sql.global.js"></script>
 </head>
 <body>
   <script>
 
-let { createDB } = webdb
+let { createDB } = dswda
 debugger
   let app = createDB({
       dname:'db4',
@@ -52,7 +52,7 @@ app.exec().then(res=>{
 
 })
 
-console.log('this is webdb manager',app)
+console.log('this is dswda manager',app)
 
   </script>
 

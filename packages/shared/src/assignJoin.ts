@@ -1,4 +1,5 @@
-import { getKeys, hasOwn, isArray, isBaseType, setFieldAs } from '.';
+import { getKeys, hasOwn, isArray, isBaseType } from './utils';
+import { setFieldAs } from './setFieldAs';
 
 /**
  * 合并对象(有相同key,自动递增field(++n)) 类似object.assign

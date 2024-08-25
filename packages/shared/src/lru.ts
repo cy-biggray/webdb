@@ -1,6 +1,6 @@
-import { isNum, isObject } from '.';
+import { isNum, isObject } from './utils';
 
-import { AbstractDatabaseOptional } from '@webdb/core';
+import { AbstractDatabaseOptional } from '@dswda/core';
 
 type optType = {
   maxSize?: number;

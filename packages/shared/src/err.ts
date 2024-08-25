@@ -1,4 +1,4 @@
-import { DB } from '@webdb/core';
+import { DB } from '@dswda/core';
 export function errHandle(
   info: any,
   active?: DB | undefined,

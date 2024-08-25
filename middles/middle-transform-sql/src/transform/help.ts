@@ -1,4 +1,4 @@
-import { isNum, isString } from '@webdb/shared';
+import { isNum, isString } from '@dswda/shared';
 import { CREATE_DATABASE } from './sql';
 
 export function jointSql(sql: string, ...parm: any): string;

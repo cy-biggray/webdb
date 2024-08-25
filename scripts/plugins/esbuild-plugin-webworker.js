@@ -6,7 +6,7 @@ const esbuild = require('esbuild');
 const fs = require('fs');
 const { readFile } = require('../utils');
 
-const fileReg = /^webworker::@webdb\//;
+const fileReg = /^webworker::@dswda\//;
 
 function replaceAbsolutePath(filePath = '') {
   let replacePath = '';

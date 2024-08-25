@@ -1,7 +1,7 @@
 {
-  "name": "@webdb/middle-transform-sql",
+  "name": "@dswda/middle-transform-sql",
   "version": "1.0.0",
-  "description": "webdb middleware",
+  "description": "dswda middleware",
   "main": "index.js",
   "types": "dist/middle-transform-sql.d.ts",
   "module": "dist/middle-transform-sql.esm-bundler.js",
@@ -28,15 +28,18 @@
       "global"
     ]
   },
+  "publishConfig": {
+    "access": "public"
+  },
   "keywords": [
-    "webdb",
+    "dswda",
     "middleware"
   ],
   "author": "lvxiaohui",
   "license": "MIT",
   "dependencies": {
-    "@webdb/shared":"workspace:^",
-    "@webdb/core":"workspace:^",
-    "@webdb/collection":"workspace:^"
+    "@dswda/shared":"workspace:^",
+    "@dswda/core":"workspace:^",
+    "@dswda/collection":"workspace:^"
   }
 }

@@ -5,7 +5,7 @@ const workerRegFacyory = function (name) {
 };
 
 const workerReg = /\s*new\s+Worker\(\)\s*/g;
-const importReg = /import\s+(\w+)\s+from\s+['"]webworker::(@webdb\/\w+)['"];/g;
+const importReg = /import\s+(\w+)\s+from\s+['"]webworker::(@dswda\/\w+)['"];/g;
 const prefix = 'webworker::';
 const urlScheme = new RegExp(prefix);
 

@@ -1,9 +1,9 @@
-import { hasOwn, promise } from '@webdb/shared';
+import { hasOwn, promise } from '@dswda/shared';
 import { WhereManager } from './where';
 import { Where } from './select';
 import { CustomCursorValue } from '../defination/store';
 import { WhereRaw } from './where/help';
-import { JoinType } from '@webdb/core';
+import { JoinType } from '@dswda/core';
 
 export interface DeleteType {
   from: string;

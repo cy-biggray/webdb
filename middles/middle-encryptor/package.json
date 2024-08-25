@@ -1,7 +1,7 @@
 {
-  "name": "@webdb/middle-encryptor",
+  "name": "@dswda/middle-encryptor",
   "version": "1.0.0",
-  "description": "webdb middleware",
+  "description": "dswda middleware",
   "main": "index.js",
   "types": "dist/middle-encryptor.d.ts",
   "module": "dist/middle-encryptor.esm-bundler.js",
@@ -28,16 +28,19 @@
       "global"
     ]
   },
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "node build"
   },
   "keywords": [
-    "webdb",
+    "dswda",
     "middleware"
   ],
   "author": "lvxiaohui",
   "license": "MIT",
   "dependencies": {
-    "@webdb/shared":"workspace:^"
+    "@dswda/shared":"workspace:^"
   }
 }

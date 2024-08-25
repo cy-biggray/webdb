@@ -1,5 +1,5 @@
 import { DatabasePlugin, Store } from './constructor';
-import { isObject, isFunction, isString, isArray, hasOwn } from '@webdb/shared';
+import { isObject, isFunction, isString, isArray, hasOwn } from '@dswda/shared';
 import { warn } from './warning';
 import { ReturnOptions } from './common/valid';
 import {
@@ -22,7 +22,7 @@ import {
   SetMeta,
   isUpdateSetMetaType,
   isInsertValueType
-} from '@webdb/collection';
+} from '@dswda/collection';
 import {
   ParameterReturnType,
   isJoinType,

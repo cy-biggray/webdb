@@ -1,32 +1,35 @@
 {
-    "name": "@webdb/core",
-    "version": "1.0.0",
-    "main": "index.js",
-    "module": "dist/core.esm-bundler.js",
-    "unpkg": "dist/core.global.js",
-    "author": "lvxiaohui",
-    "types": "dist/core.d.ts",
-    "buildOptions": {
-        "name": "webdbcore",
-        "types":true,
-        "formats": [
-            "esm-bundler",
-            "cjs",
-            "global"
-        ]
-    },
-    "repository": {
-        "type": "git",
-        "url": "https://gitee.com/changyuxiaohui/webdb"
-    },
-    "files": [
-        "index.js",
-        "dist"
-    ],
-    "dependencies": {
-        "@webdb/collection": "workspace:^1.0.0",
-        "@webdb/localdb": "workspace:^1.0.0",
-        "@webdb/shared": "workspace:^1.0.0",
-        "sqlite-parser": "^1.0.1"
-    }
+  "name": "@dswda/core",
+  "version": "1.0.15",
+  "main": "index.js",
+  "module": "dist/core.esm-bundler.js",
+  "unpkg": "dist/core.global.js",
+  "author": "lvxiaohui",
+  "types": "dist/core.d.ts",
+  "buildOptions": {
+    "name": "webdbcore",
+    "types": true,
+    "formats": [
+      "esm-bundler",
+      "cjs",
+      "global"
+    ]
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://gitee.com/changyuxiaohui/dswda"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "index.js",
+    "dist"
+  ],
+  "dependencies": {
+    "@dswda/collection": "1.0.15",
+    "@dswda/localdb": "1.0.15",
+    "@dswda/shared": "1.0.15",
+    "sqlite-parser": "^1.0.1"
+  }
 }

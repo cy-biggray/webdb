@@ -1,5 +1,5 @@
-import { WhereField } from '@webdb/core';
-import { clone, isObject, isString } from '@webdb/shared';
+import { WhereField } from '@dswda/core';
+import { clone, isObject, isString } from '@dswda/shared';
 import { WhereUple } from '../select';
 
 export type WhereRaw = {

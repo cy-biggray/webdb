@@ -1,4 +1,4 @@
-import { isString } from '.';
+import { isString } from './utils';
 
 /**
  * eg: setFieldAs('a') : a

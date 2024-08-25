@@ -1,14 +1,14 @@
-# webdss(Web data storage solution)
+# dswda(Web data storage solution)
 
 #### 介绍 
 
-web数据的存储方案，内置了 indexeddb 和 localstorage；支持 sql 语句，和反向转换 sql。可以自定义我们自己的 store 方案。自定义的 store 支持接收 sql 或者一个对象。webdb 会根据 store 接受的类型自动转换成对应的参数类型；
+web数据的存储方案，内置了 indexeddb 和 localstorage；支持 sql 语句，和反向转换 sql。可以自定义我们自己的 store 方案。自定义的 store 支持接收 sql 或者一个对象。dswda 会根据 store 接受的类型自动转换成对应的参数类型；
 
 ## 安装
 
 ```
   # 通过npm下载
- npm i webdb -S
+ npm i dswda -S
 
 ```
 
@@ -16,7 +16,7 @@ web数据的存储方案，内置了 indexeddb 和 localstorage；支持 sql 语
 
 ```
 
-let { initDB } = webdb
+let { initDB } = dswda
 
   let app = initDB({
       dname:'db4',
@@ -47,7 +47,7 @@ let { initDB } = webdb
 
  let manager = app.exec()
 
-console.log('this is webdb manager',maanger)
+console.log('this is dswda manager',maanger)
 
 
 ```
@@ -179,19 +179,19 @@ Array<WhereQryObj>
 
 ## middleware
 
-webdb 支持中间件，每次执行和完成后都会经过中间件的过滤。一个洋葱模型对象。
+dswda 支持中间件，每次执行和完成后都会经过中间件的过滤。一个洋葱模型对象。
 
 - 稍后补充
 
 ## plugin
 
-webdb 支持插件，比如：增加日志插件，打点插件等；
+dswda 支持插件，比如：增加日志插件，打点插件等；
 
 - 稍后补充
 
 ## 扩展 store
 
-webdb 内置了 indexeddb 和 localStorerage；但是他并不仅仅只有这些。他对外提供了一些接口和抽象类。只要去继承他，并且实现这些方法，就可以手动开发一个我们自己的 store 数据管理存储库。 如果你不想继承这些接口或者抽象类，那么只要按照他的规范也可以。他是宽松的；有两种方式去开发我们自定义的 store
+dswda 内置了 indexeddb 和 localStorerage；但是他并不仅仅只有这些。他对外提供了一些接口和抽象类。只要去继承他，并且实现这些方法，就可以手动开发一个我们自己的 store 数据管理存储库。 如果你不想继承这些接口或者抽象类，那么只要按照他的规范也可以。他是宽松的；有两种方式去开发我们自定义的 store
 
 - 开发一个 clalss 对象，并继承对外提供的 interface 或者 abstruct
 - 直接按照规范去实现这些方法即可；

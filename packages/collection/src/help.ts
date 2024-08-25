@@ -1,5 +1,5 @@
-import { Table, DataBase, FieldType, JoinType } from '@webdb/core';
-import { clone, isObject, isString, isUnf } from '@webdb/shared';
+import { Table, DataBase, FieldType, JoinType } from '@dswda/core';
+import { clone, isObject, isString, isUnf } from '@dswda/shared';
 import { DeleteType, UpdateType } from './operation';
 import { RequestParameterReturnType } from './enum';
 import { __internalTableField } from './common/config';

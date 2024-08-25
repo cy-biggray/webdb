@@ -1,4 +1,4 @@
-import { promise, promiseAll } from '@webdb/shared';
+import { promise, promiseAll } from '@dswda/shared';
 import { db } from '..';
 
 export function closeDB() {

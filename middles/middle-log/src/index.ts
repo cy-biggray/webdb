@@ -1,4 +1,4 @@
-import { get, isObject, isRequestContext, MiddleContext } from '@webdb/shared';
+import { get, isObject, isRequestContext, MiddleContext } from '@dswda/shared';
 
 function processRequest(context: MiddleContext) {
   return context;
@@ -13,7 +13,7 @@ function setup(context: MiddleContext, next: Function) {
 }
 function log() {
   return {
-    name: '@webdb/middle-log',
+    name: '@dswda/middle-log',
     model: 'pre',
     setup
   };

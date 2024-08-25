@@ -160,18 +160,18 @@
     }
   },
   "kind": "Package",
-  "canonicalReference": "@webdb/collection!",
+  "canonicalReference": "@dswda/collection!",
   "docComment": "",
-  "name": "@webdb/collection",
+  "name": "@dswda/collection",
   "members": [
     {
       "kind": "EntryPoint",
-      "canonicalReference": "@webdb/collection!",
+      "canonicalReference": "@dswda/collection!",
       "name": "",
       "members": [
         {
           "kind": "Variable",
-          "canonicalReference": "@webdb/collection!_default:var",
+          "canonicalReference": "@dswda/collection!_default:var",
           "docComment": "",
           "excerptTokens": [
             {
@@ -192,7 +192,7 @@
         },
         {
           "kind": "Variable",
-          "canonicalReference": "@webdb/collection!acceptType:var",
+          "canonicalReference": "@dswda/collection!acceptType:var",
           "docComment": "",
           "excerptTokens": [
             {
@@ -209,7 +209,7 @@
         },
         {
           "kind": "Variable",
-          "canonicalReference": "@webdb/collection!addField:var",
+          "canonicalReference": "@dswda/collection!addField:var",
           "docComment": "/**\n * 添加列\n *\n * @param store - \n *\n * @param field - \n */\n",
           "excerptTokens": [
             {
@@ -232,7 +232,7 @@
             {
               "kind": "Reference",
               "text": "TableFieldMeta",
-              "canonicalReference": "@webdb/collection!TableFieldMeta:interface"
+              "canonicalReference": "@dswda/collection!TableFieldMeta:interface"
             },
             {
               "kind": "Content",
@@ -248,7 +248,7 @@
         },
         {
           "kind": "Variable",
-          "canonicalReference": "@webdb/collection!addFields:var",
+          "canonicalReference": "@dswda/collection!addFields:var",
           "docComment": "/**\n * 添加列的集合\n *\n * @param store - \n *\n * @param fields - \n */\n",
           "excerptTokens": [
             {
@@ -280,7 +280,7 @@
             {
               "kind": "Reference",
               "text": "TableFieldMeta",
-              "canonicalReference": "@webdb/collection!TableFieldMeta:interface"
+              "canonicalReference": "@dswda/collection!TableFieldMeta:interface"
             },
             {
               "kind": "Content",
@@ -296,7 +296,7 @@
         },
         {
           "kind": "Function",
-          "canonicalReference": "@webdb/collection!addStore:function(1)",
+          "canonicalReference": "@dswda/collection!addStore:function(1)",
           "docComment": "",
           "excerptTokens": [
             {
@@ -360,7 +360,7 @@
         },
         {
           "kind": "Function",
-          "canonicalReference": "@webdb/collection!addStoreList:function(1)",
+          "canonicalReference": "@dswda/collection!addStoreList:function(1)",
           "docComment": "",
           "excerptTokens": [
             {
@@ -429,7 +429,7 @@
         },
         {
           "kind": "Function",
-          "canonicalReference": "@webdb/collection!addTableData:function(1)",
+          "canonicalReference": "@dswda/collection!addTableData:function(1)",
           "docComment": "",
           "excerptTokens": [
             {
@@ -439,7 +439,7 @@
             {
               "kind": "Reference",
               "text": "InsertType",
-              "canonicalReference": "@webdb/collection!InsertType:type"
+              "canonicalReference": "@dswda/collection!InsertType:type"
             },
             {
               "kind": "Content",
@@ -478,7 +478,7 @@
         },
         {
           "kind": "TypeAlias",
-          "canonicalReference": "@webdb/collection!BufferSource_2:type",
+          "canonicalReference": "@dswda/collection!BufferSource_2:type",
           "docComment": "",
           "excerptTokens": [
             {
@@ -513,7 +513,7 @@
         },
         {
           "kind": "Function",
-          "canonicalReference": "@webdb/collection!clear:function(1)",
+          "canonicalReference": "@dswda/collection!clear:function(1)",
           "docComment": "",
           "excerptTokens": [
             {
@@ -558,7 +558,7 @@
         },
         {
           "kind": "Function",
-          "canonicalReference": "@webdb/collection!clearStore:function(1)",
+          "canonicalReference": "@dswda/collection!clearStore:function(1)",
           "docComment": "",
           "excerptTokens": [
             {
@@ -602,7 +602,7 @@
         },
         {
           "kind": "Function",
-          "canonicalReference": "@webdb/collection!closeDB:function(1)",
+          "canonicalReference": "@dswda/collection!closeDB:function(1)",
           "docComment": "",
           "excerptTokens": [
             {
@@ -629,7 +629,7 @@
         },
         {
           "kind": "Variable",
-          "canonicalReference": "@webdb/collection!CommonConfig:var",
+          "canonicalReference": "@dswda/collection!CommonConfig:var",
           "docComment": "",
           "excerptTokens": [
             {
@@ -643,7 +643,7 @@
             {
               "kind": "Reference",
               "text": "registerErrhandle",
-              "canonicalReference": "@webdb/collection!registerErrhandle:function"
+              "canonicalReference": "@dswda/collection!registerErrhandle:function"
             },
             {
               "kind": "Content",
@@ -652,7 +652,7 @@
             {
               "kind": "Reference",
               "text": "registerWarnhandle",
-              "canonicalReference": "@webdb/collection!registerWarnhandle:function"
+              "canonicalReference": "@dswda/collection!registerWarnhandle:function"
             },
             {
               "kind": "Content",
@@ -668,7 +668,7 @@
         },
         {
           "kind": "Variable",
-          "canonicalReference": "@webdb/collection!createBaseStore:var",
+          "canonicalReference": "@dswda/collection!createBaseStore:var",
           "docComment": "/**\n * 创建单个表\n *\n * @param table - \n *\n * @returns \n */\n",
           "excerptTokens": [
             {
@@ -682,7 +682,7 @@
             {
               "kind": "Reference",
               "text": "Table",
-              "canonicalReference": "@webdb/collection!Table:interface"
+              "canonicalReference": "@dswda/collection!Table:interface"
             },
             {
               "kind": "Content",
@@ -698,7 +698,7 @@
         },
         {
           "kind": "Variable",
-          "canonicalReference": "@webdb/collection!createDB:var",
+          "canonicalReference": "@dswda/collection!createDB:var",
           "docComment": "",
           "excerptTokens": [
             {
@@ -712,7 +712,7 @@
             {
               "kind": "Reference",
               "text": "DataBase",
-              "canonicalReference": "@webdb/collection!DataBase:interface"
+              "canonicalReference": "@dswda/collection!DataBase:interface"
             },
             {
               "kind": "Content",
@@ -737,7 +737,7 @@
         },
         {
           "kind": "Function",
-          "canonicalReference": "@webdb/collection!createRange:function(1)",
+          "canonicalReference": "@dswda/collection!createRange:function(1)",
           "docComment": "",
           "excerptTokens": [
             {
@@ -747,7 +747,7 @@
             {
               "kind": "Reference",
               "text": "WhereMeta",
-              "canonicalReference": "@webdb/collection!WhereMeta:type"
+              "canonicalReference": "@dswda/collection!WhereMeta:type"
             },
             {
               "kind": "Content",
@@ -786,7 +786,7 @@
         },
         {
           "kind": "Variable",
-          "canonicalReference": "@webdb/collection!createStore:var",
+          "canonicalReference": "@dswda/collection!createStore:var",
           "docComment": "/**\n * 创建表集合\n *\n * @param tables - \n */\n",
           "excerptTokens": [
             {
@@ -809,7 +809,7 @@
             {
               "kind": "Reference",
               "text": "Table",
-              "canonicalReference": "@webdb/collection!Table:interface"
+              "canonicalReference": "@dswda/collection!Table:interface"
             },
             {
               "kind": "Content",
@@ -825,7 +825,7 @@
         },
         {
           "kind": "Function",
-          "canonicalReference": "@webdb/collection!createTra:function(1)",
+          "canonicalReference": "@dswda/collection!createTra:function(1)",
           "docComment": "/**\n * 创建事务\n *\n * @param storeName - \n *\n * @param model - 打开模式\n *\n * @returns \n */\n",
           "excerptTokens": [
             {
@@ -848,7 +848,7 @@
             {
               "kind": "Reference",
               "text": "IDBTransactionMode",
-              "canonicalReference": "@webdb/collection!IDBTransactionMode:enum"
+              "canonicalReference": "@dswda/collection!IDBTransactionMode:enum"
             },
             {
               "kind": "Content",
@@ -894,7 +894,7 @@
         },
         {
           "kind": "TypeAlias",
-          "canonicalReference": "@webdb/collection!CustomCursorValue:type",
+          "canonicalReference": "@dswda/collection!CustomCursorValue:type",
           "docComment": "",
           "excerptTokens": [
             {
@@ -908,7 +908,7 @@
             {
               "kind": "Reference",
               "text": "TemporaryTableInfomationManagement",
-              "canonicalReference": "@webdb/collection!~TemporaryTableInfomationManagement:class"
+              "canonicalReference": "@dswda/collection!~TemporaryTableInfomationManagement:class"
             },
             {
               "kind": "Content",
@@ -937,7 +937,7 @@
         },
         {
           "kind": "Variable",
-          "canonicalReference": "@webdb/collection!db:var",
+          "canonicalReference": "@dswda/collection!db:var",
           "docComment": "",
           "excerptTokens": [
             {
@@ -959,7 +959,7 @@
         },
         {
           "kind": "Variable",
-          "canonicalReference": "@webdb/collection!dbName:var",
+          "canonicalReference": "@dswda/collection!dbName:var",
           "docComment": "",
           "excerptTokens": [
             {
@@ -980,7 +980,7 @@
         },
         {
           "kind": "Variable",
-          "canonicalReference": "@webdb/collection!dbReq:var",
+          "canonicalReference": "@dswda/collection!dbReq:var",
           "docComment": "",
           "excerptTokens": [
             {
@@ -1002,7 +1002,7 @@
         },
         {
           "kind": "Function",
-          "canonicalReference": "@webdb/collection!dbVersion:function(1)",
+          "canonicalReference": "@dswda/collection!dbVersion:function(1)",
           "docComment": "",
           "excerptTokens": [
             {
@@ -1029,7 +1029,7 @@
         },
         {
           "kind": "Variable",
-          "canonicalReference": "@webdb/collection!dclfn:var",
+          "canonicalReference": "@dswda/collection!dclfn:var",
           "docComment": "",
           "excerptTokens": [
             {
@@ -1050,7 +1050,7 @@
         },
         {
           "kind": "Function",
-          "canonicalReference": "@webdb/collection!del:function(1)",
+          "canonicalReference": "@dswda/collection!del:function(1)",
           "docComment": "",
           "excerptTokens": [
             {
@@ -1060,7 +1060,7 @@
             {
               "kind": "Reference",
               "text": "DeleteType",
-              "canonicalReference": "@webdb/collection!DeleteType:interface"
+              "canonicalReference": "@dswda/collection!DeleteType:interface"
             },
             {
               "kind": "Content",
@@ -1103,7 +1103,7 @@
         },
         {
           "kind": "Variable",
-          "canonicalReference": "@webdb/collection!delDB:var",
+          "canonicalReference": "@dswda/collection!delDB:var",
           "docComment": "",
           "excerptTokens": [
             {
@@ -1133,7 +1133,7 @@
         },
         {
           "kind": "Function",
-          "canonicalReference": "@webdb/collection!deleteAll:function(1)",
+          "canonicalReference": "@dswda/collection!deleteAll:function(1)",
           "docComment": "",
           "excerptTokens": [
             {
@@ -1182,7 +1182,7 @@
         },
         {
           "kind": "Interface",
-          "canonicalReference": "@webdb/collection!DeleteType:interface",
+          "canonicalReference": "@dswda/collection!DeleteType:interface",
           "docComment": "",
           "excerptTokens": [
             {
@@ -1195,7 +1195,7 @@
           "members": [
             {
               "kind": "PropertySignature",
-              "canonicalReference": "@webdb/collection!DeleteType#from:member",
+              "canonicalReference": "@dswda/collection!DeleteType#from:member",
               "docComment": "",
               "excerptTokens": [
                 {
@@ -1221,7 +1221,7 @@
             },
             {
               "kind": "PropertySignature",
-              "canonicalReference": "@webdb/collection!DeleteType#where:member",
+              "canonicalReference": "@dswda/collection!DeleteType#where:member",
               "docComment": "",
               "excerptTokens": [
                 {
@@ -1231,7 +1231,7 @@
                 {
                   "kind": "Reference",
                   "text": "Where",
-                  "canonicalReference": "@webdb/collection!Where:type"
+                  "canonicalReference": "@dswda/collection!Where:type"
                 },
                 {
                   "kind": "Content",
@@ -1251,7 +1251,7 @@
         },
         {
           "kind": "Variable",
-          "canonicalReference": "@webdb/collection!delIndex:var",
+          "canonicalReference": "@dswda/collection!delIndex:var",
           "docComment": "/**\n * 删除索引(在版本升级期间使用,那么就是删除索引必须升级版本)\n *\n * @param store - store的实例\n *\n * @param index - 索引名称\n */\n",
           "excerptTokens": [
             {
@@ -1281,7 +1281,7 @@
         },
         {
           "kind": "TypeAlias",
-          "canonicalReference": "@webdb/collection!Field:type",
+          "canonicalReference": "@dswda/collection!Field:type",
           "docComment": "",
           "excerptTokens": [
             {
@@ -1306,7 +1306,7 @@
         },
         {
           "kind": "Function",
-          "canonicalReference": "@webdb/collection!getStore:function(1)",
+          "canonicalReference": "@dswda/collection!getStore:function(1)",
           "docComment": "",
           "excerptTokens": [
             {
@@ -1349,7 +1349,7 @@
         },
         {
           "kind": "TypeAlias",
-          "canonicalReference": "@webdb/collection!GroupBy:type",
+          "canonicalReference": "@dswda/collection!GroupBy:type",
           "docComment": "",
           "excerptTokens": [
             {
@@ -1374,7 +1374,7 @@
         },
         {
           "kind": "Function",
-          "canonicalReference": "@webdb/collection!handingDifferentTypesOfJoin:function(1)",
+          "canonicalReference": "@dswda/collection!handingDifferentTypesOfJoin:function(1)",
           "docComment": "",
           "excerptTokens": [
             {
@@ -1384,7 +1384,7 @@
             {
               "kind": "Reference",
               "text": "CustomCursorValue",
-              "canonicalReference": "@webdb/collection!CustomCursorValue:type"
+              "canonicalReference": "@dswda/collection!CustomCursorValue:type"
             },
             {
               "kind": "Content",
@@ -1406,7 +1406,7 @@
             {
               "kind": "Reference",
               "text": "TemporaryTableInfomationManagement",
-              "canonicalReference": "@webdb/collection!~TemporaryTableInfomationManagement:class"
+              "canonicalReference": "@dswda/collection!~TemporaryTableInfomationManagement:class"
             },
             {
               "kind": "Content",
@@ -1424,7 +1424,7 @@
             {
               "kind": "Reference",
               "text": "WhereRaw",
-              "canonicalReference": "@webdb/collection!WhereRaw:type"
+              "canonicalReference": "@dswda/collection!WhereRaw:type"
             },
             {
               "kind": "Content",
@@ -1437,7 +1437,7 @@
             {
               "kind": "Reference",
               "text": "MultiValueQueryIndex",
-              "canonicalReference": "@webdb/collection!MultiValueQueryIndex:class"
+              "canonicalReference": "@dswda/collection!MultiValueQueryIndex:class"
             },
             {
               "kind": "Content",
@@ -1450,7 +1450,7 @@
             {
               "kind": "Reference",
               "text": "JoinType",
-              "canonicalReference": "@webdb/collection!JoinType:enum"
+              "canonicalReference": "@dswda/collection!JoinType:enum"
             },
             {
               "kind": "Content",
@@ -1524,7 +1524,7 @@
         },
         {
           "kind": "TypeAlias",
-          "canonicalReference": "@webdb/collection!Having:type",
+          "canonicalReference": "@dswda/collection!Having:type",
           "docComment": "",
           "excerptTokens": [
             {
@@ -1549,7 +1549,7 @@
         },
         {
           "kind": "TypeAlias",
-          "canonicalReference": "@webdb/collection!IDBCursorDirection_2:type",
+          "canonicalReference": "@dswda/collection!IDBCursorDirection_2:type",
           "docComment": "",
           "excerptTokens": [
             {
@@ -1574,7 +1574,7 @@
         },
         {
           "kind": "Enum",
-          "canonicalReference": "@webdb/collection!IDBCursorDirectionType:enum",
+          "canonicalReference": "@dswda/collection!IDBCursorDirectionType:enum",
           "docComment": "",
           "excerptTokens": [
             {
@@ -1587,7 +1587,7 @@
           "members": [
             {
               "kind": "EnumMember",
-              "canonicalReference": "@webdb/collection!IDBCursorDirectionType.NEXT:member",
+              "canonicalReference": "@dswda/collection!IDBCursorDirectionType.NEXT:member",
               "docComment": "",
               "excerptTokens": [
                 {
@@ -1608,7 +1608,7 @@
             },
             {
               "kind": "EnumMember",
-              "canonicalReference": "@webdb/collection!IDBCursorDirectionType.NEXT_TUNIQUE:member",
+              "canonicalReference": "@dswda/collection!IDBCursorDirectionType.NEXT_TUNIQUE:member",
               "docComment": "",
               "excerptTokens": [
                 {
@@ -1629,7 +1629,7 @@
             },
             {
               "kind": "EnumMember",
-              "canonicalReference": "@webdb/collection!IDBCursorDirectionType.PREV:member",
+              "canonicalReference": "@dswda/collection!IDBCursorDirectionType.PREV:member",
               "docComment": "",
               "excerptTokens": [
                 {
@@ -1650,7 +1650,7 @@
             },
             {
               "kind": "EnumMember",
-              "canonicalReference": "@webdb/collection!IDBCursorDirectionType.PREV_UNIQUE:member",
+              "canonicalReference": "@dswda/collection!IDBCursorDirectionType.PREV_UNIQUE:member",
               "docComment": "",
               "excerptTokens": [
                 {
@@ -1673,7 +1673,7 @@
         },
         {
           "kind": "TypeAlias",
-          "canonicalReference": "@webdb/collection!IDBValidKey_2:type",
+          "canonicalReference": "@dswda/collection!IDBValidKey_2:type",
           "docComment": "",
           "excerptTokens": [
             {
@@ -1696,7 +1696,7 @@
             {
               "kind": "Reference",
               "text": "BufferSource",
-              "canonicalReference": "@webdb/collection!BufferSource:type"
+              "canonicalReference": "@dswda/collection!BufferSource:type"
             },
             {
               "kind": "Content",
@@ -1705,7 +1705,7 @@
             {
               "kind": "Reference",
               "text": "IDBValidKey",
-              "canonicalReference": "@webdb/collection!IDBValidKey:type"
+              "canonicalReference": "@dswda/collection!IDBValidKey:type"
             },
             {
               "kind": "Content",
@@ -1725,7 +1725,7 @@
         },
         {
           "kind": "Function",
-          "canonicalReference": "@webdb/collection!indexCount:function(1)",
+          "canonicalReference": "@dswda/collection!indexCount:function(1)",
           "docComment": "",
           "excerptTokens": [
             {
@@ -1774,7 +1774,7 @@
         },
         {
           "kind": "Function",
-          "canonicalReference": "@webdb/collection!indexGet:function(1)",
+          "canonicalReference": "@dswda/collection!indexGet:function(1)",
           "docComment": "",
           "excerptTokens": [
             {
@@ -1838,7 +1838,7 @@
         },
         {
           "kind": "Function",
-          "canonicalReference": "@webdb/collection!indexGetAll:function(1)",
+          "canonicalReference": "@dswda/collection!indexGetAll:function(1)",
           "docComment": "",
           "excerptTokens": [
             {
@@ -1887,7 +1887,7 @@
         },
         {
           "kind": "Function",
-          "canonicalReference": "@webdb/collection!indexOpenCurson:function(1)",
+          "canonicalReference": "@dswda/collection!indexOpenCurson:function(1)",
           "docComment": "",
           "excerptTokens": [
             {
@@ -1951,7 +1951,7 @@
         },
         {
           "kind": "Function",
-          "canonicalReference": "@webdb/collection!indexOpenCurson:function(2)",
+          "canonicalReference": "@dswda/collection!indexOpenCurson:function(2)",
           "docComment": "",
           "excerptTokens": [
             {
@@ -1978,7 +1978,7 @@
             {
               "kind": "Reference",
               "text": "IDBValidKey",
-              "canonicalReference": "@webdb/collection!IDBValidKey:type"
+              "canonicalReference": "@dswda/collection!IDBValidKey:type"
             },
             {
               "kind": "Content",
@@ -2044,7 +2044,7 @@
         },
         {
           "kind": "Function",
-          "canonicalReference": "@webdb/collection!indexOpenCurson:function(3)",
+          "canonicalReference": "@dswda/collection!indexOpenCurson:function(3)",
           "docComment": "",
           "excerptTokens": [
             {
@@ -2071,7 +2071,7 @@
             {
               "kind": "Reference",
               "text": "IDBValidKey",
-              "canonicalReference": "@webdb/collection!IDBValidKey:type"
+              "canonicalReference": "@dswda/collection!IDBValidKey:type"
             },
             {
               "kind": "Content",
@@ -2093,7 +2093,7 @@
             {
               "kind": "Reference",
               "text": "IDBCursorDirection",
-              "canonicalReference": "@webdb/collection!IDBCursorDirection:type"
+              "canonicalReference": "@dswda/collection!IDBCursorDirection:type"
             },
             {
               "kind": "Content",
@@ -2153,7 +2153,7 @@
         },
         {
           "kind": "Variable",
-          "canonicalReference": "@webdb/collection!initDB:var",
+          "canonicalReference": "@dswda/collection!initDB:var",
           "docComment": "/**\n * @param options - \n *\n * @returns \n */\n",
           "excerptTokens": [
             {
@@ -2167,7 +2167,7 @@
             {
               "kind": "Reference",
               "text": "DataBase",
-              "canonicalReference": "@webdb/collection!DataBase:interface"
+              "canonicalReference": "@dswda/collection!DataBase:interface"
             },
             {
               "kind": "Content",
@@ -2192,7 +2192,7 @@
         },
         {
           "kind": "Variable",
-          "canonicalReference": "@webdb/collection!insert:var",
+          "canonicalReference": "@dswda/collection!insert:var",
           "docComment": "",
           "excerptTokens": [
             {
@@ -2206,7 +2206,7 @@
             {
               "kind": "Reference",
               "text": "InsertType",
-              "canonicalReference": "@webdb/collection!InsertType:type"
+              "canonicalReference": "@dswda/collection!InsertType:type"
             },
             {
               "kind": "Content",
@@ -2231,7 +2231,7 @@
         },
         {
           "kind": "TypeAlias",
-          "canonicalReference": "@webdb/collection!InsertType:type",
+          "canonicalReference": "@dswda/collection!InsertType:type",
           "docComment": "",
           "excerptTokens": [
             {
@@ -2254,7 +2254,7 @@
             {
               "kind": "Reference",
               "text": "InsertTypeMeta",
-              "canonicalReference": "@webdb/collection!InsertTypeMeta:type"
+              "canonicalReference": "@dswda/collection!InsertTypeMeta:type"
             },
             {
               "kind": "Content",
@@ -2274,7 +2274,7 @@
         },
         {
           "kind": "TypeAlias",
-          "canonicalReference": "@webdb/collection!InsertTypeMeta:type",
+          "canonicalReference": "@dswda/collection!InsertTypeMeta:type",
           "docComment": "",
           "excerptTokens": [
             {
@@ -2299,7 +2299,7 @@
         },
         {
           "kind": "Function",
-          "canonicalReference": "@webdb/collection!isConn:function(1)",
+          "canonicalReference": "@dswda/collection!isConn:function(1)",
           "docComment": "",
           "excerptTokens": [
             {
@@ -2326,7 +2326,7 @@
         },
         {
           "kind": "Function",
-          "canonicalReference": "@webdb/collection!isGroupByType:function(1)",
+          "canonicalReference": "@dswda/collection!isGroupByType:function(1)",
           "docComment": "",
           "excerptTokens": [
             {
@@ -2336,7 +2336,7 @@
             {
               "kind": "Reference",
               "text": "GroupBy",
-              "canonicalReference": "@webdb/collection!GroupBy:type"
+              "canonicalReference": "@dswda/collection!GroupBy:type"
             },
             {
               "kind": "Content",
@@ -2370,7 +2370,7 @@
         },
         {
           "kind": "Function",
-          "canonicalReference": "@webdb/collection!isHavingType:function(1)",
+          "canonicalReference": "@dswda/collection!isHavingType:function(1)",
           "docComment": "",
           "excerptTokens": [
             {
@@ -2380,7 +2380,7 @@
             {
               "kind": "Reference",
               "text": "Having",
-              "canonicalReference": "@webdb/collection!Having:type"
+              "canonicalReference": "@dswda/collection!Having:type"
             },
             {
               "kind": "Content",
@@ -2414,7 +2414,7 @@
         },
         {
           "kind": "Function",
-          "canonicalReference": "@webdb/collection!isInsertValueType:function(1)",
+          "canonicalReference": "@dswda/collection!isInsertValueType:function(1)",
           "docComment": "",
           "excerptTokens": [
             {
@@ -2424,7 +2424,7 @@
             {
               "kind": "Reference",
               "text": "InsertTypeMeta",
-              "canonicalReference": "@webdb/collection!InsertTypeMeta:type"
+              "canonicalReference": "@dswda/collection!InsertTypeMeta:type"
             },
             {
               "kind": "Content",
@@ -2458,7 +2458,7 @@
         },
         {
           "kind": "Function",
-          "canonicalReference": "@webdb/collection!isOrderType:function(1)",
+          "canonicalReference": "@dswda/collection!isOrderType:function(1)",
           "docComment": "",
           "excerptTokens": [
             {
@@ -2468,7 +2468,7 @@
             {
               "kind": "Reference",
               "text": "Order",
-              "canonicalReference": "@webdb/collection!Order:enum"
+              "canonicalReference": "@dswda/collection!Order:enum"
             },
             {
               "kind": "Content",
@@ -2502,7 +2502,7 @@
         },
         {
           "kind": "Function",
-          "canonicalReference": "@webdb/collection!isSupportMethod:function(1)",
+          "canonicalReference": "@dswda/collection!isSupportMethod:function(1)",
           "docComment": "",
           "excerptTokens": [
             {
@@ -2545,7 +2545,7 @@
         },
         {
           "kind": "Function",
-          "canonicalReference": "@webdb/collection!isUpdateSetMetaType:function(1)",
+          "canonicalReference": "@dswda/collection!isUpdateSetMetaType:function(1)",
           "docComment": "",
           "excerptTokens": [
             {
@@ -2555,7 +2555,7 @@
             {
               "kind": "Reference",
               "text": "SetMeta",
-              "canonicalReference": "@webdb/collection!SetMeta:type"
+              "canonicalReference": "@dswda/collection!SetMeta:type"
             },
             {
               "kind": "Content",
@@ -2589,7 +2589,7 @@
         },
         {
           "kind": "TypeAlias",
-          "canonicalReference": "@webdb/collection!Join:type",
+          "canonicalReference": "@dswda/collection!Join:type",
           "docComment": "",
           "excerptTokens": [
             {
@@ -2603,7 +2603,7 @@
             {
               "kind": "Reference",
               "text": "Where",
-              "canonicalReference": "@webdb/collection!Where:type"
+              "canonicalReference": "@dswda/collection!Where:type"
             },
             {
               "kind": "Content",
@@ -2612,7 +2612,7 @@
             {
               "kind": "Reference",
               "text": "JoinType",
-              "canonicalReference": "@webdb/collection!JoinType:enum"
+              "canonicalReference": "@dswda/collection!JoinType:enum"
             },
             {
               "kind": "Content",
@@ -2632,7 +2632,7 @@
         },
         {
           "kind": "TypeAlias",
-          "canonicalReference": "@webdb/collection!joinMeta:type",
+          "canonicalReference": "@dswda/collection!joinMeta:type",
           "docComment": "",
           "excerptTokens": [
             {
@@ -2664,7 +2664,7 @@
             {
               "kind": "Reference",
               "text": "WhereMeta",
-              "canonicalReference": "@webdb/collection!WhereMeta:type"
+              "canonicalReference": "@dswda/collection!WhereMeta:type"
             },
             {
               "kind": "Content",
@@ -2673,7 +2673,7 @@
             {
               "kind": "Reference",
               "text": "JoinType",
-              "canonicalReference": "@webdb/collection!JoinType:enum"
+              "canonicalReference": "@dswda/collection!JoinType:enum"
             },
             {
               "kind": "Content",
@@ -2693,7 +2693,7 @@
         },
         {
           "kind": "TypeAlias",
-          "canonicalReference": "@webdb/collection!Limit:type",
+          "canonicalReference": "@dswda/collection!Limit:type",
           "docComment": "",
           "excerptTokens": [
             {
@@ -2718,7 +2718,7 @@
         },
         {
           "kind": "Variable",
-          "canonicalReference": "@webdb/collection!name_2:var",
+          "canonicalReference": "@dswda/collection!name_2:var",
           "docComment": "",
           "excerptTokens": [
             {
@@ -2735,7 +2735,7 @@
         },
         {
           "kind": "Function",
-          "canonicalReference": "@webdb/collection!openCurson:function(1)",
+          "canonicalReference": "@dswda/collection!openCurson:function(1)",
           "docComment": "",
           "excerptTokens": [
             {
@@ -2763,7 +2763,7 @@
             {
               "kind": "Reference",
               "text": "JoinType",
-              "canonicalReference": "@webdb/collection!JoinType:enum"
+              "canonicalReference": "@dswda/collection!JoinType:enum"
             },
             {
               "kind": "Content",
@@ -2776,7 +2776,7 @@
             {
               "kind": "Reference",
               "text": "CustomCursorValue",
-              "canonicalReference": "@webdb/collection!CustomCursorValue:type"
+              "canonicalReference": "@dswda/collection!CustomCursorValue:type"
             },
             {
               "kind": "Content",
@@ -2851,7 +2851,7 @@
         },
         {
           "kind": "Function",
-          "canonicalReference": "@webdb/collection!openCurson:function(2)",
+          "canonicalReference": "@dswda/collection!openCurson:function(2)",
           "docComment": "",
           "excerptTokens": [
             {
@@ -2879,7 +2879,7 @@
             {
               "kind": "Reference",
               "text": "JoinType",
-              "canonicalReference": "@webdb/collection!JoinType:enum"
+              "canonicalReference": "@dswda/collection!JoinType:enum"
             },
             {
               "kind": "Content",
@@ -2892,7 +2892,7 @@
             {
               "kind": "Reference",
               "text": "CustomCursorValue",
-              "canonicalReference": "@webdb/collection!CustomCursorValue:type"
+              "canonicalReference": "@dswda/collection!CustomCursorValue:type"
             },
             {
               "kind": "Content",
@@ -2923,7 +2923,7 @@
             {
               "kind": "Reference",
               "text": "IDBValidKey",
-              "canonicalReference": "@webdb/collection!IDBValidKey:type"
+              "canonicalReference": "@dswda/collection!IDBValidKey:type"
             },
             {
               "kind": "Content",
@@ -2996,7 +2996,7 @@
         },
         {
           "kind": "Function",
-          "canonicalReference": "@webdb/collection!openCurson:function(3)",
+          "canonicalReference": "@dswda/collection!openCurson:function(3)",
           "docComment": "",
           "excerptTokens": [
             {
@@ -3024,7 +3024,7 @@
             {
               "kind": "Reference",
               "text": "JoinType",
-              "canonicalReference": "@webdb/collection!JoinType:enum"
+              "canonicalReference": "@dswda/collection!JoinType:enum"
             },
             {
               "kind": "Content",
@@ -3037,7 +3037,7 @@
             {
               "kind": "Reference",
               "text": "CustomCursorValue",
-              "canonicalReference": "@webdb/collection!CustomCursorValue:type"
+              "canonicalReference": "@dswda/collection!CustomCursorValue:type"
             },
             {
               "kind": "Content",
@@ -3068,7 +3068,7 @@
             {
               "kind": "Reference",
               "text": "IDBValidKey",
-              "canonicalReference": "@webdb/collection!IDBValidKey:type"
+              "canonicalReference": "@dswda/collection!IDBValidKey:type"
             },
             {
               "kind": "Content",
@@ -3090,7 +3090,7 @@
             {
               "kind": "Reference",
               "text": "IDBCursorDirection",
-              "canonicalReference": "@webdb/collection!IDBCursorDirection:type"
+              "canonicalReference": "@dswda/collection!IDBCursorDirection:type"
             },
             {
               "kind": "Content",
@@ -3157,7 +3157,7 @@
         },
         {
           "kind": "Function",
-          "canonicalReference": "@webdb/collection!openIndex:function(1)",
+          "canonicalReference": "@dswda/collection!openIndex:function(1)",
           "docComment": "",
           "excerptTokens": [
             {
@@ -3217,7 +3217,7 @@
         },
         {
           "kind": "Function",
-          "canonicalReference": "@webdb/collection!openStore:function(1)",
+          "canonicalReference": "@dswda/collection!openStore:function(1)",
           "docComment": "/**\n * @param name - \n *\n * @param model - \n *\n * @returns \n */\n",
           "excerptTokens": [
             {
@@ -3235,7 +3235,7 @@
             {
               "kind": "Reference",
               "text": "IDBTransactionMode",
-              "canonicalReference": "@webdb/collection!IDBTransactionMode:enum"
+              "canonicalReference": "@dswda/collection!IDBTransactionMode:enum"
             },
             {
               "kind": "Content",
@@ -3290,7 +3290,7 @@
         },
         {
           "kind": "Enum",
-          "canonicalReference": "@webdb/collection!Order:enum",
+          "canonicalReference": "@dswda/collection!Order:enum",
           "docComment": "",
           "excerptTokens": [
             {
@@ -3303,7 +3303,7 @@
           "members": [
             {
               "kind": "EnumMember",
-              "canonicalReference": "@webdb/collection!Order.ASC:member",
+              "canonicalReference": "@dswda/collection!Order.ASC:member",
               "docComment": "",
               "excerptTokens": [
                 {
@@ -3324,7 +3324,7 @@
             },
             {
               "kind": "EnumMember",
-              "canonicalReference": "@webdb/collection!Order.DESC:member",
+              "canonicalReference": "@dswda/collection!Order.DESC:member",
               "docComment": "",
               "excerptTokens": [
                 {
@@ -3347,7 +3347,7 @@
         },
         {
           "kind": "Function",
-          "canonicalReference": "@webdb/collection!processCrossJoin:function(1)",
+          "canonicalReference": "@dswda/collection!processCrossJoin:function(1)",
           "docComment": "",
           "excerptTokens": [
             {
@@ -3357,7 +3357,7 @@
             {
               "kind": "Reference",
               "text": "CustomCursorValue",
-              "canonicalReference": "@webdb/collection!CustomCursorValue:type"
+              "canonicalReference": "@dswda/collection!CustomCursorValue:type"
             },
             {
               "kind": "Content",
@@ -3379,7 +3379,7 @@
             {
               "kind": "Reference",
               "text": "TemporaryTableInfomationManagement",
-              "canonicalReference": "@webdb/collection!~TemporaryTableInfomationManagement:class"
+              "canonicalReference": "@dswda/collection!~TemporaryTableInfomationManagement:class"
             },
             {
               "kind": "Content",
@@ -3397,7 +3397,7 @@
             {
               "kind": "Reference",
               "text": "WhereRaw",
-              "canonicalReference": "@webdb/collection!WhereRaw:type"
+              "canonicalReference": "@dswda/collection!WhereRaw:type"
             },
             {
               "kind": "Content",
@@ -3410,7 +3410,7 @@
             {
               "kind": "Reference",
               "text": "MultiValueQueryIndex",
-              "canonicalReference": "@webdb/collection!MultiValueQueryIndex:class"
+              "canonicalReference": "@dswda/collection!MultiValueQueryIndex:class"
             },
             {
               "kind": "Content",
@@ -3481,7 +3481,7 @@
         },
         {
           "kind": "Function",
-          "canonicalReference": "@webdb/collection!processDeleteLogic:function(1)",
+          "canonicalReference": "@dswda/collection!processDeleteLogic:function(1)",
           "docComment": "",
           "excerptTokens": [
             {
@@ -3500,7 +3500,7 @@
             {
               "kind": "Reference",
               "text": "DeleteType",
-              "canonicalReference": "@webdb/collection!DeleteType:interface"
+              "canonicalReference": "@dswda/collection!DeleteType:interface"
             },
             {
               "kind": "Content",
@@ -3546,7 +3546,7 @@
         },
         {
           "kind": "Function",
-          "canonicalReference": "@webdb/collection!processJoin:function(1)",
+          "canonicalReference": "@dswda/collection!processJoin:function(1)",
           "docComment": "",
           "excerptTokens": [
             {
@@ -3556,7 +3556,7 @@
             {
               "kind": "Reference",
               "text": "CustomCursorValue",
-              "canonicalReference": "@webdb/collection!CustomCursorValue:type"
+              "canonicalReference": "@dswda/collection!CustomCursorValue:type"
             },
             {
               "kind": "Content",
@@ -3578,7 +3578,7 @@
             {
               "kind": "Reference",
               "text": "TemporaryTableInfomationManagement",
-              "canonicalReference": "@webdb/collection!~TemporaryTableInfomationManagement:class"
+              "canonicalReference": "@dswda/collection!~TemporaryTableInfomationManagement:class"
             },
             {
               "kind": "Content",
@@ -3596,7 +3596,7 @@
             {
               "kind": "Reference",
               "text": "WhereRaw",
-              "canonicalReference": "@webdb/collection!WhereRaw:type"
+              "canonicalReference": "@dswda/collection!WhereRaw:type"
             },
             {
               "kind": "Content",
@@ -3609,7 +3609,7 @@
             {
               "kind": "Reference",
               "text": "MultiValueQueryIndex",
-              "canonicalReference": "@webdb/collection!MultiValueQueryIndex:class"
+              "canonicalReference": "@dswda/collection!MultiValueQueryIndex:class"
             },
             {
               "kind": "Content",
@@ -3675,7 +3675,7 @@
         },
         {
           "kind": "Function",
-          "canonicalReference": "@webdb/collection!processLeftJoin:function(1)",
+          "canonicalReference": "@dswda/collection!processLeftJoin:function(1)",
           "docComment": "",
           "excerptTokens": [
             {
@@ -3685,7 +3685,7 @@
             {
               "kind": "Reference",
               "text": "CustomCursorValue",
-              "canonicalReference": "@webdb/collection!CustomCursorValue:type"
+              "canonicalReference": "@dswda/collection!CustomCursorValue:type"
             },
             {
               "kind": "Content",
@@ -3707,7 +3707,7 @@
             {
               "kind": "Reference",
               "text": "TemporaryTableInfomationManagement",
-              "canonicalReference": "@webdb/collection!~TemporaryTableInfomationManagement:class"
+              "canonicalReference": "@dswda/collection!~TemporaryTableInfomationManagement:class"
             },
             {
               "kind": "Content",
@@ -3725,7 +3725,7 @@
             {
               "kind": "Reference",
               "text": "WhereRaw",
-              "canonicalReference": "@webdb/collection!WhereRaw:type"
+              "canonicalReference": "@dswda/collection!WhereRaw:type"
             },
             {
               "kind": "Content",
@@ -3789,7 +3789,7 @@
         },
         {
           "kind": "Function",
-          "canonicalReference": "@webdb/collection!processRightJoin:function(1)",
+          "canonicalReference": "@dswda/collection!processRightJoin:function(1)",
           "docComment": "",
           "excerptTokens": [
             {
@@ -3799,7 +3799,7 @@
             {
               "kind": "Reference",
               "text": "CustomCursorValue",
-              "canonicalReference": "@webdb/collection!CustomCursorValue:type"
+              "canonicalReference": "@dswda/collection!CustomCursorValue:type"
             },
             {
               "kind": "Content",
@@ -3821,7 +3821,7 @@
             {
               "kind": "Reference",
               "text": "TemporaryTableInfomationManagement",
-              "canonicalReference": "@webdb/collection!~TemporaryTableInfomationManagement:class"
+              "canonicalReference": "@dswda/collection!~TemporaryTableInfomationManagement:class"
             },
             {
               "kind": "Content",
@@ -3839,7 +3839,7 @@
             {
               "kind": "Reference",
               "text": "WhereRaw",
-              "canonicalReference": "@webdb/collection!WhereRaw:type"
+              "canonicalReference": "@dswda/collection!WhereRaw:type"
             },
             {
               "kind": "Content",
@@ -3852,7 +3852,7 @@
             {
               "kind": "Reference",
               "text": "MultiValueQueryIndex",
-              "canonicalReference": "@webdb/collection!MultiValueQueryIndex:class"
+              "canonicalReference": "@dswda/collection!MultiValueQueryIndex:class"
             },
             {
               "kind": "Content",
@@ -3918,7 +3918,7 @@
         },
         {
           "kind": "Function",
-          "canonicalReference": "@webdb/collection!processSelect:function(1)",
+          "canonicalReference": "@dswda/collection!processSelect:function(1)",
           "docComment": "",
           "excerptTokens": [
             {
@@ -3937,7 +3937,7 @@
             {
               "kind": "Reference",
               "text": "Where",
-              "canonicalReference": "@webdb/collection!Where:type"
+              "canonicalReference": "@dswda/collection!Where:type"
             },
             {
               "kind": "Content",
@@ -3967,7 +3967,7 @@
             {
               "kind": "Reference",
               "text": "JoinType",
-              "canonicalReference": "@webdb/collection!JoinType:enum"
+              "canonicalReference": "@dswda/collection!JoinType:enum"
             },
             {
               "kind": "Content",
@@ -3980,7 +3980,7 @@
             {
               "kind": "Reference",
               "text": "TemporaryTableInfomationManagement",
-              "canonicalReference": "@webdb/collection!~TemporaryTableInfomationManagement:class"
+              "canonicalReference": "@dswda/collection!~TemporaryTableInfomationManagement:class"
             },
             {
               "kind": "Content",
@@ -4047,7 +4047,7 @@
         },
         {
           "kind": "Function",
-          "canonicalReference": "@webdb/collection!processSelectAll:function(1)",
+          "canonicalReference": "@dswda/collection!processSelectAll:function(1)",
           "docComment": "",
           "excerptTokens": [
             {
@@ -4066,7 +4066,7 @@
             {
               "kind": "Reference",
               "text": "TemporaryTableInfomationManagement",
-              "canonicalReference": "@webdb/collection!~TemporaryTableInfomationManagement:class"
+              "canonicalReference": "@dswda/collection!~TemporaryTableInfomationManagement:class"
             },
             {
               "kind": "Content",
@@ -4112,7 +4112,7 @@
         },
         {
           "kind": "Function",
-          "canonicalReference": "@webdb/collection!processUpdateLogic:function(1)",
+          "canonicalReference": "@dswda/collection!processUpdateLogic:function(1)",
           "docComment": "",
           "excerptTokens": [
             {
@@ -4131,7 +4131,7 @@
             {
               "kind": "Reference",
               "text": "UpdateType",
-              "canonicalReference": "@webdb/collection!UpdateType:interface"
+              "canonicalReference": "@dswda/collection!UpdateType:interface"
             },
             {
               "kind": "Content",
@@ -4177,7 +4177,7 @@
         },
         {
           "kind": "Interface",
-          "canonicalReference": "@webdb/collection!PromiseFulfilledResult_2:interface",
+          "canonicalReference": "@dswda/collection!PromiseFulfilledResult_2:interface",
           "docComment": "",
           "excerptTokens": [
             {
@@ -4203,7 +4203,7 @@
           "members": [
             {
               "kind": "PropertySignature",
-              "canonicalReference": "@webdb/collection!PromiseFulfilledResult_2#status:member",
+              "canonicalReference": "@dswda/collection!PromiseFulfilledResult_2#status:member",
               "docComment": "",
               "excerptTokens": [
                 {
@@ -4229,7 +4229,7 @@
             },
             {
               "kind": "PropertySignature",
-              "canonicalReference": "@webdb/collection!PromiseFulfilledResult_2#value:member",
+              "canonicalReference": "@dswda/collection!PromiseFulfilledResult_2#value:member",
               "docComment": "",
               "excerptTokens": [
                 {
@@ -4258,7 +4258,7 @@
         },
         {
           "kind": "Interface",
-          "canonicalReference": "@webdb/collection!PromiseRejectedResult_2:interface",
+          "canonicalReference": "@dswda/collection!PromiseRejectedResult_2:interface",
           "docComment": "",
           "excerptTokens": [
             {
@@ -4271,7 +4271,7 @@
           "members": [
             {
               "kind": "PropertySignature",
-              "canonicalReference": "@webdb/collection!PromiseRejectedResult_2#reason:member",
+              "canonicalReference": "@dswda/collection!PromiseRejectedResult_2#reason:member",
               "docComment": "",
               "excerptTokens": [
                 {
@@ -4297,7 +4297,7 @@
             },
             {
               "kind": "PropertySignature",
-              "canonicalReference": "@webdb/collection!PromiseRejectedResult_2#status:member",
+              "canonicalReference": "@dswda/collection!PromiseRejectedResult_2#status:member",
               "docComment": "",
               "excerptTokens": [
                 {
@@ -4326,7 +4326,7 @@
         },
         {
           "kind": "TypeAlias",
-          "canonicalReference": "@webdb/collection!PromiseSettledResult_2:type",
+          "canonicalReference": "@dswda/collection!PromiseSettledResult_2:type",
           "docComment": "",
           "excerptTokens": [
             {
@@ -4336,7 +4336,7 @@
             {
               "kind": "Reference",
               "text": "PromiseFulfilledResult",
-              "canonicalReference": "@webdb/collection!PromiseFulfilledResult:interface"
+              "canonicalReference": "@dswda/collection!PromiseFulfilledResult:interface"
             },
             {
               "kind": "Content",
@@ -4345,7 +4345,7 @@
             {
               "kind": "Reference",
               "text": "PromiseRejectedResult",
-              "canonicalReference": "@webdb/collection!PromiseRejectedResult:interface"
+              "canonicalReference": "@dswda/collection!PromiseRejectedResult:interface"
             },
             {
               "kind": "Content",
@@ -4374,7 +4374,7 @@
         },
         {
           "kind": "Function",
-          "canonicalReference": "@webdb/collection!putStore:function(1)",
+          "canonicalReference": "@dswda/collection!putStore:function(1)",
           "docComment": "",
           "excerptTokens": [
             {
@@ -4448,7 +4448,7 @@
         },
         {
           "kind": "Interface",
-          "canonicalReference": "@webdb/collection!queryOptions:interface",
+          "canonicalReference": "@dswda/collection!queryOptions:interface",
           "docComment": "",
           "excerptTokens": [
             {
@@ -4461,7 +4461,7 @@
           "members": [
             {
               "kind": "PropertySignature",
-              "canonicalReference": "@webdb/collection!queryOptions#fields:member",
+              "canonicalReference": "@dswda/collection!queryOptions#fields:member",
               "docComment": "",
               "excerptTokens": [
                 {
@@ -4480,7 +4480,7 @@
                 {
                   "kind": "Reference",
                   "text": "Field",
-                  "canonicalReference": "@webdb/collection!Field:type"
+                  "canonicalReference": "@dswda/collection!Field:type"
                 },
                 {
                   "kind": "Content",
@@ -4501,7 +4501,7 @@
             },
             {
               "kind": "PropertySignature",
-              "canonicalReference": "@webdb/collection!queryOptions#from:member",
+              "canonicalReference": "@dswda/collection!queryOptions#from:member",
               "docComment": "",
               "excerptTokens": [
                 {
@@ -4527,7 +4527,7 @@
             },
             {
               "kind": "PropertySignature",
-              "canonicalReference": "@webdb/collection!queryOptions#groupBy:member",
+              "canonicalReference": "@dswda/collection!queryOptions#groupBy:member",
               "docComment": "",
               "excerptTokens": [
                 {
@@ -4537,7 +4537,7 @@
                 {
                   "kind": "Reference",
                   "text": "GroupBy",
-                  "canonicalReference": "@webdb/collection!GroupBy:type"
+                  "canonicalReference": "@dswda/collection!GroupBy:type"
                 },
                 {
                   "kind": "Content",
@@ -4554,7 +4554,7 @@
             },
             {
               "kind": "PropertySignature",
-              "canonicalReference": "@webdb/collection!queryOptions#having:member",
+              "canonicalReference": "@dswda/collection!queryOptions#having:member",
               "docComment": "",
               "excerptTokens": [
                 {
@@ -4564,7 +4564,7 @@
                 {
                   "kind": "Reference",
                   "text": "Having",
-                  "canonicalReference": "@webdb/collection!Having:type"
+                  "canonicalReference": "@dswda/collection!Having:type"
                 },
                 {
                   "kind": "Content",
@@ -4581,7 +4581,7 @@
             },
             {
               "kind": "PropertySignature",
-              "canonicalReference": "@webdb/collection!queryOptions#join:member",
+              "canonicalReference": "@dswda/collection!queryOptions#join:member",
               "docComment": "",
               "excerptTokens": [
                 {
@@ -4600,7 +4600,7 @@
                 {
                   "kind": "Reference",
                   "text": "Join",
-                  "canonicalReference": "@webdb/collection!Join:type"
+                  "canonicalReference": "@dswda/collection!Join:type"
                 },
                 {
                   "kind": "Content",
@@ -4621,7 +4621,7 @@
             },
             {
               "kind": "PropertySignature",
-              "canonicalReference": "@webdb/collection!queryOptions#limit:member",
+              "canonicalReference": "@dswda/collection!queryOptions#limit:member",
               "docComment": "",
               "excerptTokens": [
                 {
@@ -4631,7 +4631,7 @@
                 {
                   "kind": "Reference",
                   "text": "Limit",
-                  "canonicalReference": "@webdb/collection!Limit:type"
+                  "canonicalReference": "@dswda/collection!Limit:type"
                 },
                 {
                   "kind": "Content",
@@ -4648,7 +4648,7 @@
             },
             {
               "kind": "PropertySignature",
-              "canonicalReference": "@webdb/collection!queryOptions#order:member",
+              "canonicalReference": "@dswda/collection!queryOptions#order:member",
               "docComment": "",
               "excerptTokens": [
                 {
@@ -4658,7 +4658,7 @@
                 {
                   "kind": "Reference",
                   "text": "Order",
-                  "canonicalReference": "@webdb/collection!Order:enum"
+                  "canonicalReference": "@dswda/collection!Order:enum"
                 },
                 {
                   "kind": "Content",
@@ -4675,7 +4675,7 @@
             },
             {
               "kind": "PropertySignature",
-              "canonicalReference": "@webdb/collection!queryOptions#where:member",
+              "canonicalReference": "@dswda/collection!queryOptions#where:member",
               "docComment": "",
               "excerptTokens": [
                 {
@@ -4685,7 +4685,7 @@
                 {
                   "kind": "Reference",
                   "text": "Where",
-                  "canonicalReference": "@webdb/collection!Where:type"
+                  "canonicalReference": "@dswda/collection!Where:type"
                 },
                 {
                   "kind": "Content",
@@ -4705,7 +4705,7 @@
         },
         {
           "kind": "Variable",
-          "canonicalReference": "@webdb/collection!residueSize:var",
+          "canonicalReference": "@dswda/collection!residueSize:var",
           "docComment": "",
           "excerptTokens": [
             {
@@ -4735,7 +4735,7 @@
         },
         {
           "kind": "Variable",
-          "canonicalReference": "@webdb/collection!resultCollect:var",
+          "canonicalReference": "@dswda/collection!resultCollect:var",
           "docComment": "",
           "excerptTokens": [
             {
@@ -4745,7 +4745,7 @@
             {
               "kind": "Reference",
               "text": "resultDDLType",
-              "canonicalReference": "@webdb/collection!resultDDLType:type"
+              "canonicalReference": "@dswda/collection!resultDDLType:type"
             },
             {
               "kind": "Content",
@@ -4754,7 +4754,7 @@
             {
               "kind": "Reference",
               "text": "resultDMLType",
-              "canonicalReference": "@webdb/collection!resultDMLType:type"
+              "canonicalReference": "@dswda/collection!resultDMLType:type"
             },
             {
               "kind": "Content",
@@ -4763,7 +4763,7 @@
             {
               "kind": "Reference",
               "text": "resultDQLType",
-              "canonicalReference": "@webdb/collection!resultDQLType:type"
+              "canonicalReference": "@dswda/collection!resultDQLType:type"
             }
           ],
           "releaseTag": "Public",
@@ -4775,7 +4775,7 @@
         },
         {
           "kind": "Function",
-          "canonicalReference": "@webdb/collection!select:function(1)",
+          "canonicalReference": "@dswda/collection!select:function(1)",
           "docComment": "",
           "excerptTokens": [
             {
@@ -4785,7 +4785,7 @@
             {
               "kind": "Reference",
               "text": "queryOptions",
-              "canonicalReference": "@webdb/collection!queryOptions:interface"
+              "canonicalReference": "@dswda/collection!queryOptions:interface"
             },
             {
               "kind": "Content",
@@ -4824,7 +4824,7 @@
         },
         {
           "kind": "Interface",
-          "canonicalReference": "@webdb/collection!SelectOption:interface",
+          "canonicalReference": "@dswda/collection!SelectOption:interface",
           "docComment": "",
           "excerptTokens": [
             {
@@ -4834,7 +4834,7 @@
             {
               "kind": "Reference",
               "text": "queryOptions",
-              "canonicalReference": "@webdb/collection!queryOptions:interface"
+              "canonicalReference": "@dswda/collection!queryOptions:interface"
             },
             {
               "kind": "Content",
@@ -4846,7 +4846,7 @@
           "members": [
             {
               "kind": "PropertySignature",
-              "canonicalReference": "@webdb/collection!SelectOption#_tables:member",
+              "canonicalReference": "@dswda/collection!SelectOption#_tables:member",
               "docComment": "",
               "excerptTokens": [
                 {
@@ -4877,7 +4877,7 @@
             },
             {
               "kind": "PropertySignature",
-              "canonicalReference": "@webdb/collection!SelectOption#tMap:member",
+              "canonicalReference": "@dswda/collection!SelectOption#tMap:member",
               "docComment": "",
               "excerptTokens": [
                 {
@@ -4916,7 +4916,7 @@
         },
         {
           "kind": "TypeAlias",
-          "canonicalReference": "@webdb/collection!SetMeta:type",
+          "canonicalReference": "@dswda/collection!SetMeta:type",
           "docComment": "",
           "excerptTokens": [
             {
@@ -4941,7 +4941,7 @@
         },
         {
           "kind": "Function",
-          "canonicalReference": "@webdb/collection!storeContainer:function(1)",
+          "canonicalReference": "@dswda/collection!storeContainer:function(1)",
           "docComment": "",
           "excerptTokens": [
             {
@@ -4969,7 +4969,7 @@
         },
         {
           "kind": "Variable",
-          "canonicalReference": "@webdb/collection!storeCount:var",
+          "canonicalReference": "@dswda/collection!storeCount:var",
           "docComment": "",
           "excerptTokens": [
             {
@@ -5004,7 +5004,7 @@
         },
         {
           "kind": "Function",
-          "canonicalReference": "@webdb/collection!storeList:function(1)",
+          "canonicalReference": "@dswda/collection!storeList:function(1)",
           "docComment": "",
           "excerptTokens": [
             {
@@ -5036,7 +5036,7 @@
         },
         {
           "kind": "Function",
-          "canonicalReference": "@webdb/collection!suppoerMethods:function(1)",
+          "canonicalReference": "@dswda/collection!suppoerMethods:function(1)",
           "docComment": "",
           "excerptTokens": [
             {
@@ -5068,7 +5068,7 @@
         },
         {
           "kind": "Function",
-          "canonicalReference": "@webdb/collection!update:function(1)",
+          "canonicalReference": "@dswda/collection!update:function(1)",
           "docComment": "",
           "excerptTokens": [
             {
@@ -5078,7 +5078,7 @@
             {
               "kind": "Reference",
               "text": "UpdateType",
-              "canonicalReference": "@webdb/collection!UpdateType:interface"
+              "canonicalReference": "@dswda/collection!UpdateType:interface"
             },
             {
               "kind": "Content",
@@ -5117,7 +5117,7 @@
         },
         {
           "kind": "Function",
-          "canonicalReference": "@webdb/collection!updateCursor:function(1)",
+          "canonicalReference": "@dswda/collection!updateCursor:function(1)",
           "docComment": "",
           "excerptTokens": [
             {
@@ -5153,7 +5153,7 @@
             {
               "kind": "Reference",
               "text": "cursorValue",
-              "canonicalReference": "@webdb/collection!~cursorValue:var"
+              "canonicalReference": "@dswda/collection!~cursorValue:var"
             },
             {
               "kind": "Content",
@@ -5190,7 +5190,7 @@
         },
         {
           "kind": "Interface",
-          "canonicalReference": "@webdb/collection!UpdateType:interface",
+          "canonicalReference": "@dswda/collection!UpdateType:interface",
           "docComment": "",
           "excerptTokens": [
             {
@@ -5203,7 +5203,7 @@
           "members": [
             {
               "kind": "PropertySignature",
-              "canonicalReference": "@webdb/collection!UpdateType#from:member",
+              "canonicalReference": "@dswda/collection!UpdateType#from:member",
               "docComment": "",
               "excerptTokens": [
                 {
@@ -5229,7 +5229,7 @@
             },
             {
               "kind": "PropertySignature",
-              "canonicalReference": "@webdb/collection!UpdateType#set:member",
+              "canonicalReference": "@dswda/collection!UpdateType#set:member",
               "docComment": "",
               "excerptTokens": [
                 {
@@ -5239,7 +5239,7 @@
                 {
                   "kind": "Reference",
                   "text": "SetMeta",
-                  "canonicalReference": "@webdb/collection!SetMeta:type"
+                  "canonicalReference": "@dswda/collection!SetMeta:type"
                 },
                 {
                   "kind": "Content",
@@ -5256,7 +5256,7 @@
             },
             {
               "kind": "PropertySignature",
-              "canonicalReference": "@webdb/collection!UpdateType#where:member",
+              "canonicalReference": "@dswda/collection!UpdateType#where:member",
               "docComment": "",
               "excerptTokens": [
                 {
@@ -5266,7 +5266,7 @@
                 {
                   "kind": "Reference",
                   "text": "Where",
-                  "canonicalReference": "@webdb/collection!Where:type"
+                  "canonicalReference": "@dswda/collection!Where:type"
                 },
                 {
                   "kind": "Content",
@@ -5286,7 +5286,7 @@
         },
         {
           "kind": "Variable",
-          "canonicalReference": "@webdb/collection!useSize:var",
+          "canonicalReference": "@dswda/collection!useSize:var",
           "docComment": "",
           "excerptTokens": [
             {
@@ -5316,7 +5316,7 @@
         },
         {
           "kind": "TypeAlias",
-          "canonicalReference": "@webdb/collection!Where:type",
+          "canonicalReference": "@dswda/collection!Where:type",
           "docComment": "",
           "excerptTokens": [
             {
@@ -5335,7 +5335,7 @@
             {
               "kind": "Reference",
               "text": "WhereUple",
-              "canonicalReference": "@webdb/collection!WhereUple:type"
+              "canonicalReference": "@dswda/collection!WhereUple:type"
             },
             {
               "kind": "Content",
@@ -5355,7 +5355,7 @@
         },
         {
           "kind": "Class",
-          "canonicalReference": "@webdb/collection!WhereManager:class",
+          "canonicalReference": "@dswda/collection!WhereManager:class",
           "docComment": "",
           "excerptTokens": [
             {
@@ -5368,7 +5368,7 @@
           "members": [
             {
               "kind": "Constructor",
-              "canonicalReference": "@webdb/collection!WhereManager:constructor(1)",
+              "canonicalReference": "@dswda/collection!WhereManager:constructor(1)",
               "docComment": "/**\n * Constructs a new instance of the `WhereManager` class\n */\n",
               "excerptTokens": [
                 {
@@ -5378,7 +5378,7 @@
                 {
                   "kind": "Reference",
                   "text": "Where",
-                  "canonicalReference": "@webdb/collection!Where:type"
+                  "canonicalReference": "@dswda/collection!Where:type"
                 },
                 {
                   "kind": "Content",
@@ -5396,7 +5396,7 @@
                 {
                   "kind": "Reference",
                   "text": "JoinType",
-                  "canonicalReference": "@webdb/collection!JoinType:enum"
+                  "canonicalReference": "@dswda/collection!JoinType:enum"
                 },
                 {
                   "kind": "Content",
@@ -5405,7 +5405,7 @@
                 {
                   "kind": "Reference",
                   "text": "TemporaryTableInfomationManagement",
-                  "canonicalReference": "@webdb/collection!~TemporaryTableInfomationManagement:class"
+                  "canonicalReference": "@dswda/collection!~TemporaryTableInfomationManagement:class"
                 },
                 {
                   "kind": "Content",
@@ -5422,7 +5422,7 @@
                 {
                   "kind": "Reference",
                   "text": "CustomCursorValue",
-                  "canonicalReference": "@webdb/collection!CustomCursorValue:type"
+                  "canonicalReference": "@dswda/collection!CustomCursorValue:type"
                 },
                 {
                   "kind": "Content",
@@ -5440,7 +5440,7 @@
                 {
                   "kind": "Reference",
                   "text": "WhereRaw",
-                  "canonicalReference": "@webdb/collection!WhereRaw:type"
+                  "canonicalReference": "@dswda/collection!WhereRaw:type"
                 },
                 {
                   "kind": "Content",
@@ -5449,7 +5449,7 @@
                 {
                   "kind": "Reference",
                   "text": "JoinType",
-                  "canonicalReference": "@webdb/collection!JoinType:enum"
+                  "canonicalReference": "@dswda/collection!JoinType:enum"
                 },
                 {
                   "kind": "Content",
@@ -5520,7 +5520,7 @@
             },
             {
               "kind": "Method",
-              "canonicalReference": "@webdb/collection!WhereManager#checkTheOrderOfTheTable:member(1)",
+              "canonicalReference": "@dswda/collection!WhereManager#checkTheOrderOfTheTable:member(1)",
               "docComment": "",
               "excerptTokens": [
                 {
@@ -5530,7 +5530,7 @@
                 {
                   "kind": "Reference",
                   "text": "WhereRaw",
-                  "canonicalReference": "@webdb/collection!WhereRaw:type"
+                  "canonicalReference": "@dswda/collection!WhereRaw:type"
                 },
                 {
                   "kind": "Content",
@@ -5539,7 +5539,7 @@
                 {
                   "kind": "Reference",
                   "text": "WhereRaw",
-                  "canonicalReference": "@webdb/collection!WhereRaw:type"
+                  "canonicalReference": "@dswda/collection!WhereRaw:type"
                 },
                 {
                   "kind": "Content",
@@ -5567,7 +5567,7 @@
             },
             {
               "kind": "Method",
-              "canonicalReference": "@webdb/collection!WhereManager#execute:member(1)",
+              "canonicalReference": "@dswda/collection!WhereManager#execute:member(1)",
               "docComment": "",
               "excerptTokens": [
                 {
@@ -5601,7 +5601,7 @@
             },
             {
               "kind": "Method",
-              "canonicalReference": "@webdb/collection!WhereManager#executeWhereListLogic:member(1)",
+              "canonicalReference": "@dswda/collection!WhereManager#executeWhereListLogic:member(1)",
               "docComment": "",
               "excerptTokens": [
                 {
@@ -5611,7 +5611,7 @@
                 {
                   "kind": "Reference",
                   "text": "Where",
-                  "canonicalReference": "@webdb/collection!Where:type"
+                  "canonicalReference": "@dswda/collection!Where:type"
                 },
                 {
                   "kind": "Content",
@@ -5652,7 +5652,7 @@
             },
             {
               "kind": "Method",
-              "canonicalReference": "@webdb/collection!WhereManager#findSimpleRaw:member(1)",
+              "canonicalReference": "@dswda/collection!WhereManager#findSimpleRaw:member(1)",
               "docComment": "",
               "excerptTokens": [
                 {
@@ -5671,7 +5671,7 @@
                 {
                   "kind": "Reference",
                   "text": "WhereRaw",
-                  "canonicalReference": "@webdb/collection!WhereRaw:type"
+                  "canonicalReference": "@dswda/collection!WhereRaw:type"
                 },
                 {
                   "kind": "Content",
@@ -5684,7 +5684,7 @@
                 {
                   "kind": "Reference",
                   "text": "WhereRaw",
-                  "canonicalReference": "@webdb/collection!WhereRaw:type"
+                  "canonicalReference": "@dswda/collection!WhereRaw:type"
                 },
                 {
                   "kind": "Content",
@@ -5716,7 +5716,7 @@
             },
             {
               "kind": "Method",
-              "canonicalReference": "@webdb/collection!WhereManager#handleCursorResult:member(1)",
+              "canonicalReference": "@dswda/collection!WhereManager#handleCursorResult:member(1)",
               "docComment": "/**\n * 处理游标结果集 1. select的field 暂时在这儿处理 2. 一些工具函数，比如: select count(age) 3. 后期持续对外放的一些方法; eg: toArray(),等等... 4. limit 暂时放这儿处理 ...\n *\n * @param cursorData - \n *\n * @returns \n */\n",
               "excerptTokens": [
                 {
@@ -5766,7 +5766,7 @@
             },
             {
               "kind": "Method",
-              "canonicalReference": "@webdb/collection!WhereManager#handleSelectLimit:member(1)",
+              "canonicalReference": "@dswda/collection!WhereManager#handleSelectLimit:member(1)",
               "docComment": "",
               "excerptTokens": [
                 {
@@ -5836,7 +5836,7 @@
             },
             {
               "kind": "Method",
-              "canonicalReference": "@webdb/collection!WhereManager#handleSelectOrderBy:member(1)",
+              "canonicalReference": "@dswda/collection!WhereManager#handleSelectOrderBy:member(1)",
               "docComment": "",
               "excerptTokens": [
                 {
@@ -5901,7 +5901,7 @@
             },
             {
               "kind": "Method",
-              "canonicalReference": "@webdb/collection!WhereManager#handleWhereLogic:member(1)",
+              "canonicalReference": "@dswda/collection!WhereManager#handleWhereLogic:member(1)",
               "docComment": "",
               "excerptTokens": [
                 {
@@ -5911,7 +5911,7 @@
                 {
                   "kind": "Reference",
                   "text": "WhereUple",
-                  "canonicalReference": "@webdb/collection!WhereUple:type"
+                  "canonicalReference": "@dswda/collection!WhereUple:type"
                 },
                 {
                   "kind": "Content",
@@ -5920,7 +5920,7 @@
                 {
                   "kind": "Reference",
                   "text": "IDBCursorDirection",
-                  "canonicalReference": "@webdb/collection!IDBCursorDirection:type"
+                  "canonicalReference": "@dswda/collection!IDBCursorDirection:type"
                 },
                 {
                   "kind": "Content",
@@ -5968,7 +5968,7 @@
             },
             {
               "kind": "Property",
-              "canonicalReference": "@webdb/collection!WhereManager#joinType:member",
+              "canonicalReference": "@dswda/collection!WhereManager#joinType:member",
               "docComment": "",
               "excerptTokens": [
                 {
@@ -5978,7 +5978,7 @@
                 {
                   "kind": "Reference",
                   "text": "JoinType",
-                  "canonicalReference": "@webdb/collection!JoinType:enum"
+                  "canonicalReference": "@dswda/collection!JoinType:enum"
                 },
                 {
                   "kind": "Content",
@@ -5996,7 +5996,7 @@
             },
             {
               "kind": "Property",
-              "canonicalReference": "@webdb/collection!WhereManager#scheduler:member",
+              "canonicalReference": "@dswda/collection!WhereManager#scheduler:member",
               "docComment": "",
               "excerptTokens": [
                 {
@@ -6010,7 +6010,7 @@
                 {
                   "kind": "Reference",
                   "text": "CustomCursorValue",
-                  "canonicalReference": "@webdb/collection!CustomCursorValue:type"
+                  "canonicalReference": "@dswda/collection!CustomCursorValue:type"
                 },
                 {
                   "kind": "Content",
@@ -6028,7 +6028,7 @@
                 {
                   "kind": "Reference",
                   "text": "WhereRaw",
-                  "canonicalReference": "@webdb/collection!WhereRaw:type"
+                  "canonicalReference": "@dswda/collection!WhereRaw:type"
                 },
                 {
                   "kind": "Content",
@@ -6037,7 +6037,7 @@
                 {
                   "kind": "Reference",
                   "text": "JoinType",
-                  "canonicalReference": "@webdb/collection!JoinType:enum"
+                  "canonicalReference": "@dswda/collection!JoinType:enum"
                 },
                 {
                   "kind": "Content",
@@ -6077,7 +6077,7 @@
             },
             {
               "kind": "Property",
-              "canonicalReference": "@webdb/collection!WhereManager#store:member",
+              "canonicalReference": "@dswda/collection!WhereManager#store:member",
               "docComment": "",
               "excerptTokens": [
                 {
@@ -6105,7 +6105,7 @@
             },
             {
               "kind": "Property",
-              "canonicalReference": "@webdb/collection!WhereManager#temporaryTableInfomationManagement:member",
+              "canonicalReference": "@dswda/collection!WhereManager#temporaryTableInfomationManagement:member",
               "docComment": "",
               "excerptTokens": [
                 {
@@ -6115,7 +6115,7 @@
                 {
                   "kind": "Reference",
                   "text": "TemporaryTableInfomationManagement",
-                  "canonicalReference": "@webdb/collection!~TemporaryTableInfomationManagement:class"
+                  "canonicalReference": "@dswda/collection!~TemporaryTableInfomationManagement:class"
                 },
                 {
                   "kind": "Content",
@@ -6137,7 +6137,7 @@
             },
             {
               "kind": "Property",
-              "canonicalReference": "@webdb/collection!WhereManager#whereList:member",
+              "canonicalReference": "@dswda/collection!WhereManager#whereList:member",
               "docComment": "",
               "excerptTokens": [
                 {
@@ -6147,7 +6147,7 @@
                 {
                   "kind": "Reference",
                   "text": "Where",
-                  "canonicalReference": "@webdb/collection!Where:type"
+                  "canonicalReference": "@dswda/collection!Where:type"
                 },
                 {
                   "kind": "Content",
@@ -6168,7 +6168,7 @@
         },
         {
           "kind": "TypeAlias",
-          "canonicalReference": "@webdb/collection!WhereMeta:type",
+          "canonicalReference": "@dswda/collection!WhereMeta:type",
           "docComment": "",
           "excerptTokens": [
             {
@@ -6182,7 +6182,7 @@
             {
               "kind": "Reference",
               "text": "WhereField",
-              "canonicalReference": "@webdb/collection!WhereField:enum"
+              "canonicalReference": "@dswda/collection!WhereField:enum"
             },
             {
               "kind": "Content",
@@ -6202,7 +6202,7 @@
         },
         {
           "kind": "TypeAlias",
-          "canonicalReference": "@webdb/collection!WhereUple:type",
+          "canonicalReference": "@dswda/collection!WhereUple:type",
           "docComment": "",
           "excerptTokens": [
             {
@@ -6221,7 +6221,7 @@
             {
               "kind": "Reference",
               "text": "WhereUpleValue",
-              "canonicalReference": "@webdb/collection!WhereUpleValue:type"
+              "canonicalReference": "@dswda/collection!WhereUpleValue:type"
             },
             {
               "kind": "Content",
@@ -6241,7 +6241,7 @@
         },
         {
           "kind": "TypeAlias",
-          "canonicalReference": "@webdb/collection!WhereUpleValue:type",
+          "canonicalReference": "@dswda/collection!WhereUpleValue:type",
           "docComment": "",
           "excerptTokens": [
             {
@@ -6255,7 +6255,7 @@
             {
               "kind": "Reference",
               "text": "WhereField",
-              "canonicalReference": "@webdb/collection!WhereField:enum"
+              "canonicalReference": "@dswda/collection!WhereField:enum"
             },
             {
               "kind": "Content",

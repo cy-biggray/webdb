@@ -1,4 +1,4 @@
-import { get, isObject, isRequestContext, MiddleContext } from '@webdb/shared';
+import { get, isObject, isRequestContext, MiddleContext } from '@dswda/shared';
 
 function processRequest(context: MiddleContext) {
   return context;
@@ -13,7 +13,7 @@ function setup(context: MiddleContext, next: Function) {
 }
 function decrypt() {
   return {
-    name: '@webdb/middle-decrypt',
+    name: '@dswda/middle-decrypt',
     model: 'pre',
     setup
   };

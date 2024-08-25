@@ -1,5 +1,5 @@
-import { JoinType, WhereField } from '@webdb/core';
-import { isString, promise } from '@webdb/shared';
+import { JoinType, WhereField } from '@dswda/core';
+import { isString, promise } from '@dswda/shared';
 import { WhereManager } from './where';
 import { MergeTableOptions } from './mergeTableOptions';
 import TemporaryTableInfomationManagement from './TemporaryTableInfomationManagement';

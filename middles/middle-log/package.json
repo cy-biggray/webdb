@@ -1,7 +1,7 @@
 {
-  "name": "@webdb/middle-log",
+  "name": "@dswda/middle-log",
   "version": "1.0.0",
-  "description": "webdb middleware",
+  "description": "dswda middleware",
   "main": "middle-log.js",
   "types": "dist/middle-log.d.ts",
   "module": "dist/middle-log.esm-bundler.js",
@@ -28,16 +28,19 @@
       "global"
     ]
   },
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "node build"
   },
   "keywords": [
-    "webdb",
+    "dswda",
     "middleware"
   ],
   "author": "lvxiaohui",
   "license": "MIT",
   "dependencies": {
-    "@webdb/shared":"workspace:^"
+    "@dswda/shared":"workspace:^"
   }
 }

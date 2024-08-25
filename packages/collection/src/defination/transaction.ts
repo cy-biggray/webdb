@@ -1,4 +1,4 @@
-import { isArray, promise } from '@webdb/shared';
+import { isArray, promise } from '@dswda/shared';
 import { IDBTransactionMode } from '../enum';
 import { db } from '..';
 import { errHandle } from '../errHandle';

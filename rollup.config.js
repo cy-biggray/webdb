@@ -8,7 +8,7 @@ import commonjs from '@rollup/plugin-commonjs';
 import replace from '@rollup/plugin-replace';
 import babel from '@rollup/plugin-babel';
 import nodePolyfills from 'rollup-plugin-polyfill-node';
-import { terser } from 'rollup-plugin-terser';
+import terser from '@rollup/plugin-terser';
 import cleanup from 'rollup-plugin-cleanup';
 import webWorker from './scripts/plugins/rollup-plugin-webworker';
 
@@ -47,7 +47,7 @@ const outputConfig = {
 };
 const plugins = [
   webWorker(),
-  // terser(),
+  terser(),
   nodePolyfills(),
   createReplacePlugin(),
   json(),

@@ -12,11 +12,11 @@ import {
   isArray,
   isObject,
   isString
-} from '@webdb/shared';
-import { JoinType, SupportCapacity } from '@webdb/core';
+} from '@dswda/shared';
+import { JoinType, SupportCapacity } from '@dswda/core';
 // @ts-ignore
 import parser from 'sqlite-parser';
-import { joinMeta } from '@webdb/collection';
+import { joinMeta } from '@dswda/collection';
 interface Unit<T extends string | object | unknown> {
   type: string;
   value: T;

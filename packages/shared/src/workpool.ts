@@ -1,6 +1,6 @@
-import MethodWorker from 'webworker::@webdb/collection';
+import MethodWorker from 'webworker::@dswda/collection';
 import { PromiseResolve, PromiseReject, promise } from './promise';
-import { suppoerWorkers } from '.';
+import { suppoerWorkers } from './utils';
 
 export const DEFAULT_MAX_SIZE = 1;
 

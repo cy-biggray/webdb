@@ -1,4 +1,4 @@
-import { promise } from '@webdb/shared';
+import { promise } from '@dswda/shared';
 import { IDBValidKey, IDBCursorDirection } from './store';
 
 export function openIndex(store: IDBObjectStore, name: string) {

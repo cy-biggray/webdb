@@ -1,7 +1,7 @@
 {
-  "name": "@webdb/middle-parse-sql",
+  "name": "@dswda/middle-parse-sql",
   "version": "1.0.0",
-  "description": "webdb middleware",
+  "description": "dswda middleware",
   "main": "index.js",
   "types": "dist/middle-parse-sql.d.ts",
   "module": "dist/middle-parse-sql.esm-bundler.js",
@@ -28,16 +28,19 @@
       "global"
     ]
   },
+  "publishConfig": {
+    "access": "public"
+  },
   "keywords": [
-    "webdb",
+    "dswda",
     "middleware"
   ],
   "author": "lvxiaohui",
   "license": "MIT",
   "dependencies": {
-    "@webdb/shared":"workspace:^",
-    "@webdb/core":"workspace:^",
-    "@webdb/collection":"workspace:^",
+    "@dswda/shared":"workspace:^",
+    "@dswda/core":"workspace:^",
+    "@dswda/collection":"workspace:^",
     "sqlite-parser":"^1.0.1"
   }
 }

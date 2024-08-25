@@ -1,4 +1,4 @@
-import { isObject } from '@webdb/shared';
+import { isObject } from '@dswda/shared';
 import { UseModel } from './enum';
 import { DefaultStore } from '../builtInStore';
 import { DatabaseConfig } from '../constructor';

@@ -1,7 +1,7 @@
-import * as Indexdb from '@webdb/collection';
-import LocalDB from '@webdb/localdb';
+import * as Indexdb from '@dswda/collection';
+import LocalDB from '@dswda/localdb';
 import { storeCollection, storeCollectionKeys } from '.';
-import { arrayIsExistItem, indexedDB } from '@webdb/shared';
+import { arrayIsExistItem, indexedDB } from '@dswda/shared';
 
 export type DefaultDatabase = 'indexeddb' | 'localdb' | string;
 export let DefaultStore: DefaultDatabase = 'indexeddb';

@@ -4,9 +4,9 @@ import {
   isObject,
   isRequestContext,
   MiddleContext
-} from '@webdb/shared';
+} from '@dswda/shared';
 import Sql from './sqlite';
-import { collectionMethodNames } from '@webdb/core';
+import { collectionMethodNames } from '@dswda/core';
 
 function processRequest(context: MiddleContext) {
   const contextResult = get(context, 'result', {});
@@ -33,7 +33,7 @@ function setup(context: Context, next: Function) {
 }
 function parseSql() {
   return {
-    name: '@webdb/middle-parse-sql',
+    name: '@dswda/middle-parse-sql',
     model: 'pre',
     setup
   };

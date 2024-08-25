@@ -5,7 +5,7 @@ import { TableFieldType } from './common/type';
 import { CommonConfig } from './common/config';
 import { warn } from './warning';
 import { DefaultDatabase } from './builtInStore';
-import { checkMiddle, Compose, getLength, MiddleConfig } from '@webdb/shared';
+import { checkMiddle, Compose, getLength, MiddleConfig } from '@dswda/shared';
 
 export interface TableFieldMeta {
   name: string;

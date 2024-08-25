@@ -1,4 +1,4 @@
-import { JoinType } from '@webdb/core';
+import { JoinType } from '@dswda/core';
 import {
   hasOwn,
   clone,
@@ -9,7 +9,7 @@ import {
   assign,
   objectClean,
   isObject
-} from '@webdb/shared';
+} from '@dswda/shared';
 import { CustomCursorValue } from '../../defination/store';
 import TemporaryTableInfomationManagement from '../TemporaryTableInfomationManagement';
 import { WhereRaw } from '../where/help';

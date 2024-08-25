@@ -1,5 +1,5 @@
-import { isFunction } from '@webdb/shared';
-import { errHandler as coreErrHandler } from '@webdb/core';
+import { isFunction } from '@dswda/shared';
+import { errHandler as coreErrHandler } from '@dswda/core';
 
 let acceptErrhandle: (err: any) => any, acceptWarnhandle: (err: any) => any;
 

@@ -1,5 +1,3 @@
-import { clone } from './clone';
-
 export const isObject = <T>(value: T): boolean =>
   Object.prototype.toString.call(value) === '[object Object]';
 
@@ -170,4 +168,17 @@ export function domStringListToArray(domList: DOMStringList): Array<string> {
     fields.push(dom);
   }
   return fields;
+}
+
+export function clone(value: any) {
+  if (isBaseType(value) || value === null) return value;
+  const obj = isArray(value) ? [] : {};
+  for (const key in value) {
+    if (Object.prototype.hasOwnProperty.call(value, key)) {
+      const element = value[key];
+      // @ts-ignore
+      obj[key] = clone(element);
+    }
+  }
+  return obj;
 }

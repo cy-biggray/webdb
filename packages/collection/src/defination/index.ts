@@ -1,4 +1,4 @@
-import { Table, TableFieldMeta } from '@webdb/core';
+import { Table, TableFieldMeta } from '@dswda/core';
 import { db } from '..';
 import { diffStore } from './utils';
 import { storeList } from './collect';

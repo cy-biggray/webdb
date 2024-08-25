@@ -1,5 +1,5 @@
-import { TransformSQLOption } from '@webdb/core';
-import { Context, isRequestContext, MiddleContext } from '@webdb/shared';
+import { TransformSQLOption } from '@dswda/core';
+import { Context, isRequestContext, MiddleContext } from '@dswda/shared';
 import { isSql } from 'packages/core/src/utils';
 import { transformSQL } from './transform/transform';
 
@@ -41,7 +41,7 @@ function setup(context: Context, next: Function) {
 }
 function parseSql() {
   return {
-    name: '@webdb/middle-transform-sql',
+    name: '@dswda/middle-transform-sql',
     model: 'pre',
     setup
   };

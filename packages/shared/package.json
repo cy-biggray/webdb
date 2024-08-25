@@ -1,28 +1,31 @@
 {
-    "name": "@webdb/shared",
-    "version": "1.0.0",
-    "main": "index.js",
-    "module": "dist/shared.esm-bunder.js",
-    "unpkg": "dist/shared.global.js",
-    "author": "lvxiaohui",
-    "buildOptions": {
-        "name": "webdbshared",
-        "types": true,
-        "formats": [
-            "esm-bundler",
-            "cjs",
-            "global"
-        ]
-    },
-    "repository": {
-        "type": "git",
-        "url": "https://gitee.com/changyuxiaohui/webdb"
-    },
-    "files": [
-        "index.js",
-        "dist"
-    ],
-    "dependencies": {
-        "@webdb/core": "workspace:^1.0.0"
-    }
+  "name": "@dswda/shared",
+  "version": "1.0.15",
+  "main": "index.js",
+  "module": "dist/shared.esm-bunder.js",
+  "unpkg": "dist/shared.global.js",
+  "author": "lvxiaohui",
+  "buildOptions": {
+    "name": "webdbshared",
+    "types": true,
+    "formats": [
+      "esm-bundler",
+      "cjs",
+      "global"
+    ]
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://gitee.com/changyuxiaohui/dswda"
+  },
+  "files": [
+    "index.js",
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@dswda/core": "1.0.15"
+  }
 }

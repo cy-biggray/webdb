@@ -1,5 +1,5 @@
 import { ResultType, ResultCode } from './enum';
-import { clone, isFunction, promise, promiseNoop } from '@webdb/shared';
+import { clone, isFunction, promise, promiseNoop } from '@dswda/shared';
 import { noop } from './help';
 import { resultDDLType, resultDMLType, resultDQLType } from './types/result';
 

@@ -123,7 +123,7 @@ async function apiExtractorGenerate(name) {
 }
 
 async function start() {
-  debugger;
+  // debugger;
   await cleanResource(rollupConfigCompilePath);
   await compileFile(rollupConfigPath, rollupConfigCompilePath);
   await buildPackage(
@@ -137,7 +137,7 @@ start();
 
 async function buildPackage(targets = []) {
   // eslint-disable-next-line no-debugger
-  debugger;
+  // debugger;
   for (let index = 0; index < targets.length; index++) {
     const target = targets[index];
     await build(target, sourceMap[target]);

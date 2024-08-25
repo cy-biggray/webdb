@@ -1,4 +1,4 @@
-import { getLength, isArray, isObject, isString } from '@webdb/shared';
+import { getLength, isArray, isObject, isString } from '@dswda/shared';
 import { createDBSql, jointSql } from './help';
 import { CREATE_TABLE } from './sql';
 import {
@@ -8,7 +8,7 @@ import {
   FieldType,
   FieldMeta as FieldMetaValid,
   TransformSQLOption
-} from '@webdb/core';
+} from '@dswda/core';
 import {
   DeleteType,
   InsertType,
@@ -17,7 +17,7 @@ import {
   SetMeta,
   UpdateType,
   WhereMeta
-} from '@webdb/collection';
+} from '@dswda/collection';
 
 export type SQLResponse = {
   type: number;

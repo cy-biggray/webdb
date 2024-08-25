@@ -3,7 +3,7 @@ import {
   queryOptions,
   UpdateType,
   DeleteType
-} from '@webdb/collection';
+} from '@dswda/collection';
 
 import { AcceptType, DataBase } from '..';
 

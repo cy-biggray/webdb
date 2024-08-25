@@ -11,7 +11,7 @@ import {
   AbstractDatabaseOptional,
   AcceptType
 } from '.';
-import { def, initWorker, MiddleContext, promiseReject } from '@webdb/shared';
+import { def, initWorker, MiddleContext, promiseReject } from '@dswda/shared';
 import {
   normalizeUpdateOptions,
   normalizeDeleteOptions,
@@ -26,7 +26,7 @@ import {
   queryOptions,
   UpdateType,
   DeleteType
-} from '@webdb/collection';
+} from '@dswda/collection';
 
 export const createExecManager = (app: APP) => {
   const { config } = app;
@@ -64,7 +64,7 @@ export const createQueryManager = (app: APP): AbstractDatabaseOptional => {
       return Object.keys(this);
     },
     async sql(sql: string) {
-      // 仅当use @webdb/middle-parse-sql 时才可以正常执行
+      // 仅当use @dswda/middle-parse-sql 时才可以正常执行
       return exec(SupportCapacity.SQL, sql);
     },
     async useSize() {

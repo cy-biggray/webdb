@@ -32,8 +32,8 @@ import {
   MultiValueQueryIndex,
   promiseResolve,
   isObject
-} from '@webdb/shared';
-import { JoinType } from '@webdb/core';
+} from '@dswda/shared';
+import { JoinType } from '@dswda/core';
 import { MergeTableOptions } from './mergeTableOptions';
 import TemporaryTableInfomationManagement from './TemporaryTableInfomationManagement';
 import { WhereRaw } from './where/help';

@@ -1,8 +1,8 @@
 import { createTra } from './transaction';
 import { IDBTransactionMode } from '../enum';
-import { domStringListToArray, getStoreByCursor, promise } from '@webdb/shared';
+import { domStringListToArray, getStoreByCursor, promise } from '@dswda/shared';
 import TemporaryTableInfomationManagement from '../operation/TemporaryTableInfomationManagement';
-import { JoinType } from '@webdb/core';
+import { JoinType } from '@dswda/core';
 import { isLeftJoin } from '../common/utils';
 
 export type BufferSource = ArrayBufferView | ArrayBuffer;

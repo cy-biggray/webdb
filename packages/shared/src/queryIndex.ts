@@ -1,4 +1,4 @@
-import { isArray } from '.';
+import { isArray } from './utils';
 
 export class MultiValueQueryIndex {
   index: Map<string, any>;

@@ -1,5 +1,5 @@
-import { collectionMethodNames, warn } from '@webdb/core';
-import { get, hasOwn, isArray, isFunction, isObject } from '.';
+import { collectionMethodNames, warn } from '@dswda/core';
+import { get, hasOwn, isArray, isFunction, isObject } from './utils';
 
 export enum MiddleContextType {
   REQUEST = 'request',

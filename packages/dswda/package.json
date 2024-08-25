@@ -1,0 +1,29 @@
+{
+  "name": "dswda",
+  "version": "1.0.15",
+  "main": "index.js",
+  "module": "dist/dswda.esm-bunder.js",
+  "unpkg": "dist/dswda.global.js",
+  "author": "lvxiaohui",
+  "buildOptions": {
+    "name": "dswda",
+    "types": true,
+    "formats": [
+      "esm-bundler",
+      "cjs",
+      "global"
+    ]
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://gitee.com/changyuxiaohui/dswda"
+  },
+  "files": [
+    "index.js",
+    "dist"
+  ],
+  "dependencies": {
+    "@dswda/core": "1.0.15",
+    "@dswda/shared": "1.0.15"
+  }
+}

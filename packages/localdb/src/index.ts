@@ -1,5 +1,5 @@
-import { KVDB } from '@webdb/core';
-import { promise, promiseResolve } from '@webdb/shared';
+import { KVDB } from '@dswda/core';
+import { promise, promiseResolve } from '@dswda/shared';
 
 // 是否需要将localdb做结构化？
 // https://github.com/knadh/localStorageDB

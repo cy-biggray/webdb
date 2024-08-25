@@ -1,4 +1,4 @@
-import { JoinType } from '@webdb/core';
+import { JoinType } from '@dswda/core';
 
 export function isInnerJoin(type: string) {
   return type === JoinType.INNER_JOIN;

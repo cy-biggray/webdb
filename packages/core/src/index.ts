@@ -14,7 +14,7 @@ import {
   sortMiddle,
   Context,
   get
-} from '@webdb/shared';
+} from '@dswda/shared';
 import {
   APP,
   createAPP,

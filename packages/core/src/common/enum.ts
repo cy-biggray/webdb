@@ -1,4 +1,4 @@
-import { getEnumValues } from '@webdb/shared';
+import { getEnumValues } from '@dswda/shared';
 import { AbstractDatabaseOptional } from '../implement';
 
 export type ExtractKValueType<T> = {

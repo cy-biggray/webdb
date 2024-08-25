@@ -1,6 +1,6 @@
-import { DataBase, Table } from '@webdb/core';
+import { DataBase, Table } from '@dswda/core';
 import { ResultType } from './enum';
-import { indexedDB, isString } from '@webdb/shared';
+import { indexedDB, isString } from '@dswda/shared';
 import { checkTableExist, normalizeParm } from './help';
 import { closeDB, createStore } from './defination/index';
 import { resultCB } from './result';

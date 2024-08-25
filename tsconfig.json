@@ -28,7 +28,7 @@
       "@types/*": [
         "packages/*/src/types"
       ],
-      "@webdb/*": [
+      "@dswda/*": [
         "packages/*/src"
       ],
       "tslib": [

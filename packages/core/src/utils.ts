@@ -1,4 +1,4 @@
-import { isString } from '@webdb/shared';
+import { isString } from '@dswda/shared';
 
 export const SUPPORT_WORER = typeof Worker !== 'undefined';
 

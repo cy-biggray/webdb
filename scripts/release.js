@@ -9,7 +9,8 @@ const {
   existPath,
   getDefaultTargets,
   readJsonFile,
-  exec
+  exec,
+  changeDirectory
 } = require('./utils');
 const chalk = require('chalk');
 const args = minimist(process.argv.slice(2));
@@ -21,7 +22,7 @@ const curVersion = require('../package.json').version;
 const message = msg => log(chalk.cyan(msg));
 
 // eslint-disable-next-line no-useless-escape
-const depReg = /^\^?\@webdb/im;
+const depReg = /^\^?\@dswda/im;
 
 let m = args.m;
 if (m) {
@@ -46,9 +47,7 @@ async function chooseVersion() {
       message: 'input custom version',
       initial: curVersion
     });
-    // todo....
-    // selectVersion = version;
-    selectVersion = '1.0.1';
+    selectVersion = version;
   } else {
     selectVersion = release.match(/\((.*)\)/)[1];
   }
@@ -129,12 +128,13 @@ async function start() {
     }
     inputVersion = version;
   }
-
-  //   await updateVersions(inputVersion);
-//   await moduleInstall();
-//   await buildModules();
-  await updateFile(inputVersion);
+  // inputVersion = '1.0.13';
+  await updateVersions(inputVersion);
+  await moduleInstall();
+  // await buildModules();
+  // await updateFile(inputVersion);
   await publishModules(inputVersion);
+  log('release success!!');
 }
 
 start();
@@ -184,8 +184,7 @@ async function updateFile(selectVersion) {
     const diff = await exec('git diff');
     if (diff) {
       await exec('git add -A');
-    //   await exec(`git commit -m 'feat(release): release ${selectVersion}'`);
-      await exec('git', 'commit', '-m', `release: ${selectVersion}`)
+      await exec('git', ['commit', '-m', `release: ${selectVersion}`]);
     }
   } catch (error) {
     log(chalk.red('update file fail: version:' + selectVersion));
@@ -209,14 +208,8 @@ async function publishPackage(rootPath, selectVersion) {
   }
   message(`publish ${pkg.name}`);
   try {
-    await exec(
-      'npm',
-      'publish',
-      '--new-version',
-      selectVersion,
-      '--access',
-      'public'
-    );
+    const result = await exec('npm publish --access public');
+    return result;
   } catch (error) {
     log(chalk.red(`publish packag ${pkg.name} fail`));
     throw error;
@@ -224,10 +217,14 @@ async function publishPackage(rootPath, selectVersion) {
 }
 
 async function publishPackages(rootPath, packages, selectVersion) {
+  message('\n publishPackages modules start');
   for (let index = 0; index < packages.length; index++) {
     const package = packages[index];
     const packagePath = resolve(rootPath, package);
-    publishPackage(packagePath, selectVersion);
+    const curPath = __dirname;
+    await changeDirectory(packagePath);
+    await publishPackage(packagePath, selectVersion);
+    await changeDirectory(__dirname);
   }
 }
 

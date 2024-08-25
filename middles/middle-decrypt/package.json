@@ -1,7 +1,7 @@
 {
-  "name": "@webdb/middle-decrypt",
+  "name": "@dswda/middle-decrypt",
   "version": "1.0.0",
-  "description": "webdb middleware",
+  "description": "dswda middleware",
   "main": "index.js",
   "types": "dist/middle-decrypt.d.ts",
   "module": "dist/middle-decrypt.esm-bundler.js",
@@ -28,16 +28,19 @@
       "global"
     ]
   },
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "node build"
   },
   "keywords": [
-    "webdb",
+    "dswda",
     "middleware"
   ],
   "author": "lvxiaohui",
   "license": "MIT",
   "dependencies": {
-    "@webdb/shared":"workspace:^"
+    "@dswda/shared":"workspace:^"
   }
 }

@@ -6,7 +6,7 @@ import {
   isFunction,
   sortBy,
   hasOwn
-} from '@webdb/shared';
+} from '@dswda/shared';
 import {
   CustomCursorValue,
   IDBCursorDirection,
@@ -19,7 +19,7 @@ import { WhereField } from './enum';
 import { createRange } from '../../defination/range';
 import { PromiseSettledResult } from '..';
 import { Where, WhereUple } from '../select';
-import { JoinType } from '@webdb/core';
+import { JoinType } from '@dswda/core';
 import TemporaryTableInfomationManagement from '../TemporaryTableInfomationManagement';
 import { isRightType } from '../../common/utils';
 
