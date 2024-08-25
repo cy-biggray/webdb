@@ -15,6 +15,12 @@ const COMMIT_MESSAGE = [
     eg: `chore: 新增xxx构建方法 | chore(xxx): 新增xxx构建方法`
   },
   {
+    type: 'release',
+    note: '发布版本相关',
+    eg: `release: 发布了v1.0.0 | chore(xxx): 发布了v1.0.0`
+  },
+
+  {
     type: 'ci',
     note: '持续集成相关',
     eg: `ci: 新增了jekins的xxx | ci(xxx): 新增了jekins的xxx`

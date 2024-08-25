@@ -44,7 +44,7 @@ function exec(command = '') {
             log(chalk.yellow(`stderr: ${stderr}`));
             return resolve(stdout);
           }
-          console.log(`stderr111: ${stderr}`);
+          console.log(`stderr: ${stderr}`);
           reject(stderr);
           return false;
         }
