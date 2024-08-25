@@ -44,6 +44,11 @@ function skipStdErr(stderr) {
     log(chalk.yellow(`stderr: ${stderr}`));
     return true;
   }
+  // npm run link warning
+  if (stderr.includes('[STARTED] Preparing lint-staged')) {
+    log(chalk.yellow(`stderr: ${stderr}`));
+    return true;
+  }
   return false;
 }
 
