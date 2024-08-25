@@ -39,6 +39,11 @@ function exec(command = '') {
       log(chalk.yellow(`stderr: ${stderr}`));
       return true;
     }
+    // npm run link warning
+    if (stderr.includes('npm run lint')) {
+      log(chalk.yellow(`stderr: ${stderr}`));
+      return true;
+    }
     return false;
   }
   return new Promise((resolve, reject) => {

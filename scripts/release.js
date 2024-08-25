@@ -120,14 +120,15 @@ async function updateModulePackage(selectVersion) {
 async function start() {
   // eslint-disable-next-line no-debugger
   debugger;
-  if (!inputVersion) {
-    const version = await chooseVersion();
-    if (!version) {
-      log(`The version number entered is incorrect. inputVersion:${version}`);
-      process.exit(1);
-    }
-    inputVersion = version;
-  }
+  // if (!inputVersion) {
+  //   const version = await chooseVersion();
+  //   if (!version) {
+  //     log(`The version number entered is incorrect. inputVersion:${version}`);
+  //     process.exit(1);
+  //   }
+  //   inputVersion = version;
+  // }
+  inputVersion = '1.0.21';
   await updateVersions(inputVersion);
   await moduleInstall();
   await buildModules();
