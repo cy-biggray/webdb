@@ -1,6 +1,6 @@
 # dswda(Web data storage solution)
 
-#### 介绍 
+#### 介绍 1
 
 web数据的存储方案，内置了 indexeddb 和 localstorage；支持 sql 语句，和反向转换 sql。可以自定义我们自己的 store 方案。自定义的 store 支持接收 sql 或者一个对象。dswda 会根据 store 接受的类型自动转换成对应的参数类型；
 

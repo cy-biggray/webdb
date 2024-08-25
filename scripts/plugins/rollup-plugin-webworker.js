@@ -1,3 +1,6 @@
+/**
+ * 内部定制化插件,不适用于通用项目
+ */
 const MagicString = require('magic-string');
 const matchAll = String.prototype.matchAll;
 const workerRegFacyory = function (name) {

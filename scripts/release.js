@@ -20,7 +20,7 @@ const skipBuild = args.skipBuild;
 const curVersion = require('../package.json').version;
 
 const message = msg => log(chalk.cyan(msg));
-
+chalk.level = 1;
 // eslint-disable-next-line no-useless-escape
 const depReg = /^\^?\@dswda/im;
 
@@ -119,7 +119,6 @@ async function updateModulePackage(selectVersion) {
 }
 
 async function start() {
-  debugger;
   if (!inputVersion) {
     const version = await chooseVersion();
     if (!version) {
