@@ -28,7 +28,8 @@ function exec(command = '') {
     if (
       stderr.includes('Debugger listening on ws://') ||
       stderr.includes('warning:') ||
-      stderr.includes('npm notice')
+      stderr.includes('npm notice') ||
+      stderr.includes('remote: Powered')
     ) {
       log(chalk.yellow(`stderr: ${stderr}`));
       return true;
