@@ -135,8 +135,6 @@ async function start() {
 start();
 
 async function buildPackage(targets = []) {
-  // eslint-disable-next-line no-debugger
-  // debugger;
   for (let index = 0; index < targets.length; index++) {
     const target = targets[index];
     await build(target, sourceMap[target]);
