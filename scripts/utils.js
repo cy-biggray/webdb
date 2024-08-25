@@ -24,6 +24,7 @@ function skipStdErr(stderr) {
   if (Buffer.isBuffer(stderr)) {
     stderr = stderr.toString();
   }
+  console.log('lxh---111111111111', stderr);
   if (
     stderr.includes('Debugger listening on ws://') ||
     stderr.includes('warning:') ||
