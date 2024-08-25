@@ -1,6 +1,6 @@
 {
   "name": "@dswda/collection",
-  "version": "1.0.19",
+  "version": "1.0.20",
   "main": "index.js",
   "module": "dist/collection.esm-bunder.js",
   "unpkg": "dist/collection.global.js",
@@ -25,6 +25,6 @@
     "dist"
   ],
   "dependencies": {
-    "@dswda/core": "1.0.19"
+    "@dswda/core": "1.0.20"
   }
 }
