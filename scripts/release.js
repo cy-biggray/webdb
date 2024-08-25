@@ -15,7 +15,7 @@ const {
 const chalk = require('chalk');
 const args = minimist(process.argv.slice(2));
 const list = args._;
-const inputVersion = list[0];
+let inputVersion = list[0];
 const skipBuild = args.skipBuild;
 const curVersion = require('../package.json').version;
 
@@ -121,20 +121,20 @@ async function updateModulePackage(selectVersion) {
 async function start() {
   // eslint-disable-next-line no-debugger
   debugger;
-  // if (!inputVersion) {
-  //   const version = await chooseVersion();
-  //   if (!version) {
-  //     log(`The version number entered is incorrect. inputVersion:${version}`);
-  //     process.exit(1);
-  //   }
-  //   inputVersion = version;
-  // }
-  // await updateVersions(inputVersion);
-  // await moduleInstall();
-  // await buildModules();
+  if (!inputVersion) {
+    const version = await chooseVersion();
+    if (!version) {
+      log(`The version number entered is incorrect. inputVersion:${version}`);
+      process.exit(1);
+    }
+    inputVersion = version;
+  }
+  await updateVersions(inputVersion);
+  await moduleInstall();
+  await buildModules();
   await updateFile(inputVersion);
-  // await publishModules(inputVersion);
-  // log('release success!!');
+  await publishModules(inputVersion);
+  log('release success!!');
 }
 
 start();

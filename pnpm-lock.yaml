@@ -9,7 +9,7 @@ importers:
   .:
     dependencies:
       '@dswda/core':
-        specifier: 1.0.17
+        specifier: 1.0.18
         version: link:packages/core
     devDependencies:
       '@babel/core':
@@ -172,19 +172,19 @@ importers:
   packages/collection:
     dependencies:
       '@dswda/core':
-        specifier: 1.0.17
+        specifier: 1.0.18
         version: link:../core
 
   packages/core:
     dependencies:
       '@dswda/collection':
-        specifier: 1.0.17
+        specifier: 1.0.18
         version: link:../collection
       '@dswda/localdb':
-        specifier: 1.0.17
+        specifier: 1.0.18
         version: link:../localdb
       '@dswda/shared':
-        specifier: 1.0.17
+        specifier: 1.0.18
         version: link:../shared
       sqlite-parser:
         specifier: ^1.0.1
@@ -193,22 +193,22 @@ importers:
   packages/dswda:
     dependencies:
       '@dswda/core':
-        specifier: 1.0.17
+        specifier: 1.0.18
         version: link:../core
       '@dswda/shared':
-        specifier: 1.0.17
+        specifier: 1.0.18
         version: link:../shared
 
   packages/localdb:
     dependencies:
       '@dswda/core':
-        specifier: 1.0.17
+        specifier: 1.0.18
         version: link:../core
 
   packages/shared:
     dependencies:
       '@dswda/core':
-        specifier: 1.0.17
+        specifier: 1.0.18
         version: link:../core
 
 packages:

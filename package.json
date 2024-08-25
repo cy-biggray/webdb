@@ -1,7 +1,7 @@
 {
   "name": "dswda",
   "private": true,
-  "version": "1.0.17",
+  "version": "1.0.18",
   "description": "Web data storage solution",
   "scripts": {
     "dev": "node scripts/dev.js  -s dswda",
@@ -74,6 +74,6 @@
     "typescript": "^4.7.3"
   },
   "dependencies": {
-    "@dswda/core": "1.0.17"
+    "@dswda/core": "1.0.18"
   }
 }
