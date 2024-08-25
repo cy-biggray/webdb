@@ -21,6 +21,22 @@ function getRootDir(pkg) {
 }
 
 function exec(command = '') {
+  function skipStdErr(stderr) {
+    if (
+      stderr.includes('Debugger listening on ws://') ||
+      stderr.includes('warning:') ||
+      stderr.includes('npm notice')
+    ) {
+      log(chalk.yellow(`stderr: ${stderr}`));
+      return true;
+    }
+    // todo... Temporary solution)
+    if (stderr.includes('Circular dependency')) {
+      log(chalk.yellow(`stderr: ${stderr}`));
+      return true;
+    }
+    return false;
+  }
   return new Promise((resolve, reject) => {
     if (arguments.length <= 1) {
       execCommand(command, (err, stdout, stderr) => {
@@ -31,22 +47,7 @@ function exec(command = '') {
         }
         if (stderr) {
           // 跳过调试模式报错&警告
-          if (
-            stderr.includes('Debugger listening on ws://') ||
-            stderr.includes('warning:') ||
-            stderr.includes('npm notice')
-          ) {
-            log(chalk.yellow(`stderr: ${stderr}`));
-            return resolve(stdout);
-          }
-          // todo... Temporary solution)
-          if (stderr.includes('Circular dependency')) {
-            log(chalk.yellow(`stderr: ${stderr}`));
-            return resolve(stdout);
-          }
-          console.log(`stderr: ${stderr}`);
-          reject(stderr);
-          return false;
+          return skipStdErr(stderr) ? resolve(stdout) : reject(stderr);
         }
         return resolve(stdout);
       });
@@ -57,10 +58,12 @@ function exec(command = '') {
     child.stdout.setEncoding('utf-8');
     const { stdout, stderr } = child || {};
     stdout.on('data', data => {
-      resolve(data);
+      // resolve(data);
+      skipStdErr(data) ? resolve(data) : reject(data);
     });
     stderr.on('data', data => {
-      reject(data);
+      skipStdErr(data) ? resolve(data) : reject(data);
+      // reject(data);
     });
     child.on('close', code => {
       log(chalk.yellow(`CCommand interrupt exit: code:${code}`));

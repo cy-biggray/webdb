@@ -185,6 +185,9 @@ async function updateFile(selectVersion) {
     if (diff) {
       await exec('git add -A');
       await exec('git', ['commit', '-m', `release: ${selectVersion}`]);
+      // todo...
+      // await exec('git', ['tag', `v${selectVersion}`]);
+      await exec('git push');
     }
   } catch (error) {
     log(chalk.red('update file fail: version:' + selectVersion));
