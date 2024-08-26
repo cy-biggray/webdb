@@ -128,12 +128,13 @@ async function start() {
     }
     inputVersion = version;
   }
-  // inputVersion = '1.0.26';
+  // inputVersion = '1.0.37';
   await updateVersions(inputVersion);
   await updateFile(inputVersion);
   await moduleInstall();
   await buildModules();
   await publishModules(inputVersion);
+  log('pushCommit start!!');
   await pushCommit(inputVersion);
   log('release success!!');
 }
@@ -185,7 +186,9 @@ async function updateFile(selectVersion) {
     const diff = await exec('git diff');
     if (diff) {
       await exec('git add -A');
-      await exec('git', ['commit', '-m', `release: ${selectVersion}`]);
+      await exec('git', ['commit', '-m', `release: ${selectVersion}`], {
+        skipOptions: { stderr: true }
+      });
       // todo...
       // await exec('git', ['tag', `v${selectVersion}`]);
       // await exec('git push');

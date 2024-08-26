@@ -1,11 +1,14 @@
 {
   "name": "@dswda/collection",
-  "version": "1.0.27",
+  "version": "1.0.48",
   "main": "index.js",
-  "module": "dist/collection.esm-bunder.js",
   "unpkg": "dist/collection.global.js",
   "author": "lvxiaohui",
   "types": "dist/collection.d.ts",
+  "exports": {
+    "require": "./index.js",
+    "m": "./dist/collection.esm-bundler.js"
+  },
   "buildOptions": {
     "name": "webdbcollection",
     "types": true,
@@ -14,6 +17,7 @@
     "formats": [
       "esm-bundler",
       "cjs",
+      "cjs.dev",
       "global"
     ]
   },
@@ -25,6 +29,6 @@
     "dist"
   ],
   "dependencies": {
-    "@dswda/core": "1.0.27"
+    "@dswda/core": "1.0.48"
   }
 }

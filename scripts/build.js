@@ -75,8 +75,9 @@ async function generateEnterFile(pkgName) {
   await generateTemplateFile(
     inputFilePath,
     {
-      devjs: pkgName + '.esm-bunder.js',
-      prodjs: pkgName + '.cjs.js'
+      // devjs: pkgName + '.esm-bundler.js',
+      prodjs: pkgName + '.cjs.js',
+      devjs: pkgName + '.cjs.dev.js'
     },
     outputFilePath
   );
@@ -123,6 +124,8 @@ async function apiExtractorGenerate(name) {
 }
 
 async function start() {
+  // eslint-disable-next-line no-debugger
+  debugger;
   await cleanResource(rollupConfigCompilePath);
   await compileFile(rollupConfigPath, rollupConfigCompilePath);
   await buildPackage(

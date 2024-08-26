@@ -13,7 +13,8 @@ import cleanup from 'rollup-plugin-cleanup';
 import webWorker from './scripts/plugins/rollup-plugin-webworker';
 
 const { DEFAULT_BUILD_PACKAGE } = require('./scripts/constants');
-
+// eslint-disable-next-line no-debugger
+debugger;
 const masterVersion = require('./package.json').version;
 const packageFormats = process.env.formats && process.env.formats.split(',');
 const sourceMap = process.env.sourceMap === 'true';
@@ -40,6 +41,10 @@ const outputConfig = {
     file: resolve(`dist/${pkgName}.cjs.js`),
     format: 'cjs'
   },
+  'cjs.dev': {
+    file: resolve(`dist/${pkgName}.cjs.dev.js`),
+    format: 'cjs'
+  },
   global: {
     file: resolve(`dist/${pkgName}.global.js`),
     format: 'iife'
@@ -47,7 +52,6 @@ const outputConfig = {
 };
 const plugins = [
   webWorker(),
-  terser(),
   nodePolyfills(),
   createReplacePlugin(),
   json(),
@@ -86,21 +90,19 @@ function createReplacePlugin(Production, isBrowserBuild, isGlobalBuild) {
     preventAssignment: true
   });
 }
-export default Array.isArray(formats) &&
+const config =
+  Array.isArray(formats) &&
   formats.length &&
   formats.map(format => createConfig(format, outputConfig[format]));
 
+export default config;
 function createConfig(format, output) {
+  const p = Array.from(plugins);
   output.sourcemap = sourceMap || false;
   output.exports = 'named';
   let external = [];
-  if (format !== 'esm-bundler') {
-    plugins.push(
-      babel({
-        babelHelpers: 'runtime',
-        exclude: 'node_modules/**'
-      })
-    );
+  if (!/\.dev$/.test(format)) {
+    p.push(terser());
   }
   if (format === 'global') {
     output.name = pkg.buildOptions.name;
@@ -110,10 +112,25 @@ function createConfig(format, output) {
       ...Object.keys(pkg.peerDependencies || {})
     ]);
   }
+  if (format !== 'esm-bundler') {
+    p.push(
+      babel({
+        babelHelpers: 'runtime',
+        exclude: 'node_modules/**',
+        presets: ['@babel/preset-env', '@babel/preset-typescript'],
+        babelrc: false,
+        configFile: './babel.config.js',
+        plugins: [
+          '@babel/plugin-transform-runtime',
+          '@babel/plugin-proposal-optional-chaining'
+        ]
+      })
+    );
+  }
   return {
     input: resolve(`src/index.ts`),
     output,
     external,
-    plugins
+    plugins: p
   };
 }

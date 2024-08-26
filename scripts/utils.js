@@ -20,11 +20,13 @@ function getRootDir(pkg) {
   return dirMap[pkg] || dir;
 }
 
-function skipStdErr(stderr) {
+function skipStdErr(stderr, skip = false) {
+  if (skip) {
+    return true;
+  }
   if (Buffer.isBuffer(stderr)) {
     stderr = stderr.toString();
   }
-  console.log('lxh---111111111111', stderr);
   if (
     stderr.includes('Debugger listening on ws://') ||
     stderr.includes('warning:') ||
@@ -44,17 +46,37 @@ function skipStdErr(stderr) {
     log(chalk.yellow(`stderr: ${stderr}`));
     return true;
   }
-  // npm run link warning
-  if (stderr.includes('[STARTED] Preparing lint-staged')) {
+
+  if (stderr.includes('Everything up-to-date')) {
     log(chalk.yellow(`stderr: ${stderr}`));
     return true;
   }
+  // lint-staged  skip
+  if (/lint-staged/.test(stderr)) {
+    log(chalk.yellow(`stderr: ${stderr}`));
+    return true;
+  }
+
   return false;
 }
 
 function exec(command = '') {
   return new Promise((resolve, reject) => {
-    if (arguments.length <= 1) {
+    const param = Array.from(arguments) || [];
+    const lastArg = param.pop();
+    let skipOptions = {};
+    if (Object.prototype.toString.call(lastArg) === '[object Object]') {
+      if (lastArg.skipOptions) {
+        skipOptions = lastArg.skipOptions;
+        delete lastArg.skipOptions;
+        if (Object.keys(lastArg).length) {
+          param.push(lastArg);
+        }
+      }
+    } else {
+      lastArg && param.push(lastArg);
+    }
+    if (param.length <= 1) {
       execCommand(command, (err, stdout, stderr) => {
         if (err) {
           console.log(`exec error: ${err}`);
@@ -63,13 +85,16 @@ function exec(command = '') {
         }
         if (stderr) {
           // 跳过调试模式报错&警告
-          return skipStdErr(stderr) ? resolve(stdout) : reject(stderr);
+          return skipStdErr(stderr, skipOptions.stderr)
+            ? resolve(stdout)
+            : reject(stderr);
         }
         return resolve(stdout);
       });
       return true;
     }
-    const args = Array.from(arguments).slice(1);
+    const args = param.slice(1);
+
     const child = spawn(command, ...args);
     child.stdout.setEncoding('utf-8');
     const { stdout, stderr } = child || {};
@@ -77,7 +102,7 @@ function exec(command = '') {
       resolve(data);
     });
     stderr.on('data', data => {
-      skipStdErr(data) ? resolve(data) : reject(data);
+      skipStdErr(data, skipOptions.stderr) ? resolve(data) : reject(data);
       // reject(data);
     });
     child.on('close', code => {
