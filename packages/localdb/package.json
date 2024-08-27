@@ -1,6 +1,6 @@
 {
   "name": "@dswda/localdb",
-  "version": "1.0.48",
+  "version": "1.0.49",
   "main": "index.js",
   "unpkg": "dist/localdb.global.js",
   "author": "lvxiaohui",
@@ -30,6 +30,6 @@
     "access": "public"
   },
   "dependencies": {
-    "@dswda/core": "1.0.48"
+    "@dswda/core": "1.0.49"
   }
 }

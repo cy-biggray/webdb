@@ -1,6 +1,6 @@
 {
   "name": "dswda",
-  "version": "1.0.48",
+  "version": "1.0.49",
   "main": "index.js",
   "unpkg": "dist/dswda.global.js",
   "author": "lvxiaohui",
@@ -27,7 +27,7 @@
     "dist"
   ],
   "dependencies": {
-    "@dswda/core": "1.0.48",
-    "@dswda/shared": "1.0.48"
+    "@dswda/core": "1.0.49",
+    "@dswda/shared": "1.0.49"
   }
 }

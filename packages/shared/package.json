@@ -1,6 +1,6 @@
 {
   "name": "@dswda/shared",
-  "version": "1.0.48",
+  "version": "1.0.49",
   "main": "index.js",
   "unpkg": "dist/shared.global.js",
   "author": "lvxiaohui",
@@ -30,6 +30,6 @@
     "access": "public"
   },
   "dependencies": {
-    "@dswda/core": "1.0.48"
+    "@dswda/core": "1.0.49"
   }
 }

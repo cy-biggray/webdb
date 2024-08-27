@@ -1,6 +1,6 @@
 {
   "name": "@dswda/core",
-  "version": "1.0.48",
+  "version": "1.0.49",
   "main": "index.js",
   "unpkg": "dist/core.global.js",
   "author": "lvxiaohui",
@@ -31,9 +31,9 @@
     "dist"
   ],
   "dependencies": {
-    "@dswda/collection": "1.0.48",
-    "@dswda/localdb": "1.0.48",
-    "@dswda/shared": "1.0.48",
+    "@dswda/collection": "1.0.49",
+    "@dswda/localdb": "1.0.49",
+    "@dswda/shared": "1.0.49",
     "sqlite-parser": "^1.0.1"
   }
 }
