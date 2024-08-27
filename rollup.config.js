@@ -12,6 +12,11 @@ import terser from '@rollup/plugin-terser';
 import cleanup from 'rollup-plugin-cleanup';
 import webWorker from './scripts/plugins/rollup-plugin-webworker';
 
+import { DEFAULT_EXTENSIONS } from '@babel/core';
+import { createFilter } from '@rollup/pluginutils';
+
+const extensions = DEFAULT_EXTENSIONS.concat('.ts');
+
 const { DEFAULT_BUILD_PACKAGE } = require('./scripts/constants');
 // eslint-disable-next-line no-debugger
 debugger;
@@ -20,7 +25,7 @@ const packageFormats = process.env.formats && process.env.formats.split(',');
 const sourceMap = process.env.sourceMap === 'true';
 const target = process.env.target;
 
-const b = process.env.b || DEFAULT_BUILD_PACKAGE;
+const b = process.env.b || DEFAULT_BUILD_PACKAGE; //
 
 const packagsDir = path.resolve(__dirname, b);
 const packageDir = path.resolve(packagsDir, target);
@@ -31,6 +36,7 @@ const resolve = p => path.resolve(packageDir, p);
 const pkg = require(resolve('package.json'));
 
 const declarationDir = `${b}/${target}/dist/types`;
+const filter = genFilter(packageDir);
 
 const outputConfig = {
   'esm-bundler': {
@@ -49,6 +55,11 @@ const outputConfig = {
     file: resolve(`dist/${pkgName}.global.js`),
     format: 'iife'
   }
+};
+const babelConfig = {
+  babelHelpers: 'runtime',
+  extensions,
+  filter
 };
 const plugins = [
   webWorker(),
@@ -113,19 +124,7 @@ function createConfig(format, output) {
     ]);
   }
   if (format !== 'esm-bundler') {
-    p.push(
-      babel({
-        babelHelpers: 'runtime',
-        exclude: 'node_modules/**',
-        presets: ['@babel/preset-env', '@babel/preset-typescript'],
-        babelrc: false,
-        configFile: './babel.config.js',
-        plugins: [
-          '@babel/plugin-transform-runtime',
-          '@babel/plugin-proposal-optional-chaining'
-        ]
-      })
-    );
+    p.push(babel(babelConfig));
   }
   return {
     input: resolve(`src/index.ts`),
@@ -133,4 +132,16 @@ function createConfig(format, output) {
     external,
     plugins: p
   };
+}
+
+/**
+ * 1. skip root node_modules
+ * 2. skip package node_modules
+ * 3. skip package时，非package node_modules
+ *
+ */
+function genFilter(path) {
+  return createFilter(['src/**'], ['node_modules/**'], {
+    resolve: path
+  });
 }

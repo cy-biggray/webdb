@@ -29,6 +29,7 @@
     "dist"
   ],
   "dependencies": {
-    "@dswda/core": "1.0.48"
+    "@dswda/core": "1.0.48",
+    "@dswda/shared":"1.0.48"
   }
 }
