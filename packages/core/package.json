@@ -1,21 +1,36 @@
 {
   "name": "@dswda/core",
-  "version": "1.0.49",
+  "version": "1.0.53",
   "main": "index.js",
+  "module": "dist/core.esm-bundler.js",
   "unpkg": "dist/core.global.js",
   "author": "lvxiaohui",
   "types": "dist/core.d.ts",
   "exports": {
-    "require": "./index.js",
-    "m": "./dist/core.esm-bundler.js"
+    ".": {
+      "require": {
+        "types": "./dist/core.d.ts",
+        "node": "./index.js",
+        "default": "./index.js"
+      },
+      "import": {
+        "default": "./dist/core.esm-bundler-prod.js",
+        "types": "./dist/core.d.ts",
+        "node": "./index.js"
+      },
+      "browser": "./dist/core.global.js"
+    },
+    "./dist": "./dist",
+    "./p": "package.json"
   },
   "buildOptions": {
     "name": "webdbcore",
     "types": true,
     "formats": [
       "esm-bundler",
+      "esm-bundler-prod",
       "cjs",
-      "cjs.dev",
+      "cjs-prod",
       "global"
     ]
   },
@@ -31,9 +46,9 @@
     "dist"
   ],
   "dependencies": {
-    "@dswda/collection": "1.0.49",
-    "@dswda/localdb": "1.0.49",
-    "@dswda/shared": "1.0.49",
+    "@dswda/collection": "1.0.53",
+    "@dswda/localdb": "1.0.53",
+    "@dswda/shared": "1.0.53",
     "sqlite-parser": "^1.0.1"
   }
 }

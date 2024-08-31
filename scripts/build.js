@@ -76,8 +76,8 @@ async function generateEnterFile(pkgName) {
     inputFilePath,
     {
       // devjs: pkgName + '.esm-bundler.js',
-      prodjs: pkgName + '.cjs.js',
-      devjs: pkgName + '.cjs.dev.js'
+      prodjs: pkgName + '.cjs-prod.js',
+      devjs: pkgName + '.cjs.js'
     },
     outputFilePath
   );

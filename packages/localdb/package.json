@@ -1,20 +1,36 @@
 {
   "name": "@dswda/localdb",
-  "version": "1.0.49",
+  "version": "1.0.53",
   "main": "index.js",
+  "module": "dist/localdb.esm-bundler.js",
+  "types": "localdb.d.ts",
   "unpkg": "dist/localdb.global.js",
   "author": "lvxiaohui",
   "exports": {
-    "require": "./index.js",
-    "m": "./dist/localdb.esm-bundler.js"
+    ".": {
+      "require": {
+        "types": "./dist/localdb.d.ts",
+        "node": "./index.js",
+        "default": "./index.js"
+      },
+      "import": {
+        "default": "./dist/localdb.esm-bundler-prod.js",
+        "types": "./dist/localdb.d.ts",
+        "node": "./index.js"
+      },
+      "browser": "./dist/localdb.global.js"
+    },
+    "./dist": "./dist",
+    "./p": "package.json"
   },
   "buildOptions": {
     "name": "webdblocaldb",
     "types": true,
     "formats": [
       "esm-bundler",
+      "esm-bundler-prod",
       "cjs",
-      "cjs.dev",
+      "cjs-prod",
       "global"
     ]
   },
@@ -30,6 +46,6 @@
     "access": "public"
   },
   "dependencies": {
-    "@dswda/core": "1.0.49"
+    "@dswda/core": "1.0.53"
   }
 }

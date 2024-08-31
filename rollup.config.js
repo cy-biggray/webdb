@@ -43,12 +43,16 @@ const outputConfig = {
     file: resolve(`dist/${pkgName}.esm-bundler.js`),
     format: 'es'
   },
+  'esm-bundler-prod': {
+    file: resolve(`dist/${pkgName}.esm-bundler-prod.js`),
+    format: 'es'
+  },
   cjs: {
     file: resolve(`dist/${pkgName}.cjs.js`),
     format: 'cjs'
   },
-  'cjs.dev': {
-    file: resolve(`dist/${pkgName}.cjs.dev.js`),
+  'cjs-prod': {
+    file: resolve(`dist/${pkgName}.cjs-prod.js`),
     format: 'cjs'
   },
   global: {
@@ -112,7 +116,7 @@ function createConfig(format, output) {
   output.sourcemap = sourceMap || false;
   output.exports = 'named';
   let external = [];
-  if (!/\.dev$/.test(format)) {
+  if (/(-prod|global)$/.test(format)) {
     p.push(terser());
   }
   if (format === 'global') {
@@ -123,9 +127,9 @@ function createConfig(format, output) {
       ...Object.keys(pkg.peerDependencies || {})
     ]);
   }
-  if (format !== 'esm-bundler') {
-    p.push(babel(babelConfig));
-  }
+  // if (format !== 'esm-bundler') {
+  p.push(babel(babelConfig));
+  // }
   return {
     input: resolve(`src/index.ts`),
     output,
