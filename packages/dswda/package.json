@@ -3,7 +3,7 @@
   "version": "1.0.53",
   "main": "index.js",
   "module": "dist/dswda.esm-bundler.js",
-  "unpkg": "dist/dswda.global.js",
+  "unpkg": "dist/dswda.global-prod.js",
   "author": "lvxiaohui",
   "types": "dist/dswda.d.ts",
   "exports": {
@@ -18,11 +18,11 @@
         "types": "./dist/dswda.d.ts",
         "node": "./index.js"
       },
-      "browser": "./dist/dswda.global.js"
+      "browser": "./dist/dswda.global-prod.js"
     },
     "./m": "./dist/dswda.esm-bundler.js",
     "./dist": "./dist",
-    "./p": "package.json"
+    "./p": "./package.json"
   },
   "buildOptions": {
     "name": "dswda",
@@ -32,6 +32,7 @@
       "esm-bundler-prod",
       "cjs",
       "cjs-prod",
+      "global-prod",
       "global"
     ]
   },

@@ -4,7 +4,7 @@
   "main": "index.js",
   "module": "dist/shared.esm-bundler-prod.js",
   "types": "dist/shared.d.ts",
-  "unpkg": "dist/shared.global.js",
+  "unpkg": "dist/shared.global-prod.js",
   "author": "lvxiaohui",
   "exports": {
     ".": {
@@ -18,11 +18,11 @@
         "types": "./dist/shared.d.ts",
         "node": "./index.js"
       },
-      "browser": "./dist/shared.global.js"
+      "browser": "./dist/shared.global-prod.js"
     },
     "./m": "./dist/shared.esm-bundler.js",
     "./dist": "./dist",
-    "./p": "package.json"
+    "./p": "./package.json"
   },
   "buildOptions": {
     "name": "webdbshared",
@@ -32,7 +32,8 @@
       "esm-bundler-prod",
       "cjs",
       "cjs-prod",
-      "global"
+      "global",
+      "global-prod"
     ]
   },
   "repository": {

@@ -3,7 +3,7 @@
   "version": "1.0.53",
   "main": "index.js",
   "module": "dist/core.esm-bundler.js",
-  "unpkg": "dist/core.global.js",
+  "unpkg": "dist/core.global-prod.js",
   "author": "lvxiaohui",
   "types": "dist/core.d.ts",
   "exports": {
@@ -18,10 +18,10 @@
         "types": "./dist/core.d.ts",
         "node": "./index.js"
       },
-      "browser": "./dist/core.global.js"
+      "browser": "./dist/core.global-prod.js"
     },
     "./dist": "./dist",
-    "./p": "package.json"
+    "./p": "./package.json"
   },
   "buildOptions": {
     "name": "webdbcore",
@@ -31,7 +31,8 @@
       "esm-bundler-prod",
       "cjs",
       "cjs-prod",
-      "global"
+      "global",
+      "global-prod"
     ]
   },
   "repository": {

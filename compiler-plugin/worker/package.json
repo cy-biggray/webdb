@@ -2,9 +2,22 @@
   "name": "@dswda/rollup-plugin-worker",
   "version": "1.0.0",
   "description": "rollup use we worker",
-  "main": "dist/index.js",
+  "main": "dist/worker.global-prod.js",
   "scripts": {
     "build": "node scripts/build"
+  },
+  "buildOptions": {
+    "name": "dswdaRolluppluginWorker",
+    "types": false,
+    "worker": false,
+    "useWorker":false,
+    "generateEnterFile":false,
+    "createEnterFile":false,
+    "language":"js",
+    "formats": [
+      "global",
+      "global-prod"
+    ]
   },
   "keywords": ["worker","dswda"],
   "author": "lvxiaohui",

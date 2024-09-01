@@ -4,17 +4,31 @@ const ejs = require('ejs');
 const chalk = require('chalk');
 const { exec: execCommand, spawn } = require('node:child_process');
 const { BUILD_SOURCE, SOURCE_CONFIG_NAME } = require('./constants');
+const yaml = require('js-yaml');
 const resolve = path.resolve;
 const log = console.log;
 
 const dir = resolve(__dirname, '../packages');
-
 const middlesDir = resolve(__dirname, '../middles');
+const compilerPluginDir = resolve(__dirname, '../compiler-plugin');
 chalk.level = 1;
-const dirMap = {
+let dirMap = {
   middles: middlesDir,
-  packages: dir
+  packages: dir,
+  'compiler-plugin': compilerPluginDir
 };
+
+function initModuleConfig() {
+  const { packages } = loadYamlFile(
+    resolve(process.cwd(), 'pnpm-workspace.yaml')
+  );
+  dirMap = packages.reduce((pre, cur) => {
+    const moduleName = cur.split('/').shift();
+    return Object.assign(pre, {
+      [moduleName]: resolve(process.cwd(), moduleName)
+    });
+  }, {});
+}
 
 function getRootDir(pkg) {
   return dirMap[pkg] || dir;
@@ -289,8 +303,24 @@ async function loadModuleConfig(moduleName) {
 async function changeDirectory(path) {
   await process.chdir(path);
 }
+function loadYamlFile(filePath) {
+  try {
+    const fileContents = fs.readFileSync(filePath, 'utf8');
+    const data = yaml.load(fileContents);
+    return data;
+  } catch (err) {
+    console.error('reading yaml file fail:', err);
+  }
+}
+
+function hasOwn(obj, key) {
+  return Object.prototype.hasOwnProperty.call(obj, key);
+}
 
 module.exports = {
+  hasOwn,
+  loadYamlFile,
+  initModuleConfig,
   changeDirectory,
   log,
   setFileAuthority,

@@ -15,6 +15,7 @@
     "i": "node scripts/install -m",
     "middle": "npm run build-all -- -b=middles",
     "prepare": "husky",
+    "compiler": "npm run build-all -- -b=compiler-plugin",
     "release": "node scripts/release",
     "release:middle": "npm run release -- -m=middles"
   },
@@ -65,6 +66,7 @@
     "eslint-plugin-prettier": "3.1.4",
     "execa": "4",
     "husky": "^9.1.5",
+    "js-yaml": "^4.1.0",
     "lint-staged": "^15.2.0",
     "magic-string": "^0.30.11",
     "minimist": "^1.2.6",

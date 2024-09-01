@@ -6,7 +6,8 @@ const {
   placeholderWorker,
   DEFAULT_SUFFIX,
   prefix,
-  regWorkerUrl
+  regWorkerUrl,
+  placeholderCompilerCodeBackquoteRepalce
 } = require('./constants');
 const Dependence = require('./Dependence');
 const {
@@ -141,11 +142,6 @@ function createWorkerPluginFactory(enterOption) {
       while ((match = codeReg.exec(code)) !== null) {
         const matchStart = match.index;
         const matchEnd = match.index + match[0].length;
-        // const targetPath = resolve(
-        //   process.cwd(),
-        //   `packages/${pckName}/dist/${pckName}.global.js`
-        // );
-        // const workerCode = await transCode(targetPath);
         const workerCode = await transCode(fromPath);
         let workerUrl = placeholderWorker + Date.now();
         let exist = false;
@@ -166,10 +162,6 @@ function createWorkerPluginFactory(enterOption) {
             id,
             target: fromPath,
             worker: dep.workerPath
-            // worker: resolve(
-            //   process.cwd(),
-            //   `packages/${pckName}/dist/${pckName}.worker.js`
-            // )
           });
 
         sm.overwrite(matchStart, matchEnd, workerFunction(workerUrl));
@@ -201,10 +193,13 @@ function createWorkerPluginFactory(enterOption) {
   };
 }
 function renderUrl(bufferStr) {
-  if (!bufferStr) return '';
-  const arrayBuffer = new Uint8Array(bufferStr.split(',')).buffer;
-  if (!arrayBuffer || !arrayBuffer.byteLength) return '';
-  const blob = new Blob([arrayBuffer], { type: 'text/javascript' });
+  // tip: __BACKTICK__ => placeholderCompilerCodeBackquoteRepalce
+  const blob = new Blob(
+    [bufferStr.replaceAll(placeholderCompilerCodeBackquoteRepalce, '`')],
+    {
+      type: 'text/plain'
+    }
+  );
   return URL.createObjectURL(blob);
 }
 async function transCode(filePath, workerPath) {
@@ -216,16 +211,24 @@ async function transCode(filePath, workerPath) {
       source = source + workerSource;
     }
   }
-  const buffer = Buffer.from(source, 'utf8');
-  const medium = serializeBuffer(buffer);
-  const code = generatorCode(medium);
+  const code = generatorCode(source);
   return code;
 }
 
-function generatorCode(bufferStr) {
+function generatorCode(code) {
   return {
-    equipment: '\n// @ts-ignore \n' + renderUrl.toString(),
-    materials: `${renderUrl.name}('${bufferStr}')`
+    equipment:
+      '\n// @ts-ignore \n' +
+      renderUrl
+        .toString()
+        .replaceAll(
+          'placeholderCompilerCodeBackquoteRepalce',
+          `'${placeholderCompilerCodeBackquoteRepalce}'`
+        ),
+    materials: `${renderUrl.name}(\`${code.replaceAll(
+      '`',
+      placeholderCompilerCodeBackquoteRepalce
+    )}\`)`
   };
 }
 

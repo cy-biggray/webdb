@@ -3,7 +3,7 @@
   "version": "1.0.53",
   "main": "index.js",
   "module": "dist/collection.esm-bundler.js",
-  "unpkg": "dist/collection.global.js",
+  "unpkg": "dist/collection.global-prod.js",
   "author": "lvxiaohui",
   "types": "dist/collection.d.ts",
   "exports": {
@@ -18,11 +18,11 @@
         "types": "./dist/collection.d.ts",
         "node": "./index.js"
       },
-      "browser": "./dist/collection.global.js"
+      "browser": "./dist/collection.global-prod.js"
     },
     "./m": "./dist/collection.esm-bundler-prod.js",
     "./dist": "./dist",
-    "./p": "package.json"
+    "./p": "./package.json"
   },
   "buildOptions": {
     "name": "webdbcollection",
@@ -34,7 +34,8 @@
       "esm-bundler-prod",
       "cjs",
       "cjs-prod",
-      "global"
+      "global",
+      "global-prod"
     ]
   },
   "publishConfig": {

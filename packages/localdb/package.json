@@ -4,7 +4,7 @@
   "main": "index.js",
   "module": "dist/localdb.esm-bundler.js",
   "types": "localdb.d.ts",
-  "unpkg": "dist/localdb.global.js",
+  "unpkg": "dist/localdb.global-prod.js",
   "author": "lvxiaohui",
   "exports": {
     ".": {
@@ -18,10 +18,10 @@
         "types": "./dist/localdb.d.ts",
         "node": "./index.js"
       },
-      "browser": "./dist/localdb.global.js"
+      "browser": "./dist/localdb.global-prod.js"
     },
     "./dist": "./dist",
-    "./p": "package.json"
+    "./p": "./package.json"
   },
   "buildOptions": {
     "name": "webdblocaldb",
@@ -31,7 +31,8 @@
       "esm-bundler-prod",
       "cjs",
       "cjs-prod",
-      "global"
+      "global",
+      "global-prod"
     ]
   },
   "files": [

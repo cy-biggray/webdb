@@ -11,7 +11,10 @@ const {
   resolve,
   generateTemplateFile,
   copyFile,
-  setFileAuthority
+  setFileAuthority,
+  readFile,
+  initModuleConfig,
+  hasOwn
 } = require('./utils');
 const { env } = require('./buildEnv');
 const { rollup } = require('rollup');
@@ -23,9 +26,10 @@ const {
   DEFAULT_BUILD_PACKAGE,
   BUILD_SOURCE,
   API_TEMPLATE_NAME,
-  ENTER_FILE
+  ENTER_FILE,
+  SOURCE_CONFIG_NAME
 } = require('./constants');
-
+initModuleConfig();
 const targets = args._;
 const b = args.b || DEFAULT_BUILD_PACKAGE;
 const rootDir = getRootDir(b);
@@ -49,6 +53,8 @@ const rollupConfigCompilePath = resolve(
   __dirname,
   '../rollup.config.compile.js'
 );
+
+let moduleSource = {};
 
 async function copyWorkerDTS(path) {
   if (!path) return false;
@@ -128,6 +134,7 @@ async function start() {
   debugger;
   await cleanResource(rollupConfigCompilePath);
   await compileFile(rollupConfigPath, rollupConfigCompilePath);
+  await readModuleSource();
   await buildPackage(
     targets.length ? formatTarget(targets, rootDir) : defaultTargets
   );
@@ -171,9 +178,28 @@ async function buildWorker(target) {
   );
   await codeIndent(workerPath);
 }
+function getBuildOptions(target) {
+  const pkg = require(resolve(__dirname, `../${b}/${target}/package.json`));
+  return pkg.buildOptions || {};
+}
 
+function canCompilerApiExtractor(buildOptions) {
+  if (hasOwn(buildOptions, 'language') && !buildOptions.language !== 'ts') {
+    return false;
+  }
+  if (hasOwn(buildOptions, 'types') && !buildOptions.types) {
+    return false;
+  }
+  return true;
+}
+function canCompilerEnterFile(buildOptions) {
+  return !(
+    hasOwn(buildOptions, 'createEnterFile') && !buildOptions.createEnterFile
+  );
+}
 async function build(target, sourceMap) {
-  await env({ target, formats: '', sourceMap, b });
+  // debugger;
+  await env({ target, formats: '', sourceMap, b, rootDir });
   const configs = requireFetch(rollupConfigCompilePath).default;
   if (!Array.isArray(configs || !configs.length)) {
     throw new Error('unknow config file!!!');
@@ -181,7 +207,17 @@ async function build(target, sourceMap) {
   await cleanResource(resolve(__dirname, `../${b}/${target}/dist`));
   await compile(configs);
 
+  const buildOptions = getBuildOptions(target);
+
   await buildWorker(target);
-  await apiExtractorGenerate(target);
-  await generateEnterFile(target);
+  if (canCompilerApiExtractor(buildOptions)) {
+    await apiExtractorGenerate(target);
+  }
+  if (canCompilerEnterFile(buildOptions)) {
+    await generateEnterFile(target);
+  }
+}
+async function readModuleSource() {
+  if (!rootDir) return null;
+  moduleSource = require(resolve(rootDir, BUILD_SOURCE, SOURCE_CONFIG_NAME));
 }

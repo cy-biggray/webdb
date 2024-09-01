@@ -2,7 +2,7 @@ const DEFAULT_BUILD_PACKAGE = 'packages';
 const API_TEMPLATE_NAME = 'api-extractor.json';
 const BUILD_SOURCE = 'source';
 const ENTER_FILE = 'index.ejs';
-const SOURCE_CONFIG_NAME = 'config.json';
+const SOURCE_CONFIG_NAME = 'config.js';
 const COMMIT_MESSAGE = [
   {
     type: 'build',

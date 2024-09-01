@@ -8,12 +8,13 @@ const escapeRegExpCharacters = str =>
   str.replace(regExpCharactersRegExp, '\\$&');
 const DEFAULT_SUFFIX = ['.js', '.jsx', '.ts', '.mjs'];
 const prefix = 'webworker::';
-
+const placeholderCompilerCodeBackquoteRepalce = '__BACKTICK__';
 const regWorkerUrl = new RegExp(
   `(?:['"])` + placeholderWorker + `\\d+(?:['"])`
 );
 
 module.exports = {
+  placeholderCompilerCodeBackquoteRepalce,
   commonReg,
   workerReg,
   importReg,

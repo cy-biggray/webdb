@@ -1,6 +1,4 @@
 import path from 'path';
-// const formats = pkg.buildOptions.formats || [];
-
 import typescript from 'rollup-plugin-typescript2';
 import json from '@rollup/plugin-json';
 import { nodeResolve } from '@rollup/plugin-node-resolve';
@@ -15,16 +13,27 @@ import webWorker from './compiler-plugin/worker/src/index';
 
 import { DEFAULT_EXTENSIONS } from '@babel/core';
 import { createFilter } from '@rollup/pluginutils';
+import { hasOwn } from './scripts/utils';
 
 const extensions = DEFAULT_EXTENSIONS.concat('.ts');
 
-const { DEFAULT_BUILD_PACKAGE } = require('./scripts/constants');
+const {
+  DEFAULT_BUILD_PACKAGE,
+  BUILD_SOURCE,
+  SOURCE_CONFIG_NAME
+} = require('./scripts/constants');
 // eslint-disable-next-line no-debugger
 debugger;
 const masterVersion = require('./package.json').version;
 const packageFormats = process.env.formats && process.env.formats.split(',');
 const sourceMap = process.env.sourceMap === 'true';
 const target = process.env.target;
+const rootDir = process.env.rootDir;
+const moduleSource = require(path.resolve(
+  rootDir,
+  BUILD_SOURCE,
+  SOURCE_CONFIG_NAME
+));
 
 const b = process.env.b || DEFAULT_BUILD_PACKAGE; //
 
@@ -36,25 +45,50 @@ const resolve = p => path.resolve(packageDir, p);
 
 const pkg = require(resolve('package.json'));
 
+const buildOptions = pkg.buildOptions || {};
+
+const language = buildOptions.language || moduleSource.language || 'ts';
 const declarationDir = `${b}/${target}/dist/types`;
 const filter = genFilter(packageDir);
 
-const workerPlugin = webWorker({
-  parser(option) {
-    const { from } = option;
-    const list = from.split('/');
-    const pkgName = list.slice(1, 2).pop();
-    option.from = path.resolve(
+const workerPlugin = function () {
+  if (hasOwn(buildOptions, 'useWorker') && !buildOptions.useWorker) return {};
+  return webWorker({
+    parser(option) {
+      const { from } = option;
+      const list = from.split('/');
+      const pkgName = list.slice(1, 2).pop();
+      option.from = path.resolve(
+        __dirname,
+        `packages/${pkgName}/dist/${pkgName}.global-prod.js`
+      );
+      return option;
+    },
+    workerPath: path.resolve(
       __dirname,
-      `packages/${pkgName}/dist/${pkgName}.global.js`
-    );
-    return option;
-  },
-  workerPath: path.resolve(
-    __dirname,
-    `packages/collection/dist/collection.worker.js`
-  )
-});
+      `packages/collection/dist/collection.worker.js`
+    )
+  });
+};
+
+function createTs() {
+  if (hasOwn(moduleSource, 'language') && moduleSource.language !== 'ts')
+    return {};
+  if (hasOwn(buildOptions, 'language') && buildOptions.language !== 'ts')
+    return {};
+  return typescript({
+    useTsconfigDeclarationDir: true,
+    clean: true,
+    tsconfig: path.resolve(__dirname, 'tsconfig.json'),
+    tsconfigOverride: {
+      compilerOptions: {
+        sourceMap,
+        declaration: pkg.buildOptions.types,
+        declarationDir
+      }
+    }
+  });
+}
 const outputConfig = {
   'esm-bundler': {
     file: resolve(`dist/${pkgName}.esm-bundler.js`),
@@ -75,6 +109,10 @@ const outputConfig = {
   global: {
     file: resolve(`dist/${pkgName}.global.js`),
     format: 'iife'
+  },
+  'global-prod': {
+    file: resolve(`dist/${pkgName}.global-prod.js`),
+    format: 'iife'
   }
 };
 const babelConfig = {
@@ -83,25 +121,13 @@ const babelConfig = {
   filter
 };
 const plugins = [
-  commonjs(),
-  nodeResolve(),
-  workerPlugin,
+  workerPlugin(),
   nodePolyfills(),
   createReplacePlugin(),
   json(),
-  typescript({
-    useTsconfigDeclarationDir: true,
-    clean: true,
-    tsconfig: path.resolve(__dirname, 'tsconfig.json'),
-    tsconfigOverride: {
-      compilerOptions: {
-        sourceMap,
-        declaration: pkg.buildOptions.types,
-        declarationDir
-      }
-    }
-  }),
-
+  createTs(),
+  commonjs(),
+  nodeResolve(),
   cleanup()
 ];
 const formats = packageFormats || pkg.buildOptions.formats || [];
@@ -130,14 +156,14 @@ const config =
 
 export default config;
 function createConfig(format, output) {
-  const p = Array.from(plugins);
+  const p = Array.from(plugins.filter(Boolean));
   output.sourcemap = sourceMap || false;
   output.exports = 'named';
-  let external = [];
-  if (/(-prod|global)$/.test(format)) {
+  let external = ['@rollup/pluginutils'];
+  if (/(-prod)$/.test(format)) {
     p.push(terser());
   }
-  if (format === 'global') {
+  if (format === 'global' || format === 'global-prod') {
     output.name = pkg.buildOptions.name;
   } else {
     external = external.concat([
@@ -149,7 +175,7 @@ function createConfig(format, output) {
   p.push(babel(babelConfig));
   // }
   return {
-    input: resolve(`src/index.ts`),
+    input: createInput(),
     output,
     external,
     plugins: p
@@ -160,4 +186,8 @@ function genFilter(path) {
   return createFilter(['src/**'], ['node_modules/**'], {
     resolve: path
   });
+}
+
+function createInput() {
+  return resolve(`src/index.${language}`);
 }
