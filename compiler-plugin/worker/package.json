@@ -1,0 +1,22 @@
+{
+  "name": "@dswda/rollup-plugin-worker",
+  "version": "1.0.0",
+  "description": "rollup use we worker",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "node scripts/build"
+  },
+  "keywords": ["worker","dswda"],
+  "author": "lvxiaohui",
+  "license": "MIT",
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@rollup/pluginutils": "^5.1.0",
+    "lodash": "^4.17.21"
+  }
+}

@@ -10,7 +10,8 @@ import babel from '@rollup/plugin-babel';
 import nodePolyfills from 'rollup-plugin-polyfill-node';
 import terser from '@rollup/plugin-terser';
 import cleanup from 'rollup-plugin-cleanup';
-import webWorker from './scripts/plugins/rollup-plugin-webworker';
+// import webWorker from './scripts/plugins/rollup-plugin-webworker';
+import webWorker from './compiler-plugin/worker/src/index';
 
 import { DEFAULT_EXTENSIONS } from '@babel/core';
 import { createFilter } from '@rollup/pluginutils';
@@ -38,6 +39,22 @@ const pkg = require(resolve('package.json'));
 const declarationDir = `${b}/${target}/dist/types`;
 const filter = genFilter(packageDir);
 
+const workerPlugin = webWorker({
+  parser(option) {
+    const { from } = option;
+    const list = from.split('/');
+    const pkgName = list.slice(1, 2).pop();
+    option.from = path.resolve(
+      __dirname,
+      `packages/${pkgName}/dist/${pkgName}.global.js`
+    );
+    return option;
+  },
+  workerPath: path.resolve(
+    __dirname,
+    `packages/collection/dist/collection.worker.js`
+  )
+});
 const outputConfig = {
   'esm-bundler': {
     file: resolve(`dist/${pkgName}.esm-bundler.js`),
@@ -66,7 +83,9 @@ const babelConfig = {
   filter
 };
 const plugins = [
-  webWorker(),
+  commonjs(),
+  nodeResolve(),
+  workerPlugin,
   nodePolyfills(),
   createReplacePlugin(),
   json(),
@@ -82,8 +101,7 @@ const plugins = [
       }
     }
   }),
-  commonjs(),
-  nodeResolve(),
+
   cleanup()
 ];
 const formats = packageFormats || pkg.buildOptions.formats || [];
@@ -138,12 +156,6 @@ function createConfig(format, output) {
   };
 }
 
-/**
- * 1. skip root node_modules
- * 2. skip package node_modules
- * 3. skip package时，非package node_modules
- *
- */
 function genFilter(path) {
   return createFilter(['src/**'], ['node_modules/**'], {
     resolve: path
