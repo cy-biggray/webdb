@@ -13,7 +13,7 @@ import webWorker from './compiler-plugin/worker/src/index';
 
 import { DEFAULT_EXTENSIONS } from '@babel/core';
 import { createFilter } from '@rollup/pluginutils';
-import { hasOwn } from './scripts/utils';
+import { hasOwn, initModuleConfig } from './scripts/utils';
 
 const extensions = DEFAULT_EXTENSIONS.concat('.ts');
 
@@ -35,6 +35,7 @@ const moduleSource = require(path.resolve(
   SOURCE_CONFIG_NAME
 ));
 
+const modules = initModuleConfig();
 const b = process.env.b || DEFAULT_BUILD_PACKAGE; //
 
 const packagsDir = path.resolve(__dirname, b);
@@ -49,7 +50,10 @@ const buildOptions = pkg.buildOptions || {};
 
 const language = buildOptions.language || moduleSource.language || 'ts';
 const declarationDir = `${b}/${target}/dist/types`;
-const filter = genFilter(packageDir);
+const filterModuleInclude = modules.map(
+  module => module.split('/').shift() + '/*/src/**'
+);
+const filter = genFilter('');
 
 const workerPlugin = function () {
   if (hasOwn(buildOptions, 'useWorker') && !buildOptions.useWorker) return {};
@@ -121,12 +125,12 @@ const babelConfig = {
   filter
 };
 const plugins = [
-  workerPlugin(),
+  createTs(),
   nodePolyfills(),
+  commonjs(),
+  workerPlugin(),
   createReplacePlugin(),
   json(),
-  createTs(),
-  commonjs(),
   nodeResolve(),
   cleanup()
 ];
@@ -167,8 +171,8 @@ function createConfig(format, output) {
     output.name = pkg.buildOptions.name;
   } else {
     external = external.concat([
-      ...Object.keys(pkg.dependencies || {}),
-      ...Object.keys(pkg.peerDependencies || {})
+      ...Object.keys(pkg.dependencies || []),
+      ...Object.keys(pkg.peerDependencies || [])
     ]);
   }
   // if (format !== 'esm-bundler') {
@@ -182,8 +186,8 @@ function createConfig(format, output) {
   };
 }
 
-function genFilter(path) {
-  return createFilter(['src/**'], ['node_modules/**'], {
+function genFilter(path = '') {
+  return createFilter(filterModuleInclude, ['node_modules/**'], {
     resolve: path
   });
 }

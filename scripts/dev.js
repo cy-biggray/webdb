@@ -50,8 +50,8 @@ async function buildCode(target, format, option = { worker: false }) {
   if (format === 'cjs' || format.includes('esm-bundler')) {
     external = [
       ...external,
-      ...Object.keys(pkg.dependencies || {}),
-      ...Object.keys(pkg.peerDependencies || {}),
+      ...Object.keys(pkg.dependencies || []),
+      ...Object.keys(pkg.peerDependencies || []),
       'path',
       'url',
       'stream'

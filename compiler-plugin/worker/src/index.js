@@ -194,12 +194,9 @@ function createWorkerPluginFactory(enterOption) {
 }
 function renderUrl(bufferStr) {
   // tip: __BACKTICK__ => placeholderCompilerCodeBackquoteRepalce
-  const blob = new Blob(
-    [bufferStr.replaceAll(placeholderCompilerCodeBackquoteRepalce, '`')],
-    {
-      type: 'text/plain'
-    }
-  );
+  const blob = new Blob([
+    bufferStr.replaceAll(placeholderCompilerCodeBackquoteRepalce, '`')
+  ]);
   return URL.createObjectURL(blob);
 }
 async function transCode(filePath, workerPath) {
@@ -216,6 +213,10 @@ async function transCode(filePath, workerPath) {
 }
 
 function generatorCode(code) {
+  const materials = code.replaceAll(
+    '`',
+    placeholderCompilerCodeBackquoteRepalce
+  );
   return {
     equipment:
       '\n// @ts-ignore \n' +
@@ -225,10 +226,7 @@ function generatorCode(code) {
           'placeholderCompilerCodeBackquoteRepalce',
           `'${placeholderCompilerCodeBackquoteRepalce}'`
         ),
-    materials: `${renderUrl.name}(\`${code.replaceAll(
-      '`',
-      placeholderCompilerCodeBackquoteRepalce
-    )}\`)`
+    materials: `${renderUrl.name}(\`${materials}\`)`
   };
 }
 

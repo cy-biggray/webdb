@@ -28,6 +28,7 @@ function initModuleConfig() {
       [moduleName]: resolve(process.cwd(), moduleName)
     });
   }, {});
+  return packages;
 }
 
 function getRootDir(pkg) {
