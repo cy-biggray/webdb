@@ -213,9 +213,17 @@ async function transCode(filePath, workerPath) {
 }
 
 function generatorCode(code) {
-  const materials = code.replaceAll(
-    '`',
-    placeholderCompilerCodeBackquoteRepalce
+  let materials = code.replaceAll('`', placeholderCompilerCodeBackquoteRepalce);
+  /**
+   * worker的内容是module/package下的内容。 由于babel helpers中的某些提示有一些换行\n.将文件保存字符串后，在
+   * 使用的地方转成使用的内容时，在worker中解析js时报错
+   */
+  materials = materials.replace(
+    /(["'])([\s\S]*?)\1/g,
+    (match, quote, content) => {
+      const replaced = content.replace(/\\n/g, '');
+      return quote + replaced + quote;
+    }
   );
   return {
     equipment:
