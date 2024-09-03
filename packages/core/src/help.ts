@@ -171,7 +171,7 @@ export function normalizeSelectOptions(
     returnOption.message = 'pararmeter cannot be empty!';
     return returnOption;
   }
-  if (!isString(options)) {
+  if (isString(options)) {
     returnOption.type = ParameterReturnType.UNDEF;
     returnOption.data = {
       from: options as string
