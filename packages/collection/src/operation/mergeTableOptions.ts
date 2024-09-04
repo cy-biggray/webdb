@@ -36,7 +36,8 @@ export class MergeTableOptions {
   }
 
   getTrueField(tableName: string, field: string): string {
-    const tableKey: Record<string, any> = this.getKeysByName(tableName)!;
+    const tableKey: Record<string, any> | undefined | false =
+      this.getKeysByName(tableName)!;
     if (!tableKey) return '';
     return tableKey[field];
   }

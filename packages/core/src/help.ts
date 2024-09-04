@@ -160,6 +160,16 @@ export function normalizeOptionFields(
   return fieldList;
 }
 
+export function returnAbnormalParameters(option: ReturnOptions<any>) {
+  return option.type === ParameterReturnType.ERR;
+}
+export function returnNormalParameters(option: ReturnOptions<any>) {
+  return (
+    option.type === ParameterReturnType.PARAM ||
+    option.type === ParameterReturnType.UNDEF
+  );
+}
+
 export function normalizeSelectOptions(
   options: queryOptions | string
 ): ReturnOptions<queryOptions> {

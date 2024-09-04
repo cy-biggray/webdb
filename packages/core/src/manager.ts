@@ -11,7 +11,13 @@ import {
   AbstractDatabaseOptional,
   AcceptType
 } from '.';
-import { def, initWorker, MiddleContext, promiseReject } from '@dswda/shared';
+import {
+  def,
+  initWorker,
+  MiddleContext,
+  objectIterator,
+  promiseReject
+} from '@dswda/shared';
 import {
   normalizeUpdateOptions,
   normalizeDeleteOptions,
@@ -162,5 +168,6 @@ export const createQueryManager = (app: APP): AbstractDatabaseOptional => {
     }
   };
   def(api, '__root', app);
+  objectIterator<AbstractDatabaseOptional>(api);
   return api;
 };

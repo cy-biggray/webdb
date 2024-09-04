@@ -56,7 +56,19 @@ export type DatabasePlugin = {
   instance: () => any;
 };
 
-// todo...context类型
+export interface extraReturn {
+  has(method: string): boolean;
+  [key: string]: any;
+}
+
+export interface ExtraObject extends extraReturn {
+  use: (api: AbstractDatabaseOptional) => boolean;
+  [key: string]: Function | any;
+}
+export type Constructor<T> = new (...args: any[]) => T;
+export type ExtraFunction = Constructor<extraReturn>;
+export type Extra = ExtraObject | ExtraFunction;
+
 export interface DatabaseConfig {
   model?: UseModel;
   errHandler?: (info: any, activeStore: DB, ...args: any) => void;

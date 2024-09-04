@@ -1,6 +1,5 @@
 {
-  "*.js":
-  [
+  "*.js": [
     "npm run lint",
     "prettier --write  \"packages/**/*.ts?(x)\" \"scripts/*.js\" \"middles/**/*.ts\""
   ],

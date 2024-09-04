@@ -3,7 +3,8 @@
     "packages/**/*.ts",
     "workers.d.ts",
     "packages/global.d.ts",
-    "middles/**/*.ts"
+    "middles/**/*.ts",
+    "plugins/**/*.ts"
   ],
   "compilerOptions": {
     "outDir": "dist",

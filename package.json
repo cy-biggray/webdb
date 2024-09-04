@@ -13,11 +13,13 @@
     "verify-commit": "node scripts/verify-commit.js",
     "cleans": "node scripts/cleans",
     "i": "node scripts/install -m",
+    "is": "npm run i -- -m -p",
     "middle": "npm run build-all -- -b=middles",
     "prepare": "husky",
     "compiler": "npm run build-all -- -b=compiler-plugin",
     "release": "node scripts/release",
-    "release:middle": "npm run release -- -m=middles"
+    "release:middle": "npm run release -- -m=middles",
+    "plugin": "npm run build-all -- -b=plugins"
   },
   "keywords": [
     "indexdb",

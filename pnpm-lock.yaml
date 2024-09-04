@@ -238,6 +238,15 @@ importers:
         specifier: 1.0.55
         version: link:../core
 
+  plugins/chain:
+    dependencies:
+      '@dswda/collection':
+        specifier: workspace:^
+        version: link:../../packages/collection
+      '@dswda/core':
+        specifier: workspace:^
+        version: link:../../packages/core
+
 packages:
 
   /@ampproject/remapping@2.3.0:

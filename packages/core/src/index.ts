@@ -226,9 +226,10 @@ function loadConfig(config: DatabaseConfig) {
 
 function createExecuteManager(app: APP): AbstractDatabaseOptional {
   const activeInstance = registerStore(app);
-  const qryManager = createQueryManager(app);
+  const api = createQueryManager(app);
   setCurrentActive(activeInstance!);
-  return new Proxy(qryManager, executeProxyHandle);
+  // return new Proxy(api, executeProxyHandle);
+  return api;
 }
 
 export const registerMiddleware = (app: APP) => {
@@ -240,15 +241,16 @@ export const registerMiddleware = (app: APP) => {
 
 export const createDB = (dBase: DataBase): APP => {
   const app = createAPP(dBase);
-  const exeManager = createExecuteManager(app);
+  let api: AbstractDatabaseOptional;
   app.start = function () {
     registerMiddleware(app);
     loadConfig(app.config);
-    return exeManager;
+    api = createExecuteManager(app);
+    return api;
   };
 
   app.exec = async (): Promise<any> => {
-    const { result } = await exeManager.initDB(dBase);
+    const { result } = await api.initDB(dBase);
     return result;
   };
   return app;
@@ -258,3 +260,5 @@ export * from './implement/index';
 export * from './common';
 export { err as errHandler, warn as warnHandler } from './warning';
 export * from './warning';
+export * from './help';
+export * from './constructor';

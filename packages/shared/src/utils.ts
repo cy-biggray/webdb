@@ -1,3 +1,4 @@
+import { ExtractNormalKey } from '@dswda/core';
 export const isObject = <T>(value: T): boolean =>
   Object.prototype.toString.call(value) === '[object Object]';
 
@@ -107,6 +108,14 @@ export const getLength = <T extends { toString: () => string }>(
 export const toArray = <T>(agm: any): Array<T> =>
   Array.prototype.slice.call(agm);
 
+export function objToArray(obj: Record<string, any>) {
+  try {
+    return getKeys(obj).map(key => obj[key]);
+  } catch (error) {
+    return [];
+  }
+}
+
 export const def = (obj: object, key: string | symbol, value: any) => {
   Object.defineProperty(obj, key, {
     configurable: false,
@@ -180,5 +189,45 @@ export function clone(value: any) {
       obj[key] = clone(element);
     }
   }
+  return obj;
+}
+
+export function createObjectSymbolHandler<M extends object>(
+  returnTypeFn?: (key: ExtractNormalKey<M>, value: any) => any
+) {
+  return function apiSymbolHandler(this: M) {
+    const entries: Array<ExtractNormalKey<M>> = Object.keys(this) as Array<
+      ExtractNormalKey<M>
+    >;
+    let index = 0;
+    const getValue = (index: number) => {
+      const key = entries[index];
+      const value = this[key];
+      return isFunction(returnTypeFn) ? returnTypeFn!(key, value) : key;
+    };
+    return {
+      next() {
+        if (index < entries.length) {
+          return {
+            value: getValue(index++),
+            done: false
+          };
+        } else {
+          return {
+            value: undefined,
+            done: true
+          };
+        }
+      }
+    };
+  };
+}
+
+export function objectIterator<M extends object>(
+  obj: M,
+  returnTypeFn?: (key: ExtractNormalKey<M>, value: any) => any
+) {
+  if (isObject(obj)) return false;
+  def(obj, Symbol.iterator, createObjectSymbolHandler<M>(returnTypeFn));
   return obj;
 }

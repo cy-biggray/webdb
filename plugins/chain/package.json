@@ -1,0 +1,42 @@
+{
+  "name": "@dswda/chain",
+  "version": "1.0.0",
+  "description": "dswda chain api",
+  "main": "index.js",
+  "module": "dist/chain.esm-bundler.js",
+  "unpkg": "dist/chain.global-prod.js",
+  "author": "lvxiaohui",
+  "types": "dist/chain.d.ts",
+  "buildOptions": {
+    "name": "webdbchain",
+    "types": true,
+    "formats": [
+      "esm-bundler",
+      "esm-bundler-prod",
+      "cjs",
+      "cjs-prod",
+      "global",
+      "global-prod"
+    ]
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://gitee.com/changyuxiaohui/dswda/plugins/chain"
+  },
+  "files": [
+    "index.js",
+    "dist"
+  ],
+  "keywords": [
+    "chain",
+    "dswda"
+  ],
+  "license": "ISC",
+  "dependencies": {
+    "@dswda/collection": "workspace:^",
+    "@dswda/core": "workspace:^"
+  }
+}

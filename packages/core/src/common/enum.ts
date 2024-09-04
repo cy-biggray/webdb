@@ -6,7 +6,17 @@ export type ExtractKValueType<T> = {
     ? K
     : never]: T[K] extends (...args: any[]) => infer R ? R : never;
 };
+export type ExtractAllKValueType<T> = {
+  [K in keyof T as T[K] extends any ? K : never]: T[K] extends any
+    ? T[K]
+    : never;
+};
 export type ExtractKey<T> = keyof ExtractKValueType<T>;
+export type ExtractNormalKey<T> = keyof {
+  [K in keyof T]: T[K];
+};
+
+export type ExtractAllKey<T> = keyof ExtractAllKValueType<T>;
 
 export type ExtractValue<T> = T extends { [K in keyof T]: infer R } ? R : never;
 

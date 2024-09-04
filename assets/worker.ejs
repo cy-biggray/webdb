@@ -1,0 +1,14 @@
+
+self.onmessage = async function(e) {
+    let data = e.data;
+    const methodName = data.type;
+    let param = data.data || {};
+    try {
+      let result = await <%=coreMethod%>[methodName](param);
+      self.postMessage(result)
+      
+    } catch (error) {
+      self.postMessage({code:-1,data:[],message:error})
+      
+    }
+  }
