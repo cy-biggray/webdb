@@ -1,6 +1,6 @@
 {
   "name": "dswda",
-  "version": "1.0.53",
+  "version": "1.0.55",
   "main": "index.js",
   "module": "dist/dswda.esm-bundler.js",
   "unpkg": "dist/dswda.global-prod.js",
@@ -45,7 +45,7 @@
     "dist"
   ],
   "dependencies": {
-    "@dswda/core": "1.0.53",
-    "@dswda/shared": "1.0.53"
+    "@dswda/core": "1.0.55",
+    "@dswda/shared": "1.0.55"
   }
 }

@@ -1,6 +1,6 @@
 {
   "name": "@dswda/shared",
-  "version": "1.0.53",
+  "version": "1.0.55",
   "main": "index.js",
   "module": "dist/shared.esm-bundler-prod.js",
   "types": "dist/shared.d.ts",
@@ -48,6 +48,6 @@
     "access": "public"
   },
   "dependencies": {
-    "@dswda/core": "1.0.53"
+    "@dswda/core": "1.0.55"
   }
 }
