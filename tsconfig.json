@@ -4,8 +4,9 @@
     "workers.d.ts",
     "packages/global.d.ts",
     "middles/**/*.ts",
-    "plugins/**/*.ts"
-  ],
+    "plugins/**/*.ts",
+    "parser/*"
+   ],
   "compilerOptions": {
     "outDir": "dist",
     "emitDeclarationOnly": false,

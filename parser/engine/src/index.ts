@@ -1,0 +1,312 @@
+import { normalizeOptions } from './utils/options';
+import { getAbsolutePath, mergeWhat } from './utils/utils';
+import { ast, Location, parser, RESERVED_WORDS } from 'peggy';
+import { createVisitor } from './utils/visitor';
+import { readFileSync } from 'fs';
+import path from 'path';
+import bundle from './bundle';
+import { isArray } from 'lodash';
+
+export type Options = {
+  inputFile: string;
+  outputFile: string;
+  extensions?: Array<string> | string;
+  filter: Array<string> | string;
+};
+
+let ID = 0;
+
+export type Code = string;
+
+export type Grammer = {
+  grammer: ast.Grammar;
+  code: Code;
+};
+
+export enum DependenceWhatType {
+  DEFAULT = 'default',
+  BINDING = 'binding'
+}
+
+export type DependenceWhat = {
+  binding: string;
+  type: DependenceWhatType;
+};
+
+export type DependenceWhatMap = Map<string, Array<DependenceWhatType>>;
+
+export type DependenceParent = {
+  index: number;
+  import: Array<DependenceWhat>;
+};
+
+export type Dependence = {
+  id: number;
+  path: string;
+  modulePath: string; // import path
+  moduleIndex?: number;
+  moduleAbsolutePath: string; // import absolute path
+  location: { start: Location; end: Location };
+  whatMap?: DependenceWhatMap;
+  what: Array<DependenceWhat>;
+  parent?: Array<DependenceParent>;
+};
+
+export type AssertyRuleCode = Record<string, string>;
+
+export type Assert = {
+  dependencies: Array<Dependence>;
+  code: string;
+  grammer: ast.Grammar;
+  filePath: string;
+  parent: Array<DependenceParent> | null;
+  mapping?: Map<string, any>;
+  ruleCode: Array<AssertyRuleCode> | null;
+};
+
+export type Graph = Array<Assert>;
+
+function createModuleAbsolutePath(modulePath: string, curPath: string) {
+  if (!modulePath.startsWith('./')) return modulePath;
+  const dirname = path.dirname(curPath);
+  return getAbsolutePath(path.resolve(dirname, modulePath));
+}
+
+function createGrammer(code: string, filePath: string): ast.Grammar {
+  try {
+    const grammer = parser.parse(code, {
+      grammarSource: filePath,
+      reservedWords: RESERVED_WORDS.slice()
+    });
+    return grammer;
+  } catch (error) {
+    throw new Error(`parse file fail: path: ${filePath}, error:${error}`);
+  }
+}
+
+export function traverse(
+  filePath: string,
+  code: string,
+  options: Record<string, Function>,
+  args?: Record<string, any>
+): ast.Grammar {
+  const grammer = createGrammer(code, filePath);
+  createVisitor(grammer, options, args);
+  return grammer;
+}
+
+function createDependenceWhat(
+  what: Array<Record<string, any>> | null
+): DependenceWhatMap {
+  const whatMap = new Map();
+  if (!what) return whatMap;
+
+  for (let index = 0; index < what.length; index++) {
+    const { binding, type } = what[index];
+    const whatType =
+      type === 'import_binding_default'
+        ? DependenceWhatType.DEFAULT
+        : DependenceWhatType.BINDING;
+    if (whatMap.has(binding)) {
+      const whatTypes = whatMap.get(binding);
+      whatTypes.push(whatType);
+      whatMap.set(binding, Array.from(new Set(whatTypes)));
+    } else {
+      whatMap.set(binding, [whatType]);
+    }
+  }
+  return whatMap;
+}
+
+function createAssert(
+  enterFile: string,
+  parent: DependenceParent | null,
+  args?: Record<string, any>
+): Assert {
+  const dependencies: Array<Dependence> = [];
+  const ruleCode: Array<AssertyRuleCode> = [];
+  const absolutepath = getAbsolutePath(enterFile);
+
+  const code = readFileSync(absolutepath, { encoding: 'utf-8' });
+  const grammer = traverse(
+    absolutepath,
+    code,
+    {
+      grammar_import(source: ast.GrammarImport) {
+        const { from, location, what } = source;
+        const dep: Dependence = {
+          id: ID++,
+          modulePath: from.module,
+          moduleAbsolutePath: createModuleAbsolutePath(from.module, enterFile),
+          path: enterFile,
+          location: { start: location.start, end: location.end },
+          whatMap: createDependenceWhat(what),
+          what: what.map(meta => ({
+            binding: meta.binding,
+            type:
+              meta.type === 'import_binding_default'
+                ? DependenceWhatType.DEFAULT
+                : DependenceWhatType.BINDING
+          }))
+        };
+        // if (parent) {
+        //   dep.parent = parent;
+        // }
+        dependencies.push(dep);
+      },
+      rule(source: ast.Rule, { content }) {
+        const { location } = source;
+        const code = content.slice(location.start.offset, location.end.offset);
+        // @ts-ignore
+        source.code = code;
+        ruleCode.push({
+          [source.name]: code
+        });
+        return source;
+      }
+    },
+    {
+      ...args,
+      content: code
+    }
+  );
+  return {
+    dependencies,
+    code,
+    grammer,
+    parent: parent ? [parent] : null,
+    filePath: absolutepath,
+    ruleCode
+  };
+}
+
+type QueueInfo = {
+  index: number; // assert在queue中的索引
+};
+
+function createGraph(enterFile: string): Graph {
+  debugger;
+  const mainAsserts = createAssert(enterFile, null);
+  const queue = [mainAsserts];
+  const queueMap: Map<string, QueueInfo> = new Map();
+  queueMap.set(mainAsserts.filePath, { index: 0 });
+  function recursionDep(
+    dependence: Dependence,
+    assert: Assert,
+    index: number
+  ): Assert | undefined {
+    // debugger
+    const dirname = path.dirname(dependence.path);
+    // const depPath = path.join(dirname, dependence.modulePath);
+    const depPath = getAbsolutePath(
+      path.resolve(dirname, dependence.modulePath)
+    );
+    let existAssertInfo;
+    if ((existAssertInfo = queueMap.get(depPath))) {
+      // 存在graph
+      const assert = queue[existAssertInfo.index];
+      if (!assert.parent) {
+        assert.parent = [];
+      }
+      assert.parent.push({
+        index,
+        import: dependence.what,
+        [depPath]: dependence.what
+      });
+      console.log('lxh---esist grapth', dependence);
+    }
+    if (!assert.mapping) {
+      assert.mapping = new Map();
+    }
+    console.log('lxh---queueueeeee,', queue);
+    if (assert.mapping.has(depPath)) {
+      const moduleInfo = assert.mapping.get(depPath);
+      if (!moduleInfo) return undefined;
+      const mWhat = moduleInfo.what;
+      if (!isArray(mWhat)) {
+        moduleInfo.what = [];
+      }
+      if (!dependence.what || !dependence.what.length) return undefined;
+      moduleInfo.what = mergeWhat(mWhat, dependence.what);
+      return undefined;
+    }
+    assert.mapping.set(depPath, {
+      modulePath: dependence.modulePath,
+      what: dependence.what
+    });
+    const childAssert = createAssert(depPath, {
+      index,
+      import: dependence.what,
+      //   [dependence.modulePath]: dependence.what,
+      [depPath]: dependence.what
+    });
+    return childAssert;
+    // queue.push(childAssert);
+  }
+  for (let index = 0; index < queue.length; index++) {
+    const assert = queue[index];
+    const dependenceAssert: Array<Assert> = [];
+    let insertAssertIndex = queue.length;
+    assert.dependencies.forEach(dependence => {
+      const depAssert = recursionDep(dependence, assert, index);
+      if (depAssert) {
+        dependenceAssert.push(depAssert);
+      }
+    });
+    // debugger
+    if (!dependenceAssert.length) continue;
+    for (let index = 0; index < dependenceAssert.length; index++) {
+      const depAssert = dependenceAssert[index];
+      updateParentInfo(depAssert, insertAssertIndex, queue);
+      queue.push(depAssert);
+      queueMap.set(depAssert.filePath, { index: insertAssertIndex });
+      insertAssertIndex++;
+    }
+  }
+  return queue;
+}
+
+function updateParentInfo(
+  assert: Assert,
+  curIndex: number,
+  queue: Array<Assert>
+) {
+  if (!assert.parent) return false;
+  const parents: Array<DependenceParent> = assert.parent;
+  if (!isArray(parents) || !parents.length) return;
+  for (let index = 0; index < parents.length; index++) {
+    const parentInfo = parents[index];
+    const parentAssert = queue[parentInfo.index];
+    if (!parentAssert) {
+      console.warn(`The parent node was not found,curPath:${assert.filePath}`);
+    }
+    const parentDep = parentAssert.dependencies;
+    for (let index = 0; index < parentDep.length; index++) {
+      const dep = parentDep[index];
+      if (dep.moduleAbsolutePath === assert.filePath) {
+        dep.moduleIndex = curIndex;
+      }
+    }
+  }
+  // const parentAssert = queue[assert.parent.index];
+  // if (!parentAssert) {
+  //   console.warn(`The parent node was not found,curPath:${assert.filePath}`);
+  // }
+  // const parentDep = parentAssert.dependencies;
+  // for (let index = 0; index < parentDep.length; index++) {
+  //   const dep = parentDep[index];
+  //   if (dep.moduleAbsolutePath === assert.filePath) {
+  //     dep.moduleIndex = curIndex;
+  //   }
+  // }
+}
+
+function pffe(enterOptions: Options) {
+  const options = normalizeOptions(enterOptions);
+  const { inputFile } = options;
+  const graph = createGraph(inputFile);
+  const result = bundle(graph);
+}
+
+// export default pffe;
+module.exports = pffe;
