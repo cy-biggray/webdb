@@ -25,4 +25,12 @@ function mergeWhat(
   }
   return fromWhat;
 }
-export { getAbsolutePath, mergeWhat };
+
+function printCallStack() {
+  try {
+    throw new Error();
+  } catch (e) {
+    console.log(e.stack());
+  }
+}
+export { getAbsolutePath, mergeWhat, printCallStack };

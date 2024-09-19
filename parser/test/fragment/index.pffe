@@ -1,4 +1,5 @@
 import { Term } from './select.pffe';
+import {_ , Integer, c_test1} from './common.pffe'
 
 Expression
   = head:Term tail:(_ ("+" / "-") _ Term)* {

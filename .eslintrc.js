@@ -6,6 +6,7 @@ module.exports = {
     'plugin:lx/normal',
     'prettier'
   ],
+  ignorePatterns: ['node_nodules/'],
   globals: {
     __VERSION__: 'readonly',
     __DEV__: 'readonly'

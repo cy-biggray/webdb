@@ -3,5 +3,6 @@ module.exports = {
   outputFile: 'dist/pffe.peggy',
   extensions: ['.pffe'],
   filter: [],
-  plugin: []
+  plugin: [],
+  treeshake: true
 };
