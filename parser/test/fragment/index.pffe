@@ -2,7 +2,9 @@ import { Term } from './select.pffe';
 import {_ , Integer, c_test1} from './common.pffe'
 
 Expression
-  = head:Term tail:(_ ("+" / "-") _ Term)* {
+  = head:Term tail:(_ ("+" / "-") _ Term)*
+  / aaaa
+   {
       return tail.reduce(function(result, element) {
         if (element[1] === "+") { return result + element[3]; }
         if (element[1] === "-") { return result - element[3]; }
@@ -10,3 +12,8 @@ Expression
     }
 
 
+aaaa
+= 'aaaa'
+
+bbbb
+= 'bbbb'

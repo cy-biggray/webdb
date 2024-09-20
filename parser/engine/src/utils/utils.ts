@@ -1,11 +1,26 @@
-import path from 'path';
+import path, { posix, win32 } from 'path';
+import fs, { rmSync } from 'fs';
 import { DependenceWhat } from '..';
+
+export type NormalizePath = (filename: string) => string;
+
+const normalizePath: NormalizePath = function normalizePath(filename: string) {
+  return filename.split(win32.sep).join(posix.sep);
+};
 
 function getAbsolutePath(filePath: string) {
   if (filePath.startsWith('./')) {
     return path.resolve(process.cwd(), filePath);
   }
   return filePath;
+}
+
+function writeFileSync(directory: string, filename: string, data: string) {
+  if (!fs.existsSync(directory)) {
+    fs.mkdirSync(directory, { recursive: true });
+  }
+  const filePath = path.join(directory, filename);
+  fs.writeFileSync(filePath, data);
 }
 
 function mergeWhat(
@@ -33,4 +48,32 @@ function printCallStack() {
     console.log(e.stack());
   }
 }
-export { getAbsolutePath, mergeWhat, printCallStack };
+
+function cleanResource(filePath: string, recursive = true) {
+  if (!fs.existsSync(filePath)) return false;
+  const stat = fs.statSync(filePath);
+  if (stat.isFile()) {
+    fs.unlinkSync(filePath);
+    return true;
+  } else if (stat.isDirectory()) {
+    try {
+      rmSync(filePath, { recursive });
+      return true;
+    } catch (error) {
+      throw new Error(
+        `Failed to delete a directory. path: ${filePath}.  stack: ${printCallStack()}`
+      );
+    }
+  } else {
+    return true;
+  }
+}
+
+export {
+  cleanResource,
+  getAbsolutePath,
+  mergeWhat,
+  printCallStack,
+  writeFileSync,
+  normalizePath
+};

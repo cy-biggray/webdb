@@ -19,8 +19,14 @@ class ParseRuleTree {
     this.needCodeMap = needCodeMap;
   }
 
-  parse(rule: VisitorRule) {
+  add(rule: VisitorRule) {
+    if (!rule) return this;
     this.rules.push(rule);
+    return this;
+  }
+
+  parse() {
+    // this.rules.push(rule);
     for (let index = 0; index < this.rules.length; index++) {
       const rule = this.rules[index];
       this.addNeedCodeMap(rule.name);

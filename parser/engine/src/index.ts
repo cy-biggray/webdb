@@ -8,6 +8,7 @@ import path from 'path';
 import translate from './translate';
 import { isArray, get } from 'lodash';
 import { seal } from './seal';
+import { treeshakeImport } from './parser/TreeShake';
 
 export type Options = {
   inputFile: string;
@@ -60,11 +61,13 @@ export type AssertyRuleCode = {
   code: string;
   isBaseType: boolean;
   ruleName: string;
+  dependenceRule: Map<string, string>;
 };
 
 export interface VisitorRule extends ast.Rule {
   code?: string;
   isBaseType?: boolean;
+  dependenceRule?: Map<string, string>;
 }
 
 export type AssertNeedCodeMap = Map<string, AssertyRuleCode>;
@@ -185,79 +188,115 @@ function createAssert(
   const dependenciesMap: Map<string, number> = new Map();
   const ruleCode: Map<string, AssertyRuleCode> = new Map();
   const absolutepath = getAbsolutePath(enterFile);
+  const ruleMap = new Map();
 
+  const importFieldMap = new Map();
   const code = readFileSync(absolutepath, { encoding: 'utf-8' });
-  const grammer = traverse(
-    absolutepath,
-    code,
-    {
-      grammar_import(source: ast.GrammarImport) {
-        const { from, location, what } = source;
-        const moduleAbsolutePath = createModuleAbsolutePath(
-          from.module,
-          enterFile
-        );
-        let existIndex: number | undefined = -1;
-        if (
-          (existIndex = dependenciesMap.get(moduleAbsolutePath)!) > -1 &&
-          existIndex !== undefined
-        ) {
-          const normalizeWhat = what.map(meta => ({
-            binding: meta.binding,
-            type:
-              meta.type === 'import_binding_default'
-                ? DependenceWhatType.DEFAULT
-                : DependenceWhatType.BINDING
-          }));
-          const existDep = dependencies[existIndex];
-          updateDependenceWhat(existDep, normalizeWhat);
-          return source;
-        }
-        const dep: Dependence = {
-          id: ID++,
-          modulePath: from.module,
-          moduleAbsolutePath,
-          path: enterFile,
-          location: { start: location.start, end: location.end },
-          whatMap: createDependenceWhat(what),
-          what: what.map(meta => ({
-            binding: meta.binding,
-            type:
-              meta.type === 'import_binding_default'
-                ? DependenceWhatType.DEFAULT
-                : DependenceWhatType.BINDING
-          }))
-        };
-        // if (parent) {
-        //   dep.parent = parent;
-        // }
-        dependencies.push(dep);
-        dependenciesMap.set(moduleAbsolutePath, dependencies.length - 1);
-      },
-      rule(source: VisitorRule, { content }) {
-        const { location } = source;
-        const code = content.slice(location.start.offset, location.end.offset);
-        source.code = code;
-        const type = get(source, 'expression.type', '');
-        source.isBaseType = isBaseType(type);
-        ruleCode.set(source.name, {
-          code,
-          isBaseType: source.isBaseType,
-          ruleName: source.name
-        });
+  const ruleVisitor = {
+    initializer,
+    grammar_import,
+    rule,
+    rule_ref,
+    action
+  };
+  const params = {
+    ...args,
+    content: code
+  };
+  const grammer = traverse(absolutepath, code, ruleVisitor, params);
+  function initializer(source: ast.Initializer, args) {
+    // todo... 解析全局js. 创建函数graph
+    return source;
+  }
 
-        return source;
-      }
-    },
-    {
-      ...args,
-      content: code
+  function action(source: ast.Action, args) {
+    const { visitor } = args;
+    // todo... 解析root rule的js代码。找到依赖的js方法
+    visitor(source.expression, args);
+    return source;
+  }
+
+  // eslint-disable-next-line camelcase
+  function rule_ref({ name }: ast.Rule, args) {
+    const { rootRuleName, rootRuleDependenceMap } = args;
+    if (rootRuleName) {
+      rootRuleDependenceMap.set(name, name);
     }
-  );
+    if (!importFieldMap.has(name)) {
+      return;
+    }
+    importFieldMap.set(name, true);
+  }
+
+  // eslint-disable-next-line camelcase
+  function grammar_import(source: ast.GrammarImport) {
+    const { from, location, what } = source;
+    const moduleAbsolutePath = createModuleAbsolutePath(from.module, enterFile);
+    let existIndex: number | undefined = -1;
+    const normalizeWhat = what.map(meta => {
+      const type =
+        meta.type === 'import_binding_default'
+          ? DependenceWhatType.DEFAULT
+          : DependenceWhatType.BINDING;
+      // importFieldMap.set(meta.binding, { path: moduleAbsolutePath });
+      importFieldMap.set(meta.binding, false);
+      return {
+        binding: meta.binding,
+        type
+      };
+    });
+    if (
+      (existIndex = dependenciesMap.get(moduleAbsolutePath)!) > -1 &&
+      existIndex !== undefined
+    ) {
+      const existDep = dependencies[existIndex];
+      updateDependenceWhat(existDep, normalizeWhat);
+      return source;
+    }
+    const dep: Dependence = {
+      id: ID++,
+      modulePath: from.module,
+      moduleAbsolutePath,
+      path: enterFile,
+      location: { start: location.start, end: location.end },
+      whatMap: createDependenceWhat(what),
+      what: normalizeWhat
+    };
+    // if (parent) {
+    //   dep.parent = parent;
+    // }
+    dependencies.push(dep);
+    dependenciesMap.set(moduleAbsolutePath, dependencies.length - 1);
+  }
+  function rule(source: VisitorRule, args) {
+    const { content, visitor } = args;
+    ruleMap.set(source.name, {});
+    const depMap = new Map();
+    source.dependenceRule = depMap;
+    const { location } = source;
+    const code = content.slice(location.start.offset, location.end.offset);
+    source.code = code;
+    const type = get(source, 'expression.type', '');
+    source.isBaseType = isBaseType(type);
+    ruleCode.set(source.name, {
+      code,
+      isBaseType: source.isBaseType,
+      ruleName: source.name,
+      dependenceRule: depMap
+    });
+    visitor(source.expression, {
+      ...args,
+      rootRuleName: source.name,
+      rootRuleDependenceMap: depMap
+    });
+
+    return source;
+  }
+  treeshakeImport(importFieldMap, dependencies);
   return {
     dependencies,
     code,
-    grammer,
+    grammer, // grammer中的imports没有tree shake. 请使用dependencies
     parent: parent ? [parent] : null,
     filePath: absolutepath,
     ruleCode
@@ -382,6 +421,7 @@ function pffe(enterOptions: Options) {
   const graph = createGraph(inputFile);
   const bundle = translate(graph);
   seal(bundle, options);
+  console.log('executed successfully!!');
 }
 
 // export default pffe;

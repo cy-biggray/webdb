@@ -107,7 +107,7 @@ function parseRuleDependence(
   if (!rules || !rules.length) return '';
   const ruleInfo = rules.filter(rule => rule.name === ruleName).pop();
   if (!ruleInfo) return '';
-  new ParseRuleTree(assert, needCodeMap).parse(ruleInfo);
+  new ParseRuleTree(assert, needCodeMap).add(ruleInfo).parse();
 }
 
 export default translate;

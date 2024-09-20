@@ -12,7 +12,7 @@ _ "whitespace"
 
 c_test1
 = testc1
-/ c2
+/ c22
 
 
   test

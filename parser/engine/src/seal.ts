@@ -1,5 +1,5 @@
-import { writeFileSync } from 'fs';
 import { Assert, AssertNeedCodeMap, Graph, Options } from '.';
+import { cleanResource, writeFileSync } from './utils/utils';
 
 function seal(graph: Graph, options: Options) {
   debugger;
@@ -17,20 +17,18 @@ function seal(graph: Graph, options: Options) {
 
 function deleteImport(assert: Assert) {
   const dependence = assert.dependencies;
-  let code = assert.code;
+  const code = assert.code;
   if (!dependence || !dependence.length) return true;
-  for (let len = dependence.length - 1; len >= 0; len--) {
-    const depInfo = dependence[len];
-    const location = depInfo.location;
-    code =
-      code.slice(0, location.start.offset) +
-      code.slice(location.start.offset, location.end.offset);
-  }
-  assert.code = code;
+  // tip: 理论上，所有的import都在最顶层
+  const offset = dependence.pop()!.location.end.offset;
+  assert.code = code.slice(offset);
 }
 
 function write(code: string, outputFile: string) {
-  writeFileSync(outputFile, code, 'utf-8');
+  cleanResource(outputFile);
+  const filename = outputFile.split('/').pop();
+  const dir = outputFile.split('/').slice(0, -1).join('/');
+  writeFileSync(dir, filename!, code);
 }
 
 function mergeCode(assert: Assert) {
