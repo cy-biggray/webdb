@@ -69,7 +69,23 @@ function cleanResource(filePath: string, recursive = true) {
   }
 }
 
+function extraSopeCode(code) {
+  const reg = /\{([\s\S]*?)\}/g;
+  let match;
+  let jsCode = '';
+  let codeIndex = 1;
+  // 提取所有动作部分
+  while ((match = reg.exec(code)) !== null) {
+    const actionCode = match[1];
+    jsCode += `// Action ${codeIndex}\n`;
+    jsCode += `${actionCode.trim()}\n\n`;
+    codeIndex++;
+  }
+  return jsCode;
+}
+
 export {
+  extraSopeCode,
   cleanResource,
   getAbsolutePath,
   mergeWhat,

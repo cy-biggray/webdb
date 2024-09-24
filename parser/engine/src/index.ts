@@ -1,5 +1,5 @@
 import { normalizeOptions } from './utils/options';
-import { getAbsolutePath, mergeWhat } from './utils/utils';
+import { extraSopeCode, getAbsolutePath, mergeWhat } from './utils/utils';
 import { ast, Location, parser, RESERVED_WORDS } from 'peggy';
 import { baseTypeMap } from './utils/constants';
 import { createVisitor } from './utils/visitor';
@@ -9,6 +9,7 @@ import translate from './translate';
 import { isArray, get } from 'lodash';
 import { seal } from './seal';
 import { treeshakeImport } from './parser/TreeShake';
+import { parserJsCode } from './parser/ParserJsCode';
 
 export type Options = {
   inputFile: string;
@@ -205,12 +206,19 @@ function createAssert(
   };
   const grammer = traverse(absolutepath, code, ruleVisitor, params);
   function initializer(source: ast.Initializer, args) {
+    debugger;
+    const { code } = source;
+    parserJsCode(code);
     // todo... 解析全局js. 创建函数graph
     return source;
   }
 
   function action(source: ast.Action, args) {
+    debugger;
     const { visitor } = args;
+    const { code } = source;
+    const extraCode = extraSopeCode(code);
+    parserJsCode(extraCode);
     // todo... 解析root rule的js代码。找到依赖的js方法
     visitor(source.expression, args);
     return source;
