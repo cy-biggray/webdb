@@ -1,6 +1,24 @@
 import { Term } from './select.pffe';
 import {_ , Integer, c_test1} from './common.pffe'
 
+{
+  const { isArray} = require('lodash');
+  const lodash = require('lodash')
+  import {get} from 'lodash'
+  const arr = []
+  function f1(){
+    console.log('f1111111111');
+  }
+  function f2() {
+    f1()
+    console.log('f2222222222222');
+  }
+
+  function f3(){
+    console.log('f3333333333',isArray(arr))
+  }
+}
+
 Expression
   = head:Term tail:(_ ("+" / "-") _ Term)*
   / aaaa
