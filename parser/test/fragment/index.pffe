@@ -2,15 +2,20 @@ import { Term } from './select.pffe';
 import {_ , Integer, c_test1} from './common.pffe'
 
 {
-  const { isArray} = require('lodash');
-  const lodash = require('lodash')
+  const { isArray,get} = require('lodash');
+  const lodash = require('lodash');
+  import {set} from 'lodash';
   import {get} from 'lodash'
-  const arr = []
+  const arr = [1,2,3];
+
+  let str = 'str11111';
+
   function f1(){
     console.log('f1111111111');
   }
   function f2() {
-    f1()
+    f1();
+    f3();
     console.log('f2222222222222');
   }
 
