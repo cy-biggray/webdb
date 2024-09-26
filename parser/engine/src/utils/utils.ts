@@ -1,6 +1,15 @@
-import path, { posix, win32 } from 'path';
+import path, { posix, win32, isAbsolute } from 'path';
 import fs, { rmSync } from 'fs';
-import { DependenceWhat } from '..';
+import {
+  Assert,
+  Dependence,
+  DependenceParent,
+  DependenceWhat,
+  Graph,
+  QueueInfo
+} from '..';
+import * as parser from '@babel/parser';
+import { assert } from 'console';
 
 export type NormalizePath = (filename: string) => string;
 
@@ -9,10 +18,8 @@ const normalizePath: NormalizePath = function normalizePath(filename: string) {
 };
 
 function getAbsolutePath(filePath: string) {
-  if (filePath.startsWith('./')) {
-    return path.resolve(process.cwd(), filePath);
-  }
-  return filePath;
+  if (isAbsolute(filePath)) return normalizePath(filePath);
+  return normalizePath(path.resolve(process.cwd(), filePath));
 }
 
 function writeFileSync(directory: string, filename: string, data: string) {
@@ -84,7 +91,117 @@ function extraSopeCode(code) {
   return jsCode;
 }
 
+function parseCode(code: string) {
+  const ast = parser.parse(code, {
+    sourceType: 'module',
+    plugins: ['jsx', 'typescript', 'decorators-legacy']
+  });
+  return ast;
+}
+
+function createAssertMap(graphs: Graph) {
+  const map: Map<string, QueueInfo> = new Map();
+  if (!graphs.length) return map;
+  graphs.forEach(({ filePath }, index) => map.set(filePath, { index }));
+}
+
+function sortGraph(graphs: Graph) {
+  if (!graphs.length) return [];
+  const asserts: Graph = [];
+  for (let index = 0; index < graphs.length; index++) {
+    const graph = graphs[index];
+    if (!graph.parent) {
+      asserts.push(graph);
+      continue;
+    }
+    const deps = graph.dependencies;
+    if (!deps || !deps.length) {
+      asserts.push(graph);
+      continue;
+    } else {
+      insertGraph(graph, deps);
+      continue;
+    }
+  }
+  function insertGraph(graph: Assert, deps: Array<Dependence>) {
+    let topDepIndex = asserts.length;
+    const assertMap = createAssertMap(asserts);
+    deps.forEach(dep => {
+      const { moduleAbsolutePath } = dep;
+      let depIndex: QueueInfo | undefined;
+      if ((depIndex = assertMap?.get(moduleAbsolutePath))) {
+        topDepIndex =
+          topDepIndex > depIndex.index ? depIndex.index : topDepIndex;
+      }
+    });
+    if (topDepIndex < 0) {
+      asserts.push(graph);
+      return topDepIndex;
+    }
+    asserts.splice(topDepIndex, 0, graph);
+    return topDepIndex;
+  }
+  // 移动后，parent 改变。
+  sortDependence(asserts);
+  return asserts;
+}
+
+function sortDependence(asserts: Graph) {
+  const assertMap: Map<string, number> = new Map();
+  asserts.forEach((assert, index) => assertMap.set(assert.filePath, index));
+  for (let len = asserts.length - 1; len >= 0; len--) {
+    const assert = asserts[len];
+    const parent = assert.parent;
+    if (!parent || !parent.length) continue;
+    updateParent(parent, assert, len);
+  }
+  function updateParent(
+    parents: Array<DependenceParent>,
+    assert: Assert,
+    assertIndex: number
+  ) {
+    for (let index = 0; index < parents.length; index++) {
+      const parent: DependenceParent = parents[index];
+      const parentIndex = assertMap.get(parent.parentPath);
+      if (parentIndex === undefined) {
+        throw new Error(
+          `update parent Index fail,parentPath:${parent.parentPath},curPath:${
+            assert.filePath
+          },step:${printCallStack()}`
+        );
+      }
+      parent.index = parentIndex;
+      updateParentDependence(
+        asserts[parentIndex],
+        assert.filePath,
+        assertIndex
+      );
+    }
+  }
+  function updateParentDependence(
+    parentAssert: Assert,
+    childAssertFilePath,
+    childAssertIndex: number
+  ) {
+    const deps = parentAssert.dependencies;
+    const depsMap = parentAssert.dependenciesMap;
+    if (!deps.length) {
+      // todo... add log
+    }
+    const depIndex = depsMap.get(childAssertFilePath);
+    if (depIndex === undefined) {
+      // todo... add log
+      return;
+    }
+    const dppp = deps[depIndex];
+    deps[depIndex].moduleIndex = childAssertIndex;
+  }
+}
+
 export {
+  sortGraph,
+  createAssertMap,
+  parseCode,
   extraSopeCode,
   cleanResource,
   getAbsolutePath,

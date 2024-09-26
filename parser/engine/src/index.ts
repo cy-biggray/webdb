@@ -1,15 +1,20 @@
 import { normalizeOptions } from './utils/options';
-import { extraSopeCode, getAbsolutePath, mergeWhat } from './utils/utils';
+import {
+  extraSopeCode,
+  getAbsolutePath,
+  mergeWhat,
+  sortGraph
+} from './utils/utils';
 import { ast, Location, parser, RESERVED_WORDS } from 'peggy';
 import { baseTypeMap } from './utils/constants';
 import { createVisitor } from './utils/visitor';
 import { readFileSync } from 'fs';
-import path from 'path';
+import path, { isAbsolute } from 'path';
 import translate from './translate';
 import { isArray, get } from 'lodash';
 import { seal } from './seal';
 import { treeshakeImport } from './parser/TreeShake';
-import { parserJsCode } from './parser/ParserJsCode';
+import { parserJsCode, CodeGraph } from './parser/ParserJsCode';
 
 export type Options = {
   inputFile: string;
@@ -46,9 +51,10 @@ export type DependenceParent = {
   parentPath: string;
 };
 
+// 文件引入模块依赖
 export type Dependence = {
   id: number;
-  path: string;
+  path: string; // 当前文件路径
   modulePath: string; // import path
   moduleIndex?: number;
   moduleAbsolutePath: string; // import absolute path
@@ -77,9 +83,11 @@ export type ImportDepNeedCodeMapType = Map<string, AssertNeedCodeMap | null>;
 
 export type Assert = {
   dependencies: Array<Dependence>;
+  dependenciesMap: Map<string, number>;
   code: string;
   grammer: ast.Grammar;
-  filePath: string;
+  filePath: string; // 原始路径的绝对路径
+  path: string; // 原始路径
   parent: Array<DependenceParent> | null;
   mapping?: Map<string, any>;
   ruleCode: Map<string, AssertyRuleCode> | null;
@@ -99,10 +107,14 @@ function isBaseType(type: string): boolean {
   if (!type) return false;
   return !!baseTypeMap.has(type);
 }
-
-function createModuleAbsolutePath(modulePath: string, curPath: string) {
-  if (!modulePath.startsWith('./')) return modulePath;
-  const dirname = path.dirname(curPath);
+/**
+ * @param modulePath 引入的模块路径
+ * @param filePath 当前文件的路径
+ * @returns 模块的绝对路径
+ */
+function createModuleAbsolutePath(modulePath: string, filePath: string) {
+  if (isAbsolute(modulePath)) return modulePath;
+  const dirname = path.dirname(filePath);
   return getAbsolutePath(path.resolve(dirname, modulePath));
 }
 
@@ -181,14 +193,19 @@ function createDependenceWhat(
 }
 
 function createAssert(
+  assertPath: string | undefined,
   enterFile: string,
   parent: DependenceParent | null,
   args?: Record<string, any>
 ): Assert {
+  if (!assertPath) {
+    assertPath = process.cwd();
+  }
   const dependencies: Array<Dependence> = [];
   const dependenciesMap: Map<string, number> = new Map();
   const ruleCode: Map<string, AssertyRuleCode> = new Map();
-  const absolutepath = getAbsolutePath(enterFile);
+  // const absolutepath = getAbsolutePath(enterFile);
+  const absolutepath = createModuleAbsolutePath(enterFile, assertPath);
   const ruleMap = new Map();
 
   const importFieldMap = new Map();
@@ -205,20 +222,24 @@ function createAssert(
     content: code
   };
   const grammer = traverse(absolutepath, code, ruleVisitor, params);
-  function initializer(source: ast.Initializer, args) {
-    debugger;
+  type Initializer = ast.Initializer & {
+    codeGraph?: CodeGraph;
+  };
+  function initializer(source: Initializer, args) {
+    // debugger;
     const { code } = source;
-    parserJsCode(code);
+    // const codeGraph = parserJsCode(code);
+    // source.codeGraph = codeGraph;
     // todo... 解析全局js. 创建函数graph
     return source;
   }
 
   function action(source: ast.Action, args) {
-    debugger;
+    // debugger;
     const { visitor } = args;
     const { code } = source;
     const extraCode = extraSopeCode(code);
-    parserJsCode(extraCode);
+    // parserJsCode(extraCode);
     // todo... 解析root rule的js代码。找到依赖的js方法
     visitor(source.expression, args);
     return source;
@@ -239,7 +260,10 @@ function createAssert(
   // eslint-disable-next-line camelcase
   function grammar_import(source: ast.GrammarImport) {
     const { from, location, what } = source;
-    const moduleAbsolutePath = createModuleAbsolutePath(from.module, enterFile);
+    const moduleAbsolutePath = createModuleAbsolutePath(
+      from.module,
+      absolutepath
+    );
     let existIndex: number | undefined = -1;
     const normalizeWhat = what.map(meta => {
       const type =
@@ -265,14 +289,12 @@ function createAssert(
       id: ID++,
       modulePath: from.module,
       moduleAbsolutePath,
-      path: enterFile,
+      // path: enterFile,
+      path: absolutepath,
       location: { start: location.start, end: location.end },
       whatMap: createDependenceWhat(what),
       what: normalizeWhat
     };
-    // if (parent) {
-    //   dep.parent = parent;
-    // }
     dependencies.push(dep);
     dependenciesMap.set(moduleAbsolutePath, dependencies.length - 1);
   }
@@ -300,25 +322,27 @@ function createAssert(
 
     return source;
   }
-  treeshakeImport(importFieldMap, dependencies);
+  treeshakeImport(importFieldMap, dependencies, dependenciesMap);
   return {
     dependencies,
+    dependenciesMap,
     code,
     grammer, // grammer中的imports没有tree shake. 请使用dependencies
     parent: parent ? [parent] : null,
     filePath: absolutepath,
+    path: enterFile,
     ruleCode
   };
 }
 
-type QueueInfo = {
+export type QueueInfo = {
   index: number; // assert在queue中的索引
 };
 
 function createGraph(enterFile: string): Graph {
   debugger;
-  const mainAsserts = createAssert(enterFile, null);
-  const queue = [mainAsserts];
+  const mainAsserts = createAssert(undefined, enterFile, null);
+  const graphQueue = [mainAsserts];
   const queueMap: Map<string, QueueInfo> = new Map();
   queueMap.set(mainAsserts.filePath, { index: 0 });
   function recursionDependence(
@@ -330,13 +354,17 @@ function createGraph(enterFile: string): Graph {
     let updateQueue = true;
     const dirname = path.dirname(dependence.path);
     // const depPath = path.join(dirname, dependence.modulePath);
-    const depPath = getAbsolutePath(
-      path.resolve(dirname, dependence.modulePath)
+    // const depPath = getAbsolutePath(
+    //   path.resolve(dirname, dependence.modulePath)
+    // );
+    const depPath = createModuleAbsolutePath(
+      dependence.modulePath,
+      dependence.path
     );
     let existGraphInfo;
     if ((existGraphInfo = queueMap.get(depPath))) {
       // 存在graph
-      const findAssert = queue[existGraphInfo.index];
+      const findAssert = graphQueue[existGraphInfo.index];
       if (!findAssert.parent) {
         findAssert.parent = [];
       }
@@ -366,18 +394,18 @@ function createGraph(enterFile: string): Graph {
       modulePath: dependence.modulePath,
       what: dependence.what
     });
-    const childAssert = createAssert(depPath, {
+    const childAssert = createAssert(assert.filePath, dependence.modulePath, {
       index,
       import: dependence.what,
-      parentPath: queue[index].filePath,
+      parentPath: graphQueue[index].filePath,
       //   [dependence.modulePath]: dependence.what,
       [depPath]: dependence.what
     });
     return { assert: childAssert, updateQueue };
-    // queue.push(childAssert);
+    // graphQueue.push(childAssert);
   }
-  for (let index = 0; index < queue.length; index++) {
-    const assert = queue[index];
+  for (let index = 0; index < graphQueue.length; index++) {
+    const assert = graphQueue[index];
     const dependenceAssert: Array<RecursionDependenceReturn> = [];
     assert.dependencies.forEach(dependence => {
       const depAssert = recursionDependence(dependence, assert, index);
@@ -389,27 +417,27 @@ function createGraph(enterFile: string): Graph {
     for (let index = 0; index < dependenceAssert.length; index++) {
       const assertInfo = dependenceAssert[index];
       const { assert: depAssert, updateQueue } = assertInfo!;
-      updateParentInfo(depAssert, queue.length - 1, queue);
+      updateParentInfo(depAssert, graphQueue.length - 1, graphQueue);
       if (updateQueue) {
-        queue.push(depAssert);
-        queueMap.set(depAssert.filePath, { index: queue.length - 1 });
+        graphQueue.push(depAssert);
+        queueMap.set(depAssert.filePath, { index: graphQueue.length - 1 });
       }
     }
   }
-  return queue;
+  return graphQueue;
 }
 
 function updateParentInfo(
   assert: Assert,
   curIndex: number,
-  queue: Array<Assert>
+  graphQueue: Array<Assert>
 ) {
   if (!assert.parent) return false;
   const parents: Array<DependenceParent> = assert.parent;
   if (!isArray(parents) || !parents.length) return;
   for (let index = 0; index < parents.length; index++) {
     const parentInfo = parents[index];
-    const parentAssert = queue[parentInfo.index];
+    const parentAssert = graphQueue[parentInfo.index];
     if (!parentAssert) {
       console.warn(`The parent node was not found,curPath:${assert.filePath}`);
     }
@@ -427,7 +455,7 @@ function pffe(enterOptions: Options) {
   const options = normalizeOptions(enterOptions);
   const { inputFile } = options;
   const graph = createGraph(inputFile);
-  const bundle = translate(graph);
+  const bundle = translate(sortGraph(graph));
   seal(bundle, options);
   console.log('executed successfully!!');
 }

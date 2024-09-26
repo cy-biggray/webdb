@@ -173,12 +173,14 @@ class ParseRuleTree {
         return rule;
       }
     }
+    // 正常的graphQueue 排序.
     if (importDepNeedCodeMap) {
       const ruleInfo = importDepNeedCodeMap.get(ruleName);
       if (ruleInfo) {
         return ruleInfo;
       }
     }
+    const deps = this.assert.dependencies;
     return map;
   }
 

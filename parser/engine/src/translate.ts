@@ -39,7 +39,8 @@ function fetchParentDependenceCode(assert: Assert, graph: Graph) {
   if (!assert.parent) return code;
   const parents = assert.parent;
   if (!parents || !parents.length) return;
-  for (let index = 0; index < parents.length; index++) {
+  // for (let index = 0; index < parents.length; index++) {
+  for (let index = parents.length - 1; index >= 0; index--) {
     const parentInfo = parents[index];
     // parseParent(parentInfo);
     const { needCode, importDepNeedCodeMap } =

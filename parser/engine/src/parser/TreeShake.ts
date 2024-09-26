@@ -3,7 +3,8 @@ class TreeShake {}
 
 function treeshakeImport(
   importFieldMap: Map<string, boolean>,
-  dependencies: Array<Dependence>
+  dependencies: Array<Dependence>,
+  dependenciesMap: Map<string, number>
 ): Array<Dependence> {
   if (!dependencies.length) return [];
 
@@ -13,6 +14,8 @@ function treeshakeImport(
     const whatMap = dep.whatMap;
     if (!what || !what.length) {
       removeImport(len);
+      // todo... 更新map
+      // dependenciesMap.delete(dep.moduleAbsolutePath);
       continue;
     }
     traverseWhat(what, whatMap);
