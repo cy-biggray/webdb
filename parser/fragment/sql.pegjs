@@ -47,7 +47,7 @@ delete_stmt
       order:or,
       limit:l
     }
-   
+
   }
 
 
@@ -65,7 +65,7 @@ replace_insert_stmt
         into: t,
         values: v
       }
-    
+
     }
 
 
@@ -73,8 +73,8 @@ insert_value_clause
   = value_clause
 
 value_clause
-  = KW_VALUES __ l:value_list  { 
-    return l; 
+  = KW_VALUES __ l:value_list  {
+    return l;
     }
 
 value_list
@@ -115,7 +115,7 @@ insert_into_set
       into: t,
       values:l
     }
-  
+
   }
 
 
@@ -236,13 +236,13 @@ select_stmt_nake
 
 
 where_clause
-  = KW_WHERE __ e:or_and_where_expr { 
-    return e; 
+  = KW_WHERE __ e:or_and_where_expr {
+    return e;
     }
 
 from_clause
-  = KW_FROM __ l:table_ref_list { 
-    return l; 
+  = KW_FROM __ l:table_ref_list {
+    return l;
     }
 
 table_ref_list
@@ -261,7 +261,7 @@ table_ref_list
         }else{
           froms.push(meta)
         }
-        
+
       }
       return {froms,joins};
     }
@@ -269,11 +269,11 @@ table_ref_list
 
 
 table_ref
-  = __ COMMA __ t:table_base { 
-    return t; 
+  = __ COMMA __ t:table_base {
+    return t;
     }
-  / __ t:table_join { 
-    return t; 
+  / __ t:table_join {
+    return t;
     }
 
 
@@ -289,8 +289,8 @@ table_join
     }
 
 on_clause
-  = KW_ON __ e:or_and_where_expr { 
-    return e; 
+  = KW_ON __ e:or_and_where_expr {
+    return e;
     }
 
 or_and_where_expr
@@ -393,12 +393,14 @@ column_list_item
       }
     }
 
+
+
 alias_clause
   = KW_AS ___ i:alias_ident {
-     return i; 
+     return i;
     }
-  / KW_AS? __ i:ident { 
-    return i; 
+  / KW_AS? __ i:ident {
+    return i;
     }
 
 
@@ -417,8 +419,8 @@ alias_ident
 
 
 order_by_clause
-  = KW_ORDER __ KW_BY __ l:order_by_list { 
-    return l; 
+  = KW_ORDER __ KW_BY __ l:order_by_list {
+    return l;
     }
 
 order_by_list
@@ -502,7 +504,7 @@ and_expr
         const meta = tail[index];
         let whereUple = meta.pop();
         Object.assign(andWhere,whereUple);
-        
+
       }
     }
     return andWhere;
@@ -513,7 +515,7 @@ not_expr
   = comparison_expr
   // todo... 暂不支持表达式
   // / exists_expr
-  // / (KW_NOT / "!" !"=") __ expr:not_expr 
+  // / (KW_NOT / "!" !"=") __ expr:not_expr
   // {
   //     return createUnaryExpr('NOT', expr);
   // }
@@ -534,14 +536,14 @@ comparison_op_right
   = arithmetic_op_right
   // / in_op_right
   // / between_op_right  // todo...暂不支持between
-  // / is_op_right  
+  // / is_op_right
   / like_op_right
   // / regexp_op_right  // todo... 不支持正则
 
 arithmetic_op_right
   = l:(__ arithmetic_comparison_operator __ value:additive_expr !{
-      return reservedMap[value.toUpperCase()] 
-     
+      return reservedMap[value.toUpperCase()]
+
   })+ {
       return {
         attr: l[0][1],
@@ -551,7 +553,7 @@ arithmetic_op_right
 
 any_value = value:.* {
   return value.join(',')
-  
+
 }
 
 like_op_right
@@ -605,7 +607,7 @@ join_op
   / (KW_INNER __)? KW_JOIN { return 'INNER JOIN'; }
 
 
-number 
+number
   = digits
 
 
