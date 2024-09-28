@@ -16,11 +16,13 @@ function seal(graph: Graph, options: Options) {
 }
 
 function deleteImport(assert: Assert) {
-  const dependence = assert.dependencies;
+  // const dependence = assert.dependencies;
+  // tip: 使用原始的grammer.imports. 因为dependencies可能被tree shake.
+  const imports = assert.grammer.imports;
   const code = assert.code;
-  if (!dependence || !dependence.length) return true;
+  if (!imports || !imports.length) return true;
   // tip: 理论上，所有的import都在最顶层
-  const offset = dependence.pop()!.location.end.offset;
+  const offset = imports.slice(-1).pop()!.location.end.offset;
   assert.code = code.slice(offset);
 }
 

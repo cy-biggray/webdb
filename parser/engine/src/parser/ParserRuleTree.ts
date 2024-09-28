@@ -26,7 +26,6 @@ class ParseRuleTree {
   }
 
   parse() {
-    // this.rules.push(rule);
     for (let index = 0; index < this.rules.length; index++) {
       const rule = this.rules[index];
       this.addNeedCodeMap(rule.name);
@@ -59,10 +58,10 @@ class ParseRuleTree {
         this.checkRuleType(element.name);
         continue;
       }
-      if (!has(element, 'expression')) {
-        // 1. base type rule 2. catch rule 3. null rule
-        continue;
-      }
+      // if (!has(element, 'expression')) {
+      //   // 1. base type rule 2. catch rule 3. null rule
+      //   continue;
+      // }
       this.classificationAnalysis((element as ast.Labeled).expression);
     }
   }
@@ -76,10 +75,10 @@ class ParseRuleTree {
         this.checkRuleType(alternative.name);
         continue;
       }
-      if (!has(alternative, 'expression')) {
-        // rule code | other
-        continue;
-      }
+      // if (!has(alternative, 'expression')) {
+      //   // rule code | other
+      //   continue;
+      // }
       this.classificationAnalysis((alternative as ast.Action).expression);
     }
   }
@@ -180,7 +179,6 @@ class ParseRuleTree {
         return ruleInfo;
       }
     }
-    const deps = this.assert.dependencies;
     return map;
   }
 

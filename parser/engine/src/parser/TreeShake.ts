@@ -1,12 +1,12 @@
 import { Dependence, DependenceWhat, DependenceWhatMap } from '../index';
-class TreeShake {}
 
 function treeshakeImport(
   importFieldMap: Map<string, boolean>,
-  dependencies: Array<Dependence>,
-  dependenciesMap: Map<string, number>
-): Array<Dependence> {
-  if (!dependencies.length) return [];
+  dependencies: Array<Dependence>
+): { deps: Array<Dependence>; depMap: Map<string, number> } {
+  const deps: Array<Dependence> = [];
+  const depMap: Map<string, number> = new Map();
+  if (!dependencies.length) return { deps, depMap };
 
   for (let len = dependencies.length - 1; len >= 0; len--) {
     const dep = dependencies[len];
@@ -14,8 +14,6 @@ function treeshakeImport(
     const whatMap = dep.whatMap;
     if (!what || !what.length) {
       removeImport(len);
-      // todo... 更新map
-      // dependenciesMap.delete(dep.moduleAbsolutePath);
       continue;
     }
     traverseWhat(what, whatMap);
@@ -23,6 +21,8 @@ function treeshakeImport(
       removeImport(len);
       continue;
     }
+    depMap.set(dep.moduleAbsolutePath, deps.length);
+    deps.push(dep);
   }
 
   function removeImport(index: number) {
@@ -42,8 +42,6 @@ function treeshakeImport(
     }
     return whats;
   }
-  return dependencies;
+  return { deps, depMap };
 }
 export { treeshakeImport };
-
-export default TreeShake;

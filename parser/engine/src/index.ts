@@ -226,7 +226,6 @@ function createAssert(
     codeGraph?: CodeGraph;
   };
   function initializer(source: Initializer, args) {
-    // debugger;
     const { code } = source;
     // const codeGraph = parserJsCode(code);
     // source.codeGraph = codeGraph;
@@ -235,7 +234,6 @@ function createAssert(
   }
 
   function action(source: ast.Action, args) {
-    // debugger;
     const { visitor } = args;
     const { code } = source;
     const extraCode = extraSopeCode(code);
@@ -322,10 +320,11 @@ function createAssert(
 
     return source;
   }
-  treeshakeImport(importFieldMap, dependencies, dependenciesMap);
+
+  const { deps, depMap } = treeshakeImport(importFieldMap, dependencies);
   return {
-    dependencies,
-    dependenciesMap,
+    dependencies: deps,
+    dependenciesMap: depMap,
     code,
     grammer, // grammer中的imports没有tree shake. 请使用dependencies
     parent: parent ? [parent] : null,
@@ -340,7 +339,6 @@ export type QueueInfo = {
 };
 
 function createGraph(enterFile: string): Graph {
-  debugger;
   const mainAsserts = createAssert(undefined, enterFile, null);
   const graphQueue = [mainAsserts];
   const queueMap: Map<string, QueueInfo> = new Map();
@@ -350,13 +348,7 @@ function createGraph(enterFile: string): Graph {
     assert: Assert,
     index: number
   ): RecursionDependenceReturn | undefined {
-    // debugger
     let updateQueue = true;
-    const dirname = path.dirname(dependence.path);
-    // const depPath = path.join(dirname, dependence.modulePath);
-    // const depPath = getAbsolutePath(
-    //   path.resolve(dirname, dependence.modulePath)
-    // );
     const depPath = createModuleAbsolutePath(
       dependence.modulePath,
       dependence.path
@@ -402,7 +394,6 @@ function createGraph(enterFile: string): Graph {
       [depPath]: dependence.what
     });
     return { assert: childAssert, updateQueue };
-    // graphQueue.push(childAssert);
   }
   for (let index = 0; index < graphQueue.length; index++) {
     const assert = graphQueue[index];

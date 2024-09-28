@@ -9,7 +9,6 @@ import {
   QueueInfo
 } from '..';
 import * as parser from '@babel/parser';
-import { assert } from 'console';
 
 export type NormalizePath = (filename: string) => string;
 
@@ -103,6 +102,7 @@ function createAssertMap(graphs: Graph) {
   const map: Map<string, QueueInfo> = new Map();
   if (!graphs.length) return map;
   graphs.forEach(({ filePath }, index) => map.set(filePath, { index }));
+  return map;
 }
 
 function sortGraph(graphs: Graph) {
@@ -193,8 +193,15 @@ function sortDependence(asserts: Graph) {
       // todo... add log
       return;
     }
-    const dppp = deps[depIndex];
-    deps[depIndex].moduleIndex = childAssertIndex;
+
+    const dep = deps[depIndex];
+    if (!dep) {
+      // tree shake 掉了。 import引入但是没有使用
+      // add log
+      return;
+    }
+
+    dep.moduleIndex = childAssertIndex;
   }
 }
 
