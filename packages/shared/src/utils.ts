@@ -130,7 +130,7 @@ export const proto = (obj: object) => {
   return Object.getPrototypeOf(obj);
 };
 
-export const mergeObject = (...args: object[]) => {
+export const mergeObject = (...args: Record<string, any>[]) => {
   let obj = {};
   for (let index = 0; index < Array.from(args).length; index++) {
     const item = Array.from(args)[index];

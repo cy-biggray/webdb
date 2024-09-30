@@ -399,7 +399,7 @@ function mergeTableDataByLeftJoin(
     leftData: Record<string, any>,
     rightData: Record<string, any>
   ) {
-    const result = [];
+    const result: Array<any> = [];
     for (let index = 0; index < whereRawList.length; index++) {
       const whereRaw: WhereRaw = whereRawList[index];
       const rightValue = findKStore(rightData, whereRaw);

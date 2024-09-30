@@ -14,10 +14,10 @@ export const dbName = () => {
 };
 
 export function storeList(): Array<unknown> {
-  const list = [];
+  const list: Array<string> = [];
   const container = storeContainer();
   for (let i = 0; i < container.length; i++) {
-    list.push(container.item(i));
+    list.push(container.item(i)!);
   }
   return list;
 }
