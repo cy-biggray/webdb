@@ -5,6 +5,8 @@
     "packages/global.d.ts",
     "middles/**/*.ts",
     "plugins/**/*.ts",
+    "compiler/**/*.ts",
+    "compiler-plugin/**/*.ts",
     "parser/*"
    ],
   "compilerOptions": {

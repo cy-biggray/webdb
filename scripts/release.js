@@ -1,15 +1,15 @@
 const minimist = require('minimist');
 const { prompt } = require('enquirer');
-const { DEFAULT_BUILD_PACKAGE } = require('./constants');
+const { DEFAULT_BUILD_MODULE } = require('./constants');
 const {
   resolve,
   write,
   log,
   existPath,
-  getDefaultTargets,
   readJsonFile,
   exec,
-  changeDirectory
+  changeDirectory,
+  findModuleSource
 } = require('./utils');
 const chalk = require('chalk');
 const args = minimist(process.argv.slice(2));
@@ -27,7 +27,16 @@ let m = args.m;
 if (m) {
   m = m.split(',');
 } else {
-  m = [DEFAULT_BUILD_PACKAGE];
+  m = [DEFAULT_BUILD_MODULE];
+}
+
+function getModulePackages(moduleName) {
+  const modulePath = resolve(__dirname, `../${moduleName}`);
+  const modulePackage = args[moduleName];
+  if (!modulePackage) {
+    return findModuleSource(moduleName);
+  }
+  return { source: modulePackage.split(','), path: modulePath };
 }
 
 async function chooseVersion() {
@@ -90,18 +99,11 @@ async function updatePackage(root, selectVersion) {
   await write(pkgPath, JSON.stringify(pkg, null, 2) + '\n');
 }
 
-function findModuleSource(moduleName) {
-  const modulePath = resolve(__dirname, `../${moduleName}`);
-  if (!existPath(modulePath)) return false;
-  const moduleSource = getDefaultTargets(modulePath);
-  if (!Array.isArray(moduleSource)) return false;
-  return { source: moduleSource, path: modulePath };
-}
-
 async function updateModulePackage(selectVersion) {
   for (let index = 0; index < m.length; index++) {
     const moduleName = m[index];
-    const moduleSource = findModuleSource(moduleName);
+    // const moduleSource = findModuleSource(moduleName);
+    const moduleSource = getModulePackages(moduleName);
     if (!moduleSource || !moduleSource.source) {
       log(chalk.red(`module not found ${moduleName}`));
       continue;
@@ -165,16 +167,20 @@ async function buildModules() {
   }
   for (let index = 0; index < m.length; index++) {
     const moduleName = m[index];
-    const moduleSource = findModuleSource(moduleName);
+    // const moduleSource = findModuleSource(moduleName);
+    const moduleSource = getModulePackages(moduleName);
     if (!moduleSource || !moduleSource.source) {
       log(chalk.red(`module not found ${moduleName}`));
       continue;
     }
-    if (moduleName === 'packages') {
-      await exec(`npm run build-all`);
-    } else {
-      await exec(`npm run ${moduleName}`);
-    }
+    await exec(
+      `npm run ${moduleName} -- -m=${moduleName} --${moduleName}=${moduleSource.source.join()}`
+    );
+    // if (moduleName === 'packages') {
+    //   await exec(`npm run build-all `);
+    // } else {
+    //   await exec(`npm run ${moduleName}`);
+    // }
   }
   message(`Compilation completed!`);
 }
@@ -248,7 +254,9 @@ async function publishModules(selectVersion) {
   message('\n publish modules start');
   for (let index = 0; index < m.length; index++) {
     const moduleName = m[index];
-    const moduleSource = findModuleSource(moduleName);
+    // const moduleSource = findModuleSource(moduleName);
+    const moduleSource = getModulePackages(moduleName);
+
     if (!moduleSource || !moduleSource.source) {
       log(chalk.red(`module not found ${moduleName}`));
       continue;

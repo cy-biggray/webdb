@@ -1,7 +1,6 @@
 const minimist = require('minimist');
 const args = minimist(process.argv.slice(2));
 const {
-  getDefaultTargets,
   formatTarget,
   cleanResource,
   requireFetch,
@@ -12,9 +11,9 @@ const {
   generateTemplateFile,
   copyFile,
   setFileAuthority,
-  readFile,
   initModuleConfig,
-  hasOwn
+  hasOwn,
+  findModuleSource
 } = require('./utils');
 const { env } = require('./buildEnv');
 const { rollup } = require('rollup');
@@ -23,20 +22,20 @@ const path = require('path');
 const { compileFile, workerEnterFile } = require('./compiler');
 const { Extractor, ExtractorConfig } = require('@microsoft/api-extractor');
 const {
-  DEFAULT_BUILD_PACKAGE,
+  DEFAULT_BUILD_MODULE,
   BUILD_SOURCE,
   API_TEMPLATE_NAME,
   ENTER_FILE,
   SOURCE_CONFIG_NAME
 } = require('./constants');
 initModuleConfig();
-const targets = args._;
-const b = args.b || DEFAULT_BUILD_PACKAGE;
-const rootDir = getRootDir(b);
-const defaultTargets = getDefaultTargets(rootDir);
+// debugger;
+const m = args.m || DEFAULT_BUILD_MODULE; // module
+const rootDir = getRootDir(m);
+const modulePackages = getModulePackages(m).source;
 const sourceMap = (s => {
   const map = {};
-  defaultTargets.map(target => (map[target] = false));
+  modulePackages.map(target => (map[target] = false));
   if (!s) return map;
   const list = s.split('|');
   if (!list.length) return map;
@@ -56,6 +55,15 @@ const rollupConfigCompilePath = resolve(
 
 let moduleSource = {};
 
+function getModulePackages(moduleName) {
+  const modulePath = resolve(__dirname, `../${moduleName}`);
+  const modulePackage = args[moduleName];
+  if (!modulePackage) {
+    return findModuleSource(moduleName);
+  }
+  return { source: modulePackage.split(','), path: modulePath };
+}
+
 async function copyWorkerDTS(path) {
   if (!path) return false;
   const inputFile = resolve(process.cwd(), 'workers.d.ts');
@@ -73,7 +81,7 @@ async function createApiFile(rootPath, pkgName) {
 }
 
 async function generateEnterFile(pkgName) {
-  const rootPath = resolve(__dirname, `../${b}`);
+  const rootPath = resolve(__dirname, `../${m}`);
   // const pkg = require(resolve(rootPath, pkgName, `package.json`));
   const inputFilePath = resolve(rootPath, BUILD_SOURCE, ENTER_FILE);
   const outputFilePath = resolve(rootPath, pkgName, 'index.js');
@@ -91,7 +99,7 @@ async function generateEnterFile(pkgName) {
 }
 
 async function apiExtractorGenerate(name) {
-  const rootPath = path.resolve(__dirname, `../${b}`);
+  const rootPath = path.resolve(__dirname, `../${m}`);
   const apiPath = await createApiFile(rootPath, name);
   const typesPath = path.resolve(rootPath, name, './dist/types');
   if (!existPath(typesPath)) return;
@@ -135,18 +143,16 @@ async function start() {
   await cleanResource(rollupConfigCompilePath);
   await compileFile(rollupConfigPath, rollupConfigCompilePath);
   await readModuleSource();
-  await buildPackage(
-    targets.length ? formatTarget(targets, rootDir) : defaultTargets
-  );
+  await buildPackage(formatTarget(modulePackages, rootDir));
   await cleanResource(rollupConfigCompilePath);
   console.log('build success!!!');
 }
 
 start();
 
-async function buildPackage(targets = []) {
-  for (let index = 0; index < targets.length; index++) {
-    const target = targets[index];
+async function buildPackage(packages = []) {
+  for (let index = 0; index < packages.length; index++) {
+    const target = packages[index];
     await build(target, sourceMap[target]);
   }
 }
@@ -164,7 +170,7 @@ async function compile(configs) {
 }
 
 async function buildWorker(target) {
-  const pkgRoot = resolve(__dirname, `../${b}/${target}`);
+  const pkgRoot = resolve(__dirname, `../${m}/${target}`);
   const pkg = require(resolve(pkgRoot, `./package.json`));
   const compilerWorker = pkg.buildOptions.worker;
   if (!compilerWorker) return;
@@ -179,7 +185,7 @@ async function buildWorker(target) {
   await codeIndent(workerPath);
 }
 function getBuildOptions(target) {
-  const pkg = require(resolve(__dirname, `../${b}/${target}/package.json`));
+  const pkg = require(resolve(__dirname, `../${m}/${target}/package.json`));
   return pkg.buildOptions || {};
 }
 
@@ -199,12 +205,12 @@ function canCompilerEnterFile(buildOptions) {
 }
 async function build(target, sourceMap) {
   // debugger;
-  await env({ target, formats: '', sourceMap, b, rootDir });
+  await env({ target, formats: '', sourceMap, m, rootDir });
   const configs = requireFetch(rollupConfigCompilePath).default;
   if (!Array.isArray(configs || !configs.length)) {
     throw new Error('unknow config file!!!');
   }
-  await cleanResource(resolve(__dirname, `../${b}/${target}/dist`));
+  await cleanResource(resolve(__dirname, `../${m}/${target}/dist`));
   await compile(configs);
 
   const buildOptions = getBuildOptions(target);

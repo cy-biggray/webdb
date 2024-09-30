@@ -318,7 +318,16 @@ function hasOwn(obj, key) {
   return Object.prototype.hasOwnProperty.call(obj, key);
 }
 
+function findModuleSource(moduleName) {
+  const modulePath = resolve(__dirname, `../${moduleName}`);
+  if (!existPath(modulePath)) return false;
+  const moduleSource = getDefaultTargets(modulePath);
+  if (!Array.isArray(moduleSource)) return false;
+  return { source: moduleSource, path: modulePath };
+}
+
 module.exports = {
+  findModuleSource,
   hasOwn,
   loadYamlFile,
   initModuleConfig,

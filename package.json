@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "node scripts/dev.js  -s dswda",
     "build": "node scripts/build.js dswda",
-    "build-all": "node scripts/build",
+    "packages": "node scripts/build",
     "lint": "eslint --ext .ts --ext .js  packages/**/*.ts scripts/*.js",
     "format": "prettier --write --parser typescript \"packages/**/*.ts?(x)\" \"scripts/*.js\" \"middles/**/*.ts\"",
     "check": "tsc --noEmit",
@@ -14,12 +14,15 @@
     "cleans": "node scripts/cleans",
     "i": "node scripts/install -m",
     "is": "npm run i -- -m -p",
-    "middle": "npm run build-all -- -b=middles",
+    "middle": "npm run packages -- -m=middles",
     "prepare": "husky",
-    "compiler": "npm run build-all -- -b=compiler-plugin",
+    "compiler-plugin": "npm run packages -- -m=compiler-plugin",
+    "compiler": "npm run packages -- -m=compiler",
     "release": "node scripts/release",
     "release:middle": "npm run release -- -m=middles",
-    "plugin": "npm run build-all -- -b=plugins"
+    "release:pffe": "npm run release -- -m=compiler --compiler=pffe",
+    "plugin": "npm run packages -- -m=plugins",
+    "pffe":"npm run packages -- -m=compiler  --compiler=pffe"
   },
   "keywords": [
     "indexdb",

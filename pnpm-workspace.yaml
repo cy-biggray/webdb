@@ -3,4 +3,4 @@ packages:
   - 'middles/*'
   - 'plugins/*'
   - 'compiler-plugin/*'
-  - 'parser'
+  - 'compiler/*'

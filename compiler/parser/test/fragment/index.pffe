@@ -1,0 +1,42 @@
+import { Term } from './select.pffe';
+import {_ , Integer, c_test1} from './common.pffe'
+
+{
+  const { isArray,get} = require('lodash');
+  const lodash = require('lodash');
+  import {set} from 'lodash';
+  import {get} from 'lodash'
+  const arr = [1,2,3];
+
+  let str = 'str11111';
+
+  function f1(){
+    console.log('f1111111111');
+  }
+  function f2() {
+    f1();
+    f3();
+    console.log('f2222222222222');
+  }
+
+  function f3(){
+    console.log('f3333333333',isArray(arr))
+  }
+}
+
+Expression
+  = head:Term tail:(_ ("+" / "-") _ Term)*
+  / aaaa
+   {
+      return tail.reduce(function(result, element) {
+        if (element[1] === "+") { return result + element[3]; }
+        if (element[1] === "-") { return result - element[3]; }
+      }, head);
+    }
+
+
+aaaa
+= 'aaaa'
+
+bbbb
+= 'bbbb'

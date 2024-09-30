@@ -1,0 +1,38 @@
+{
+  "name": "@dswda/parser-sql",
+  "version": "1.0.0",
+  "description": "dswda sql prase engine. peg fragment file engine",
+  "main": "index.js",
+  "scripts": {
+    "pffe:dev": "node ./engine/scripts/dev.js",
+    "test":"node ./test/release.js",
+    "release-file":"node ./scripts/release-file.js"
+  },
+  "keywords": [
+    "parser",
+    "sql"
+  ],
+  "buildOptions": {
+    "name": "parserSql",
+    "types": true,
+    "formats": [
+      "esm-bundler",
+      "esm-bundler-prod",
+      "cjs",
+      "cjs-prod",
+      "global",
+      "global-prod"
+    ]
+  },
+  "author": "lvxiaohui",
+  "license": "ISC",
+  "dependencies": {
+    "@babel/parser": "^7.25.6",
+    "@babel/traverse": "^7.25.6",
+    "@dswda/shared": "workspace:^",
+    "@types/node": "^22.5.5",
+    "@types/pegjs": "^0.10.6",
+    "lodash": "^4.17.21",
+    "peggy": "^4.0.3"
+  }
+}

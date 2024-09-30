@@ -18,7 +18,7 @@ import { hasOwn, initModuleConfig } from './scripts/utils';
 const extensions = DEFAULT_EXTENSIONS.concat('.ts');
 
 const {
-  DEFAULT_BUILD_PACKAGE,
+  DEFAULT_BUILD_MODULE,
   BUILD_SOURCE,
   SOURCE_CONFIG_NAME
 } = require('./scripts/constants');
@@ -36,9 +36,9 @@ const moduleSource = require(path.resolve(
 ));
 
 const modules = initModuleConfig();
-const b = process.env.b || DEFAULT_BUILD_PACKAGE; //
+const m = process.env.m || DEFAULT_BUILD_MODULE; // module
 
-const packagsDir = path.resolve(__dirname, b);
+const packagsDir = path.resolve(__dirname, m);
 const packageDir = path.resolve(packagsDir, target);
 const pkgName = path.basename(packageDir);
 
@@ -49,7 +49,7 @@ const pkg = require(resolve('package.json'));
 const buildOptions = pkg.buildOptions || {};
 
 const language = buildOptions.language || moduleSource.language || 'ts';
-const declarationDir = `${b}/${target}/dist/types`;
+const declarationDir = `${m}/${target}/dist/types`;
 const filterModuleInclude = modules.map(
   module => module.split('/').shift() + '/*/src/**'
 );
@@ -126,7 +126,7 @@ const babelConfig = {
 };
 const plugins = [
   createTs(),
-  nodePolyfills(),
+  // nodePolyfills(),
   commonjs(),
   workerPlugin(),
   createReplacePlugin(),
