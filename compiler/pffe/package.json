@@ -10,6 +10,9 @@
   "scripts": {
     "dev": "node ./scripts/dev.js"
   },
+  "bin": {
+    "pffe":"bin/pffe.js"
+  },
   "exports": {
     ".": {
       "require": {
@@ -26,7 +29,8 @@
     },
     "./m": "./dist/pffe.esm-bundler.js",
     "./dist": "./dist",
-    "./p": "./package.json"
+    "./p": "./package.json",
+    "./compiler-utils": "./scripts/utils.js"
   },
   "buildOptions": {
     "name": "pffe",
@@ -45,8 +49,10 @@
     "url": "https://gitee.com/changyuxiaohui/dswda"
   },
   "files": [
+    "scripts",
     "index.js",
-    "dist"
+    "dist",
+    "pffe.config.js"
   ],
   "publishConfig": {
     "access": "public"
@@ -58,7 +64,9 @@
     "@types/pegjs": "^0.10.6",
     "lodash": "^4.17.21",
     "peggy": "^4.0.3",
-    "@types/lodash": "^4.17.9"
+    "@types/lodash": "^4.17.9",
+    "chalk":"^4.1.0",
+    "enquirer":"^2.4.1"
 
 
   },

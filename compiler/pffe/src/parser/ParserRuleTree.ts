@@ -62,7 +62,8 @@ class ParseRuleTree {
       //   // 1. base type rule 2. catch rule 3. null rule
       //   continue;
       // }
-      this.classificationAnalysis((element as ast.Labeled).expression);
+      // this.classificationAnalysis((element as ast.Labeled).expression);
+      this.classificationAnalysis(element);
     }
   }
 
@@ -79,7 +80,8 @@ class ParseRuleTree {
       //   // rule code | other
       //   continue;
       // }
-      this.classificationAnalysis((alternative as ast.Action).expression);
+      // this.classificationAnalysis((alternative as ast.Action).expression);
+      this.classificationAnalysis(alternative);
     }
   }
 
