@@ -32,6 +32,8 @@
     "name": "pffe",
     "types": true,
     "formats": [
+      "esm-bundler",
+      "esm-bundler-prod",
       "cjs",
       "cjs-prod",
       "global",
@@ -57,7 +59,7 @@
     "lodash": "^4.17.21",
     "peggy": "^4.0.3",
     "@types/lodash": "^4.17.9"
-    
+
 
   },
   "devDependencies": {
