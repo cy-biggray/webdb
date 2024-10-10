@@ -6,6 +6,9 @@
   "types": "dist/middle-parse-sql.d.ts",
   "module": "dist/middle-parse-sql.esm-bundler.js",
   "unpkg": "dist/middle-parse-sql.global.js",
+  "scripts": {
+    "parser-cli":"dswda-parser-cli"
+  },
   "files": [
     "index.js",
     "dist"
@@ -41,6 +44,7 @@
     "@dswda/shared":"workspace:^",
     "@dswda/core":"workspace:^",
     "@dswda/collection":"workspace:^",
+    "@dswda/parser-sql":"workspace:^",
     "sqlite-parser":"^1.0.1"
   }
 }

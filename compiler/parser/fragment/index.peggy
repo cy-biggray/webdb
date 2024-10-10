@@ -30,6 +30,8 @@ multiple_stmt
     return head;
     }
 
+/* functions */
+
 crud_stmt
   = union_stmt
   / update_stmt

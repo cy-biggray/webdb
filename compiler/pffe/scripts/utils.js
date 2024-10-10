@@ -120,6 +120,23 @@ function renameFileSync(oldPath, newPath) {
   }
 }
 
+function cleanResourceSync(filePath, recursive = true) {
+  if (!fs.existsSync(filePath)) return true;
+  const stat = fs.statSync(filePath);
+  if (stat.isFile()) {
+    fs.unlinkSync(filePath);
+    return true;
+  } else if (stat.isDirectory()) {
+    try {
+      return fs.rmSync(filePath, { recursive });
+    } catch (error) {
+      throw new Error('Failed tp clear the file/folder,error:' + error);
+    }
+  } else {
+    return true;
+  }
+}
+
 async function cleanResource(filePath, recursive = true) {
   return new Promise((resolve, reject) => {
     if (!fs.existsSync(filePath)) return resolve();
@@ -142,6 +159,7 @@ async function cleanResource(filePath, recursive = true) {
 }
 
 module.exports = {
+  cleanResourceSync,
   renameFileSync,
   copyFileSync,
   copyFile,

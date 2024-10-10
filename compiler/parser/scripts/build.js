@@ -1,94 +1,21 @@
-const minimist = require('minimist');
-const path = require('path');
-const args = minimist(process.argv.slice(2));
-const { actionConfig } = require('../constants/config');
-const { execSync } = require('node:child_process');
+const {
+  getAbsolutePath,
+  writeSync,
+  readFileSync
+} = require('@dswda/pffe/compiler-utils');
 
-const { existsSync } = require('fs');
-
-let functions = Object.keys(actionConfig);
-
-const commentMarkReg = /\/\*\s*functions\s*\/[\d\D]*/gim;
+const peggy = require('peggy');
 
 const config = require('../pffe.config');
 
-const {
-  message,
-  STATUS,
-  getAbsolutePath,
-  readFileSync,
-  writeSync,
-  cleanResource,
-  copyFileSync,
-  renameFileSync
-} = require('@dswda/pffe/compiler-utils');
-const { generateTemplateFile } = require('./utils');
-
-const enterTempPath = path.resolve(process.cwd(), 'function.ejs');
-// debugger;
-const enterTmpOutputPath = path.resolve(
-  process.cwd(),
-  './enterTemplateFile.js'
-);
-const f = args.f;
-
-if (f) {
-  const inputFunctions = f.split(',');
-  const fs = [];
-  for (let index = 0; index < inputFunctions.length; index++) {
-    const name = inputFunctions[index];
-    if (actionConfig[name]) {
-      fs.push(name);
-    }
+const pegPath = getAbsolutePath(config.outputFile);
+const source = readFileSync(pegPath);
+const parser = peggy.generate(source, {
+  format: 'commonjs',
+  output: 'source',
+  dependencies: {
+    BigInt: 'big-integer'
   }
-  if (fs.length) {
-    functions = fs;
-  }
-}
+});
 
-function mergeFile(code) {
-  const enter = getAbsolutePath(config.inputFile);
-  const copyEnterFile = enter + '-copy';
-  if (!enter || !existsSync(enter)) {
-    message('No entry file path found', STATUS.ERROR);
-    process.exit(1);
-  }
-  copyFileSync(enter, copyEnterFile);
-  const enterFile = readFileSync(enter);
-  const enterCode = enterFile.replace(commentMarkReg, '');
-
-  // writeSync(enter, enterCode);
-
-  generateTemplateFile(enterTempPath, { functions: code }, enterTmpOutputPath);
-  const functionsCode = readFileSync(enterTmpOutputPath);
-  writeSync(enter, enterCode + '\n' + functionsCode);
-  cleanResource(enterTmpOutputPath);
-  compiler();
-  cleanResource(enter);
-  renameFileSync(copyEnterFile, enter);
-}
-
-function start() {
-  generateFile();
-}
-
-function compiler() {
-  execSync('npm run build-file');
-}
-
-function generateFile() {
-  if (!f) {
-    compiler();
-    return true;
-  }
-  let code = ``;
-  for (let index = 0; index < functions.length; index++) {
-    const name = functions[index];
-    const { start } = actionConfig[name];
-    if (!start || !start.length) continue;
-    code += start.reduce((pre, cur) => `/ ${pre} / ${cur}`);
-  }
-  mergeFile(code);
-}
-
-start();
+writeSync(pegPath.split('/').slice(0, -1).join('/') + '/parser.js', parser);

@@ -173,6 +173,9 @@ importers:
       ejs:
         specifier: ^3.1.10
         version: 3.1.10
+      enquirer:
+        specifier: ^2.0.6
+        version: 2.4.1
       lodash:
         specifier: ^4.17.21
         version: 4.17.21
@@ -247,6 +250,9 @@ importers:
       '@dswda/core':
         specifier: workspace:^
         version: link:../../packages/core
+      '@dswda/parser-sql':
+        specifier: workspace:^
+        version: link:../../compiler/parser
       '@dswda/shared':
         specifier: workspace:^
         version: link:../../packages/shared

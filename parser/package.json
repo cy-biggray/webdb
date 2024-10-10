@@ -1,5 +1,5 @@
 {
-  "name": "@dswda/parser-sql",
+  "name": "@dswda/parser-sql-feiqi",
   "version": "1.0.0",
   "description": "dswda sql prase engine. peg fragment file engine",
   "main": "index.js",

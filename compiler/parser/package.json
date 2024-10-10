@@ -6,15 +6,25 @@
   "scripts": {
     "pffe-test":"node ./test/release.js",
     "release":"node ./scripts/release.js",
-    "build":"node ./scripts/build.js",
-    "build-file":"pffe"
+    "compiler-file":"node ./scripts/compiler.js",
+    "compiler-engine":"pffe",
+    "compiler-parser":"node ./scripts/build.js"
   },
   "keywords": [
     "parser",
     "sql"
   ],
+  "files": [
+    "build",
+    "fragment",
+    "constants",
+    "scripts",
+    "dist",
+    "functions.ejs",
+    "pffe.config.js"
+  ],
   "bin": {
-    "dswda-parse":"bin/parser"
+    "dswda-parser-cli":"bin/parser.js"
   },
   "buildOptions": {
     "name": "parserSql",
@@ -36,11 +46,12 @@
     "@dswda/shared": "workspace:^",
     "@types/node": "^22.5.5",
     "@types/pegjs": "^0.10.6",
-    "ejs":"^3.1.10",
+    "ejs": "^3.1.10",
+    "enquirer": "^2.0.6",
     "lodash": "^4.17.21",
     "peggy": "^4.0.3"
   },
   "devDependencies": {
-    "@dswda/pffe":"workspace:^"
+    "@dswda/pffe": "workspace:^"
   }
 }
