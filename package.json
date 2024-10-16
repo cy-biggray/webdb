@@ -22,7 +22,8 @@
     "release:middle": "npm run release -- -m=middles",
     "release:pffe": "npm run release -- -m=compiler --compiler=pffe",
     "plugin": "npm run packages -- -m=plugins",
-    "pffe":"npm run packages -- -m=compiler  --compiler=pffe"
+    "pffe":"npm run packages -- -m=compiler  --compiler=pffe",
+    "parser":"npm run packages -- -m=compiler  --compiler=parser"
   },
   "keywords": [
     "indexdb",

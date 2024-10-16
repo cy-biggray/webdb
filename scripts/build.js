@@ -28,6 +28,7 @@ const {
   ENTER_FILE,
   SOURCE_CONFIG_NAME
 } = require('./constants');
+const { execSync } = require('child_process');
 initModuleConfig();
 // debugger;
 const m = args.m || DEFAULT_BUILD_MODULE; // module
@@ -203,6 +204,20 @@ function canCompilerEnterFile(buildOptions) {
     hasOwn(buildOptions, 'createEnterFile') && !buildOptions.createEnterFile
   );
 }
+async function execPackageCommand(packageRootPath) {
+  const pck = require(packageRootPath + '/package.json');
+  const buildOptions = pck.buildOptions;
+  const commands = buildOptions.command;
+  if (!commands) return true;
+  const cur = process.cwd();
+
+  process.chdir(`${packageRootPath}`);
+  for (let index = 0; index < commands.length; index++) {
+    const command = commands[index];
+    execSync(`npm run ${command}`);
+  }
+  process.chdir(`${cur}`);
+}
 async function build(target, sourceMap) {
   // debugger;
   await env({ target, formats: '', sourceMap, m, rootDir });
@@ -210,7 +225,9 @@ async function build(target, sourceMap) {
   if (!Array.isArray(configs || !configs.length)) {
     throw new Error('unknow config file!!!');
   }
-  await cleanResource(resolve(__dirname, `../${m}/${target}/dist`));
+  const packageRootPath = resolve(__dirname, `../${m}/${target}`);
+  await cleanResource(resolve(`packageRootPath/dist`));
+  await execPackageCommand(packageRootPath);
   await compile(configs);
 
   const buildOptions = getBuildOptions(target);

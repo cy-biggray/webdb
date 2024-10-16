@@ -44,7 +44,7 @@
     "@dswda/shared":"workspace:^",
     "@dswda/core":"workspace:^",
     "@dswda/collection":"workspace:^",
-    "@dswda/parser-sql":"workspace:^",
+    "@dswda/parser":"workspace:^",
     "sqlite-parser":"^1.0.1"
   }
 }

@@ -24,7 +24,6 @@ const {
 } = require('@dswda/pffe/compiler-utils');
 
 const { generateTemplateFile } = require('./utils');
-const { compile } = require('ejs');
 
 const enterTempPath = path.resolve(process.cwd(), 'functions.ejs');
 // debugger;
@@ -51,6 +50,7 @@ if (f) {
 cleanResourceSync(path.resolve(process.cwd(), 'build'));
 if (!f) {
   compiler();
+  compiler('npm run compiler-parser');
   return true;
 }
 let code = [];

@@ -1,14 +1,15 @@
 {
-  "name": "@dswda/parser-sql",
+  "name": "@dswda/parser",
   "version": "1.0.0",
   "description": "dswda sql prase engine. peg fragment file engine",
   "main": "index.js",
   "scripts": {
-    "pffe-test":"node ./test/release.js",
-    "release":"node ./scripts/release.js",
-    "compiler-file":"node ./scripts/compiler.js",
-    "compiler-engine":"pffe",
-    "compiler-parser":"node ./scripts/build.js"
+    "pffe-test": "node ./test/release.js",
+    "release": "node ./scripts/release.js",
+    "compiler-file": "node ./scripts/compiler.js",
+    "compiler-engine": "pffe",
+    "compiler-parser": "node ./scripts/build.js",
+    "t":"tsc"
   },
   "keywords": [
     "parser",
@@ -24,11 +25,14 @@
     "pffe.config.js"
   ],
   "bin": {
-    "dswda-parser-cli":"bin/parser.js"
+    "dswda-parser-cli": "bin/parser.js"
   },
   "buildOptions": {
     "name": "parserSql",
     "types": true,
+    "command":[
+      "compiler-file"
+    ],
     "formats": [
       "esm-bundler",
       "esm-bundler-prod",
@@ -52,6 +56,8 @@
     "peggy": "^4.0.3"
   },
   "devDependencies": {
-    "@dswda/pffe": "workspace:^"
+    "@dswda/pffe": "workspace:^",
+    "ts-pegjs": "^4.2.1",
+    "typescript": "^5.6.3"
   }
 }
