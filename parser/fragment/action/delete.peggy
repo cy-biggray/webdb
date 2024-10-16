@@ -14,7 +14,7 @@ delete_stmt
   or:order_by_clause? __
   l:limit_clause? {
     return {
-      from:f.from,
+      from:f.froms,
       where:w,
       order:or,
       limit:l
