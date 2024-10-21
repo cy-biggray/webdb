@@ -7,6 +7,7 @@
     "plugins/**/*.ts",
     "compiler/**/*.ts",
     "compiler-plugin/**/*.ts",
+    "compiler-plugin/service-utils/*",
     "parser/*"
    ],
   "compilerOptions": {
@@ -38,7 +39,7 @@
       "tslib": [
         "node_modules/tslib/tslib.d.ts"
       ],
-      "@midle/*": [
+      "@middle/*": [
         "middles/*/src"
       ],
 

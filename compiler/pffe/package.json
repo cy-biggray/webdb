@@ -11,7 +11,7 @@
     "dev": "node ./scripts/dev.js"
   },
   "bin": {
-    "pffe":"bin/pffe.js"
+    "pffe": "bin/pffe.js"
   },
   "exports": {
     ".": {
@@ -61,17 +61,16 @@
     "@babel/parser": "^7.25.6",
     "@babel/traverse": "^7.25.6",
     "@dswda/shared": "workspace:^",
-    "@types/pegjs": "^0.10.6",
-    "lodash": "^4.17.21",
-    "peggy": "^4.0.3",
     "@types/lodash": "^4.17.9",
-    "chalk":"^4.1.0",
-    "enquirer":"^2.4.1"
-
-
+    "@types/pegjs": "^0.10.6",
+    "chalk": "^4.1.0",
+    "enquirer": "^2.4.1",
+    "lodash": "^4.17.21",
+    "peggy": "^4.0.3"
   },
   "devDependencies": {
     "@babel/types": "^7.25.6",
+    "@dswda/service-utils": "workspace:^",
     "@types/node": "^22.7.4"
   }
 }

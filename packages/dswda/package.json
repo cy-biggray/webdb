@@ -27,6 +27,9 @@
   "buildOptions": {
     "name": "dswda",
     "types": true,
+    "extra":{
+      "enter":"flexibleEntrance.ts"
+    },
     "formats": [
       "esm-bundler",
       "esm-bundler-prod",
@@ -34,7 +37,12 @@
       "cjs-prod",
       "global-prod",
       "global"
-    ]
+    ],
+  "enter":["index.ts","flexibleEntrance.ts"]
+  },
+  "peerDependencies": {
+    "@dswda/chain": "workspace:^"
+
   },
   "repository": {
     "type": "git",

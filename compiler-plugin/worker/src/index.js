@@ -10,14 +10,21 @@ const {
   placeholderCompilerCodeBackquoteRepalce
 } = require('./constants');
 const Dependence = require('./Dependence');
+const { workerRegFactory, createParsingRules } = require('./utils');
 const {
-  serializeBuffer,
-  workerRegFactory,
-  createParsingRules
-} = require('./utils');
+  workerCodeName,
+  workerCodeClosingNote,
+  workerCreateFunctionParam
+} = require('@dswda/service-utils/constants');
 
-const workerFunction = workerUrl =>
-  `new Worker('${workerUrl || placeholderWorker}')`;
+const workerFunction = new Function(
+  workerCreateFunctionParam,
+  `return \`((${workerCreateFunctionParam})=>{
+    let ${workerCodeName} = '\${${workerCreateFunctionParam} || placeholderWorker}';
+    ${workerCodeClosingNote}
+    new Worker(${workerCodeName});
+  })()\``
+);
 
 /**
  *

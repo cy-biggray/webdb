@@ -1,0 +1,37 @@
+{
+  "name": "@dswda/service-utils",
+  "version": "1.0.0",
+  "description": "packaging tool library",
+  "main": "src/index.js",
+  "scripts": {},
+  "buildOptions": {
+    "name": "serviceUtils",
+    "types": false,
+    "formats": [
+      "cjs",
+      "cjs-prod"
+    ]
+  },
+  "exports":{
+    ".":"./src/index.js",
+    "./constants":"./src/constants.js",
+    "./worker":"./src/worker.js"
+  },
+  "files": [
+    "src/",
+    "package.json"
+  ],
+  "keywords": [
+    "utils",
+    "dswda"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "author": "lvxiaohui",
+  "license": "ISC",
+  "dependencies": {
+    "@rollup/pluginutils": "^5.1.0",
+    "chalk": "^4.1.0"
+  }
+}

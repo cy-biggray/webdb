@@ -36,6 +36,12 @@
       "global-prod"
     ]
   },
+  "peerDependencies": {
+    "minimist": "^1.2.6"
+  },
+  "bin": {
+    "shared-cli":"bin/dswda-share-cli.js"
+  },
   "repository": {
     "type": "git",
     "url": "https://gitee.com/changyuxiaohui/dswda"
@@ -49,5 +55,8 @@
   },
   "dependencies": {
     "@dswda/core": "1.0.55"
+  },
+  "devDependencies": {
+    "@dswda/service-utils": "workspace:^"
   }
 }

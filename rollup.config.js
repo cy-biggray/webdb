@@ -15,6 +15,12 @@ import { DEFAULT_EXTENSIONS } from '@babel/core';
 import { createFilter } from '@rollup/pluginutils';
 import { hasOwn, initModuleConfig } from './scripts/utils';
 
+const {
+  workerCodeName,
+  workerCodeClosingNote,
+  workerDefaultUrlName
+} = require('@dswda/service-utils/constants');
+
 const extensions = DEFAULT_EXTENSIONS.concat('.ts');
 
 const {
@@ -126,7 +132,7 @@ const babelConfig = {
 };
 const plugins = [
   createTs(),
-  // nodePolyfills(),
+  nodePolyfills(),
   commonjs(),
   workerPlugin(),
   createReplacePlugin(),
@@ -165,7 +171,23 @@ function createConfig(format, output) {
   output.exports = 'named';
   let external = ['@rollup/pluginutils'];
   if (/(-prod)$/.test(format)) {
-    p.push(terser());
+    p.push(
+      terser({
+        output: {
+          comments: function (node, comment) {
+            // return new RegExp(workerCodeClosingNote).test(comment.value);
+            return comment.value;
+          }
+        },
+        mangle: {
+          reserved: [
+            workerCodeName,
+            workerDefaultUrlName,
+            workerCodeClosingNote
+          ]
+        }
+      })
+    );
   }
   if (format === 'global' || format === 'global-prod') {
     output.name = pkg.buildOptions.name;

@@ -12,6 +12,7 @@ const placeholderCompilerCodeBackquoteRepalce = '__BACKTICK__';
 const regWorkerUrl = new RegExp(
   `(?:['"])` + placeholderWorker + `\\d+(?:['"])`
 );
+// const regWorkerUrl = new RegExp(placeholderWorker + `\\d+`);
 
 module.exports = {
   placeholderCompilerCodeBackquoteRepalce,

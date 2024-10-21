@@ -271,7 +271,11 @@ async function generateTemplateFile(filePath = '', options = {}, outPath = '') {
     if (!filePath || !outPath) return reject(new Error('The params invalid'));
     ejs.renderFile(filePath, options, function (err, code) {
       if (err) {
-        return reject(new Error('generator template file fail'));
+        return reject(
+          new Error(
+            `generator template file fail,filePath:${filePath},outPath:${outPath},error:${err}`
+          )
+        );
       }
       fs.writeFileSync(outPath, code);
       resolve(outPath);
