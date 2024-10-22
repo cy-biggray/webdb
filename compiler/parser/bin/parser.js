@@ -35,7 +35,7 @@ process.chdir(curRoot);
 const outputPath = getAbsolutePath(path.resolve(process.cwd(), 'build'));
 cleanResourceSync(outputPath);
 if (r) {
-  execSync('npm run compiler-engine');
+  execSync('npm run compiler-file');
   process.exit(0);
 }
 
