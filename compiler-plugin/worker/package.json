@@ -23,7 +23,10 @@
   "author": "lvxiaohui",
   "license": "MIT",
   "files": [
-    "dist"
+    "dist",
+    "src",
+    "package.json",
+    "scripts"
   ],
   "publishConfig": {
     "access": "public"
