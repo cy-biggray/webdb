@@ -15,7 +15,7 @@ update_stmt
   or:order_by_clause? __
   lc:limit_clause? {
     return {
-      from: t.from || '',
+      from: t.froms || '',
       set: l || [],
       where: w,
       order:or,
