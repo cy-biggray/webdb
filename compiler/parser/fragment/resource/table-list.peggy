@@ -35,8 +35,10 @@ table_ref
 
 table_join
   =  op:join_op __ t:table_base __ expr:on_clause? {
+    const {name,as} = t || {}
     return {
-      name: t,
+      name,
+      as
       type: op,
       on: expr || []
     }

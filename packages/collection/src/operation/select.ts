@@ -16,6 +16,7 @@ export type Where = Array<WhereUple>;
 
 export type Join = {
   name: string;
+  as?: string;
   on?: Where;
   type: JoinType;
 };
@@ -39,13 +40,18 @@ export function isGroupByType(groupBy: GroupBy) {
   return isString(groupBy);
 }
 
-export enum Order {
+export enum OrderType {
   DESC = 'desc',
   ASC = 'asc'
 }
 
-export function isOrderType(order: Order) {
-  return order === Order.DESC || order === Order.ASC;
+export type Order = {
+  field: string;
+  sequence: OrderType;
+};
+
+export function isOrderType(orderType: OrderType) {
+  return orderType === OrderType.DESC || orderType === OrderType.ASC;
 }
 
 export type Limit = string; // '6' | '6,7'

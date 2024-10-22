@@ -14,7 +14,7 @@
     "cleans": "node scripts/cleans",
     "i": "node scripts/install -m",
     "is": "npm run i -- -m -p",
-    "middle": "npm run packages -- -m=middles",
+    "middles": "npm run packages -- -m=middles",
     "prepare": "husky",
     "compiler-plugin": "npm run packages -- -m=compiler-plugin",
     "compiler": "npm run packages -- -m=compiler",
@@ -23,7 +23,8 @@
     "release:pffe": "npm run release -- -m=compiler --compiler=pffe",
     "plugin": "npm run packages -- -m=plugins",
     "pffe":"npm run packages -- -m=compiler  --compiler=pffe",
-    "parser":"npm run packages -- -m=compiler  --compiler=parser"
+    "parser":"npm run packages -- -m=compiler  --compiler=parser",
+    "worker":"npm run packages -- -m=compiler-plugin  --compiler-plugin=worker"
   },
   "keywords": [
     "indexdb",

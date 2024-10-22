@@ -21,6 +21,6 @@ order_by_list
 
 order_by_element
   = c:column __ d:(KW_DESC / KW_ASC)? {
-    const obj = { field:c , type: d || 'ASC' };
+    const obj = { field:c , sequence: d || 'ASC' };
     return obj;
   }

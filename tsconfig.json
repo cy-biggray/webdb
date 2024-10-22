@@ -39,7 +39,7 @@
       "tslib": [
         "node_modules/tslib/tslib.d.ts"
       ],
-      "@middle/*": [
+      "@middles/*": [
         "middles/*/src"
       ],
 

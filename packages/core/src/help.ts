@@ -21,7 +21,8 @@ import {
   WhereUpleValue,
   SetMeta,
   isUpdateSetMetaType,
-  isInsertValueType
+  isInsertValueType,
+  OrderType
 } from '@dswda/collection';
 import {
   ParameterReturnType,
@@ -88,11 +89,24 @@ export function normalizeOptionLimit(
   return limit;
 }
 
-export function normalizeOptionOrder(
-  order: Order | undefined
-): Order | undefined {
-  if (!order || !isOrderType(order)) return undefined;
-  return order;
+export function normalizeOptionOrder(order: Order | string): Order | undefined {
+  if (isString(order)) {
+    return {
+      field: order as string,
+      sequence: OrderType.ASC
+    };
+  }
+  if (!isObject(order)) return undefined;
+  const { field, sequence } = order as Order;
+  if (!field || !isString(field)) return undefined;
+  const o: Order = {
+    field,
+    sequence: OrderType.ASC
+  };
+  if (!sequence || !isOrderType(sequence)) {
+    o.sequence = sequence;
+  }
+  return o;
 }
 
 export function normalizeOptionGroupBy(
