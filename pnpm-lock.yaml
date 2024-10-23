@@ -271,12 +271,6 @@ importers:
 
   middles/middle-parse-sql:
     dependencies:
-      '@dswda/collection':
-        specifier: workspace:^
-        version: link:../../packages/collection
-      '@dswda/core':
-        specifier: workspace:^
-        version: link:../../packages/core
       '@dswda/parser':
         specifier: workspace:^
         version: link:../../compiler/parser
@@ -289,12 +283,6 @@ importers:
 
   middles/middle-transform-sql:
     dependencies:
-      '@dswda/collection':
-        specifier: workspace:^
-        version: link:../../packages/collection
-      '@dswda/core':
-        specifier: workspace:^
-        version: link:../../packages/core
       '@dswda/shared':
         specifier: workspace:^
         version: link:../../packages/shared
@@ -337,15 +325,12 @@ importers:
 
   packages/localdb:
     dependencies:
-      '@dswda/core':
+      '@dswda/shared':
         specifier: 1.0.55
         version: 1.0.55
 
   packages/shared:
     dependencies:
-      '@dswda/core':
-        specifier: 1.0.55
-        version: 1.0.55
       minimist:
         specifier: ^1.2.6
         version: 1.2.8
@@ -358,9 +343,6 @@ importers:
 
   plugins/chain:
     dependencies:
-      '@dswda/collection':
-        specifier: workspace:^
-        version: link:../../packages/collection
       '@dswda/core':
         specifier: workspace:^
         version: link:../../packages/core

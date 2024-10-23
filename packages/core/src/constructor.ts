@@ -6,7 +6,13 @@ import { DB, AbstractDatabaseOptional, DataBase } from '@dswda/types';
 import { CommonConfig } from './common/config';
 import { warn } from './warning';
 import { DefaultDatabase } from './builtInStore';
-import { checkMiddle, Compose, getLength, MiddleConfig } from '@dswda/shared';
+import {
+  checkMiddle,
+  Compose,
+  getLength,
+  MiddleConfig,
+  promiseResolve
+} from '@dswda/shared';
 
 export type ColumnMeta = {
   name: string;
@@ -59,10 +65,10 @@ export interface DatabaseContext {
   middleware?: Compose;
 }
 
-export interface APP {
+export interface APP<S = AbstractDatabaseOptional | undefined> {
   version: string;
   config: DatabaseConfig;
-  _dbConstructor: DataBase;
+  // _dbConstructor: DataBase;
   model: UseModel;
   storeType: DefaultDatabase;
   _context: DatabaseContext;
@@ -71,8 +77,8 @@ export interface APP {
   addMiddle: (middle: MiddleConfig) => APP;
   setStore: (storeName: string) => APP;
   storeKeys?: Array<string>;
-  exec?: () => Promise<any>;
-  start?: () => AbstractDatabaseOptional;
+  exec: (dBase: DataBase) => Promise<any>;
+  start: () => S;
 }
 
 export function createContext(): DatabaseContext {
@@ -84,7 +90,7 @@ export function createContext(): DatabaseContext {
   };
 }
 
-export function createAPP(dBase: DataBase) {
+export function createAPP() {
   const context = createContext();
   const app: APP = {
     version,
@@ -93,7 +99,9 @@ export function createAPP(dBase: DataBase) {
       context.config,
       CommonConfig.config
     ),
-    _dbConstructor: dBase,
+    // _dbConstructor: dBase,
+    exec: () => promiseResolve(undefined),
+    start: () => undefined,
     get model(): UseModel {
       return this.config.model!;
     },

@@ -237,8 +237,8 @@ export const registerMiddleware = (app: APP) => {
   return (_context.middleware = compose(pickMiddle(sortMiddle(middles))));
 };
 
-export const createDB = (dBase: DataBase): APP => {
-  const app = createAPP(dBase);
+export const createDB = (): APP<AbstractDatabaseOptional> => {
+  const app = createAPP();
   let api: AbstractDatabaseOptional;
   app.start = function () {
     registerMiddleware(app);
@@ -247,11 +247,11 @@ export const createDB = (dBase: DataBase): APP => {
     return api;
   };
 
-  app.exec = async (): Promise<any> => {
+  app.exec = async (dBase: DataBase): Promise<any> => {
     const { result } = await api.initDB(dBase);
     return result;
   };
-  return app;
+  return app as APP<AbstractDatabaseOptional>;
 };
 
 export * from './common';

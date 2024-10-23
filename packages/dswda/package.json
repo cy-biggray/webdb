@@ -44,7 +44,6 @@
   "enter":["index.ts","flexibleEntrance.ts"]
   },
   "peerDependencies": {
-    "@dswda/chain": "workspace:^"
 
   },
   "repository": {
@@ -56,6 +55,7 @@
     "dist"
   ],
   "dependencies": {
+    "@dswda/chain": "workspace:^",
     "@dswda/core": "1.0.55",
     "@dswda/shared": "1.0.55"
   }

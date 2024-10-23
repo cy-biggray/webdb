@@ -28,6 +28,13 @@ export const startMethod: ChainMethod = {
 export type ChainPlugin = Array<ChainMethod>;
 objectIterator<ChainMethod>(startMethod);
 
+export function updateStartMethods(plugins: ChainMethod) {
+  for (const name in plugins) {
+    const method = plugins[name];
+    startMethod[name] = method;
+  }
+  objectIterator<ChainMethod>(startMethod);
+}
 class DswdaChain extends ChainStore {
   initialValue: any;
   public dbManager: DbManager = new DbManager();
@@ -54,7 +61,7 @@ class DswdaChain extends ChainStore {
   loadMethodChain(method: string, ChainApi: Constructor<object>) {
     Object.defineProperty(this, method, {
       get: () => {
-        return new ChainApi(this);
+        return new ChainApi(this.dbManager, method);
       },
       configurable: false,
       enumerable: true
@@ -72,4 +79,4 @@ class DswdaChain extends ChainStore {
 const proxy = createProxy(DswdaChain);
 export default proxy;
 
-export { DswdaChain };
+export { DswdaChain, ChainStore };

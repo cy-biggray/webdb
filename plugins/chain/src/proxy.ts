@@ -5,7 +5,7 @@ import {
   collectionMethodNames,
   AbstractDatabaseOptional
 } from '@dswda/types';
-import { ChainPlugin, DswdaChain, startMethod } from '.';
+import { ChainMethod, DswdaChain, startMethod, updateStartMethods } from '.';
 import { def, hasOwn } from '@dswda/shared';
 
 export const nativeAttribute = ['name', 'length', 'constructor', 'prototype'];
@@ -43,8 +43,9 @@ class Proxy {
     this.Control = Control;
   }
 
-  loadControl(db: AbstractDatabaseOptional, plugins: ChainPlugin) {
+  loadControl(db: AbstractDatabaseOptional, plugins: ChainMethod) {
     if (!this.Control) return this;
+    updateStartMethods(plugins);
     this.chain = new this.Control() as DswdaChain;
     this.chain.dbManager.setDB(db);
     return this.chain;
@@ -130,24 +131,25 @@ class Proxy {
 }
 
 export function createProxy(Chain: Constructor<object>) {
-  let plugins: ChainPlugin = [];
-  function proxyInstanceUseHandler(fn: Function) {
-    fn(startMethod);
+  let plugins: ChainMethod = {};
+  function proxyInstanceUseHandler(name: string, plugin: Constructor<object>) {
+    plugins[name] = plugin;
   }
-  function ProxyInstance(this: Function, control: APP) {
-    if (!(this instanceof ProxyInstance)) {
-      throw new Error('chain must be new');
-    }
+  function ProxyInstance(control: APP<AbstractDatabaseOptional>): DswdaChain {
+    // if (!(this instanceof ProxyInstance)) {
+    //   throw new Error('chain must be new');
+    // }
     const proxy = new Proxy(Chain);
-    const db = control.start!();
+    const db = control.start();
     const chain = proxy
       .initChainMember()
       .mergeMember(db)
       .loadControl(db, plugins);
-    plugins = [];
-    return chain;
+    plugins = {};
+    return chain as DswdaChain;
   }
-  def(ProxyInstance, 'use', proxyInstanceUseHandler);
+  ProxyInstance.useChain = proxyInstanceUseHandler;
+  def(ProxyInstance, 'useChain', proxyInstanceUseHandler);
   return ProxyInstance;
 }
 export default Proxy;
