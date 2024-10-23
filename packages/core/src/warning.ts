@@ -1,5 +1,6 @@
 import { CommonConfig } from './common/config';
-import { activeStore, DB } from '.';
+import { activeStore } from '.';
+import { DB } from '@dswda/types';
 export function warn(...args: Array<any>) {
   /**
    *   1. 全局的errhandle

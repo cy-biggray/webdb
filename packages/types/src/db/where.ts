@@ -11,3 +11,15 @@ export enum WhereField {
   LIKE = 'like',
   IN = 'in'
 }
+export type WhereUpleValue = {
+  attr: WhereField;
+  value: any;
+};
+export type WhereUple = Record<string, WhereUpleValue>;
+
+export type Where = Array<WhereUple>;
+
+export type WhereMeta = {
+  attr: WhereField;
+  value: any;
+};

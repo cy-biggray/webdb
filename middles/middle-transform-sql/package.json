@@ -38,8 +38,6 @@
   "author": "lvxiaohui",
   "license": "MIT",
   "dependencies": {
-    "@dswda/shared":"workspace:^",
-    "@dswda/core":"workspace:^",
-    "@dswda/collection":"workspace:^"
+    "@dswda/shared":"workspace:^"
   }
 }

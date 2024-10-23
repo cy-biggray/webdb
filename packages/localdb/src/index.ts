@@ -1,4 +1,4 @@
-import { KVDB } from '@dswda/core';
+import { KVDB } from '@dswda/types';
 import { promise, promiseResolve } from '@dswda/shared';
 
 // 是否需要将localdb做结构化？

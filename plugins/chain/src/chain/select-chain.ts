@@ -1,12 +1,8 @@
-import {
-  ExtractAllKey,
-  normalizeSelectOptions,
-  returnAbnormalParameters
-} from '@dswda/core';
+import { normalizeSelectOptions, returnAbnormalParameters } from '@dswda/core';
+import { ExtractAllKey, queryOptions } from '@dswda/types';
 
 import chainStore from '../chain-store';
 import { DswdaChain, SmallUple } from '..';
-import { queryOptions } from '@dswda/collection';
 
 import {
   isArray,

@@ -1,4 +1,4 @@
-import { Table } from '@dswda/core';
+import { Table } from '@dswda/types';
 export const diffStore = <T>(table: T, list: Array<any>): T | undefined => {
   /**
    *  判断数据结构是否一致

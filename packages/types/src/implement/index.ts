@@ -2,10 +2,10 @@ import {
   InsertType,
   queryOptions,
   UpdateType,
-  DeleteType
-} from '@dswda/collection';
-
-import { AcceptType, DataBase } from '..';
+  DeleteType,
+  AcceptType,
+  DataBase
+} from '../db';
 
 // kv结构的
 export interface KVDB {

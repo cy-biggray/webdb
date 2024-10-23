@@ -13,10 +13,9 @@ import {
   isObject,
   isString
 } from '@dswda/shared';
-import { JoinType, SupportCapacity } from '@dswda/core';
+import { JoinType, SupportCapacity, joinMeta } from '@dswda/types';
 // @ts-ignore
 import parser from 'sqlite-parser';
-import { joinMeta } from '@dswda/collection';
 interface Unit<T extends string | object | unknown> {
   type: string;
   value: T;

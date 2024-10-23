@@ -1,4 +1,4 @@
-import { JoinType } from '@dswda/core';
+import { JoinType } from '@dswda/types';
 
 export function isInnerJoin(type: string) {
   return type === JoinType.INNER_JOIN;

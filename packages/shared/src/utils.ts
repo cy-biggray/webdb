@@ -1,4 +1,4 @@
-import { ExtractNormalKey } from '@dswda/core';
+import { ExtractNormalKey } from '@dswda/types';
 export const isObject = <T>(value: T): boolean =>
   Object.prototype.toString.call(value) === '[object Object]';
 

@@ -1,48 +1,22 @@
-import { version, DB, AbstractDatabaseOptional } from '.';
+import { version } from '.';
+
 import { checkPlugin, checkStore } from './help';
 import { UseModel } from './common/enum';
-import { TableFieldType } from './common/type';
+import { DB, AbstractDatabaseOptional, DataBase } from '@dswda/types';
 import { CommonConfig } from './common/config';
 import { warn } from './warning';
 import { DefaultDatabase } from './builtInStore';
 import { checkMiddle, Compose, getLength, MiddleConfig } from '@dswda/shared';
 
-export interface TableFieldMeta {
-  name: string;
-  primaryKey?: boolean;
-  autoIncrement?: boolean;
-  auto?: boolean; // 和autoIncrement一样
-  unique?: boolean;
-  type?: TableFieldType;
-
-  notNull?: boolean;
-  dataType?: string;
-  default?: any;
-  multiEntry?: boolean;
-  enableSearch?: boolean;
-  keyPath?: string[];
-}
-
 export type ColumnMeta = {
   name: string;
   unique: boolean;
 };
-export interface Table {
-  name: string;
-  fields?: Array<TableFieldMeta>;
-  primaryKey?: string;
-  auto?: boolean; // 主键是否自动递增
-}
 
 export type Store = {
   name: string;
   instance: AbstractDatabaseOptional; // 一个对象方法的集合
 };
-export interface DataBase {
-  dname: string; // db name
-  tables?: Array<Table>;
-  version?: number;
-}
 
 // 插件类型  DB:存储类型 OPERATION:操作方法
 export enum PluginType {

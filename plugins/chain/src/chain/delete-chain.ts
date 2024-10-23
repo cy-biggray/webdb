@@ -1,10 +1,6 @@
 import ChainStore from '../chain-store';
-import { DeleteType } from '@dswda/collection';
-import {
-  normalizeDeleteOptions,
-  ExtractAllKey,
-  returnAbnormalParameters
-} from '@dswda/core';
+import { DeleteType, ExtractAllKey } from '@dswda/types';
+import { normalizeDeleteOptions, returnAbnormalParameters } from '@dswda/core';
 import { DswdaChain, SmallUple } from '..';
 
 import {

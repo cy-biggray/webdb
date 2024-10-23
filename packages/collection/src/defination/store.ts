@@ -2,7 +2,7 @@ import { createTra } from './transaction';
 import { IDBTransactionMode } from '../enum';
 import { domStringListToArray, getStoreByCursor, promise } from '@dswda/shared';
 import TemporaryTableInfomationManagement from '../operation/TemporaryTableInfomationManagement';
-import { JoinType } from '@dswda/core';
+import { JoinType } from '@dswda/types';
 import { isLeftJoin } from '../common/utils';
 
 export type BufferSource = ArrayBufferView | ArrayBuffer;

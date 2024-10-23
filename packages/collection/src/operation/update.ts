@@ -1,9 +1,8 @@
-import { promise, extend, hasOwn } from '@dswda/shared';
+import { promise, hasOwn } from '@dswda/shared';
 import { WhereManager } from './where';
-import { UpdateType } from '.';
+import { UpdateType, JoinType } from '@dswda/types';
 import { CustomCursorValue, updateCursor } from '../defination/store';
 import { WhereRaw } from './where/help';
-import { JoinType } from '@dswda/core';
 
 export function processUpdateLogic(
   store: IDBObjectStore,

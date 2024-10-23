@@ -36,6 +36,9 @@ importers:
       '@dswda/service-utils':
         specifier: workspace:^
         version: link:compiler/service-utils
+      '@dswda/types':
+        specifier: workspace:^
+        version: link:packages/types
       '@esbuild-plugins/node-modules-polyfill':
         specifier: ^0.1.4
         version: 0.1.4(esbuild@0.15.18)
@@ -350,6 +353,8 @@ importers:
       '@dswda/service-utils':
         specifier: workspace:^
         version: link:../../compiler/service-utils
+
+  packages/types: {}
 
   plugins/chain:
     dependencies:

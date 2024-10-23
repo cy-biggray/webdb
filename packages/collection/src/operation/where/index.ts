@@ -15,18 +15,11 @@ import {
   openIndex
 } from '../../defination/store';
 import { WhereRaw, WhereUpleToRaw } from './help';
-import { WhereField } from './enum';
+import { WhereField, WhereUple, Where, JoinType } from '@dswda/types';
 import { createRange } from '../../defination/range';
 import { PromiseSettledResult } from '..';
-import { Where, WhereUple } from '../select';
-import { JoinType } from '@dswda/core';
 import TemporaryTableInfomationManagement from '../TemporaryTableInfomationManagement';
 import { isRightType } from '../../common/utils';
-
-export type WhereMeta = {
-  attr: WhereField;
-  value: any;
-};
 
 export class WhereManager {
   scheduler: (

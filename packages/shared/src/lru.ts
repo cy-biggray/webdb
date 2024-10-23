@@ -1,6 +1,6 @@
 import { isNum, isObject } from './utils';
 
-import { AbstractDatabaseOptional } from '@dswda/core';
+import { AbstractDatabaseOptional } from '@dswda/types';
 
 type optType = {
   maxSize?: number;

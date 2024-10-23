@@ -11,17 +11,20 @@ import {
   checkDeleteOption,
   checkUpdateOption
 } from '../help';
-import { deleteAll, processDeleteLogic, DeleteType } from './delete';
+import { deleteAll, processDeleteLogic } from './delete';
 import { CustomCursorValue, openStore } from '../defination/store';
-import { WhereMeta } from './where';
 import {
-  processSelectAll,
-  processSelect,
+  SetMeta,
+  UpdateType,
   queryOptions,
+  SelectOption,
+  JoinType,
   Join,
-  Where,
-  SelectOption
-} from './select';
+  InsertTypeMeta,
+  InsertType,
+  DeleteType
+} from '@dswda/types';
+import { processSelectAll, processSelect } from './select';
 import { processUpdateLogic } from './update';
 import {
   customObject,
@@ -33,12 +36,10 @@ import {
   promiseResolve,
   isObject
 } from '@dswda/shared';
-import { JoinType } from '@dswda/core';
 import { MergeTableOptions } from './mergeTableOptions';
 import TemporaryTableInfomationManagement from './TemporaryTableInfomationManagement';
 import { WhereRaw } from './where/help';
 import { handingDifferentTypesOfJoin } from './join';
-
 export interface PromiseFulfilledResult<T> {
   status: 'fulfilled';
   value: T;
@@ -53,39 +54,14 @@ export type PromiseSettledResult<T> =
   | PromiseFulfilledResult<T>
   | PromiseRejectedResult;
 
-export type InsertTypeMeta = {
-  [key: string]: any;
-};
-
 export function isInsertValueType(value: InsertTypeMeta) {
   if (!value || !isObject(value)) return false;
   return true;
 }
 
-export type InsertType = {
-  into: string;
-  values?: Array<InsertTypeMeta>;
-};
-
-export type joinMeta = {
-  name?: string;
-  on?: Array<Record<string, WhereMeta>>;
-  type?: JoinType;
-};
-
-export type SetMeta = {
-  [key: string]: any;
-};
-
 export function isUpdateSetMetaType(updateSetMeta: SetMeta) {
   if (!updateSetMeta || !isObject(updateSetMeta)) return false;
   return true;
-}
-
-export interface UpdateType {
-  from: string;
-  set: SetMeta;
-  where?: Where;
 }
 
 function collectionResult(

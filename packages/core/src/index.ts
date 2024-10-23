@@ -18,33 +18,31 @@ import {
 import {
   APP,
   createAPP,
-  DataBase,
   DatabaseConfig,
   DatabaseContext,
   Store
 } from './constructor';
 import { executeProxyHandle } from './execManagerProxy';
-import { collectionMethodNames, SupportCapacity } from './common/enum';
+import {
+  DataBase,
+  SupportCapacity,
+  collectionMethodNames,
+  AbstractDatabaseOptional
+} from '@dswda/types';
 
 import { registerBuiltInStore, DefaultStore } from './builtInStore';
 import { createQueryManager } from './manager';
 import ReadWriteLock from './lock';
-import { AbstractDatabaseOptional } from './implement/index';
 import { CommonConfig } from './common/config';
 import { err } from './warning';
 
 const lock = ReadWriteLock.init();
 
-export { DataBase, Table, TableFieldMeta } from './constructor';
+export { TableFieldMeta, Table } from '@dswda/types';
 export const storeCollection: Map<string, AbstractDatabaseOptional> = new Map();
 export const storeCollectionKeys: Array<string> = [];
 export const version = __VERSION__;
 export let activeStore: AbstractDatabaseOptional | null = null;
-
-export enum AcceptType {
-  SQL = 'sql',
-  NORMAL = 'normal'
-}
 
 const selectSource = createSource();
 
@@ -256,7 +254,6 @@ export const createDB = (dBase: DataBase): APP => {
   return app;
 };
 
-export * from './implement/index';
 export * from './common';
 export { err as errHandler, warn as warnHandler } from './warning';
 export * from './warning';

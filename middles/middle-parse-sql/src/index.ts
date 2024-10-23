@@ -6,7 +6,7 @@ import {
   MiddleContext
 } from '@dswda/shared';
 import Sql from './sqlite';
-import { collectionMethodNames } from '@dswda/core';
+import { collectionMethodNames } from '@dswda/types';
 
 function processRequest(context: MiddleContext) {
   const contextResult = get(context, 'result', {});

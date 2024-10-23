@@ -1,6 +1,5 @@
 import { isObject } from '@dswda/shared';
-import { WhereMeta } from '../operation/where';
-import { WhereField } from '@dswda/core';
+import { WhereField, WhereMeta } from '@dswda/types';
 
 export function createRange(obj: WhereMeta): IDBKeyRange | null {
   let keyRange: IDBKeyRange | null;

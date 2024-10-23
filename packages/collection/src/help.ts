@@ -1,9 +1,16 @@
-import { Table, DataBase, FieldType, JoinType } from '@dswda/core';
+import {
+  FieldType,
+  DataBase,
+  Table,
+  queryOptions,
+  UpdateType,
+  SelectOption,
+  JoinType,
+  DeleteType
+} from '@dswda/types';
 import { clone, isObject, isString, isUnf } from '@dswda/shared';
-import { DeleteType, UpdateType } from './operation';
 import { RequestParameterReturnType } from './enum';
 import { __internalTableField } from './common/config';
-import { queryOptions, SelectOption } from './operation/select';
 
 /**
  * @param tables Table

@@ -1,11 +1,10 @@
+import { APP, Constructor } from '@dswda/core';
 import {
-  AbstractDatabaseOptional,
-  APP,
-  Constructor,
   ExtractKey,
   ExtractValue,
-  collectionMethodNames
-} from '@dswda/core';
+  collectionMethodNames,
+  AbstractDatabaseOptional
+} from '@dswda/types';
 import { ChainPlugin, DswdaChain, startMethod } from '.';
 import { def, hasOwn } from '@dswda/shared';
 

@@ -1,9 +1,5 @@
-import {
-  AbstractDatabaseOptional,
-  APP,
-  collectionMethodNames
-} from '@dswda/core';
-
+import { APP } from '@dswda/core';
+import { collectionMethodNames, AbstractDatabaseOptional } from '@dswda/types';
 export class DbManager {
   private control: APP | undefined;
   private instance: AbstractDatabaseOptional | undefined;

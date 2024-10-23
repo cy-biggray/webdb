@@ -1,6 +1,5 @@
-import { WhereField } from '@dswda/core';
+import { WhereField, WhereUple } from '@dswda/types';
 import { clone, isObject, isString } from '@dswda/shared';
-import { WhereUple } from '../select';
 
 export type WhereRaw = {
   k: string;

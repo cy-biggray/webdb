@@ -1,6 +1,7 @@
-import { collectionMethodNames, warn } from '@dswda/core';
+import { collectionMethodNames } from '@dswda/types';
 import { get, hasOwn, isArray, isFunction, isObject } from './utils';
 
+export const warn = console.warn;
 export enum MiddleContextType {
   REQUEST = 'request',
   RESPONSE = 'response'

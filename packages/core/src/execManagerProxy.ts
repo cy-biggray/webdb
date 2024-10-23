@@ -1,4 +1,4 @@
-import { AbstractDatabaseOptional } from '.';
+import { AbstractDatabaseOptional } from '@dswda/types';
 import { warn } from './warning';
 export const executeProxyHandle = {
   get(target: AbstractDatabaseOptional, key: string, receiver: any) {

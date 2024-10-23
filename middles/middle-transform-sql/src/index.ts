@@ -1,4 +1,3 @@
-import { TransformSQLOption } from '@dswda/core';
 import { Context, isRequestContext, MiddleContext } from '@dswda/shared';
 import { isSql } from 'packages/core/src/utils';
 import { transformSQL } from './transform/transform';
@@ -6,6 +5,11 @@ import { transformSQL } from './transform/transform';
 function processRequest(context: MiddleContext) {
   return context;
 }
+
+export type TransformSQLOption = {
+  type: string;
+  parm: any;
+};
 
 export type ReturnType = {
   type: string;

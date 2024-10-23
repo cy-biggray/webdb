@@ -36,7 +36,6 @@
   ],
   "license": "ISC",
   "dependencies": {
-    "@dswda/collection": "workspace:^",
     "@dswda/core": "workspace:^"
   }
 }

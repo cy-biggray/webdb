@@ -54,7 +54,6 @@
     "access": "public"
   },
   "dependencies": {
-    "@dswda/core": "1.0.55"
   },
   "devDependencies": {
     "@dswda/service-utils": "workspace:^"

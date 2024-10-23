@@ -42,8 +42,6 @@
   "license": "MIT",
   "dependencies": {
     "@dswda/shared":"workspace:^",
-    "@dswda/core":"workspace:^",
-    "@dswda/collection":"workspace:^",
     "@dswda/parser":"workspace:^",
     "sqlite-parser":"^1.0.1"
   }

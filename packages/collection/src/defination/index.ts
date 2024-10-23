@@ -1,4 +1,4 @@
-import { Table, TableFieldMeta } from '@dswda/core';
+import { Table, TableFieldMeta } from '@dswda/types';
 
 import { db } from '..';
 import { diffStore } from './utils';

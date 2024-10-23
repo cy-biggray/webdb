@@ -85,7 +85,8 @@
     "rollup-plugin-web-worker-loader": "^1.6.1",
     "tslib": "^2.4.0",
     "typescript": "^4.7.3",
-    "@dswda/service-utils": "workspace:^"
+    "@dswda/service-utils": "workspace:^",
+    "@dswda/types": "workspace:^"
   },
   "dependencies": {
     "@dswda/core": "1.0.55"

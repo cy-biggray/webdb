@@ -3,33 +3,34 @@ import { isObject, isFunction, isString, isArray, hasOwn } from '@dswda/shared';
 import { warn } from './warning';
 import { ReturnOptions } from './common/valid';
 import {
-  InsertType,
-  UpdateType,
-  queryOptions,
-  DeleteType,
-  Field,
-  Join,
-  Where,
-  Having,
-  GroupBy,
-  Order,
-  Limit,
   isOrderType,
   isGroupByType,
   isHavingType,
-  WhereUple,
-  WhereUpleValue,
-  SetMeta,
   isUpdateSetMetaType,
-  isInsertValueType,
-  OrderType
+  isInsertValueType
 } from '@dswda/collection';
+import {
+  OrderType,
+  Order,
+  UpdateType,
+  WhereUpleValue,
+  queryOptions,
+  WhereUple,
+  Where,
+  Limit,
+  DeleteType,
+  Join,
+  SetMeta,
+  Having,
+  InsertType,
+  Field,
+  GroupBy
+} from '@dswda/types';
 import {
   ParameterReturnType,
   isJoinType,
   isWhereFieldType
 } from './common/enum';
-
 export function checkStore(store: Store) {
   if (!isObject(store)) return false;
   if (!store?.name) return false;
@@ -224,7 +225,7 @@ export function normalizeSelectOptions(
     enterOptinos.groupBy = normalizeOptionGroupBy(enterOptinos.groupBy);
   }
   if (hasOwn(enterOptinos, 'order')) {
-    enterOptinos.order = normalizeOptionOrder(enterOptinos.order);
+    enterOptinos.order = normalizeOptionOrder(enterOptinos.order!);
   }
   if (hasOwn(enterOptinos, 'limit')) {
     enterOptinos.limit = normalizeOptionLimit(enterOptinos.limit);

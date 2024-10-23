@@ -1,14 +1,8 @@
 import { hasOwn, promise } from '@dswda/shared';
 import { WhereManager } from './where';
-import { Where } from './select';
+import { JoinType, DeleteType } from '@dswda/types';
 import { CustomCursorValue } from '../defination/store';
 import { WhereRaw } from './where/help';
-import { JoinType } from '@dswda/core';
-
-export interface DeleteType {
-  from: string;
-  where?: Where;
-}
 
 export function deleteAll(store: IDBObjectStore) {
   return promise((res, rej) => {

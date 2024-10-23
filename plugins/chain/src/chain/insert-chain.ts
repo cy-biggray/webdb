@@ -1,11 +1,7 @@
-import {
-  ExtractAllKey,
-  normalizeInsertOptions,
-  returnAbnormalParameters
-} from '@dswda/core';
+import { normalizeInsertOptions, returnAbnormalParameters } from '@dswda/core';
+import { ExtractAllKey, InsertType } from '@dswda/types';
 
 import chainStore from '../chain-store';
-import { InsertType } from '@dswda/collection';
 import { DswdaChain, SmallUple } from '..';
 import {
   isArray,

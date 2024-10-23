@@ -4,12 +4,24 @@
 
 ```ts
 
-import { DataBase } from '@dswda/core';
-import { JoinType } from '@dswda/core';
+import { DataBase } from '@dswda/types';
+import { DeleteType } from '@dswda/types';
+import { GroupBy } from '@dswda/types';
+import { Having } from '@dswda/types';
+import { InsertType } from '@dswda/types';
+import { InsertTypeMeta } from '@dswda/types';
+import { JoinType } from '@dswda/types';
 import { MultiValueQueryIndex } from '@dswda/shared';
-import { Table } from '@dswda/core';
-import { TableFieldMeta } from '@dswda/core';
-import { WhereField as WhereField_2 } from '@dswda/core';
+import { OrderType } from '@dswda/types';
+import { queryOptions } from '@dswda/types';
+import { SetMeta } from '@dswda/types';
+import { Table } from '@dswda/types';
+import { TableFieldMeta } from '@dswda/types';
+import { UpdateType } from '@dswda/types';
+import { Where } from '@dswda/types';
+import { WhereField } from '@dswda/types';
+import { WhereMeta } from '@dswda/types';
+import { WhereUple } from '@dswda/types';
 
 // @public (undocumented)
 export const acceptType = "sql";
@@ -102,36 +114,16 @@ export const delDB: (name: string) => Promise<any>;
 // @public (undocumented)
 export function deleteAll(store: IDBObjectStore): Promise<any>;
 
-// @public (undocumented)
-export interface DeleteType {
-    // (undocumented)
-    from: string;
-    // (undocumented)
-    where?: Where;
-}
-
 // @public
 export const delIndex: (store: IDBObjectStore, index: string) => void;
 
 // @public (undocumented)
-export type Field = {
-    name: string;
-    as?: string;
-};
-
-// @public (undocumented)
 export function getStore(name: string): boolean;
-
-// @public (undocumented)
-export type GroupBy = string;
 
 // Warning: (ae-forgotten-export) The symbol "WhereRaw" needs to be exported by the entry point index.d.ts
 //
 // @public (undocumented)
 export function handingDifferentTypesOfJoin(cursor: CustomCursorValue, temporaryTableData: Array<any>, temporaryTableInfomationManagement: TemporaryTableInfomationManagement, whereRawList: Array<WhereRaw>, tableIndex: MultiValueQueryIndex | undefined, joinType?: JoinType): Array<object>;
-
-// @public (undocumented)
-export type Having = {};
 
 // @public (undocumented)
 type IDBCursorDirection_2 = 'next' | 'nextunique' | 'prev' | 'prevunique';
@@ -178,17 +170,6 @@ export const initDB: (options: DataBase) => Promise<any>;
 export const insert: (insertOption: InsertType) => Promise<any>;
 
 // @public (undocumented)
-export type InsertType = {
-    into: string;
-    values?: Array<InsertTypeMeta>;
-};
-
-// @public (undocumented)
-export type InsertTypeMeta = {
-    [key: string]: any;
-};
-
-// @public (undocumented)
 export function isConn(): boolean;
 
 // @public (undocumented)
@@ -201,30 +182,13 @@ export function isHavingType(having: Having): boolean;
 export function isInsertValueType(value: InsertTypeMeta): boolean;
 
 // @public (undocumented)
-export function isOrderType(order: Order): boolean;
+export function isOrderType(orderType: OrderType): boolean;
 
 // @public (undocumented)
 export function isSupportMethod(methodName: string): boolean;
 
 // @public (undocumented)
 export function isUpdateSetMetaType(updateSetMeta: SetMeta): boolean;
-
-// @public (undocumented)
-export type Join = {
-    name: string;
-    on?: Where;
-    type: JoinType;
-};
-
-// @public (undocumented)
-export type joinMeta = {
-    name?: string;
-    on?: Array<Record<string, WhereMeta>>;
-    type?: JoinType;
-};
-
-// @public (undocumented)
-export type Limit = string;
 
 // @public (undocumented)
 const name_2 = "indexeddb";
@@ -244,14 +208,6 @@ export function openIndex(store: IDBObjectStore, name: string): IDBIndex;
 
 // @public (undocumented)
 export function openStore(name: string, model?: IDBTransactionMode_2): Promise<IDBObjectStore>;
-
-// @public (undocumented)
-export enum Order {
-    // (undocumented)
-    ASC = "asc",
-    // (undocumented)
-    DESC = "desc"
-}
 
 // @public (undocumented)
 export function processCrossJoin(cursor: CustomCursorValue, temporaryTableData: Array<object>, temporaryTableInfomationManagement: TemporaryTableInfomationManagement, whereRawList: Array<WhereRaw>, tableIndex: MultiValueQueryIndex | undefined): Array<object>;
@@ -303,26 +259,6 @@ export { PromiseSettledResult_2 as PromiseSettledResult }
 export function putStore(store: IDBObjectStore, key: string, value: any): void;
 
 // @public (undocumented)
-export interface queryOptions {
-    // (undocumented)
-    fields?: Array<Field | string>;
-    // (undocumented)
-    from: string;
-    // (undocumented)
-    groupBy?: GroupBy;
-    // (undocumented)
-    having?: Having;
-    // (undocumented)
-    join?: Array<Join>;
-    // (undocumented)
-    limit?: Limit;
-    // (undocumented)
-    order?: Order;
-    // (undocumented)
-    where?: Where;
-}
-
-// @public (undocumented)
 export const residueSize: () => Promise<any>;
 
 // Warning: (ae-forgotten-export) The symbol "resultDDLType" needs to be exported by the entry point index.d.ts
@@ -334,19 +270,6 @@ export let resultCollect: resultDDLType | resultDMLType | resultDQLType;
 
 // @public (undocumented)
 export function select(qry: queryOptions): Promise<any>;
-
-// @public (undocumented)
-export interface SelectOption extends queryOptions {
-    // (undocumented)
-    _tables?: Array<string>;
-    // (undocumented)
-    tMap: Map<string, boolean>;
-}
-
-// @public (undocumented)
-export type SetMeta = {
-    [key: string]: any;
-};
 
 // @public (undocumented)
 export function storeContainer(): DOMStringList;
@@ -367,20 +290,7 @@ export function update(qry: UpdateType): Promise<any>;
 export function updateCursor(cursor: IDBCursorWithValue, cursorValue: any): Promise<typeof cursorValue>;
 
 // @public (undocumented)
-export interface UpdateType {
-    // (undocumented)
-    from: string;
-    // (undocumented)
-    set: SetMeta;
-    // (undocumented)
-    where?: Where;
-}
-
-// @public (undocumented)
 export const useSize: () => Promise<any>;
-
-// @public (undocumented)
-export type Where = Array<WhereUple>;
 
 // @public (undocumented)
 export class WhereManager {
@@ -415,27 +325,11 @@ export class WhereManager {
     whereList: Where;
 }
 
-// @public (undocumented)
-export type WhereMeta = {
-    attr: WhereField;
-    value: any;
-};
-
-// @public (undocumented)
-export type WhereUple = Record<string, WhereUpleValue>;
-
-// @public (undocumented)
-export type WhereUpleValue = {
-    attr: WhereField_2;
-    value: any;
-};
-
 // Warnings were encountered during analysis:
 //
 // dist/types/packages/collection/src/defination/store.d.ts:16:5 - (ae-forgotten-export) The symbol "TemporaryTableInfomationManagement" needs to be exported by the entry point index.d.ts
 // dist/types/packages/collection/src/errHandle.d.ts:6:5 - (ae-forgotten-export) The symbol "registerErrhandle" needs to be exported by the entry point index.d.ts
 // dist/types/packages/collection/src/errHandle.d.ts:7:5 - (ae-forgotten-export) The symbol "registerWarnhandle" needs to be exported by the entry point index.d.ts
-// dist/types/packages/collection/src/operation/where/index.d.ts:8:5 - (ae-forgotten-export) The symbol "WhereField" needs to be exported by the entry point index.d.ts
 
 // (No @packageDocumentation comment for this package)
 

@@ -1,8 +1,3 @@
-export type TransformSQLOption = {
-  type: string;
-  parm: any;
-};
-
 export type TableFieldType =
   | 'STRING'
   | 'NUMBER'

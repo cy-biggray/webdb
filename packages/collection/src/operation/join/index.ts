@@ -1,4 +1,4 @@
-import { JoinType } from '@dswda/core';
+import { JoinType } from '@dswda/types';
 import {
   hasOwn,
   clone,

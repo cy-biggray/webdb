@@ -1,16 +1,24 @@
 import {
-  SupportCapacity,
   UseModel,
   executeDb,
-  DataBase,
   activeStore,
   storeCollectionKeys,
   setCurrentActive,
   version,
-  storeCollection,
-  AbstractDatabaseOptional,
-  AcceptType
+  storeCollection
 } from '.';
+import {
+  SupportCapacity,
+  collectionMethodNames,
+  AbstractDatabaseOptional,
+  DataBase,
+  UpdateType,
+  InsertType,
+  queryOptions,
+  AcceptType,
+  DeleteType
+} from '@dswda/types';
+
 import {
   def,
   initWorker,
@@ -24,15 +32,8 @@ import {
   normalizeInsertOptions,
   normalizeSelectOptions
 } from './help';
-import { ParameterReturnType, collectionMethodNames } from './common/enum';
+import { ParameterReturnType } from './common/enum';
 import { APP } from './constructor';
-
-import {
-  InsertType,
-  queryOptions,
-  UpdateType,
-  DeleteType
-} from '@dswda/collection';
 
 export const createExecManager = (app: APP) => {
   const { config } = app;

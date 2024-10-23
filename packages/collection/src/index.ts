@@ -1,10 +1,9 @@
-import { DataBase, Table } from '@dswda/core';
+import { DataBase, Table } from '@dswda/types';
 import { ResultType } from './enum';
 import { indexedDB, isString } from '@dswda/shared';
 import { checkTableExist, normalizeParm } from './help';
 import { closeDB, createStore } from './defination/index';
 import { resultCB } from './result';
-
 import { errHandle } from './errHandle';
 import { resultDDLType, resultDMLType, resultDQLType } from './types/result';
 

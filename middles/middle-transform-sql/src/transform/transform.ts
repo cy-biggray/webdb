@@ -2,22 +2,20 @@ import { getLength, isArray, isObject, isString } from '@dswda/shared';
 import { createDBSql, jointSql } from './help';
 import { CREATE_TABLE } from './sql';
 import {
-  DataBase,
-  TableFieldMeta,
-  Table,
-  FieldType,
   FieldMeta as FieldMetaValid,
-  TransformSQLOption
-} from '@dswda/core';
-import {
   DeleteType,
-  InsertType,
-  InsertTypeMeta,
-  queryOptions,
+  DataBase,
+  WhereMeta,
   SetMeta,
   UpdateType,
-  WhereMeta
-} from '@dswda/collection';
+  queryOptions,
+  InsertTypeMeta,
+  InsertType,
+  Table,
+  FieldType,
+  TableFieldMeta
+} from '@dswda/types';
+import { TransformSQLOption } from '../index';
 
 export type SQLResponse = {
   type: number;

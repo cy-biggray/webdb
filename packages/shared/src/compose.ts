@@ -2,7 +2,6 @@ import { isArray, isFunction } from './utils';
 import { promiseResolve } from './promise';
 import { Middle, Context } from './middle';
 
-// import { collectionMethodNames, errHandler } from '@dswda/core';
 function errHandler(str: string) {
   return str;
 }
