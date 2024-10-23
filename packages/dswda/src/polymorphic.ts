@@ -1,4 +1,6 @@
-function simpleCreateDB() {}
+function simpleCreateDB() {
+  console.log(111);
+}
 
 function chainCreateDB() {}
 

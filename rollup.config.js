@@ -54,12 +54,16 @@ const pkg = require(resolve('package.json'));
 
 const buildOptions = pkg.buildOptions || {};
 
+const formats = packageFormats || pkg.buildOptions.formats || [];
+
 const language = buildOptions.language || moduleSource.language || 'ts';
 const declarationDir = `${m}/${target}/dist/types`;
 const filterModuleInclude = modules.map(
   module => module.split('/').shift() + '/*/src/**'
 );
 const filter = genFilter('');
+
+const enterMap = formmatEnter(formats);
 
 const workerPlugin = function () {
   if (hasOwn(buildOptions, 'useWorker') && !buildOptions.useWorker) return {};
@@ -140,7 +144,6 @@ const plugins = [
   nodeResolve(),
   cleanup()
 ];
-const formats = packageFormats || pkg.buildOptions.formats || [];
 
 function createReplacePlugin(Production, isBrowserBuild, isGlobalBuild) {
   const replacements = {
@@ -201,7 +204,7 @@ function createConfig(format, output) {
   p.push(babel(babelConfig));
   // }
   return {
-    input: createInput(),
+    input: createInput(format),
     output,
     external,
     plugins: p
@@ -214,6 +217,35 @@ function genFilter(path = '') {
   });
 }
 
-function createInput() {
-  return resolve(`src/index.${language}`);
+function createInput(format) {
+  // return resolve(`src/index.${language}`);
+  return enterMap[format] || resolve(`src/index.${language}`);
+}
+
+function formmatEnter(formats) {
+  const extra = buildOptions.extra;
+  const enterName = 'index';
+  const enterKV = {};
+
+  if (!extra || !extra.enter) {
+    addIndex(formats, enterName);
+    return enterKV;
+  }
+  const enter = extra.enter;
+  for (const indexName in enter) {
+    const types = enter[indexName];
+    if (!types) continue;
+    addIndex(types, indexName);
+  }
+
+  function addIndex(types, indexName) {
+    for (let index = 0; index < types.length; index++) {
+      const type = types[index];
+      enterKV[type] = getEnter(indexName);
+    }
+  }
+  function getEnter(name) {
+    return resolve(`src/${name}.${language}`);
+  }
+  return enterKV;
 }

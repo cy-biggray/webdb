@@ -28,7 +28,10 @@
     "name": "dswda",
     "types": true,
     "extra":{
-      "enter":"flexibleEntrance.ts"
+      "enter":{
+        "index":["global-prod","global","cjs", "cjs-prod"],
+        "polymorphic":["esm-bundler", "esm-bundler-prod"]
+      }
     },
     "formats": [
       "esm-bundler",
