@@ -38,7 +38,7 @@ table_join
     const {name,as} = t || {}
     return {
       name,
-      as
+      as,
       type: op,
       on: expr || []
     }
