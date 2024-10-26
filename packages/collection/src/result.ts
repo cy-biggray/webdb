@@ -1,6 +1,5 @@
 import { ResultType, ResultCode } from './enum';
-import { clone, isFunction, promise, promiseNoop } from '@dswda/shared';
-import { noop } from './help';
+import { clone, isFunction, noop, promise, promiseNoop } from '@dswda/shared';
 import { resultDDLType, resultDMLType, resultDQLType } from './types/result';
 
 export type resultCollectType = resultDDLType | resultDMLType | resultDQLType;

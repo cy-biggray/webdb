@@ -1,12 +1,6 @@
-import {
-  Context,
-  get,
-  isObject,
-  isRequestContext,
-  MiddleContext
-} from '@dswda/shared';
-import Sql from './sqlite';
-import { collectionMethodNames } from '@dswda/types';
+import { Context, get, isRequestContext, MiddleContext } from '@dswda/shared';
+// import Sql from './sqlite';
+import Parser from '@dswda/parser';
 
 function processRequest(context: MiddleContext) {
   const contextResult = get(context, 'result', {});
@@ -14,12 +8,16 @@ function processRequest(context: MiddleContext) {
   const type = get(contextResult, 'type', '');
 
   if (!param || type !== 'sql') return context;
-  const parse = new Sql();
-  const { type: sqlType, data } = parse.parse(param);
-  if (!sqlType || !data || !isObject(data)) throw new Error('parse sql fail');
+  // const parse = new Sql();
+  let parseOptions = {};
+  try {
+    parseOptions = Parser.parse(param);
+  } catch (error) {
+    throw new Error('parse sql fail');
+  }
   context.result = {
-    type: sqlType as collectionMethodNames,
-    data
+    type,
+    data: parseOptions
   };
   return context;
 }

@@ -7,7 +7,6 @@ import { resultCB, resultCollectType } from '../result';
 import { getStore, createTra, addStoreList } from '../defination';
 import {
   checkSelectOptions,
-  noop,
   checkDeleteOption,
   checkUpdateOption
 } from '../help';
@@ -34,6 +33,7 @@ import {
   mergeObject,
   MultiValueQueryIndex,
   promiseResolve,
+  noop,
   isObject
 } from '@dswda/shared';
 import { MergeTableOptions } from './mergeTableOptions';

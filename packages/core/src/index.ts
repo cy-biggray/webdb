@@ -15,13 +15,7 @@ import {
   Context,
   get
 } from '@dswda/shared';
-import {
-  APP,
-  createAPP,
-  DatabaseConfig,
-  DatabaseContext,
-  Store
-} from './constructor';
+import { APP, createAPP, DatabaseContext, Store } from './constructor';
 import { executeProxyHandle } from './execManagerProxy';
 import {
   DataBase,
@@ -33,10 +27,11 @@ import {
 import { registerBuiltInStore, DefaultStore } from './builtInStore';
 import { createQueryManager } from './manager';
 import ReadWriteLock from './lock';
-import { CommonConfig } from './common/config';
 import { err } from './warning';
 
 const lock = ReadWriteLock.init();
+
+export * from './common/config';
 
 export { TableFieldMeta, Table } from '@dswda/types';
 export const storeCollection: Map<string, AbstractDatabaseOptional> = new Map();
@@ -218,10 +213,6 @@ export const cleanActiveDb = () => {
   activeStore = null;
 };
 
-function loadConfig(config: DatabaseConfig) {
-  CommonConfig.set(config);
-}
-
 function createExecuteManager(app: APP): AbstractDatabaseOptional {
   const activeInstance = registerStore(app);
   const api = createQueryManager(app);
@@ -242,7 +233,6 @@ export const createDB = (): APP<AbstractDatabaseOptional> => {
   let api: AbstractDatabaseOptional;
   app.start = function () {
     registerMiddleware(app);
-    loadConfig(app.config);
     api = createExecuteManager(app);
     return api;
   };

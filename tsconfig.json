@@ -39,6 +39,9 @@
       "tslib": [
         "node_modules/tslib/tslib.d.ts"
       ],
+      "@scripts/*": [
+        "scripts"
+      ],
       "@middles/*": [
         "middles/*/src"
       ],

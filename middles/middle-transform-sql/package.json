@@ -1,6 +1,7 @@
 {
   "name": "@dswda/middle-transform-sql",
   "version": "1.0.0",
+  "private":true,
   "description": "dswda middleware",
   "main": "index.js",
   "types": "dist/middle-transform-sql.d.ts",

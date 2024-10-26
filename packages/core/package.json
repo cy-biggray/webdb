@@ -46,6 +46,9 @@
     "index.js",
     "dist"
   ],
+  "devDependencies": {
+    "@dswda/middle-parse-sql": "workspace:^"
+  },
   "dependencies": {
     "@dswda/collection": "1.0.55",
     "@dswda/localdb": "1.0.55",

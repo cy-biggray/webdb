@@ -13,5 +13,3 @@ export function isSql(data: any) {
     data
   );
 }
-
-export const noop = (...pm: any[]) => pm;

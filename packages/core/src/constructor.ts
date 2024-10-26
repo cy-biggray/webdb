@@ -3,7 +3,7 @@ import { version } from '.';
 import { checkPlugin, checkStore } from './help';
 import { UseModel } from './common/enum';
 import { DB, AbstractDatabaseOptional, DataBase } from '@dswda/types';
-import { CommonConfig } from './common/config';
+import commonConfig, { CommonConfig } from './common/config';
 import { warn } from './warning';
 import { DefaultDatabase } from './builtInStore';
 import {
@@ -58,7 +58,6 @@ export interface DatabaseConfig {
 }
 
 export interface DatabaseContext {
-  config: DatabaseConfig;
   middles: Array<MiddleConfig>;
   plugins: Map<string, DatabasePlugin>;
   stores: Map<string, Store>;
@@ -67,8 +66,7 @@ export interface DatabaseContext {
 
 export interface APP<S = AbstractDatabaseOptional | undefined> {
   version: string;
-  config: DatabaseConfig;
-  // _dbConstructor: DataBase;
+  config: CommonConfig;
   model: UseModel;
   storeType: DefaultDatabase;
   _context: DatabaseContext;
@@ -83,7 +81,6 @@ export interface APP<S = AbstractDatabaseOptional | undefined> {
 
 export function createContext(): DatabaseContext {
   return {
-    config: CommonConfig.config,
     middles: [],
     plugins: new Map(),
     stores: new Map()
@@ -94,11 +91,7 @@ export function createAPP() {
   const context = createContext();
   const app: APP = {
     version,
-    config: Object.assign(
-      Object.create(null),
-      context.config,
-      CommonConfig.config
-    ),
+    config: commonConfig,
     // _dbConstructor: dBase,
     exec: () => promiseResolve(undefined),
     start: () => undefined,

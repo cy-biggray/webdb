@@ -1,7 +1,7 @@
 import { DatabasePlugin, Store } from './constructor';
 import { isObject, isFunction, isString, isArray, hasOwn } from '@dswda/shared';
 import { warn } from './warning';
-import { ReturnOptions } from './common/valid';
+import { ReturnOptions } from './common';
 import {
   isOrderType,
   isGroupByType,

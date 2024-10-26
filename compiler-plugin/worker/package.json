@@ -34,5 +34,8 @@
   "dependencies": {
     "@rollup/pluginutils": "^5.1.0",
     "lodash": "^4.17.21"
+  },
+  "devDependencies": {
+    "@dswda/service-utils": "workspace:^"
   }
 }

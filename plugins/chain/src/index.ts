@@ -79,4 +79,6 @@ class DswdaChain extends ChainStore {
 const proxy = createProxy(DswdaChain);
 export default proxy;
 
+export * from './proxy';
+
 export { DswdaChain, ChainStore };

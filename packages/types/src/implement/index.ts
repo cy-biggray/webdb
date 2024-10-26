@@ -36,7 +36,6 @@ export interface BaseDatabaseProper {
 
 // 必须实现
 export interface DB extends Common, BaseDatabaseProper {
-  // CommonConfig: { [key: string]: Function }; // 对外公共的配置
   delDb(name: string): Promise<any>;
   createDB(qry: any): Promise<any>;
   openDb(name: string, version: number): Promise<any>;

@@ -130,12 +130,29 @@ class Proxy {
   }
 }
 
+export type ProxyInstanceExtraUse = (
+  name: string,
+  plugin: Constructor<object>
+) => void;
+
+export type ProxyInstanceExtra = {
+  useChain: ProxyInstanceExtraUse;
+};
+
+export type ProxyInstance = ((
+  control: APP<AbstractDatabaseOptional>
+) => DswdaChain) &
+  ProxyInstanceExtra;
+
 export function createProxy(Chain: Constructor<object>) {
   let plugins: ChainMethod = {};
   function proxyInstanceUseHandler(name: string, plugin: Constructor<object>) {
     plugins[name] = plugin;
   }
-  function ProxyInstance(control: APP<AbstractDatabaseOptional>): DswdaChain {
+
+  const ProxyInstance: ProxyInstance = function (
+    control: APP<AbstractDatabaseOptional>
+  ): DswdaChain {
     // if (!(this instanceof ProxyInstance)) {
     //   throw new Error('chain must be new');
     // }
@@ -147,8 +164,7 @@ export function createProxy(Chain: Constructor<object>) {
       .loadControl(db, plugins);
     plugins = {};
     return chain as DswdaChain;
-  }
-  ProxyInstance.useChain = proxyInstanceUseHandler;
+  } as ProxyInstance;
   def(ProxyInstance, 'useChain', proxyInstanceUseHandler);
   return ProxyInstance;
 }

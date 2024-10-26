@@ -136,7 +136,7 @@ const babelConfig = {
 };
 const plugins = [
   createTs(),
-  nodePolyfills(),
+  // nodePolyfills(),
   commonjs(),
   workerPlugin(),
   createReplacePlugin(),

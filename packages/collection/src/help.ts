@@ -146,5 +146,3 @@ export function checkDeleteOption(
     data: deleteOption
   };
 }
-
-export const noop = (...args: any) => args;
