@@ -13,6 +13,11 @@ export let resultCollect: resultDDLType | resultDMLType | resultDQLType;
 // store
 export const name = 'indexeddb';
 export const acceptType = 'sql';
+
+export const supportEstimate = !!(
+  navigator.storage && navigator.storage.estimate
+);
+
 /**
  * @param name
  * @param version
@@ -47,14 +52,30 @@ const openDb = (name: string, version?: number, tables?: Array<Table>) => {
 };
 
 export const useSize = () => {
-  return resultCB(ResultType.DDL, callBackOptions => {
-    callBackOptions.data.result = [];
+  return resultCB(ResultType.DDL, async callBackOptions => {
+    if (!supportEstimate) {
+      callBackOptions.error(
+        'The current browser does not support storage statistics'
+      );
+      return;
+    }
+    const { usage } = await navigator.storage.estimate();
+    const usageInMB = (usage! / (1024 * 1024)).toFixed(2);
+    callBackOptions.data.result = [usageInMB];
     callBackOptions.success();
   });
 };
 export const residueSize = () => {
-  return resultCB(ResultType.DDL, callBackOptions => {
-    callBackOptions.data.result = [];
+  return resultCB(ResultType.DDL, async callBackOptions => {
+    if (!supportEstimate) {
+      callBackOptions.error(
+        'The current browser does not support storage statistics'
+      );
+      return;
+    }
+    const { usage, quota } = await navigator.storage.estimate();
+    const remainingInMB = ((quota! - usage!) / (1024 * 1024)).toFixed(2);
+    callBackOptions.data.result = [remainingInMB];
     callBackOptions.success();
   });
 };
