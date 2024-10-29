@@ -1,27 +1,28 @@
 import { version } from '.';
 
 import { checkPlugin, checkStore } from './help';
-import { UseModel } from './common/enum';
-import { DB, AbstractDatabaseOptional, DataBase } from '@dswda/types';
-import commonConfig, { CommonConfig } from './common/config';
-import { warn } from './warning';
-import { DefaultDatabase } from './builtInStore';
 import {
+  AbstractDatabaseOptional,
+  AbstractDB,
+  DataBase,
+  UseModel
+} from '@dswda/types';
+import {
+  config,
+  Config,
   checkMiddle,
   Compose,
   getLength,
   MiddleConfig,
-  promiseResolve
+  promiseResolve,
+  storeType,
+  StoreTypeConstructor
 } from '@dswda/shared';
+import { warn } from './log';
 
 export type ColumnMeta = {
   name: string;
   unique: boolean;
-};
-
-export type Store = {
-  name: string;
-  instance: AbstractDatabaseOptional; // 一个对象方法的集合
 };
 
 // 插件类型  DB:存储类型 OPERATION:操作方法
@@ -49,31 +50,23 @@ export type Constructor<T> = new (...args: any[]) => T;
 export type ExtraFunction = Constructor<extraReturn>;
 export type Extra = ExtraObject | ExtraFunction;
 
-export interface DatabaseConfig {
-  model?: UseModel;
-  errHandler?: (info: any, activeStore: DB, ...args: any) => void;
-  warnHandler?: (info: any, activeStore: DB, ...args: any) => void;
-  storeType?: string;
-  catchCount: number;
-}
-
 export interface DatabaseContext {
   middles: Array<MiddleConfig>;
   plugins: Map<string, DatabasePlugin>;
-  stores: Map<string, Store>;
+  stores: Map<string, AbstractDB>;
   middleware?: Compose;
 }
 
 export interface APP<S = AbstractDatabaseOptional | undefined> {
   version: string;
-  config: CommonConfig;
+  config: Config;
   model: UseModel;
-  storeType: DefaultDatabase;
+  storeType: StoreTypeConstructor;
   _context: DatabaseContext;
   use: (plugin: DatabasePlugin) => APP;
-  useStore: (store: Store) => APP;
+  useStore: (store: AbstractDB) => APP;
   addMiddle: (middle: MiddleConfig) => APP;
-  setStore: (storeName: string) => APP;
+  setStore: (storeName: string) => boolean;
   storeKeys?: Array<string>;
   exec: (dBase: DataBase) => Promise<any>;
   start: () => S;
@@ -91,16 +84,15 @@ export function createAPP() {
   const context = createContext();
   const app: APP = {
     version,
-    config: commonConfig,
+    config: config,
+    storeType: storeType,
     // _dbConstructor: dBase,
     exec: () => promiseResolve(undefined),
     start: () => undefined,
     get model(): UseModel {
       return this.config.model!;
     },
-    get storeType(): DefaultDatabase {
-      return this.config.storeType!;
-    },
+
     _context: context,
     use(plugin: DatabasePlugin) {
       if (!checkPlugin(plugin)) return this;
@@ -109,12 +101,12 @@ export function createAPP() {
       }
       return this;
     },
-    useStore(store: Store) {
+    useStore(store: AbstractDB) {
       if (!checkStore(store)) {
-        __DEV__ && warn('store plugin 缺少name或者instance');
+        __DEV__ && warn('The store format is incorrect');
         return this;
       }
-      context.stores.set(store.name, store);
+      this.storeType.set(store.name, store);
       return this;
     },
     addMiddle(middle: MiddleConfig) {
@@ -129,8 +121,12 @@ export function createAPP() {
       return this;
     },
     setStore(storeName: string) {
-      this.config.storeType = storeName;
-      return this;
+      if (this.storeType.has(storeName)) {
+        warn(`No store found,store name: ${storeName}`);
+        return false;
+      }
+      this.storeType.setActive(storeName);
+      return true;
     }
   };
   return app;

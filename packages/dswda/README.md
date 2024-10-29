@@ -1,6 +1,6 @@
 # dswda(Web data storage solution)
 
-#### 介绍 
+#### 介绍
 
 web数据的存储方案，内置了 indexeddb 和 localstorage；支持 sql 语句，和反向转换 sql。可以自定义我们自己的 store 方案。自定义的 store 支持接收 sql 或者一个对象。dswda 会根据 store 接受的类型自动转换成对应的参数类型；
 
@@ -61,7 +61,7 @@ console.log('this is dswda manager',maanger)
 | get          | storeName:string                         | 通过一个 key 获取内容     |
 | set          | {key:name,v:value} tip:个别 store 不支持 | 通过 key 设置 value       |
 | dbList       | none                                     | 获取支持的 store 列表     |
-| delDb        | dbName::string                           | 根据 store 名称删除 store |
+| delDB        | dbName::string                           | 根据 store 名称删除 store |
 | updateDb     | qry::DataBase                            | 更新 store                |
 | openDb       | dbName::string                           | 打开一个 store            |
 | select       | qry::(SelectType or string)              | 查询数据                  |

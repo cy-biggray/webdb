@@ -42,7 +42,7 @@ export enum SupportCapacity {
   USE_SIZE = 'useSize',
   RESUDUE_SIZE = 'residueSize',
   DB_LIST = 'DBList',
-  DEL_DB = 'delDb',
+  DEL_DB = 'delDB',
   CREATE_DB = 'createDB',
   UPDATE_DB = 'updateDb',
   OPEN_DB = 'openDb',

@@ -1,10 +1,6 @@
 import { getEnumValues } from '@dswda/shared';
 import { JoinType, WhereField } from '@dswda/types';
 
-export enum UseModel {
-  WORKER = 'worker',
-  NORMAL = 'normal'
-}
 // 删除参数的类型
 export enum ParameterReturnType {
   UNDEF = 0,

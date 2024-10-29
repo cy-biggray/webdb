@@ -1,6 +1,6 @@
 import { ResultCode } from '../enum';
 
-export type resultDDLType = {
+export type ResultDDLType = {
   data: {
     type: ResultCode;
     result: IDBDatabase | undefined;
@@ -10,7 +10,7 @@ export type resultDDLType = {
   promise: Promise<any>;
 };
 
-export type resultDMLType = {
+export type ResultDMLType = {
   data: {
     type: ResultCode;
     result: boolean;
@@ -21,7 +21,7 @@ export type resultDMLType = {
   promise: Promise<any>;
 };
 
-export type resultDQLType = {
+export type ResultDQLType = {
   data: {
     type: ResultCode;
     result: Array<any>;

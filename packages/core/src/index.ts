@@ -1,5 +1,4 @@
 import {
-  arrayIsExistItem,
   promise,
   noop,
   compose,
@@ -15,29 +14,26 @@ import {
   Context,
   get
 } from '@dswda/shared';
-import { APP, createAPP, DatabaseContext, Store } from './constructor';
-import { executeProxyHandle } from './execManagerProxy';
+import { APP, createAPP, DatabaseContext } from './constructor';
+// import { executeProxyHandle } from './execManagerProxy';
 import {
   DataBase,
   SupportCapacity,
   collectionMethodNames,
-  AbstractDatabaseOptional
+  AbstractDatabaseOptional,
+  AbstractDB
 } from '@dswda/types';
 
-import { registerBuiltInStore, DefaultStore } from './builtInStore';
+import { registerBuiltInStore } from './builtInStore';
 import { createQueryManager } from './manager';
 import ReadWriteLock from './lock';
-import { err } from './warning';
+import { err } from './log';
 
 const lock = ReadWriteLock.init();
 
-export * from './common/config';
-
 export { TableFieldMeta, Table } from '@dswda/types';
-export const storeCollection: Map<string, AbstractDatabaseOptional> = new Map();
-export const storeCollectionKeys: Array<string> = [];
 export const version = __VERSION__;
-export let activeStore: AbstractDatabaseOptional | null = null;
+export let activeStore: AbstractDB | null = null;
 
 const selectSource = createSource();
 
@@ -53,10 +49,8 @@ export function createWorkerResultFactory() {
 }
 
 function createSource(): Function {
-  let source: WorkerPool | AbstractDatabaseOptional;
-  return function selectSource(
-    useWorker: boolean
-  ): WorkerPool | AbstractDatabaseOptional {
+  let source: WorkerPool | AbstractDB;
+  return function selectSource(useWorker: boolean): WorkerPool | AbstractDB {
     if (source) return source;
     return (source = useWorker ? workerPool || activeStore! : activeStore!)!;
   };
@@ -111,29 +105,27 @@ function middleResponseContext(
   };
 }
 
-function createStoreInstance(app: APP): AbstractDatabaseOptional {
-  const { storeType } = app;
-  const index = storeCollectionKeys.indexOf(storeType);
-  const storeInstace =
-    index > -1
-      ? storeCollection.get(storeType)
-      : storeCollection.get(DefaultStore);
-  return storeInstace!;
-}
+// function createStoreInstance(app: APP): AbstractDatabaseOptional {
+//   const { storeType } = app;
+//   const index = storeCollectionKeys.indexOf(storeType);
+//   const storeInstace =
+//     index > -1
+//       ? storeCollection.get(storeType)
+//       : storeCollection.get(DefaultStore);
+//   return storeInstace!;
+// }
 
-export const registerStore = (app: APP): AbstractDatabaseOptional => {
-  const { _context } = app;
-  const { stores } = _context;
+export const registerStore = (app: APP): AbstractDB => {
+  const { _context, storeType } = app;
+  // const { stores } = _context;
   // 加载顺序要保证内置store优先进入，防止注册的store重名
   registerBuiltInStore();
-  stores.forEach((value: Store, key: string) => {
-    if (!arrayIsExistItem(storeCollectionKeys, key)) {
-      storeCollection.set(key, value.instance);
-      storeCollectionKeys.push(key);
-    }
-  });
-  app.storeKeys = storeCollectionKeys;
-  return createStoreInstance(app);
+  const store = storeType.get();
+  if (!store) {
+    err('No store found');
+    throw new Error('No store found');
+  }
+  return store;
 };
 
 async function sendData(
@@ -205,7 +197,7 @@ export const executeDb = function <T>(
   }
 };
 
-export const setCurrentActive = (db: AbstractDatabaseOptional) => {
+export const setCurrentActive = (db: AbstractDB) => {
   activeStore = db;
 };
 
@@ -223,13 +215,14 @@ function createExecuteManager(app: APP): AbstractDatabaseOptional {
 
 export const registerMiddleware = (app: APP) => {
   const { _context } = app;
-  if (!_context) return noop;
+  if (!_context!) return noop;
   const { middles } = _context;
   return (_context.middleware = compose(pickMiddle(sortMiddle(middles))));
 };
 
 export const createDB = (): APP<AbstractDatabaseOptional> => {
   const app = createAPP();
+  registerBuiltInStore();
   let api: AbstractDatabaseOptional;
   app.start = function () {
     registerMiddleware(app);
@@ -245,7 +238,7 @@ export const createDB = (): APP<AbstractDatabaseOptional> => {
 };
 
 export * from './common';
-export { err as errHandler, warn as warnHandler } from './warning';
-export * from './warning';
+export { err as errHandler, warn as warnHandler } from './log';
+export * from './log';
 export * from './help';
 export * from './constructor';

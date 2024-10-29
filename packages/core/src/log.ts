@@ -1,4 +1,4 @@
-import config from './common/config';
+import { config } from '@dswda/shared';
 // import { activeStore } from '.';
 export function warn(message: any, type?: any) {
   /**

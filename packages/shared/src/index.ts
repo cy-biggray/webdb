@@ -1,5 +1,8 @@
+import storeType, { StoreTypeConstructor } from './StoreType';
+import config, { Config } from './config';
+
+export { storeType, StoreTypeConstructor, config, Config };
 export * from './utils';
-export * from './err';
 export * from './typeFlag';
 export * from './globalthis';
 export * from './global';

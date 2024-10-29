@@ -61,7 +61,7 @@ console.log('this is dswda manager',maanger)
 | get          | storeName:string                         | 通过一个 key 获取内容     |
 | set          | {key:name,v:value} tip:个别 store 不支持 | 通过 key 设置 value       |
 | dbList       | none                                     | 获取支持的 store 列表     |
-| delDb        | dbName::string                           | 根据 store 名称删除 store |
+| delDB        | dbName::string                           | 根据 store 名称删除 store |
 | updateDb     | qry::DataBase                            | 更新 store                |
 | openDb       | dbName::string                           | 打开一个 store            |
 | select       | qry::(SelectType or string)              | 查询数据                  |

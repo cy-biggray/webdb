@@ -3,6 +3,8 @@ const fs = require('fs');
 const { STATUS } = require('./constants');
 const { normalizePath } = require('@rollup/pluginutils');
 const path = require('path');
+const yaml = require('js-yaml');
+const resolve = path.resolve;
 
 const log = console.log;
 
@@ -112,9 +114,9 @@ const color = function (type) {
       return chalk.green;
   }
 };
-const message = (msg, type = STATUS.SUCCESS) => {
+function message(msg, type = STATUS.SUCCESS) {
   log(color(type)(msg));
-};
+}
 
 // mode: write | append
 function writeSync(path, code, options = {}) {
@@ -193,6 +195,19 @@ function renameFileSync(oldPath, newPath) {
     );
   }
 }
+
+function isDir(dirPath = '') {
+  if (!dirPath || !existPath(dirPath)) return false;
+  const stat = fs.statSync(dirPath);
+  return stat.isDirectory();
+}
+
+function isFile(filePath = '') {
+  if (!filePath || !existPath(filePath)) return false;
+  const stat = fs.statSync(filePath);
+  return stat.isFile();
+}
+
 function cleanResourceSync(filePath, recursive = true) {
   if (!fs.existsSync(filePath)) return true;
   const stat = fs.statSync(filePath);
@@ -214,7 +229,27 @@ function getAbsolutePath(filePath) {
   return normalizePath(path.resolve(process.cwd(), filePath));
 }
 
+function readdir(dirPath = '') {
+  if (!existPath(dirPath)) return undefined;
+  return fs.readdirSync(dirPath);
+}
+
+function loadYamlFile(filePath) {
+  try {
+    const fileContents = fs.readFileSync(filePath, 'utf8');
+    const data = yaml.load(fileContents);
+    return data;
+  } catch (err) {
+    console.error('reading yaml file fail:', err);
+  }
+}
+
 module.exports = {
+  loadYamlFile,
+  resolve,
+  isFile,
+  isDir,
+  readdir,
   getAbsolutePath,
   log,
   cleanResourceSync,

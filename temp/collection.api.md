@@ -4,6 +4,8 @@
 
 ```ts
 
+import { AbstractDB } from '@dswda/types';
+import { AcceptType } from '@dswda/types';
 import { DataBase } from '@dswda/types';
 import { DeleteType } from '@dswda/types';
 import { GroupBy } from '@dswda/types';
@@ -22,9 +24,6 @@ import { Where } from '@dswda/types';
 import { WhereField } from '@dswda/types';
 import { WhereMeta } from '@dswda/types';
 import { WhereUple } from '@dswda/types';
-
-// @public (undocumented)
-export const acceptType = "sql";
 
 // @public
 export const addField: (store: IDBObjectStore, field: TableFieldMeta) => void;
@@ -55,6 +54,46 @@ export function clearStore(store: IDBObjectStore): void;
 export function closeDB(): void;
 
 // @public (undocumented)
+export class Collection extends AbstractDB {
+    // (undocumented)
+    accept: AcceptType;
+    // (undocumented)
+    createDB(options: DataBase): Promise<any>;
+    // (undocumented)
+    del(qry: DeleteType): Promise<any>;
+    // (undocumented)
+    delDB(name: string): Promise<any>;
+    // (undocumented)
+    existMethod(name: string): boolean;
+    // (undocumented)
+    get(name: string): Promise<any>;
+    // (undocumented)
+    initDB(options: DataBase): Promise<any>;
+    // (undocumented)
+    insert(qry: InsertType): Promise<any>;
+    // (undocumented)
+    isConn(): boolean;
+    // (undocumented)
+    isSupportMethod(methodName: string): boolean;
+    // (undocumented)
+    name: string;
+    // (undocumented)
+    openDb(name: string, version?: number, tables?: Array<Table>): Promise<any>;
+    // (undocumented)
+    residueSize(): Promise<any>;
+    // (undocumented)
+    select(qry: queryOptions | string): Promise<any>;
+    // (undocumented)
+    set(k: string, v: any): Promise<any>;
+    // (undocumented)
+    suppoerMethods(): Array<string>;
+    // (undocumented)
+    update(qry: UpdateType): Promise<any>;
+    // (undocumented)
+    useSize(): Promise<any>;
+}
+
+// @public (undocumented)
 export const CommonConfig: {
     registerErrhandle: typeof registerErrhandle;
     registerWarnhandle: typeof registerWarnhandle;
@@ -62,9 +101,6 @@ export const CommonConfig: {
 
 // @public
 export const createBaseStore: (table: Table) => void;
-
-// @public (undocumented)
-export const createDB: (options: DataBase) => Promise<any>;
 
 // @public (undocumented)
 export function createRange(obj: WhereMeta): IDBKeyRange | null;
@@ -102,14 +138,14 @@ export function dbVersion(): number;
 export const dclfn: (qry: object) => boolean;
 
 // @public (undocumented)
-const _default: () => boolean;
+const _default: Collection;
 export default _default;
 
 // @public (undocumented)
 export function del(qry?: DeleteType | string): Promise<any>;
 
 // @public (undocumented)
-export const delDB: (name: string) => Promise<any>;
+export function delDB(dbName: string): void;
 
 // @public (undocumented)
 export function deleteAll(store: IDBObjectStore): Promise<any>;
@@ -164,13 +200,7 @@ export function indexOpenCurson(this: IDBIndex, validateCursonData: (value: unkn
 export function indexOpenCurson(this: IDBIndex, validateCursonData: (value: unknown) => boolean, range: IDBValidKey_2 | IDBKeyRange | null, direction: IDBCursorDirection_2): Promise<any>;
 
 // @public (undocumented)
-export const initDB: (options: DataBase) => Promise<any>;
-
-// @public (undocumented)
 export const insert: (insertOption: InsertType) => Promise<any>;
-
-// @public (undocumented)
-export function isConn(): boolean;
 
 // @public (undocumented)
 export function isGroupByType(groupBy: GroupBy): boolean;
@@ -183,9 +213,6 @@ export function isInsertValueType(value: InsertTypeMeta): boolean;
 
 // @public (undocumented)
 export function isOrderType(orderType: OrderType): boolean;
-
-// @public (undocumented)
-export function isSupportMethod(methodName: string): boolean;
 
 // @public (undocumented)
 export function isUpdateSetMetaType(updateSetMeta: SetMeta): boolean;
@@ -258,15 +285,12 @@ export { PromiseSettledResult_2 as PromiseSettledResult }
 // @public (undocumented)
 export function putStore(store: IDBObjectStore, key: string, value: any): void;
 
-// @public (undocumented)
-export const residueSize: () => Promise<any>;
-
-// Warning: (ae-forgotten-export) The symbol "resultDDLType" needs to be exported by the entry point index.d.ts
-// Warning: (ae-forgotten-export) The symbol "resultDMLType" needs to be exported by the entry point index.d.ts
-// Warning: (ae-forgotten-export) The symbol "resultDQLType" needs to be exported by the entry point index.d.ts
+// Warning: (ae-forgotten-export) The symbol "ResultDDLType" needs to be exported by the entry point index.d.ts
+// Warning: (ae-forgotten-export) The symbol "ResultDMLType" needs to be exported by the entry point index.d.ts
+// Warning: (ae-forgotten-export) The symbol "ResultDQLType" needs to be exported by the entry point index.d.ts
 //
 // @public (undocumented)
-export let resultCollect: resultDDLType | resultDMLType | resultDQLType;
+export let resultCollect: ResultDDLType | ResultDMLType | ResultDQLType;
 
 // @public (undocumented)
 export function select(qry: queryOptions): Promise<any>;
@@ -281,16 +305,13 @@ export const storeCount: (store: IDBObjectStore) => IDBRequest;
 export function storeList(): Array<unknown>;
 
 // @public (undocumented)
-export function suppoerMethods(): Array<string>;
+export const supportEstimate = true;
 
 // @public (undocumented)
 export function update(qry: UpdateType): Promise<any>;
 
 // @public (undocumented)
 export function updateCursor(cursor: IDBCursorWithValue, cursorValue: any): Promise<typeof cursorValue>;
-
-// @public (undocumented)
-export const useSize: () => Promise<any>;
 
 // @public (undocumented)
 export class WhereManager {

@@ -1,5 +1,5 @@
 import { isFunction, isObject } from '@dswda/shared';
-import { warn } from './warning';
+import { warn } from './log';
 import { extraReturn } from './constructor';
 
 export function initProxy<T extends Record<string, any>>(

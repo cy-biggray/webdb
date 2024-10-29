@@ -34,6 +34,16 @@ export enum AcceptType {
   NORMAL = 'normal'
 }
 
+export enum UseModel {
+  WORKER = 'worker',
+  NORMAL = 'normal'
+}
+
+export enum BuiltInStoreType {
+  INDEXED_DB = 'indexeddb',
+  LOCAL_DB = 'localdb'
+}
+
 export * from './field';
 export * from './join';
 export * from './where';

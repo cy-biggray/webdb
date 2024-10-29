@@ -1,13 +1,6 @@
+import { executeDb, activeStore, setCurrentActive, version } from '.';
 import {
   UseModel,
-  executeDb,
-  activeStore,
-  storeCollectionKeys,
-  setCurrentActive,
-  version,
-  storeCollection
-} from '.';
-import {
   SupportCapacity,
   collectionMethodNames,
   AbstractDatabaseOptional,
@@ -63,6 +56,7 @@ export const createExecManager = (app: APP) => {
   };
 };
 export const createQueryManager = (app: APP): AbstractDatabaseOptional => {
+  const { storeType } = app;
   const exec = createExecManager(app);
   const api: AbstractDatabaseOptional = {
     name: 'execManager',
@@ -85,7 +79,7 @@ export const createQueryManager = (app: APP): AbstractDatabaseOptional => {
       return exec(SupportCapacity.UPDATE_DB, options);
     },
 
-    async delDb(name: string) {
+    async delDB(name: string) {
       return exec(SupportCapacity.DEL_DB, name);
     },
     async createDB(options: DataBase) {
@@ -143,7 +137,7 @@ export const createQueryManager = (app: APP): AbstractDatabaseOptional => {
     },
 
     storeNames() {
-      return storeCollectionKeys;
+      return storeType.list();
     },
     get currentStoreName() {
       return activeStore!.name;
@@ -155,10 +149,10 @@ export const createQueryManager = (app: APP): AbstractDatabaseOptional => {
     // 切换store源
     switchOrigin(storeName: collectionMethodNames) {
       if (!storeName) return false;
-      if (storeCollectionKeys.indexOf(storeName) < 0) {
+      if (storeType.has(storeName)) {
         return false;
       }
-      setCurrentActive(storeCollection.get(storeName)!);
+      setCurrentActive(storeType.get(storeName)!);
       return true;
     },
     existMethod: function (name: collectionMethodNames): boolean {

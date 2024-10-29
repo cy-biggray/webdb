@@ -24,7 +24,8 @@
     "plugin": "npm run packages -- -m=plugins",
     "pffe":"npm run packages -- -m=compiler  --compiler=pffe",
     "parser":"npm run packages -- -m=compiler  --compiler=parser",
-    "worker":"npm run packages -- -m=compiler-plugin  --compiler-plugin=worker"
+    "worker":"npm run packages -- -m=compiler-plugin  --compiler-plugin=worker",
+    "build-packag":"node scripts/build-package.js"
   },
   "keywords": [
     "indexdb",

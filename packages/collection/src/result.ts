@@ -1,10 +1,10 @@
 import { ResultType, ResultCode } from './enum';
 import { clone, isFunction, noop, promise, promiseNoop } from '@dswda/shared';
-import { resultDDLType, resultDMLType, resultDQLType } from './types/result';
+import { ResultDDLType, ResultDMLType, ResultDQLType } from './types/result';
 
-export type resultCollectType = resultDDLType | resultDMLType | resultDQLType;
+export type resultCollectType = ResultDDLType | ResultDMLType | ResultDQLType;
 
-const resultDDL: resultDDLType = {
+const resultDDL: ResultDDLType = {
   data: {
     type: ResultCode.SUCCESS,
     result: undefined
@@ -14,7 +14,7 @@ const resultDDL: resultDDLType = {
   promise: promise(noop)
 };
 
-const resultDQL: resultDQLType = {
+const resultDQL: ResultDQLType = {
   data: {
     type: ResultCode.SUCCESS,
     result: []

@@ -1,6 +1,6 @@
-import { DatabasePlugin, Store } from './constructor';
+import { DatabasePlugin } from './constructor';
 import { isObject, isFunction, isString, isArray, hasOwn } from '@dswda/shared';
-import { warn } from './warning';
+import { warn } from './log';
 import { ReturnOptions } from './common';
 import {
   isOrderType,
@@ -24,18 +24,18 @@ import {
   Having,
   InsertType,
   Field,
-  GroupBy
+  GroupBy,
+  AbstractDB
 } from '@dswda/types';
 import {
   ParameterReturnType,
   isJoinType,
   isWhereFieldType
 } from './common/enum';
-export function checkStore(store: Store) {
+export function checkStore(store: AbstractDB) {
   if (!isObject(store)) return false;
   if (!store?.name) return false;
-  if (!isObject(store?.instance)) return false;
-  return true;
+  return store instanceof AbstractDB;
 }
 
 export function checkPlugin(plugin: DatabasePlugin) {

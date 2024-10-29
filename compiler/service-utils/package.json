@@ -15,7 +15,8 @@
   "exports":{
     ".":"./src/index.js",
     "./constants":"./src/constants.js",
-    "./worker":"./src/worker.js"
+    "./worker":"./src/worker.js",
+    "./choose":"./src/choose-package.js"
   },
   "files": [
     "src/",
@@ -31,6 +32,7 @@
   "author": "lvxiaohui",
   "license": "ISC",
   "dependencies": {
+    "js-yaml": "^4.1.0",
     "@rollup/pluginutils": "^5.1.0",
     "chalk": "^4.1.0"
   }
