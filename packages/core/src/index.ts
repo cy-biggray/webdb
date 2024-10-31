@@ -105,21 +105,9 @@ function middleResponseContext(
   };
 }
 
-// function createStoreInstance(app: APP): AbstractDatabaseOptional {
-//   const { storeType } = app;
-//   const index = storeCollectionKeys.indexOf(storeType);
-//   const storeInstace =
-//     index > -1
-//       ? storeCollection.get(storeType)
-//       : storeCollection.get(DefaultStore);
-//   return storeInstace!;
-// }
-
 export const registerStore = (app: APP): AbstractDB => {
   const { _context, storeType } = app;
-  // const { stores } = _context;
   // 加载顺序要保证内置store优先进入，防止注册的store重名
-  registerBuiltInStore();
   const store = storeType.get();
   if (!store) {
     err('No store found');
@@ -144,8 +132,7 @@ export async function createLock(
   { type, data }: MiddleContext['result'],
   useWorker: boolean
 ) {
-  const { isSupportMethod = noop } = activeStore!;
-  if (!isFunction(isSupportMethod) || !isSupportMethod(type)) {
+  if (!activeStore!.isSupportMethod(type)) {
     err('current store db no exist method!');
     return promiseReject(`no existent method!,type:${type}`);
   }
@@ -222,7 +209,7 @@ export const registerMiddleware = (app: APP) => {
 
 export const createDB = (): APP<AbstractDatabaseOptional> => {
   const app = createAPP();
-  registerBuiltInStore();
+  registerBuiltInStore(app);
   let api: AbstractDatabaseOptional;
   app.start = function () {
     registerMiddleware(app);

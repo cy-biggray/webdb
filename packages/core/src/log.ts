@@ -7,9 +7,9 @@ export function warn(message: any, type?: any) {
    *   3. 后续如果是多任务切换的话，那么这儿会拿到currentActiveDb对象，去精确定向抛出
    */
   __DEV__ && console.warn(message, type);
-  config.warnHandler!(message, type);
+  config.warnHandler && config.warnHandler(message, type);
 }
 export function err(message: any, type?: any) {
   __DEV__ && console.error(message, type);
-  config.errHandler!(message, type);
+  config.errHandler && config.errHandler(message, type);
 }

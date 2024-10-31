@@ -1,3 +1,4 @@
+// git bash here:  winpty npm.cmd run build-package
 const { message } = require('@dswda/service-utils');
 const { choose } = require('@dswda/service-utils/choose');
 const { STATUS } = require('@dswda/service-utils/constants');

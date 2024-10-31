@@ -8,6 +8,11 @@ class Config {
   model = UseModel.NORMAL; // 默认process使用模式
   private warnHandlerList: Array<Function> = [];
   private errHandlerList: Array<Function> = [];
+  builtInStore = true; // 内置store开关。 false时，不加载内置store
+
+  constructor() {
+    Object.freeze(true);
+  }
 
   getStore() {
     return storeType.list();

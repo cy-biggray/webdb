@@ -2,6 +2,7 @@ import Indexdb from '@dswda/collection';
 import LocalDB from '@dswda/localdb';
 import { storeType } from '@dswda/shared';
 import { AbstractDB, BuiltInStoreType } from '@dswda/types';
+import { APP } from '.';
 
 export type DefaultDatabase = 'indexeddb' | 'localdb' | string;
 
@@ -13,6 +14,8 @@ export const builtInStoreSource = {
 // store: Object | class instance
 export const builtInStore: Array<AbstractDB> = [Indexdb, LocalDB];
 
-export const registerBuiltInStore = () => {
-  storeType.loadBuiltInStore(builtInStoreSource);
+export const registerBuiltInStore = (app: APP) => {
+  if (app.config.builtInStore) {
+    storeType.loadBuiltInStore(builtInStoreSource);
+  }
 };

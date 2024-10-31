@@ -53,7 +53,6 @@ export type Extra = ExtraObject | ExtraFunction;
 export interface DatabaseContext {
   middles: Array<MiddleConfig>;
   plugins: Map<string, DatabasePlugin>;
-  stores: Map<string, AbstractDB>;
   middleware?: Compose;
 }
 
@@ -75,8 +74,7 @@ export interface APP<S = AbstractDatabaseOptional | undefined> {
 export function createContext(): DatabaseContext {
   return {
     middles: [],
-    plugins: new Map(),
-    stores: new Map()
+    plugins: new Map()
   };
 }
 
@@ -121,7 +119,7 @@ export function createAPP() {
       return this;
     },
     setStore(storeName: string) {
-      if (this.storeType.has(storeName)) {
+      if (!this.storeType.has(storeName)) {
         warn(`No store found,store name: ${storeName}`);
         return false;
       }

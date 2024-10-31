@@ -47,11 +47,11 @@
     "dist"
   ],
   "devDependencies": {
+    "@dswda/collection": "1.0.55",
+    "@dswda/localdb": "1.0.55",
     "@dswda/middle-parse-sql": "workspace:^"
   },
   "dependencies": {
-    "@dswda/collection": "1.0.55",
-    "@dswda/localdb": "1.0.55",
     "@dswda/shared": "1.0.55",
     "sqlite-parser": "^1.0.1"
   }
