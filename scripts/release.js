@@ -156,7 +156,8 @@ async function moduleInstall() {
     log(chalk.yellow(`skip modules install`));
     return true;
   }
-  await exec(`npm run i -- -m`);
+  // await exec(`npm run i -- -m`);
+  await exec(`pnpm install`);
 }
 
 async function buildModules() {
