@@ -41,7 +41,8 @@
       "cjs-prod",
       "global",
       "global-prod"
-    ]
+    ],
+    "independent":true
   },
   "author": "lvxiaohui",
   "license": "ISC",

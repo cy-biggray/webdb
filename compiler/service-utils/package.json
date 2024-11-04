@@ -10,7 +10,8 @@
     "formats": [
       "cjs",
       "cjs-prod"
-    ]
+    ],
+    "independent":true
   },
   "exports":{
     ".":"./src/index.js",

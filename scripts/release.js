@@ -1,6 +1,7 @@
 const minimist = require('minimist');
 const { prompt } = require('enquirer');
 const { DEFAULT_BUILD_MODULE } = require('./constants');
+const semver = require('semver');
 const {
   resolve,
   write,
@@ -12,14 +13,27 @@ const {
   findModuleSource
 } = require('./utils');
 const chalk = require('chalk');
+const { readPackageInfo } = require('@dswda/service-utils/choose');
+const { message } = require('@dswda/service-utils');
+const { STATUS } = require('@dswda/service-utils/constants');
 const args = minimist(process.argv.slice(2));
 const list = args._;
 let inputVersion = list[0];
 const skipBuild = args.skipBuild;
 const curVersion = require('../package.json').version;
 
-const message = msg => log(chalk.cyan(msg));
-chalk.level = 1;
+const preId =
+  args.preid ||
+  (semver.prerelease(curVersion) && semver.prerelease(curVersion)[0]);
+
+const versionInCrements = [
+  'patch',
+  'minor',
+  'major',
+  ...(preId ? ['prepatch', 'preminor', 'premajor', 'prerelease'] : [])
+];
+
+const inc = i => semver.inc(curVersion, i, preId);
 // eslint-disable-next-line no-useless-escape
 const depReg = /^\^?\@dswda/im;
 
@@ -30,6 +44,9 @@ if (m) {
   m = [DEFAULT_BUILD_MODULE];
 }
 
+// 模块
+let moduleInfo = { tree: null, map: null };
+
 function getModulePackages(moduleName) {
   const modulePath = resolve(__dirname, `../${moduleName}`);
   const modulePackage = args[moduleName];
@@ -39,6 +56,15 @@ function getModulePackages(moduleName) {
   return { source: modulePackage.split(','), path: modulePath };
 }
 
+function createReleaseList() {
+  return versionInCrements
+    .map(v => {
+      const value = `${v} (${inc(v)})`;
+      return value;
+    })
+    .concat(['custom']);
+}
+
 async function chooseVersion() {
   message('\n select version');
   let selectVersion;
@@ -46,7 +72,7 @@ async function chooseVersion() {
     type: 'select',
     name: 'release',
     message: 'select release type',
-    choices: ['custom', 'patch']
+    choices: createReleaseList()
   });
   if (release === 'custom') {
     const { version } = await prompt({
@@ -72,6 +98,30 @@ async function chooseVersion() {
   return selectVersion;
 }
 
+function checkDepVersion(depName = '', version) {
+  if (!depName) return '';
+  if (!depReg.test(depName)) return '';
+  const moduleMap = moduleInfo.map;
+  if (!moduleMap) return '';
+  const info = moduleMap[depName];
+  if (!info) {
+    message(`No ${depName} package infomation found`, STATUS.ERROR);
+    process.exit(1);
+  }
+
+  // packages下的包版本号跟随主包一起升级
+  // 其他的子包使用他们的package.json下的版本号
+  // 第三方的包不处理
+  if (info.moduleName === 'packages') return version;
+  const packageInfo = info.packageInfo;
+  if (!packageInfo) {
+    message(`No ${depName} package package infomation found`, STATUS.ERROR);
+    process.exit(1);
+  }
+  // independent
+  return packageInfo.version;
+}
+
 function updateDeps(pkg, deps, version) {
   if (!pkg || !version) return false;
   if (!Array.isArray(deps)) {
@@ -82,9 +132,13 @@ function updateDeps(pkg, deps, version) {
     const depContent = pkg[dep];
     if (!depContent) continue;
     for (const key in depContent) {
-      if (depReg.test(key)) {
-        log(chalk.yellow(`${pkg.name} -> ${depContent[key]} -> ${version}`));
-        depContent[key] = version;
+      // if (depReg.test(key)) {
+      const checkVersion = checkDepVersion(key, version);
+      if (checkVersion) {
+        log(
+          chalk.yellow(`${pkg.name} -> ${depContent[key]} -> ${checkVersion}`)
+        );
+        depContent[key] = checkVersion;
       }
     }
   }
@@ -131,6 +185,8 @@ async function start() {
     inputVersion = version;
   }
   // inputVersion = '1.0.37';
+
+  moduleInfo = await getModuleTree();
   await updateVersions(inputVersion);
   await updateFile(inputVersion);
   await moduleInstall();
@@ -265,4 +321,28 @@ async function publishModules(selectVersion) {
     const { source, path: modulePath } = moduleSource;
     await publishPackages(modulePath, source, selectVersion);
   }
+}
+
+async function getModuleTree() {
+  const moduleTree = await readPackageInfo();
+  if (!moduleTree) return {};
+  const map = {};
+  for (const moduleName in moduleTree) {
+    const packages = moduleTree[moduleName];
+    getPackage(packages, moduleName);
+  }
+  function getPackage(packages = [], moduleName) {
+    if (!packages) return [];
+    for (let index = 0; index < packages.length; index++) {
+      const info = packages[index];
+      if (!info) continue;
+      const { name } = info || {};
+      if (!name) continue;
+      map[info.packageInfo.name] = Object.assign({ moduleName }, info);
+    }
+  }
+  return {
+    tree: moduleTree,
+    map
+  };
 }

@@ -40,7 +40,7 @@
     "minimist": "^1.2.6"
   },
   "bin": {
-    "shared-cli":"bin/dswda-share-cli.js"
+    "shared-cli": "bin/dswda-share-cli.js"
   },
   "repository": {
     "type": "git",
@@ -53,8 +53,7 @@
   "publishConfig": {
     "access": "public"
   },
-  "dependencies": {
-  },
+  "dependencies": {},
   "devDependencies": {
     "@dswda/service-utils": "workspace:^"
   }

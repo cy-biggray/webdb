@@ -53,6 +53,18 @@ async function readJsonFile(inputFilePath, encode = 'utf-8') {
     return undefined;
   }
 }
+
+function readJsonFileSync(inputFilePath, encode = 'utf-8') {
+  try {
+    if (!inputFilePath) return undefined;
+    const file = readFileSync(inputFilePath, encode);
+    const json = JSON.parse(file);
+    return json;
+  } catch (error) {
+    return undefined;
+  }
+}
+
 function requireFetch(path) {
   delete require.cache[require.resolve(path)];
   return require(path);
@@ -245,6 +257,7 @@ function loadYamlFile(filePath) {
 }
 
 module.exports = {
+  readJsonFileSync,
   loadYamlFile,
   resolve,
   isFile,

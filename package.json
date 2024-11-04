@@ -22,10 +22,11 @@
     "release:middle": "npm run release -- -m=middles",
     "release:pffe": "npm run release -- -m=compiler --compiler=pffe",
     "plugin": "npm run packages -- -m=plugins",
-    "pffe":"npm run packages -- -m=compiler  --compiler=pffe",
-    "parser":"npm run packages -- -m=compiler  --compiler=parser",
-    "worker":"npm run packages -- -m=compiler-plugin  --compiler-plugin=worker",
-    "build-packags":"node scripts/build-package.js"
+    "pffe": "npm run packages -- -m=compiler  --compiler=pffe",
+    "parser": "npm run packages -- -m=compiler  --compiler=parser",
+    "worker": "npm run packages -- -m=compiler-plugin  --compiler-plugin=worker",
+    "build-packags": "node scripts/build-package.js",
+    "release-packags": "node scripts/release-package.js"
   },
   "keywords": [
     "indexdb",
@@ -50,6 +51,8 @@
     "@babel/preset-env": "^7.25.4",
     "@babel/preset-typescript": "^7.24.7",
     "@babel/runtime": "^7.24.7",
+    "@dswda/service-utils": "workspace:^",
+    "@dswda/types": "workspace:^",
     "@esbuild-plugins/node-modules-polyfill": "^0.1.4",
     "@microsoft/api-extractor": "7.18.4",
     "@rollup/plugin-babel": "^5.3.1",
@@ -84,12 +87,8 @@
     "rollup-plugin-polyfill-node": "^0.10.2",
     "rollup-plugin-typescript2": "^0.32.1",
     "rollup-plugin-web-worker-loader": "^1.6.1",
+    "semver": "^7.6.3",
     "tslib": "^2.4.0",
-    "typescript": "^4.7.3",
-    "@dswda/service-utils": "workspace:^",
-    "@dswda/types": "workspace:^"
-  },
-  "dependencies": {
-    "@dswda/core": "1.0.55"
+    "typescript": "^4.7.3"
   }
 }

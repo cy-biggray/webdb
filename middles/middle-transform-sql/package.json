@@ -27,7 +27,8 @@
       "esm-bundler",
       "cjs",
       "global"
-    ]
+    ],
+    "independent":true
   },
   "publishConfig": {
     "access": "public"

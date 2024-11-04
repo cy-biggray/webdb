@@ -138,7 +138,7 @@ export function dbVersion(): number;
 export const dclfn: (qry: object) => boolean;
 
 // @public (undocumented)
-const _default: Collection;
+const _default: AbstractDB;
 export default _default;
 
 // @public (undocumented)

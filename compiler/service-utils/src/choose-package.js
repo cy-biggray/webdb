@@ -11,7 +11,8 @@ const {
   readdir,
   isDir,
   resolve,
-  loadYamlFile
+  loadYamlFile,
+  readJsonFileSync
 } = require('./index');
 
 const { STATUS } = require('./constants');
@@ -37,7 +38,9 @@ function readPackages(dirPath) {
     if (!isDir(pPath)) continue;
     const exist = hasPackage(pPath);
     if (!exist) continue;
-    ps.push({ name, path: pPath });
+    // read package.json file info
+    const pckInfo = readJsonFileSync(pPath + '/package.json');
+    ps.push({ name, path: pPath, packageInfo: pckInfo });
   }
   return ps;
 }

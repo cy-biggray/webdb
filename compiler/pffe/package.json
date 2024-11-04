@@ -42,7 +42,8 @@
       "cjs-prod",
       "global",
       "global-prod"
-    ]
+    ],
+    "independent":true
   },
   "repository": {
     "type": "git",

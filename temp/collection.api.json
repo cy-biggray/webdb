@@ -180,8 +180,8 @@
             },
             {
               "kind": "Reference",
-              "text": "Collection",
-              "canonicalReference": "@dswda/collection!~Collection:class"
+              "text": "AbstractDB",
+              "canonicalReference": "@dswda/collection!AbstractDB:class"
             }
           ],
           "releaseTag": "Public",

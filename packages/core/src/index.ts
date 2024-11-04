@@ -4,7 +4,6 @@ import {
   compose,
   promiseReject,
   getLength,
-  isFunction,
   MiddleContext,
   MiddleContextType,
   WorkerPool,

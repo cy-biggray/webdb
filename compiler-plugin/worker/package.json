@@ -17,7 +17,8 @@
     "formats": [
       "global",
       "global-prod"
-    ]
+    ],
+    "independent":true
   },
   "keywords": ["worker","dswda"],
   "author": "lvxiaohui",
