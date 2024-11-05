@@ -130,6 +130,10 @@ function message(msg, type = STATUS.SUCCESS) {
   log(color(type)(msg));
 }
 
+function talk(msg, type = STATUS.SUCCESS) {
+  return color(type)(msg);
+}
+
 // mode: write | append
 function writeSync(path, code, options = {}) {
   const { mode = 'write' } = options;
@@ -271,6 +275,7 @@ module.exports = {
   readFileSync,
   writeSync,
   message,
+  talk,
   changeDirectory,
   copyFile,
   cleanDirs,

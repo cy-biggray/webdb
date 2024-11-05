@@ -8,12 +8,12 @@ const {
   log,
   existPath,
   readJsonFile,
-  exec,
   changeDirectory,
   findModuleSource
 } = require('./utils');
 const chalk = require('chalk');
 const { readPackageInfo } = require('@dswda/service-utils/choose');
+const { exec } = require('@dswda/service-utils/fs');
 const { message } = require('@dswda/service-utils');
 const { STATUS } = require('@dswda/service-utils/constants');
 const args = minimist(process.argv.slice(2));
@@ -249,9 +249,7 @@ async function updateFile(selectVersion) {
     const diff = await exec('git diff');
     if (diff) {
       await exec('git add -A');
-      await exec('git', ['commit', '-m', `release: ${selectVersion}`], {
-        skipOptions: { stderr: true }
-      });
+      await exec('git', ['commit', '-m', `release: ${selectVersion}`]);
       // todo...
       // await exec('git', ['tag', `v${selectVersion}`]);
       // await exec('git push');

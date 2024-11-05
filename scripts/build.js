@@ -15,6 +15,7 @@ const {
   hasOwn,
   findModuleSource
 } = require('./utils');
+const { exec } = require('@dswda/service-utils/fs');
 const { env } = require('./buildEnv');
 const { rollup } = require('rollup');
 const fs = require('fs');
@@ -28,7 +29,6 @@ const {
   ENTER_FILE,
   SOURCE_CONFIG_NAME
 } = require('./constants');
-const { execSync } = require('child_process');
 initModuleConfig();
 // debugger;
 const m = args.m || DEFAULT_BUILD_MODULE; // module
@@ -214,7 +214,7 @@ async function execPackageCommand(packageRootPath) {
   process.chdir(`${packageRootPath}`);
   for (let index = 0; index < commands.length; index++) {
     const command = commands[index];
-    execSync(`npm run ${command}`);
+    await exec(`npm run ${command}`);
   }
   process.chdir(`${cur}`);
 }

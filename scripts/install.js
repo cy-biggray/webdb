@@ -1,4 +1,5 @@
-const { dir, middlesDir, cleanDirs, exec, cleanResource } = require('./utils');
+const { dir, middlesDir, cleanDirs, cleanResource } = require('./utils');
+const { exec } = require('@dswda/service-utils/fs');
 const path = require('path');
 const minimist = require('minimist');
 const args = minimist(process.argv.slice(2));

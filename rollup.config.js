@@ -134,13 +134,13 @@ const babelConfig = {
   extensions,
   filter
 };
-const plugins = [
+const commonPlugins = [
+  json(),
   createTs(),
+  createReplacePlugin(),
+  workerPlugin(),
   commonjs(),
   nodePolyfills(),
-  workerPlugin(),
-  createReplacePlugin(),
-  json(),
   nodeResolve(),
   cleanup()
 ];
@@ -169,12 +169,12 @@ const config =
 
 export default config;
 function createConfig(format, output) {
-  const p = Array.from(plugins.filter(Boolean));
+  const plugins = Array.from(commonPlugins.filter(Boolean));
   output.sourcemap = sourceMap || false;
   output.exports = 'named';
   let external = ['@rollup/pluginutils'];
   if (/(-prod)$/.test(format)) {
-    p.push(
+    plugins.push(
       terser({
         output: {
           comments: function (node, comment) {
@@ -201,13 +201,13 @@ function createConfig(format, output) {
     ]);
   }
   // if (format !== 'esm-bundler') {
-  p.push(babel(babelConfig));
+  plugins.push(babel(babelConfig));
   // }
   return {
     input: createInput(format),
     output,
     external,
-    plugins: p
+    plugins
   };
 }
 

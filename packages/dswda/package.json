@@ -27,10 +27,18 @@
   "buildOptions": {
     "name": "dswda",
     "types": true,
-    "extra":{
-      "enter":{
-        "index":["global-prod","global","cjs", "cjs-prod"],
-        "polymorphic":["esm-bundler", "esm-bundler-prod"]
+    "extra": {
+      "enter": {
+        "index": [
+          "global-prod",
+          "global",
+          "cjs",
+          "cjs-prod"
+        ],
+        "polymorphic": [
+          "esm-bundler",
+          "esm-bundler-prod"
+        ]
       }
     },
     "formats": [
@@ -41,11 +49,12 @@
       "global-prod",
       "global"
     ],
-  "enter":["index.ts","flexibleEntrance.ts"]
+    "enter": [
+      "index.ts",
+      "flexibleEntrance.ts"
+    ]
   },
-  "peerDependencies": {
-
-  },
+  "peerDependencies": {},
   "repository": {
     "type": "git",
     "url": "https://gitee.com/changyuxiaohui/dswda"

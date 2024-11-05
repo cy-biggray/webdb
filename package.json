@@ -21,12 +21,12 @@
     "release": "node scripts/release",
     "release:middle": "npm run release -- -m=middles",
     "release:pffe": "npm run release -- -m=compiler --compiler=pffe",
-    "plugin": "npm run packages -- -m=plugins",
+    "plugins": "npm run packages -- -m=plugins",
     "pffe": "npm run packages -- -m=compiler  --compiler=pffe",
     "parser": "npm run packages -- -m=compiler  --compiler=parser",
     "worker": "npm run packages -- -m=compiler-plugin  --compiler-plugin=worker",
-    "build-packags": "node scripts/build-package.js",
-    "release-packags": "node scripts/release-package.js"
+    "build-packages": "node scripts/build-package.js",
+    "release-packages": "node scripts/release-package.js"
   },
   "keywords": [
     "indexdb",
@@ -75,7 +75,6 @@
     "eslint-config-prettier": "^8.5.0",
     "eslint-plugin-lx": "^0.0.0",
     "eslint-plugin-prettier": "3.1.4",
-    "execa": "4",
     "husky": "^9.1.5",
     "js-yaml": "^4.1.0",
     "lint-staged": "^15.2.0",

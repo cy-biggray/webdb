@@ -2,7 +2,6 @@ const fs = require('fs');
 const path = require('path');
 const ejs = require('ejs');
 const chalk = require('chalk');
-const { exec: execCommand, spawn } = require('node:child_process');
 const { BUILD_SOURCE, SOURCE_CONFIG_NAME } = require('./constants');
 const yaml = require('js-yaml');
 const resolve = path.resolve;
@@ -35,97 +34,6 @@ function getRootDir(pkg) {
   return dirMap[pkg] || dir;
 }
 
-function skipStdErr(stderr, skip = false) {
-  if (skip) {
-    return true;
-  }
-  if (Buffer.isBuffer(stderr)) {
-    stderr = stderr.toString();
-  }
-  if (
-    stderr.includes('Debugger listening on ws://') ||
-    stderr.includes('warning:') ||
-    stderr.includes('npm notice') ||
-    stderr.includes('remote: Powered')
-  ) {
-    log(chalk.yellow(`stderr: ${stderr}`));
-    return true;
-  }
-  // todo... Temporary solution)
-  if (stderr.includes('Circular dependency')) {
-    log(chalk.yellow(`stderr: ${stderr}`));
-    return true;
-  }
-  // npm run link warning
-  if (stderr.includes('npm run lint')) {
-    log(chalk.yellow(`stderr: ${stderr}`));
-    return true;
-  }
-
-  if (stderr.includes('Everything up-to-date')) {
-    log(chalk.yellow(`stderr: ${stderr}`));
-    return true;
-  }
-  // lint-staged  skip
-  if (/lint-staged/.test(stderr)) {
-    log(chalk.yellow(`stderr: ${stderr}`));
-    return true;
-  }
-
-  return false;
-}
-
-function exec(command = '') {
-  return new Promise((resolve, reject) => {
-    const param = Array.from(arguments) || [];
-    const lastArg = param.pop();
-    let skipOptions = {};
-    if (Object.prototype.toString.call(lastArg) === '[object Object]') {
-      if (lastArg.skipOptions) {
-        skipOptions = lastArg.skipOptions;
-        delete lastArg.skipOptions;
-        if (Object.keys(lastArg).length) {
-          param.push(lastArg);
-        }
-      }
-    } else {
-      lastArg && param.push(lastArg);
-    }
-    if (param.length <= 1) {
-      execCommand(command, (err, stdout, stderr) => {
-        if (err) {
-          console.log(`exec error: ${err}`);
-          reject(err);
-          return false;
-        }
-        if (stderr) {
-          // 跳过调试模式报错&警告
-          return skipStdErr(stderr, skipOptions.stderr)
-            ? resolve(stdout)
-            : reject(stderr);
-        }
-        return resolve(stdout);
-      });
-      return true;
-    }
-    const args = param.slice(1);
-
-    const child = spawn(command, ...args);
-    child.stdout.setEncoding('utf-8');
-    const { stdout, stderr } = child || {};
-    stdout.on('data', data => {
-      resolve(data);
-    });
-    stderr.on('data', data => {
-      skipStdErr(data, skipOptions.stderr) ? resolve(data) : reject(data);
-      // reject(data);
-    });
-    child.on('close', code => {
-      log(chalk.yellow(`CCommand interrupt exit: code:${code}`));
-      reject(new Error(`Abnormal exit, code:${code}`));
-    });
-  });
-}
 async function setFileAuthority(path, mode = '777') {
   try {
     await fs.promises.chmod(path, mode);
@@ -343,7 +251,6 @@ module.exports = {
   loadModuleConfig,
   generateTemplateFile,
   readJsonFile,
-  exec,
   cleanDirs,
   dir,
   middlesDir,
