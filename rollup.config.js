@@ -1,15 +1,10 @@
 import path from 'path';
 import typescript from 'rollup-plugin-typescript2';
 import json from '@rollup/plugin-json';
-import { nodeResolve } from '@rollup/plugin-node-resolve';
-import commonjs from '@rollup/plugin-commonjs';
 import replace from '@rollup/plugin-replace';
 import babel from '@rollup/plugin-babel';
-import nodePolyfills from 'rollup-plugin-polyfill-node';
-import terser from '@rollup/plugin-terser';
 import cleanup from 'rollup-plugin-cleanup';
 // import webWorker from './scripts/plugins/rollup-plugin-webworker';
-import webWorker from './compiler-plugin/worker/src/index';
 
 import { DEFAULT_EXTENSIONS } from '@babel/core';
 import { createFilter } from '@rollup/pluginutils';
@@ -54,7 +49,9 @@ const pkg = require(resolve('package.json'));
 
 const buildOptions = pkg.buildOptions || {};
 
-const formats = packageFormats || pkg.buildOptions.formats || [];
+const formats = packageFormats || buildOptions.formats || [];
+
+const nodeEnvironment = buildOptions.module === 'node';
 
 const language = buildOptions.language || moduleSource.language || 'ts';
 const declarationDir = `${m}/${target}/dist/types`;
@@ -67,7 +64,8 @@ const enterMap = formmatEnter(formats);
 
 const workerPlugin = function () {
   if (hasOwn(buildOptions, 'useWorker') && !buildOptions.useWorker) return {};
-  return webWorker({
+  // return webWorker({
+  return require('@dswda/rollup-plugin-worker').default({
     parser(option) {
       const { from } = option;
       const list = from.split('/');
@@ -97,7 +95,7 @@ function createTs() {
     tsconfigOverride: {
       compilerOptions: {
         sourceMap,
-        declaration: pkg.buildOptions.types,
+        declaration: buildOptions.types,
         declarationDir
       }
     }
@@ -138,11 +136,7 @@ const commonPlugins = [
   json(),
   createTs(),
   createReplacePlugin(),
-  workerPlugin(),
-  commonjs(),
-  nodePolyfills(),
-  nodeResolve(),
-  cleanup()
+  workerPlugin()
 ];
 
 function createReplacePlugin(Production, isBrowserBuild, isGlobalBuild) {
@@ -172,10 +166,11 @@ function createConfig(format, output) {
   const plugins = Array.from(commonPlugins.filter(Boolean));
   output.sourcemap = sourceMap || false;
   output.exports = 'named';
-  let external = ['@rollup/pluginutils'];
+  // let external = ['@rollup/pluginutils'];
+  let external = [];
   if (/(-prod)$/.test(format)) {
     plugins.push(
-      terser({
+      require('@rollup/plugin-terser')({
         output: {
           comments: function (node, comment) {
             // return new RegExp(workerCodeClosingNote).test(comment.value);
@@ -193,16 +188,27 @@ function createConfig(format, output) {
     );
   }
   if (format === 'global' || format === 'global-prod') {
-    output.name = pkg.buildOptions.name;
+    output.name = buildOptions.name;
   } else {
     external = external.concat([
       ...Object.keys(pkg.dependencies || []),
       ...Object.keys(pkg.peerDependencies || [])
     ]);
   }
+
+  const nodeplugins = [
+    require('@rollup/plugin-commonjs')(),
+    ...(format === 'cjs' || nodeEnvironment
+      ? []
+      : [require('rollup-plugin-polyfill-node')()]),
+    require('@rollup/plugin-node-resolve').nodeResolve()
+  ];
+
+  plugins.push(...nodeplugins);
   // if (format !== 'esm-bundler') {
   plugins.push(babel(babelConfig));
   // }
+  plugins.push(cleanup());
   return {
     input: createInput(format),
     output,

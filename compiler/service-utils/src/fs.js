@@ -67,10 +67,13 @@ function exec(command = '') {
     });
 
     const { stdout, stderr } = child || {};
-    child.stdout.setEncoding('utf-8');
-    stdout.on('data', data => {
-      process.stdout.write(data);
-    });
+    if (stdout) {
+      stdout.setEncoding('utf-8');
+      stdout.on('data', data => {
+        process.stdout.write(data);
+      });
+    }
+
     child.on('error', data => {
       process.stderr.write(
         talk(
@@ -80,14 +83,17 @@ function exec(command = '') {
       );
       reject(data);
     });
-    stderr.on('data', data => {
-      process.stderr.write(
-        talk(
-          `An error occurred when the command was executed: ${data}`,
-          STATUS.ERROR
-        )
-      );
-    });
+    if (stderr) {
+      stderr.on('data', data => {
+        process.stderr.write(
+          talk(
+            `An error occurred when the command was executed: ${data}`,
+            STATUS.ERROR
+          )
+        );
+      });
+    }
+
     child.on('close', code => {
       if (code !== 0) {
         message(`CCommand interrupt exit: code:${code}`);

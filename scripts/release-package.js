@@ -1,4 +1,4 @@
-// git bash here:  winpty npm.cmd run build-package
+// git bash here:  winpty npm.cmd run release-package
 const { message } = require('@dswda/service-utils');
 const { choose } = require('@dswda/service-utils/choose');
 const { STATUS } = require('@dswda/service-utils/constants');
@@ -9,10 +9,12 @@ const { exec } = require('@dswda/service-utils/fs');
     const { moduleName, packageName } = await choose();
     const command = `npm run release -- -m=${moduleName} --${moduleName}=${packageName}`;
     message(`exec command:${command}`, STATUS.SUCCESS);
-    await exec(command);
+    await exec(command, {
+      stdio: 'inherit'
+    });
     message('build success!!!', STATUS.SUCCESS);
   } catch (error) {
-    message('build fail', STATUS.ERROR);
+    message('build fail error:' + error, STATUS.ERROR);
     process.exit(1);
   }
 })();

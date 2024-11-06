@@ -53,6 +53,7 @@
     "@babel/runtime": "^7.24.7",
     "@dswda/service-utils": "workspace:^",
     "@dswda/types": "workspace:^",
+    "@dswda/rollup-plugin-worker": "workspace:^",
     "@esbuild-plugins/node-modules-polyfill": "^0.1.4",
     "@microsoft/api-extractor": "7.18.4",
     "@rollup/plugin-babel": "^5.3.1",

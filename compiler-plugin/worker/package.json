@@ -2,7 +2,7 @@
   "name": "@dswda/rollup-plugin-worker",
   "version": "1.0.0",
   "description": "rollup use we worker",
-  "main": "dist/worker.global-prod.js",
+  "main": "dist/worker.cjs-prod.js",
   "scripts": {
     "build": "node scripts/build"
   },
@@ -10,17 +10,23 @@
     "name": "dswdaRolluppluginWorker",
     "types": false,
     "worker": false,
-    "useWorker":false,
-    "generateEnterFile":false,
-    "createEnterFile":false,
-    "language":"js",
+    "useWorker": false,
+    "generateEnterFile": false,
+    "createEnterFile": false,
+    "language": "js",
     "formats": [
       "global",
-      "global-prod"
+      "global-prod",
+      "cjs",
+      "cjs-prod"
     ],
-    "independent":true
+    "independent": true,
+    "module": "node"
   },
-  "keywords": ["worker","dswda"],
+  "keywords": [
+    "worker",
+    "dswda"
+  ],
   "author": "lvxiaohui",
   "license": "MIT",
   "files": [

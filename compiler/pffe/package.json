@@ -3,7 +3,6 @@
   "version": "1.0.0",
   "description": "merge tool for peg grammer files. peg fragment file engine.",
   "main": "index.js",
-  "module": "dist/pffe.esm-bundler-prod.js",
   "types": "dist/pffe.d.ts",
   "unpkg": "dist/pffe.global-prod.js",
   "author": "lvxiaohui",
@@ -43,7 +42,8 @@
       "global",
       "global-prod"
     ],
-    "independent":true
+    "independent": true,
+    "module": "node"
   },
   "repository": {
     "type": "git",

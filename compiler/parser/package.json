@@ -42,7 +42,8 @@
       "global",
       "global-prod"
     ],
-    "independent":true
+    "independent":true,
+    "module":"node"
   },
   "author": "lvxiaohui",
   "license": "ISC",
