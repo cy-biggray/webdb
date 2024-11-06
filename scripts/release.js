@@ -12,7 +12,7 @@ const {
   findModuleSource
 } = require('./utils');
 const chalk = require('chalk');
-const { readPackageInfo } = require('@dswda/service-utils/choose');
+const { getModuleTree } = require('@dswda/service-utils/choose');
 const { exec } = require('@dswda/service-utils/fs');
 const { message } = require('@dswda/service-utils');
 const { STATUS } = require('@dswda/service-utils/constants');
@@ -38,6 +38,7 @@ const inc = i => semver.inc(curVersion, i, preId);
 const depReg = /^\^?\@dswda/im;
 
 let m = args.m;
+const independent = args.independent || false;
 if (m) {
   m = m.split(',');
 } else {
@@ -200,8 +201,10 @@ async function start() {
 start();
 
 async function updateVersions(selectVersion) {
-  message('\n update global deps version');
-  await updatePackage(resolve(__dirname, '..'), selectVersion);
+  if (!independent) {
+    message('\n update global deps version');
+    await updatePackage(resolve(__dirname, '..'), selectVersion);
+  }
   message('\n update modules deps version');
   await updateModulePackage(selectVersion);
 }
@@ -231,7 +234,7 @@ async function buildModules() {
       continue;
     }
     await exec(
-      `npm run ${moduleName} -- -m=${moduleName} --${moduleName}=${moduleSource.source.join()}`
+      `npm run packages -- -m=${moduleName} --${moduleName}=${moduleSource.source.join()}`
     );
     // if (moduleName === 'packages') {
     //   await exec(`npm run build-all `);
@@ -319,28 +322,4 @@ async function publishModules(selectVersion) {
     const { source, path: modulePath } = moduleSource;
     await publishPackages(modulePath, source, selectVersion);
   }
-}
-
-async function getModuleTree() {
-  const moduleTree = await readPackageInfo();
-  if (!moduleTree) return {};
-  const map = {};
-  for (const moduleName in moduleTree) {
-    const packages = moduleTree[moduleName];
-    getPackage(packages, moduleName);
-  }
-  function getPackage(packages = [], moduleName) {
-    if (!packages) return [];
-    for (let index = 0; index < packages.length; index++) {
-      const info = packages[index];
-      if (!info) continue;
-      const { name } = info || {};
-      if (!name) continue;
-      map[info.packageInfo.name] = Object.assign({ moduleName }, info);
-    }
-  }
-  return {
-    tree: moduleTree,
-    map
-  };
 }

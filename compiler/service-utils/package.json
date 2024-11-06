@@ -12,7 +12,8 @@
       "cjs-prod"
     ],
     "independent": true,
-    "module":"node"
+    "module": "node",
+    "atomic": true
   },
   "exports": {
     ".": "./src/index.js",

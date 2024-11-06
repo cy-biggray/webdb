@@ -68,6 +68,30 @@ async function readPackageInfo(rootPath = process.cwd()) {
   return packageMap;
 }
 
+async function getModuleTree() {
+  const moduleTree = await readPackageInfo();
+  if (!moduleTree) return {};
+  const map = {};
+  for (const moduleName in moduleTree) {
+    const packages = moduleTree[moduleName];
+    getPackage(packages, moduleName);
+  }
+  function getPackage(packages = [], moduleName) {
+    if (!packages) return [];
+    for (let index = 0; index < packages.length; index++) {
+      const info = packages[index];
+      if (!info) continue;
+      const { name } = info || {};
+      if (!name) continue;
+      map[info.packageInfo.name] = Object.assign({ moduleName }, info);
+    }
+  }
+  return {
+    tree: moduleTree,
+    map
+  };
+}
+
 async function choose(rootPath = process.cwd()) {
   const dirMap = await readPackageInfo(rootPath);
   if (!Object.keys(dirMap).length) {
@@ -125,4 +149,4 @@ async function choose(rootPath = process.cwd()) {
     .catch(console.error);
 }
 
-module.exports = { choose, readPackageInfo };
+module.exports = { choose, readPackageInfo, getModuleTree };

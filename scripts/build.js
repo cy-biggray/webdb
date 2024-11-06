@@ -29,6 +29,7 @@ const {
   ENTER_FILE,
   SOURCE_CONFIG_NAME
 } = require('./constants');
+const { readJsonFile } = require('@dswda/service-utils');
 initModuleConfig();
 // debugger;
 const m = args.m || DEFAULT_BUILD_MODULE; // module
@@ -218,14 +219,21 @@ async function execPackageCommand(packageRootPath) {
   }
   process.chdir(`${cur}`);
 }
+
 async function build(target, sourceMap) {
   // debugger;
+  const packageRootPath = resolve(__dirname, `../${m}/${target}`);
+  const pkg = await readJsonFile(resolve(packageRootPath, 'package.json'));
+  if (!canCompiler(pkg.buildOptions)) {
+    // 无需编译
+    return;
+  }
   await env({ target, formats: '', sourceMap, m, rootDir });
   const configs = requireFetch(rollupConfigCompilePath).default;
   if (!Array.isArray(configs || !configs.length)) {
     throw new Error('unknow config file!!!');
   }
-  const packageRootPath = resolve(__dirname, `../${m}/${target}`);
+
   await cleanResource(resolve(`packageRootPath/dist`));
   await execPackageCommand(packageRootPath);
   await compile(configs);
@@ -243,4 +251,10 @@ async function build(target, sourceMap) {
 async function readModuleSource() {
   if (!rootDir) return null;
   moduleSource = require(resolve(rootDir, BUILD_SOURCE, SOURCE_CONFIG_NAME));
+}
+
+// compilerOptions: package.json -> buildOptions
+function canCompiler(compilerOptions) {
+  if (!compilerOptions) return true;
+  return !compilerOptions.atomic;
 }
