@@ -1,5 +1,4 @@
 import path from 'path';
-import typescript from 'rollup-plugin-typescript2';
 import json from '@rollup/plugin-json';
 import replace from '@rollup/plugin-replace';
 import babel from '@rollup/plugin-babel';
@@ -7,7 +6,7 @@ import cleanup from 'rollup-plugin-cleanup';
 // import webWorker from './scripts/plugins/rollup-plugin-webworker';
 
 import { DEFAULT_EXTENSIONS } from '@babel/core';
-import { createFilter } from '@rollup/pluginutils';
+import { createFilter, normalizePath } from '@rollup/pluginutils';
 import { hasOwn, initModuleConfig } from './scripts/utils';
 
 const {
@@ -30,6 +29,7 @@ const packageFormats = process.env.formats && process.env.formats.split(',');
 const sourceMap = process.env.sourceMap === 'true';
 const target = process.env.target;
 const rootDir = process.env.rootDir;
+const visualizer = process.env.visualizer === 'true';
 const moduleSource = require(path.resolve(
   rootDir,
   BUILD_SOURCE,
@@ -83,23 +83,25 @@ const workerPlugin = function () {
   });
 };
 
-function createTs() {
+function ts() {
   if (hasOwn(moduleSource, 'language') && moduleSource.language !== 'ts')
-    return {};
+    return [];
   if (hasOwn(buildOptions, 'language') && buildOptions.language !== 'ts')
-    return {};
-  return typescript({
-    useTsconfigDeclarationDir: true,
-    clean: true,
-    tsconfig: path.resolve(__dirname, 'tsconfig.json'),
-    tsconfigOverride: {
-      compilerOptions: {
-        sourceMap,
-        declaration: buildOptions.types,
-        declarationDir
+    return [];
+  return [
+    require('rollup-plugin-typescript2')({
+      useTsconfigDeclarationDir: true,
+      clean: true,
+      tsconfig: path.resolve(__dirname, 'tsconfig.json'),
+      tsconfigOverride: {
+        compilerOptions: {
+          sourceMap,
+          declaration: buildOptions.types,
+          declarationDir
+        }
       }
-    }
-  });
+    })
+  ];
 }
 const outputConfig = {
   'esm-bundler': {
@@ -132,12 +134,7 @@ const babelConfig = {
   extensions,
   filter
 };
-const commonPlugins = [
-  json(),
-  createTs(),
-  createReplacePlugin(),
-  workerPlugin()
-];
+const commonPlugins = [json(), ...ts(), createReplacePlugin(), workerPlugin()];
 
 function createReplacePlugin(Production, isBrowserBuild, isGlobalBuild) {
   const replacements = {
@@ -156,6 +153,21 @@ function createReplacePlugin(Production, isBrowserBuild, isGlobalBuild) {
     preventAssignment: true
   });
 }
+
+if (visualizer) {
+  commonPlugins.unshift(
+    require('rollup-plugin-visualizer').visualizer(outOptions => {
+      const filePath = normalizePath(outOptions.file || 'bundle-stats.html');
+      const name = filePath.split('/').pop().replace(/\.js$/, '.html');
+      return {
+        filename: 'visualizer/' + name,
+        title: name,
+        open: true
+      };
+    })
+  );
+}
+
 const config =
   Array.isArray(formats) &&
   formats.length &&

@@ -22,17 +22,20 @@ const { exec } = require('@dswda/service-utils/fs');
     }
   }
   try {
-    const { moduleName, packageName } = await choose();
+    const { moduleName, packageName, independent } = await choose([
+      'module',
+      'independent'
+    ]);
     // debugger;
-    const pckPath = resolve(
-      process.cwd(),
-      moduleName,
-      packageName,
-      'package.json'
-    );
-    const pkg = await packageInfo(pckPath);
-    const independent =
-      (pkg && pkg.buildOptions && pkg.buildOptions.independent) || false;
+    // const pckPath = resolve(
+    //   process.cwd(),
+    //   moduleName,
+    //   packageName,
+    //   'package.json'
+    // );
+    // const pkg = await packageInfo(pckPath);
+    // const independent =
+    //   (pkg && pkg.buildOptions && pkg.buildOptions.independent) || false;
     let command = `npm run release -- -m=${moduleName} --${moduleName}=${packageName}`;
     if (independent) {
       command += ' --independent';

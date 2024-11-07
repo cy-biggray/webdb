@@ -46,7 +46,8 @@ function skipStdErr(stderr, skip = false) {
 function exec(command = '') {
   return new Promise((resolve, reject) => {
     let param = Array.from(arguments) || [];
-    if (!param.length) return resolve();
+    let writeContent = '';
+    if (!param.length) return resolve(writeContent);
 
     let lastArg = param.pop();
     if (Object.prototype.toString.call(lastArg) !== '[object Object]') {
@@ -70,6 +71,7 @@ function exec(command = '') {
     if (stdout) {
       stdout.setEncoding('utf-8');
       stdout.on('data', data => {
+        writeContent += '\n' + data;
         process.stdout.write(data);
       });
     }
@@ -100,14 +102,14 @@ function exec(command = '') {
         reject(code);
         process.exit(1);
       }
-      resolve(code);
+      resolve(writeContent);
     });
   });
 }
 
 function execSync(command = '') {
   let param = Array.from(arguments) || [];
-  if (!param.length) return true;
+  if (!param.length) return '';
 
   let lastArg = param.pop();
   if (Object.prototype.toString.call(lastArg) !== '[object Object]') {
@@ -135,6 +137,7 @@ function execSync(command = '') {
         STATUS.ERROR
       )
     );
+    return stdout;
   } catch (error) {
     throw new Error(
       talk(

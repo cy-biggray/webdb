@@ -33,6 +33,7 @@ const { readJsonFile } = require('@dswda/service-utils');
 initModuleConfig();
 // debugger;
 const m = args.m || DEFAULT_BUILD_MODULE; // module
+const visualizer = args.visualizer;
 const rootDir = getRootDir(m);
 const modulePackages = getModulePackages(m).source;
 const sourceMap = (s => {
@@ -228,7 +229,7 @@ async function build(target, sourceMap) {
     // 无需编译
     return;
   }
-  await env({ target, formats: '', sourceMap, m, rootDir });
+  await env({ target, formats: '', sourceMap, m, rootDir, visualizer });
   const configs = requireFetch(rollupConfigCompilePath).default;
   if (!Array.isArray(configs || !configs.length)) {
     throw new Error('unknow config file!!!');

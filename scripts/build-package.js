@@ -6,10 +6,18 @@ const { exec } = require('@dswda/service-utils/fs');
 
 (async () => {
   try {
-    const { moduleName, packageName } = await choose();
-    const command = `npm run packages -- -m=${moduleName} --${moduleName}=${packageName}`;
+    const { moduleName, packageName, visualizer } = await choose([
+      'module',
+      'visualizer'
+    ]);
+    let command = `npm run packages -- -m=${moduleName} --${moduleName}=${packageName}`;
+    if (visualizer) {
+      command += ' --visualizer';
+    }
     message(`exec command:${command}`, STATUS.SUCCESS);
-    await exec(command);
+    await exec(command, {
+      stdio: 'inherit'
+    });
     message('build success!!!', STATUS.SUCCESS);
   } catch (error) {
     message('build fail,error:' + error, STATUS.ERROR);

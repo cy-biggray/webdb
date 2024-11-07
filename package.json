@@ -5,7 +5,6 @@
   "description": "Web data storage solution",
   "scripts": {
     "dev": "node scripts/dev.js  -s dswda",
-    "build": "node scripts/build.js dswda",
     "packages": "node scripts/build",
     "lint": "eslint --ext .ts --ext .js  packages/**/*.ts scripts/*.js",
     "format": "prettier --write --parser typescript \"packages/**/*.ts?(x)\" \"scripts/*.js\" \"middles/**/*.ts\"",
@@ -26,7 +25,8 @@
     "parser": "npm run packages -- -m=compiler  --compiler=parser",
     "worker": "npm run packages -- -m=compiler-plugin  --compiler-plugin=worker",
     "build-packages": "node scripts/build-package.js",
-    "release-packages": "node scripts/release-package.js"
+    "release-packages": "node scripts/release-package.js",
+    "build": "npm run packages -- -m=packages --packages=dswda"
   },
   "keywords": [
     "indexdb",
@@ -86,6 +86,7 @@
     "rollup-plugin-cleanup": "^3.2.1",
     "rollup-plugin-polyfill-node": "^0.10.2",
     "rollup-plugin-typescript2": "^0.32.1",
+    "rollup-plugin-visualizer": "^5.12.0",
     "rollup-plugin-web-worker-loader": "^1.6.1",
     "semver": "^7.6.3",
     "tslib": "^2.4.0",
