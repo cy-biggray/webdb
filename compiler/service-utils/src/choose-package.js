@@ -59,102 +59,103 @@ async function createQuestions(rootPath, select) {
     }
   }
 
-  async function createModuleQuestion(rootPath) {
-    const dirMap = await readPackageInfo(rootPath);
-    if (!Object.keys(dirMap).length) {
-      message('No matching module was found', STATUS.WARNING);
-      process.exit(0);
-    }
-    const keys = Object.keys(dirMap);
-    const questions = [
-      {
-        type: 'Select',
-        name: 'module',
-        message: 'Please select module:',
-        choices: function () {
-          const names = keys.map(key => {
-            return {
-              name: key,
-              value: { name: key, value: dirMap[key] }
-            };
-          });
-          return names;
-        }
-      },
-      {
-        type: 'Select',
-        name: 'package',
-        messag: function () {
-          const module = this.enquirer.answers.module;
-          return `Your chose ${module} Please select package:`;
-        },
-        choices: function () {
-          const module = this.enquirer.answers.module;
-          const packages = dirMap[module];
-          if (!module || !packages) {
-            message(`The selected module is not found`, STATUS.ERROR);
-            process.exit(1);
-          }
-          return packages.map(({ name }) => ({
-            name,
-            value: name
-          }));
-        }
-      }
-    ];
-    return {
-      questions,
-      callback: function (answers) {
-        const { module, package } = answers || {};
-        const options = {
-          moduleName: module,
-          packageName: package,
-          modulePath: resolve(rootPath, module),
-          packagePath: resolve(rootPath, module, package)
-        };
-        return options;
-      }
-    };
-  }
-  async function createVisualizerQuestion() {
-    const questions = [
-      {
-        type: 'Confirm',
-        name: 'visualizer',
-        message: 'Whether to open the visual view?'
-      }
-    ];
-    return {
-      questions,
-      callback: function (answers) {
-        const { visualizer } = answers || {};
-        return {
-          visualizer
-        };
-      }
-    };
-  }
-  function createIndependentQuestion() {
-    const questions = [
-      {
-        type: 'Confirm',
-        name: 'independent',
-        message: 'Is it a separate complete package?'
-      }
-    ];
-    return {
-      questions,
-      callback: function (answers) {
-        const { independent } = answers || {};
-        return {
-          independent
-        };
-      }
-    };
-  }
   return {
     questions: questionList,
     cbs
+  };
+}
+
+async function createModuleQuestion(rootPath) {
+  const dirMap = await readPackageInfo(rootPath);
+  if (!Object.keys(dirMap).length) {
+    message('No matching module was found', STATUS.WARNING);
+    process.exit(0);
+  }
+  const keys = Object.keys(dirMap);
+  const questions = [
+    {
+      type: 'Select',
+      name: 'module',
+      message: 'Please select module:',
+      choices: function () {
+        const names = keys.map(key => {
+          return {
+            name: key,
+            value: { name: key, value: dirMap[key] }
+          };
+        });
+        return names;
+      }
+    },
+    {
+      type: 'Select',
+      name: 'package',
+      messag: function () {
+        const module = this.enquirer.answers.module;
+        return `Your chose ${module} Please select package:`;
+      },
+      choices: function () {
+        const module = this.enquirer.answers.module;
+        const packages = dirMap[module];
+        if (!module || !packages) {
+          message(`The selected module is not found`, STATUS.ERROR);
+          process.exit(1);
+        }
+        return packages.map(({ name }) => ({
+          name,
+          value: name
+        }));
+      }
+    }
+  ];
+  return {
+    questions,
+    callback: function (answers) {
+      const { module, package } = answers || {};
+      const options = {
+        moduleName: module,
+        packageName: package,
+        modulePath: resolve(rootPath, module),
+        packagePath: resolve(rootPath, module, package)
+      };
+      return options;
+    }
+  };
+}
+async function createVisualizerQuestion() {
+  const questions = [
+    {
+      type: 'Confirm',
+      name: 'visualizer',
+      message: 'Whether to open the visual view?'
+    }
+  ];
+  return {
+    questions,
+    callback: function (answers) {
+      const { visualizer } = answers || {};
+      return {
+        visualizer
+      };
+    }
+  };
+}
+function createIndependentQuestion() {
+  const questions = [
+    {
+      type: 'Confirm',
+      name: 'independent',
+      message: 'Is it a separate complete package?'
+    }
+  ];
+  return {
+    questions,
+    callback: function (answers) {
+      const { independent } = answers || {};
+      return {
+        independent
+      };
+    }
   };
 }
 
