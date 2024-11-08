@@ -1,0 +1,287 @@
+export interface FilePosition {
+  offset: number;
+  line: number;
+  column: number;
+}
+export interface FileRange {
+  start: FilePosition;
+  end: FilePosition;
+  source: string;
+}
+export interface LiteralExpectation {
+  type: 'literal';
+  text: string;
+  ignoreCase: boolean;
+}
+export interface ClassParts extends Array<string | ClassParts> {}
+export interface ClassExpectation {
+  type: 'class';
+  parts: ClassParts;
+  inverted: boolean;
+  ignoreCase: boolean;
+}
+export interface AnyExpectation {
+  type: 'any';
+}
+export interface EndExpectation {
+  type: 'end';
+}
+export interface OtherExpectation {
+  type: 'other';
+  description: string;
+}
+export type Expectation =
+  | LiteralExpectation
+  | ClassExpectation
+  | AnyExpectation
+  | EndExpectation
+  | OtherExpectation;
+declare class _PeggySyntaxError extends Error {
+  static buildMessage(expected: Expectation[], found: string | null): string;
+  message: string;
+  expected: Expectation[];
+  found: string | null;
+  location: FileRange;
+  name: string;
+  constructor(
+    message: string,
+    expected: Expectation[],
+    found: string | null,
+    location: FileRange
+  );
+  format(
+    sources: {
+      source?: any;
+      text: string;
+    }[]
+  ): string;
+}
+export interface TraceEvent {
+  type: string;
+  rule: string;
+  result?: any;
+  location: FileRange;
+}
+export interface ParseOptions {
+  filename?: string;
+  startRule?: 'start';
+  tracer?: any;
+  [key: string]: any;
+}
+export type ParseFunction = <Options extends ParseOptions>(
+  input: string,
+  options?: Options
+) => Options extends {
+  startRule: infer StartRule;
+}
+  ? StartRule extends 'start'
+    ? Start
+    : Start
+  : Start;
+export declare const parse: ParseFunction;
+export declare const PeggySyntaxError: typeof _PeggySyntaxError;
+export type PeggySyntaxError = _PeggySyntaxError;
+export type Start = MultipleStmt;
+export type MultipleStmt = CrudStmt;
+export type CrudStmt =
+  | UnionStmt
+  | UpdateStmt
+  | ReplaceInsertStmt
+  | InsertIntoSet
+  | DeleteStmt;
+export type __ = (Whitespace | Comment)[];
+export type Whitespace = string;
+export type Comment = BlockComment | LineComment | PoundSignComment;
+export type BlockComment = ['/*', [undefined, Char][], '*/'];
+export type Char = string;
+export type LineComment = ['--', [undefined, Char][]];
+export type PoundSignComment = ['#', [undefined, Char][]];
+export type EOL = EOF | string[];
+export type EOF = undefined;
+export type SEMICOLON = ';';
+export type UnionStmt = SelectStmt;
+export type OrderByClause = OrderByList;
+export type KWORDER = [string, undefined];
+export type IdentStart = string;
+export type KWBY = [string, undefined];
+export type OrderByList = NonNullable<OrderByElement>[];
+export type COMMA = ',';
+export type OrderByElement = {
+  field: Column;
+  sequence: string | NonNullable<(KWDESC | KWASC) | null>;
+};
+export type Column = ColumnName | QuotedIdent;
+export type ColumnName = string;
+export type ColumnPart = string;
+export type QuotedIdent =
+  | DoubleQuotedIdent
+  | SingleQuotedIdent
+  | BackticksQuotedIdent;
+export type DoubleQuotedIdent = string;
+export type SingleQuotedIdent = string;
+export type BackticksQuotedIdent = string;
+export type KWDESC = 'DESC';
+export type KWASC = 'ASC';
+export type LimitClause = string | LiteralNumeric;
+export type KWLIMIT = [string, undefined];
+export type LiteralNumeric = Digits;
+export type Digits = string;
+export type Digit = string;
+export type KWOFFSET = 'OFFSET';
+export type SelectStmt = SelectStmtNake | any;
+export type SelectStmtNake = {
+  from: any;
+  fields: ColumnClause;
+  join: any;
+  where: WhereClause | null;
+  order: OrderByClause | null;
+  limit: LimitClause | null;
+};
+export type KWSELECT = [string, undefined];
+export type ___ = (Whitespace | Comment)[];
+export type KWDISTINCT = 'DISTINCT';
+export type ColumnClause =
+  | [
+      {
+        name: '*';
+      }
+    ]
+  | NonNullable<ColumnListItem>[];
+export type KWALL = 'ALL';
+export type STAR = '*';
+export type ColumnListItem =
+  | {
+      name: '*';
+    }
+  | {
+      name: string;
+      as: AliasClause | null;
+    }
+  | {
+      name: Ident;
+      as: AliasClause | null;
+    };
+export type Ident = IdentName | QuotedIdent;
+export type IdentName = string;
+export type IdentPart = string;
+export type DOT = '.';
+export type AliasClause = AliasIdent | Ident;
+export type KWAS = [string, undefined];
+export type AliasIdent = IdentName | QuotedIdent;
+export type FromClause = TableRefList;
+export type KWFROM = [string, undefined];
+export type TableRefList = {
+  froms: any[];
+  joins: any[];
+};
+export type TableBase = {
+  name: TableName;
+  as: '' | NonNullable<AliasClause | null>;
+};
+export type TableName = string | Ident;
+export type TableRef = TableBase | TableJoin;
+export type TableJoin = {
+  name: any;
+  as: any;
+  type: JoinOp;
+  on: never[] | NonNullable<OnClause | null>;
+};
+export type JoinOp = 'LEFT JOIN' | 'RIGHT JOIN' | 'INNER JOIN';
+export type KWLEFT = [string, undefined];
+export type KWOUTER = [string, undefined];
+export type KWJOIN = [string, undefined];
+export type KWRIGHT = [string, undefined];
+export type KWINNER = [string, undefined];
+export type OnClause = OrAndWhereExpr;
+export type KWON = [string, undefined];
+export type OrAndWhereExpr = any[];
+export type OrExpr = any[];
+export type KWOR = 'OR';
+export type AndExpr = {};
+export type KWAND = 'AND';
+export type ComparisonExpr = {
+  [x: number]: ComparisonOpRight | null;
+};
+export type AdditiveExpr = TableName;
+export type ComparisonOpRight = ArithmeticOpRight | LikeOpRight;
+export type LikeOpRight = {
+  attr: 'like';
+  value: Literal;
+};
+export type Literal = LiteralNumeric | LiteralBool | LiteralNull;
+export type LiteralBool = boolean;
+export type LiteralNull = null;
+export type KWTRUE = [string, undefined];
+export type KWFALSE = [string, undefined];
+export type KWNULL = [string, undefined];
+export type LikeOp = string | KWLIKE;
+export type KWNOT = 'NOT';
+export type KWLIKE = 'LIKE';
+export type ArithmeticOpRight = {
+  attr: ArithmeticComparisonOperator;
+  value: AdditiveExpr;
+};
+export type ArithmeticComparisonOperator =
+  | '>='
+  | '>'
+  | '<='
+  | '<>'
+  | '<'
+  | '=='
+  | '='
+  | '!=';
+export type WhereClause = OrAndWhereExpr;
+export type KWWHERE = [string, undefined];
+export type DeleteStmt = {
+  from: any;
+  where: WhereClause | null;
+  order: OrderByClause | null;
+  limit: LimitClause | null;
+};
+export type KWDELETE = [string, undefined];
+export type ReplaceInsertStmt = {
+  into: TableName;
+  values: ValueClause;
+};
+export type KWINTO = [string, undefined];
+export type ReplaceInsert = 'insert' | 'replace';
+export type KWINSERT = [string, undefined];
+export type KWREPLACE = [string, undefined];
+export type ValueClause = ValueList;
+export type KWVALUES = [string, undefined];
+export type ValueList = ValueItem;
+export type ValueItem = ExprList;
+export type LPAREN = '(';
+export type RPAREN = ')';
+export type ExprList = any[];
+export type InsertIntoSet = {
+  into: TableName;
+  values: SetList;
+};
+export type KWSET = 'SET';
+export type SetList = NonNullable<SetItem>[];
+export type SetItem =
+  | {
+      key: {
+        name: ColumnWithoutKw;
+        table: string;
+      };
+      value: AdditiveExpr;
+    }
+  | {
+      column: ColumnWithoutKw;
+      value: ColumnRef;
+      table: any;
+      keyword: 'values';
+    };
+export type ColumnRef = string | Column;
+export type ColumnWithoutKw = ColumnName | QuotedIdent;
+export type UpdateStmt = {
+  from: any;
+  set: never[] | NonNullable<SetList>;
+  where: WhereClause | null;
+  order: OrderByClause | null;
+  limit: LimitClause | null;
+};
+export type KWUPDATE = [string, undefined];
+export {};
