@@ -3,3 +3,5 @@ packages/*/dist/*.*
 middles/*/index.js
 plugins/*/index.js
 compiler-plugin/*/index.js
+
+compiler/parser/build/*
