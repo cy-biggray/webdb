@@ -1,0 +1,14 @@
+{
+  "include": [
+    "build/parser.ts"
+  ],
+  "compilerOptions": {
+    "declaration": true,
+    "emitDeclarationOnly": false,
+    "module": "commonjs",
+    "target": "es5",
+    "outDir": "tsbuild",
+    "baseUrl": ".",
+    "allowJs": true
+  },
+}

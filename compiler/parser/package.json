@@ -9,14 +9,15 @@
     "compiler-file": "node ./scripts/compiler.js",
     "compiler-engine": "pffe",
     "compiler-parser": "node ./scripts/build.js",
-    "t":"tsc",
-    "update-worker":"shared-cli --remove"
+    "t": "tsc",
+    "update-worker": "shared-cli --remove"
   },
   "keywords": [
     "parser",
     "sql"
   ],
   "files": [
+    "bin",
     "build",
     "fragment",
     "constants",
@@ -31,7 +32,7 @@
   "buildOptions": {
     "name": "parserSql",
     "types": true,
-    "command":[
+    "command": [
       "compiler-file"
     ],
     "formats": [
@@ -42,8 +43,8 @@
       "global",
       "global-prod"
     ],
-    "independent":true,
-    "module":"node"
+    "independent": true,
+    "module": "node"
   },
   "author": "lvxiaohui",
   "license": "ISC",
@@ -62,6 +63,7 @@
     "@dswda/pffe": "workspace:^",
     "ts-pegjs": "^4.2.1",
     "typescript": "^5.6.3",
-    "@dswda/service-utils": "workspace:^"
+    "@dswda/service-utils": "workspace:^",
+    "terser": "^5.36.0"
   }
 }

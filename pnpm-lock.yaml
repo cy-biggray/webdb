@@ -201,6 +201,9 @@ importers:
       '@dswda/service-utils':
         specifier: workspace:^
         version: link:../service-utils
+      terser:
+        specifier: ^5.36.0
+        version: 5.36.0
       ts-pegjs:
         specifier: ^4.2.1
         version: 4.2.1(peggy@4.0.3)
@@ -2836,8 +2839,8 @@ packages:
     resolution: {integrity: sha512-wmEc8m4fjnob4gt5riFRtTu/6+4rSe12TpAELNSqHMfF3IqnA+CH37USM6/YR3qRZv7e56kAEAtd6nKZaxe0Ug==}
     engines: {node: '>=6.0.0'}
 
-  terser@5.31.6:
-    resolution: {integrity: sha512-PQ4DAriWzKj+qgehQ7LK5bQqCFNMmlhjR2PFFLuqGCpuCAauxemVBWwWOxo3UIwWQx8+Pr61Df++r76wDmkQBg==}
+  terser@5.36.0:
+    resolution: {integrity: sha512-IYV9eNMuFAV4THUspIRXkLakHnV6XO7FEdtKjf/mDyrnqUg9LnlOn6/RwRvM9SZjR4GUq8Nk8zj67FzVARr74w==}
     engines: {node: '>=10'}
     hasBin: true
 
@@ -4038,7 +4041,7 @@ snapshots:
     dependencies:
       serialize-javascript: 6.0.2
       smob: 1.5.0
-      terser: 5.31.6
+      terser: 5.36.0
     optionalDependencies:
       rollup: 2.79.1
 
@@ -5819,7 +5822,7 @@ snapshots:
       slice-ansi: 2.1.0
       string-width: 3.1.0
 
-  terser@5.31.6:
+  terser@5.36.0:
     dependencies:
       '@jridgewell/source-map': 0.3.6
       acorn: 8.12.1
