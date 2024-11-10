@@ -1,6 +1,6 @@
 {
   "name": "@dswda/parser",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "dswda sql prase engine. peg fragment file engine",
   "main": "index.js",
   "scripts": {

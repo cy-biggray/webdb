@@ -262,7 +262,12 @@ async function updateGitChangeCode(selectVersion) {
     const diff = await exec('git diff');
     if (diff) {
       await exec('git add .');
-      execSync(`git commit -m 'feat: v${selectVersion}'`);
+      let command = `git commit -m 'feat: v${selectVersion}'`;
+      if (independent) {
+        const independentPackageName = args[m[0]];
+        command = `git commit -m 'feat: v${selectVersion} independent package name: ${independentPackageName}'`;
+      }
+      execSync(command);
       // todo...
       // await exec('git', ['tag', `v${selectVersion}`]);
       // await exec('git push');
