@@ -1,6 +1,6 @@
 {
   "name": "@dswda/service-utils",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "packaging tool library",
   "main": "src/index.js",
   "scripts": {},
