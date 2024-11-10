@@ -61,7 +61,7 @@
   "dependencies": {
     "@babel/parser": "^7.25.6",
     "@babel/traverse": "^7.25.6",
-    "@dswda/shared": "workspace:^",
+    "@dswda/shared": "1.0.55",
     "@types/lodash": "^4.17.9",
     "@types/pegjs": "^0.10.6",
     "chalk": "^4.1.0",
@@ -71,7 +71,7 @@
   },
   "devDependencies": {
     "@babel/types": "^7.25.6",
-    "@dswda/service-utils": "workspace:^",
+    "@dswda/service-utils": "1.0.0",
     "@types/node": "^22.7.4"
   }
 }
