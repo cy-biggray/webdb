@@ -9163,20 +9163,20 @@ var utils = {
   serializeBuffer: serializeBuffer
 };
 
-var STATUS = {
+const STATUS = {
   SUCCESS: 'success',
   ERROR: 'error',
   WARNING: 'warning'
 };
-var workerCodeName$1 = '__worker_code_storage__';
-var workerCodeClosingNote$1 = '// '.concat(workerCodeName$1, ' note!!!');
-var workerDefaultUrlName = '__worker_default_url__';
-var workerCreateFunctionParam$1 = '__worker_create_function_param_url';
+const workerCodeName$1 = '__worker_code_storage__';
+const workerCodeClosingNote$1 = `// ${workerCodeName$1} note!!!`;
+const workerDefaultUrlName = `__worker_default_url__`;
+const workerCreateFunctionParam$1 = '__worker_create_function_param_url';
 var constants = {
-  STATUS: STATUS,
+  STATUS,
   workerCodeName: workerCodeName$1,
   workerCodeClosingNote: workerCodeClosingNote$1,
-  workerDefaultUrlName: workerDefaultUrlName,
+  workerDefaultUrlName,
   workerCreateFunctionParam: workerCreateFunctionParam$1
 };
 
