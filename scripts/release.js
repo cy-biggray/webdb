@@ -251,11 +251,6 @@ async function buildModules() {
     await exec(
       `npm run packages -- -m=${moduleName} --${moduleName}=${moduleSource.source.join()}`
     );
-    // if (moduleName === 'packages') {
-    //   await exec(`npm run build-all `);
-    // } else {
-    //   await exec(`npm run ${moduleName}`);
-    // }
   }
   message(`Compilation completed!`);
 }
@@ -267,9 +262,6 @@ async function updateGitChangeCode(selectVersion) {
     const diff = await exec('git diff');
     if (diff) {
       await exec('git add .');
-      const commitMessage = 'release: v' + selectVersion;
-
-      // await exec('git', ['commit', '-m', commitMessage]);
       execSync(`git commit -m 'feat: v${selectVersion}'`);
       // todo...
       // await exec('git', ['tag', `v${selectVersion}`]);
