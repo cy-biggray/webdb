@@ -16,11 +16,11 @@ const { getModuleTree } = require('@dswda/service-utils/choose');
 const { exec } = require('@dswda/service-utils/fs');
 const { message } = require('@dswda/service-utils');
 const { STATUS } = require('@dswda/service-utils/constants');
+const { execSync } = require('child_process');
 const args = minimist(process.argv.slice(2));
-const list = args._;
-let inputVersion = list[0];
+let inputVersion = 0;
 const skipBuild = args.skipBuild;
-const curVersion = require('../package.json').version;
+let curVersion = require('../package.json').version;
 
 const preId =
   args.preid ||
@@ -39,6 +39,7 @@ const depReg = /^\^?\@dswda/im;
 
 let m = args.m;
 const independent = args.independent || false;
+
 if (m) {
   m = m.split(',');
 } else {
@@ -110,6 +111,18 @@ function checkDepVersion(depName = '', version) {
     process.exit(1);
   }
 
+  if (independent) {
+    // 独立包。 依赖使用自己的版本。
+    if (!info.packageInfo) {
+      message(
+        `package ${depName} does not have a package.json file`,
+        STATUS.ERROR
+      );
+      process.exit(1);
+    }
+    return info.packageInfo.version;
+  }
+
   // packages下的包版本号跟随主包一起升级
   // 其他的子包使用他们的package.json下的版本号
   // 第三方的包不处理
@@ -177,22 +190,24 @@ async function updateModulePackage(selectVersion) {
 async function start() {
   // eslint-disable-next-line no-debugger
   debugger;
-  if (!inputVersion) {
-    const version = await chooseVersion();
-    if (!version) {
-      log(`The version number entered is incorrect. inputVersion:${version}`);
-      process.exit(1);
-    }
-    inputVersion = version;
-  }
-  // inputVersion = '1.0.37';
-
   moduleInfo = await getModuleTree();
+  if (independent) {
+    let version = await getIndependentVersion();
+    inputVersion = curVersion = version;
+  }
+  const version = await chooseVersion();
+  if (!version) {
+    log(`The version number entered is incorrect. inputVersion:${version}`);
+    process.exit(1);
+  }
+  inputVersion = version;
+
   await updateVersions(inputVersion);
-  await updateFile(inputVersion);
   await moduleInstall();
   await buildModules();
   await publishModules(inputVersion);
+  log('exe git change code');
+  await switchRootPath(updateGitChangeCode, inputVersion);
   log('pushCommit start!!');
   await pushCommit(inputVersion);
   log('release success!!');
@@ -245,14 +260,17 @@ async function buildModules() {
   message(`Compilation completed!`);
 }
 
-async function updateFile(selectVersion) {
+async function updateGitChangeCode(selectVersion) {
   message('\n update file start');
 
   try {
     const diff = await exec('git diff');
     if (diff) {
-      await exec('git add -A');
-      await exec('git', ['commit', '-m', `release: ${selectVersion}`]);
+      await exec('git add .');
+      const commitMessage = 'release: v' + selectVersion;
+
+      // await exec('git', ['commit', '-m', commitMessage]);
+      execSync(`git commit -m 'feat: v${selectVersion}'`);
       // todo...
       // await exec('git', ['tag', `v${selectVersion}`]);
       // await exec('git push');
@@ -302,9 +320,10 @@ async function publishPackages(rootPath, packages, selectVersion) {
   for (let index = 0; index < packages.length; index++) {
     const package = packages[index];
     const packagePath = resolve(rootPath, package);
+    const curPath = process.cwd();
     await changeDirectory(packagePath);
     await publishPackage(packagePath, selectVersion);
-    await changeDirectory(__dirname);
+    await changeDirectory(curPath);
   }
 }
 
@@ -322,4 +341,105 @@ async function publishModules(selectVersion) {
     const { source, path: modulePath } = moduleSource;
     await publishPackages(modulePath, source, selectVersion);
   }
+}
+function checkIndependentCount() {
+  if (!m || !Array.isArray(m) || !m.length) {
+    message('Please select module', STATUS.ERROR);
+    process.exit(1);
+  }
+  if (m.length > 1) {
+    message(
+      'Individual complete packages can only be one at a time',
+      STATUS.ERROR
+    );
+    process.exit(1);
+  }
+}
+
+async function getIndependentVersion() {
+  // 1. 独立包版本号需要手动输入 2. 独立完整包每次只能一个。
+  checkIndependentCount();
+  const moduleName = m[0];
+  // inputVersion = 0;
+  const module = moduleInfo.tree[moduleName];
+  if (!module) {
+    message(`Module not found ${moduleName}`, STATUS.ERROR);
+    process.exit(1);
+  }
+  if (!module.length) {
+    message(`There is no package in module  ${moduleName}`, STATUS.ERROR);
+    process.exit(1);
+  }
+  let pkg = null;
+  const packageName = args[moduleName];
+  for (let index = 0; index < module.length; index++) {
+    const info = module[index];
+    if (info.name === packageName) {
+      pkg = info;
+      break;
+    }
+  }
+  if (!pkg) {
+    message(
+      `package ${packageName} was not found under module ${moduleName}`,
+      STATUS.ERROR
+    );
+    process.exit(1);
+  }
+  const packageInfo = pkg.packageInfo;
+  if (!packageInfo) {
+    message(
+      `package ${packageName} does not have a package.json file`,
+      STATUS.ERROR
+    );
+    process.exit(1);
+  }
+  return packageInfo.version;
+}
+function getPackageInfo(depName) {
+  const map = moduleInfo.map || {};
+  const depInfo = map[map];
+  if (!depInfo) {
+    message(
+      `The dependency was not found when updating the version of dependency ${depName}`,
+      STATUS.ERROR
+    );
+    process.exit(1);
+  }
+  if (!depInfo.packageInfo) {
+    message(
+      `package ${depName} does not have a package.json file`,
+      STATUS.ERROR
+    );
+    process.exit(1);
+  }
+  return depInfo.packageInfo;
+}
+
+async function switchRootPath() {
+  const curRoot = __dirname;
+  const rootPath = process.cwd();
+  const param = Array.from(arguments);
+  const exec = param.shift();
+  changeDirectory(rootPath);
+  try {
+    await exec(...param);
+  } catch (error) {
+    message(
+      'An error message is displayed when switchRootPathSync is executed, fn: ' +
+        exec.name,
+      STATUS.ERROR
+    );
+    process.exit(1);
+  }
+  changeDirectory(curRoot);
+}
+function switchRootPathSync() {
+  const curRoot = __dirname;
+  const rootPath = process.cwd();
+  const param = Array.from(arguments);
+  const exec = param.shift();
+  changeDirectory(rootPath);
+  exec(...param);
+  changeDirectory(curRoot);
 }
