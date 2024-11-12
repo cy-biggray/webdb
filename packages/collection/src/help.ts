@@ -6,9 +6,10 @@ import {
   UpdateType,
   SelectOption,
   JoinType,
-  DeleteType
+  DeleteType,
+  Field
 } from '@dswda/types';
-import { clone, isObject, isString, isUnf } from '@dswda/shared';
+import { clone, isArray, isObject, isString, isUnf } from '@dswda/shared';
 import { RequestParameterReturnType } from './enum';
 import { __internalTableField } from './common/config';
 
@@ -48,6 +49,31 @@ type queryParamsType<T> = {
   message?: string;
 };
 
+function normalizeFrom(from: queryOptions['from']): Array<Field> | undefined {
+  if (!from) return undefined;
+  if (isString(from)) return [{ name: from as string, as: '' }];
+  if (isArray(from)) {
+    return (from as Array<string | Field>)
+      .map(f => {
+        if (isString(f)) {
+          return {
+            name: f,
+            as: ''
+          };
+        }
+        if (isObject(f) && (f as Field).name) {
+          return {
+            name: (f as Field).name,
+            as: (f as Field).as || ''
+          };
+        }
+        return undefined;
+      })
+      .filter(Boolean) as Array<Field>;
+  }
+  return undefined;
+}
+
 export function checkSelectOptions(
   enterOption: queryOptions
 ): SelectOption | undefined {
@@ -56,13 +82,17 @@ export function checkSelectOptions(
   if (!enterOption.from) {
     return undefined;
   }
-  const tables = enterOption.from.split(',');
-  option._tables = tables.slice(0).map(table => {
+  const tables: Array<Field> | undefined = normalizeFrom(enterOption.from);
+  if (!tables) {
+    return undefined;
+  }
+  // const tables = enterOption.from.split(',');
+  option._tables = tables.slice(0).map((table: Field) => {
     !option.tMap && (option.tMap = new Map());
-    option.tMap.set(table, true);
+    option.tMap.set(table.name, table);
     return table;
   });
-  option.from = tables[0]!;
+  option.from = tables[0].name;
   if (enterOption.join?.length) {
     enterOption.join.forEach(join => {
       join &&

@@ -29,7 +29,7 @@ class LocalStore implements AbstractDB {
     throw new Error('Method not implemented.');
   }
 
-  select(qry: queryOptions | string): Promise<any> {
+  select(qry: queryOptions): Promise<any> {
     throw new Error('Method not implemented.');
   }
 

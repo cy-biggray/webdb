@@ -28,7 +28,7 @@ export const supportEstimate = !!(
 
 class Collection extends AbstractDB {
   name = name;
-  select(qry: queryOptions | string): Promise<any> {
+  select(qry: queryOptions): Promise<any> {
     return select(qry as queryOptions);
   }
 
