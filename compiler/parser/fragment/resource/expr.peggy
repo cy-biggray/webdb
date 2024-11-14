@@ -1,4 +1,4 @@
-import {___,KW_OR,__,KW_AND,table_name,additive_expr,arithmetic_comparison_operator} from '../common.peggy';
+import {table_value,___,KW_OR,__,KW_AND,table_name,additive_expr,arithmetic_comparison_operator} from '../common.peggy';
 import {like_op_right} from './like.peggy';
 
 
@@ -73,7 +73,7 @@ comparison_op_right
   // / regexp_op_right  // todo... 不支持正则
 
 arithmetic_op_right
-  = l:(__ arithmetic_comparison_operator __ value:additive_expr !{
+  = l:(__ arithmetic_comparison_operator __ value:table_value !{
       return reservedMap[value.toUpperCase()]
 
   })+ {

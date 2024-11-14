@@ -339,6 +339,12 @@ table_name
     }
 
 
+table_value
+  = dt:ident_effective tail:(__ DOT __ ident_effective)? {
+    if(!tail) return dt;
+    return dt + '' + tail[3];
+  }
+
 // sql field cleause
 column_clause
   = head: (KW_ALL / (STAR !ident_start) / STAR) tail:(__ COMMA __ column_list_item)* {
@@ -541,7 +547,8 @@ comparison_op_right
   // / regexp_op_right  // todo... 不支持正则
 
 arithmetic_op_right
-  = l:(__ arithmetic_comparison_operator __ value:additive_expr !{
+  // = l:(__ arithmetic_comparison_operator __ value:additive_expr !{
+  = l:(__ arithmetic_comparison_operator __ value:table_value !{
       return reservedMap[value.toUpperCase()]
 
   })+ {
@@ -818,6 +825,20 @@ column_name
 ident_name
   =  start:ident_start parts:ident_part* { return start + parts.join(''); }
 
+ident_effective
+ = start: ['"]? parts:ident_part* end:['"]? {
+  if((start && !end) || (!start && end)) {
+    start = '"';
+    end = '"';
+  }
+  if(!start && !end) {
+    start = '';
+    end = '';
+  }
+  return start + parts.join('') + end;
+ }
+
+any_party = [A-Za-z0-9_:]
 
 ident_start = [A-Za-z_]
 

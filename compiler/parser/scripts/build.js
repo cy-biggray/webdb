@@ -9,6 +9,7 @@ const {
   writeSync,
   readFileSync
 } = require('@dswda/service-utils');
+const args = require('minimist')(process.argv.slice(2));
 const tspegjs = require('ts-pegjs');
 const peggy = require('peggy');
 const { STATUS } = require('@dswda/service-utils/constants');
@@ -18,15 +19,14 @@ const { exec } = require('@dswda/service-utils/fs');
   const pegPath = getAbsolutePath(config.outputFile);
   const source = readFileSync(pegPath);
   const filePath = pegPath.split('/').slice(0, -1).join('/') + '/parser.ts';
+  const plugins = [tspegjs];
+  const format = args.format || 'commonjs';
+  const output = args.output || 'source';
+  if (!args.disableConfigurable) {
+    plugins.push(require('./pegcode'));
+  }
   try {
-    const parser = peggy.generate(source, {
-      format: 'commonjs',
-      output: 'source',
-      plugins: [tspegjs]
-      // dependencies: {
-      //   BigInt: 'big-integer' // 依赖项
-      // }
-    });
+    const parser = peggy.generate(source, { format, output, plugins });
     writeSync(filePath, parser);
     await exec('npm run t');
     const tsCompilerFileRootPath = resolve(__dirname, '../tsbuild');

@@ -14,6 +14,11 @@ table_name
     return dt+'.'+tail[3]
     }
 
+table_value
+ = dt:ident_effective tail:(__ DOT __ ident_effective)? {
+  if(!tail) return dt;
+  return dt + '.' + tail[3]
+ }
 
 literal
   = literal_numeric
@@ -228,6 +233,18 @@ column_name
 ident_name
   =  start:ident_start parts:ident_part* { return start + parts.join(''); }
 
+ident_effective
+ = start: ['"]? parts:ident_part* end:['"]? {
+  if((start && !end) || (!start && end)) {
+    start = '"';
+    end = '"';
+  }
+  if(!start && !end) {
+    start = '';
+    end = '';
+  }
+  return start + parts.join('') + end;
+ }
 
 ident_start = [A-Za-z_]
 
@@ -284,3 +301,9 @@ SEMICOLON = ';'
 OPERATOR_CONCATENATION = '||'
 OPERATOR_AND = '&&'
 LOGIC_OPERATOR = OPERATOR_CONCATENATION / OPERATOR_AND
+
+
+init_config
+ = 'init config' {
+  return 'success!!'
+ }
