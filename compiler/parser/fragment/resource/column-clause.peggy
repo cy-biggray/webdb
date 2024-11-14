@@ -4,11 +4,6 @@ column_clause
   = head: (KW_ALL / (STAR !ident_start) / STAR) tail:(__ COMMA __ column_list_item)* {
       let fields = [];
       return [{name:'*'}]
-      //  if(head) {
-      //   return [{name:'*'}]
-      // }
-      // if(!tail || !tail.length) return []
-      // return createFields(tail);
     }
   / head:column_list_item tail:(__ COMMA __ column_list_item)* {
     let fields = [];

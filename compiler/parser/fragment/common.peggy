@@ -6,10 +6,6 @@ additive_expr
   = t:table_name {
     return t;
   }
-  // = head:multiplicative_expr
-  //   tail:(__ additive_operator  __ multiplicative_expr)* {
-  //     return createBinaryExprChain(head, tail);
-  //   }
 
 
 table_name
@@ -21,11 +17,6 @@ table_name
 
 literal
   = literal_numeric
-  // / b:'BINARY'i? __ s:literal_string ca:(__ collate_expr)? {
-  //   if (b) s.prefix = b.toLowerCase()
-  //   if (ca) s.suffix = { collate: ca[1] }
-  //   return s
-  // }
   / literal_bool
   / literal_null
   // / literal_datetime   //todo... 暂不支持 time
@@ -33,26 +24,21 @@ literal
 
 literal_null
   = KW_NULL {
-      // return { type: 'null', value: null };
       return null;
     }
 
 
 literal_bool
   = KW_TRUE {
-      // return { type: 'bool', value: true };
       return true;
     }
   / KW_FALSE {
-      // return { type: 'bool', value: false };
       return false;
     }
 
 
 literal_numeric
   = n:number {
-      // if (n && n.type === 'bigint') return n
-      // return { type: 'number', value: n };
       return n;
     }
 
@@ -70,8 +56,6 @@ digit   = [0-9]
 hexDigit
   = [0-9a-fA-F]
 
-// e
-//   = e:[eE] sign:[+-]? { return e + (sign !== null ? sign: ''); }
 
 
 single_char
@@ -191,7 +175,6 @@ arithmetic_comparison_operator
 
 param
   = l:(':' ident_name) {
-      // return { type: 'param', value: l[1] };
       return l[1];
     }
 

@@ -7,7 +7,6 @@ order_by_clause
 
 order_by_list
   = head:order_by_element tail:(__ COMMA __ order_by_element)* {
-      // return createList(head, tail);
       let orders = [];
       if(head) {
         orders.push(head)

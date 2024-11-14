@@ -4,12 +4,12 @@ import {like_op_right} from './like.peggy';
 
 expr
   = _expr
-  // todo... 暂不支持子查询。对于前端使用者而言太复杂，上手成本太高
+  //  暂不支持子查询。对于前端使用者而言太复杂，上手成本太高
   //  / union_stmt
 
 _expr
   = or_expr
-  // / unary_expr  //todo...暂不支持运算符
+  // / unary_expr  //暂不支持运算符
 
 or_expr
   = head:and_expr tail:(___ KW_OR __ and_expr)* {
@@ -45,7 +45,7 @@ and_expr
 
 not_expr
   = comparison_expr
-  // todo... 暂不支持表达式
+  //  暂不支持表达式
   // / exists_expr
   // / (KW_NOT / "!" !"=") __ expr:not_expr
   // {
