@@ -20,7 +20,7 @@ const { STATUS } = require('./constants');
 const QUESTION_TYPE = {
   MODULE: 'module', // 选择模块
   INDEPENDENT: 'independent', // 是否是一个独立的完整包(完整包版本不跟随主版本，也不需要更新主版本号。独立发版)
-  VISUALIZER: 'visualizer' // 可视化分析试图
+  VISUALIZER: 'visualizer' // 可视化分析试图(visualizer)
 };
 
 // message('\n selection build package: \n');
@@ -264,8 +264,8 @@ async function getModuleTree() {
 
 /**
  * param: rootPath,select | select | rootPath
- * @param { Array } rootPath default: process.cwd()
- * @param { Array<QUESTION_TYPE> } select default: [QUESTION_TYPE.MODULE]
+ * @param { Array } rootPath? default: process.cwd()
+ * @param { Array<QUESTION_TYPE> } select? default: [QUESTION_TYPE.MODULE]
  * @returns
  */
 async function choose() {

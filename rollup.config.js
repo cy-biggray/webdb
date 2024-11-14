@@ -3,7 +3,6 @@ import json from '@rollup/plugin-json';
 import replace from '@rollup/plugin-replace';
 import babel from '@rollup/plugin-babel';
 import cleanup from 'rollup-plugin-cleanup';
-// import webWorker from './scripts/plugins/rollup-plugin-webworker';
 
 import { DEFAULT_EXTENSIONS } from '@babel/core';
 import { createFilter, normalizePath } from '@rollup/pluginutils';
@@ -178,8 +177,6 @@ function createConfig(format, output) {
   const plugins = Array.from(commonPlugins.filter(Boolean));
   output.sourcemap = sourceMap || false;
   output.exports = 'named';
-  // let external = ['@rollup/pluginutils'];
-  let external = [];
   if (/(-prod)$/.test(format)) {
     plugins.push(
       require('@rollup/plugin-terser')({
@@ -199,11 +196,15 @@ function createConfig(format, output) {
       })
     );
   }
+
+  let external = [];
+
   if (format === 'global' || format === 'global-prod') {
     output.name = buildOptions.name;
   } else {
     external = external.concat([
       ...Object.keys(pkg.dependencies || []),
+      ...Object.keys(pkg.devDependencies || []),
       ...Object.keys(pkg.peerDependencies || [])
     ]);
   }
