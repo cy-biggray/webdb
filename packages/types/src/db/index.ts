@@ -44,6 +44,20 @@ export enum BuiltInStoreType {
   LOCAL_DB = 'localdb'
 }
 
+export enum AlterTableType {
+  ADD = 'add',
+  DROP = 'drop',
+  MODIFY = 'modify',
+  CHANGE = 'change',
+  RENAME = 'rename'
+}
+
+export type AlterTable = {
+  type: AlterTableType;
+  name: string;
+  field: TableFieldMeta;
+};
+
 export * from './field';
 export * from './join';
 export * from './where';

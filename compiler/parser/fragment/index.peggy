@@ -1,8 +1,9 @@
-import { __,SEMICOLON,init_config } from './common.peggy';
+import { __, SEMICOLON, init_config } from './common.peggy';
 import { union_stmt } from './action/select.peggy';
 import { delete_stmt } from './action/delete.peggy';
-import { replace_insert_stmt,insert_into_set } from './action/insert.peggy';
+import { replace_insert_stmt, insert_into_set } from './action/insert.peggy';
 import { update_stmt } from './action/update.peggy';
+import { cmd_stmt } from './cmd_stmt.peggy';
 
 {
 
@@ -17,8 +18,6 @@ import { update_stmt } from './action/update.peggy';
     }
     return fields;
   }
-
-  exports.getConfig = getConfig;
 
 }
 
@@ -43,4 +42,4 @@ crud_stmt
   / replace_insert_stmt
   / insert_into_set
   / delete_stmt
-  // / cmd_stmt  todo... 暂时不支持dtl
+  / cmd_stmt

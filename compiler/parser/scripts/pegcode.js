@@ -3,6 +3,9 @@ function isArray(arr) {
   return Object.prototype.toString.call(arr) === '[object Array]';
 }
 
+// 仅现有的编译库是不支持重新定义一个新的方法的。 只能从现有的方法中去实现
+// 非必要不修改编译库的代码！！！
+
 const codeStr = {
   code: 'var globalConfig = {};'
 };
@@ -11,9 +14,16 @@ const exeCode = `
   if(input === 'init config') {
     globalConfig = options;
   }
-  function getConfig() {
+  function config() {
     return globalConfig;
-  }`;
+  };
+  function getConfigValue(name) {
+    return globalConfig[name] || undefined;
+  }
+  exports.config = config;
+  exports.getConfigValue = getConfigValue;
+  
+  `;
 
 function insertCode(ast) {
   const globalConfig = Object.assign({}, codeStr);

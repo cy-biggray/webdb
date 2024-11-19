@@ -1,10 +1,10 @@
 
-import {order_by_clause} from '../resource/order-by.peggy';
-import {limit_clause} from '../resource/limit.peggy';
-import {__,KW_SELECT,___,KW_DISTINCT} from '../common.peggy';
-import {column_clause} from '../resource/column-clause.peggy';
-import {from_clause} from '../resource/from.peggy';
-import {where_clause} from '../resource/where.peggy'
+import { order_by_clause } from '../resource/order-by.peggy';
+import { limit_clause } from '../resource/limit.peggy';
+import { __, KW_SELECT, ___, KW_DISTINCT } from '../common.peggy';
+import { column_clause } from '../resource/column-clause.peggy';
+import { from_clause } from '../resource/from.peggy';
+import { where_clause } from '../resource/where.peggy'
 
 union_stmt
   = head:select_stmt tail: __ ob: order_by_clause? __ l:limit_clause? {

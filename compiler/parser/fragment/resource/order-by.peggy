@@ -1,5 +1,14 @@
 
-import {KW_ORDER,__,KW_BY,COMMA,column,KW_DESC,KW_ASC} from '../common.peggy';
+import {
+  KW_ORDER,
+  __,
+  KW_BY,
+  COMMA,
+  column,
+  KW_DESC,
+  KW_ASC
+  } from '../common.peggy';
+  
 order_by_clause
   = KW_ORDER __ KW_BY __ l:order_by_list {
     return l;

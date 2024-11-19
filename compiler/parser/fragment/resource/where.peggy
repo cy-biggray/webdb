@@ -1,7 +1,7 @@
 
 
-import {KW_WHERE,__,KW_AND,KW_OR,COMMA} from '../common.peggy';
-import {expr} from './expr.peggy';
+import { KW_WHERE, __, KW_AND, KW_OR, COMMA } from '../common.peggy';
+import { expr } from './expr.peggy';
 
 where_clause
   = KW_WHERE __ e:or_and_where_expr {

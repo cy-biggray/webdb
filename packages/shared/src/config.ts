@@ -9,6 +9,7 @@ class Config {
   private warnHandlerList: Array<Function> = [];
   private errHandlerList: Array<Function> = [];
   builtInStore = true; // 内置store开关。 false时，不加载内置store
+  sql = false;
 
   constructor() {
     Object.freeze(true);

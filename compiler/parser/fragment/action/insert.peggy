@@ -1,8 +1,18 @@
 
-import {__,KW_INTO,table_name,KW_INSERT,KW_REPLACE,KW_VALUES,
-        COMMA,LPAREN,RPAREN,KW_SET} from '../common.peggy';
-import {set_list} from '../resource/set.peggy';
-import {expr} from '../resource/expr.peggy';
+import {
+  __,
+  KW_INTO,
+  table_name,
+  KW_INSERT,
+  KW_REPLACE,
+  KW_VALUES,
+  COMMA,
+  LPAREN,
+  RPAREN,
+  KW_SET
+  } from '../common.peggy';
+import { set_list } from '../resource/set.peggy';
+import { expr } from '../resource/expr.peggy';
 
 replace_insert_stmt
   = ri:replace_insert       __

@@ -1,5 +1,15 @@
-import {table_value,___,KW_OR,__,KW_AND,table_name,additive_expr,arithmetic_comparison_operator} from '../common.peggy';
-import {like_op_right} from './like.peggy';
+import { 
+  table_value,
+  ___,
+  KW_OR,
+  __,
+  KW_AND,
+  table_name,
+  additive_expr,
+  arithmetic_comparison_operator,
+  KW_DEFAULT
+  } from '../common.peggy';
+import { like_op_right } from './like.peggy';
 
 
 expr
@@ -7,6 +17,12 @@ expr
   //  暂不支持子查询。对于前端使用者而言太复杂，上手成本太高
   //  / union_stmt
 
+default_expr
+  = KW_DEFAULT __ ce: expr {
+
+    return ce;
+
+  }
 _expr
   = or_expr
   // / unary_expr  //暂不支持运算符
@@ -74,6 +90,9 @@ comparison_op_right
 
 arithmetic_op_right
   = l:(__ arithmetic_comparison_operator __ value:table_value !{
+    if(Object.prototype.toString.call(value) !== '[object Object]') {
+      return false;
+    }
       return reservedMap[value.toUpperCase()]
 
   })+ {

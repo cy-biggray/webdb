@@ -1,10 +1,10 @@
 
-import {KW_DELETE,__} from '../common.peggy';
-import {from_clause} from '../resource/from.peggy';
-import {where_clause} from '../resource/where.peggy';
-import {limit_clause} from '../resource/limit.peggy';
-import {order_by_clause} from '../resource/order-by.peggy';
-import {table_ref_list} from '../resource/table-list.peggy';
+import { KW_DELETE, __ } from '../common.peggy';
+import { from_clause } from '../resource/from.peggy';
+import { where_clause } from '../resource/where.peggy';
+import { limit_clause } from '../resource/limit.peggy';
+import { order_by_clause } from '../resource/order-by.peggy';
+import { table_ref_list } from '../resource/table-list.peggy';
 
 delete_stmt
 = KW_DELETE    __

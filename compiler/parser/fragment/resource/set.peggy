@@ -1,6 +1,18 @@
 
-import {__,COMMA,ident,DOT,additive_expr,KW_VALUES,
-       LPAREN,RPAREN,column_name,quoted_ident,column_ref} from '../common.peggy';
+import {
+  __,
+  COMMA,
+  ident,
+  DOT,
+  additive_expr,
+  KW_VALUES,
+  LPAREN,
+  RPAREN,
+  column_name,
+  quoted_ident,
+  column_ref
+  } from '../common.peggy';
+  
 set_list
 = head:set_item tail:(__ COMMA __ set_item)* {
   let sets = [];

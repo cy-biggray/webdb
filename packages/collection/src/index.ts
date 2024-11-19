@@ -1,6 +1,7 @@
 import {
   AbstractDB,
   AcceptType,
+  AlterTable,
   DataBase,
   DeleteType,
   InsertType,
@@ -161,6 +162,22 @@ class Collection extends AbstractDB {
   createDB(options: DataBase) {
     // todo...有问题。 见问题1
     return this.initDB(options);
+  }
+
+  dropDB(dbName: string) {
+    return true;
+  }
+
+  createTable(table: Table) {
+    return true;
+  }
+
+  dropTable(tableName: string) {
+    return true;
+  }
+
+  alterTable(table: AlterTable) {
+    return true;
   }
 
   isSupportMethod(methodName: string): boolean {

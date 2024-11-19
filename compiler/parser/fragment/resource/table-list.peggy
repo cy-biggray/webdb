@@ -1,7 +1,17 @@
 
-import {__,COMMA,table_name,KW_ON,KW_LEFT,KW_OUTER,KW_JOIN,KW_RIGHT,KW_INNER} from '../common.peggy';
-import {alias_clause} from './alias.peggy';
-import {or_and_where_expr} from './where.peggy';
+import { 
+  __,
+  COMMA,
+  table_name,
+  KW_ON,
+  KW_LEFT,
+  KW_OUTER,
+  KW_JOIN,
+  KW_RIGHT,
+  KW_INNER
+  } from '../common.peggy';
+import { alias_clause } from './alias.peggy';
+import { or_and_where_expr } from './where.peggy';
 
 table_ref_list
   = head:table_base

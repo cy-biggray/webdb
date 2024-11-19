@@ -1,4 +1,4 @@
-import {__,literal,KW_NOT,KW_LIKE} from '../common.peggy';
+import { __, literal, KW_NOT, KW_LIKE } from '../common.peggy';
 
 like_op_right
   = op:like_op __ right:(literal) {

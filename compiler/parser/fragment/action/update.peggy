@@ -1,10 +1,10 @@
 
-import {KW_UPDATE,__,KW_SET} from '../common.peggy';
-import {table_ref_list} from '../resource/table-list.peggy';
-import {where_clause} from '../resource/where.peggy';
-import {order_by_clause} from '../resource/order-by.peggy';
-import {limit_clause} from '../resource/limit.peggy';
-import {set_list} from '../resource/set.peggy';
+import { KW_UPDATE, __, KW_SET } from '../common.peggy';
+import { table_ref_list } from '../resource/table-list.peggy';
+import { where_clause } from '../resource/where.peggy';
+import { order_by_clause } from '../resource/order-by.peggy';
+import { limit_clause } from '../resource/limit.peggy';
+import { set_list } from '../resource/set.peggy';
 
 update_stmt
 = KW_UPDATE    __

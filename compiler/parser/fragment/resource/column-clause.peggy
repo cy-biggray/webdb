@@ -1,5 +1,14 @@
-import {KW_ALL,STAR,ident_start,__,COMMA,ident,DOT} from '../common.peggy';
-import {alias_clause} from './alias.peggy';
+import { 
+  KW_ALL,
+  STAR,
+  ident_start,
+  __,
+  COMMA,
+  ident,
+  DOT 
+  } from '../common.peggy';
+import { alias_clause } from './alias.peggy';
+
 column_clause
   = head: (KW_ALL / (STAR !ident_start) / STAR) tail:(__ COMMA __ column_list_item)* {
       let fields = [];

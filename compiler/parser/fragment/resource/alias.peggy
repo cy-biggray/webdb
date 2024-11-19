@@ -1,5 +1,13 @@
 
-import {KW_AS,___,ident,__,ident_name,quoted_ident} from '../common.peggy';
+import {
+  KW_AS,
+  ___,
+  ident,
+  __,
+  ident_name,
+  quoted_ident
+  } from '../common.peggy';
+  
 alias_clause
   = KW_AS ___ i:alias_ident {
      return i;

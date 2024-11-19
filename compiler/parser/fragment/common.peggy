@@ -29,7 +29,7 @@ literal
 
 literal_null
   = KW_NULL {
-      return null;
+      return 'null';
     }
 
 
@@ -168,6 +168,8 @@ KW_ASSIGIN_EQUAL = '='
 
 
 
+
+
 /***********************************base*****************************************************/
 
 additive_operator
@@ -184,7 +186,9 @@ param
     }
 
 ident
-  = name:ident_name !{ return reservedMap[name.toUpperCase()] === true; } {
+  = name:ident_name !{ 
+    return reservedMap[name.toUpperCase()] === true; 
+    } {
       return name;
     }
   / name:quoted_ident {
@@ -196,6 +200,11 @@ quoted_ident
   = v:(double_quoted_ident / single_quoted_ident / backticks_quoted_ident) {
     return v
   }
+
+quoted_ident_type
+  = double_quoted_ident / single_quoted_ident / backticks_quoted_ident
+
+
 
 double_quoted_ident
   = '"' chars:[^"]+ '"' {
@@ -234,16 +243,23 @@ ident_name
   =  start:ident_start parts:ident_part* { return start + parts.join(''); }
 
 ident_effective
- = start: ['"]? parts:ident_part* end:['"]? {
+ = start: [{'"]? parts:ident_part* end:['"}]? {
   if((start && !end) || (!start && end)) {
-    start = '"';
-    end = '"';
+    throw new Error('ident effective parm identifier error');
+   
   }
+  let identName = parts.join('');
   if(!start && !end) {
-    start = '';
-    end = '';
+    return identName;
   }
-  return start + parts.join('') + end;
+  if(start.match(/'"/)) {
+    return start + identName + end;
+  }
+  let value = getConfigValue && getConfigValue(identName);
+  if(!value) {
+    return identName;
+  }
+  return value;
  }
 
 ident_start = [A-Za-z_]
@@ -307,3 +323,68 @@ init_config
  = 'init config' {
   return 'success!!'
  }
+
+
+// dtl
+
+column_without_kw
+  = name:column_name {
+    return name;
+  }
+  / quoted_ident
+
+ident_name_type
+  = n:ident_name {
+    return n;
+}
+
+create_option_character_set_kw
+  = 'CHARACTER'i __ 'SET'i {
+    return 'CHARACTER SET'
+}
+
+literal_not_null
+  = KW_NOT_NULL {
+    return {
+      type: 'not null',
+      value: 'not null',
+    }
+  }
+
+
+KW_NOT_NULL = "NOT NULL"i   !ident_start
+KW_ADD     = "ADD"i     !ident_start { return 'ADD'; }
+KW_TINYTEXT = "TINYTEXT"i !ident_start { return 'TINYTEXT'; }
+KW_TEXT     = "TEXT"i     !ident_start { return 'TEXT'; }
+KW_MEDIUMTEXT = "MEDIUMTEXT"i  !ident_start { return 'MEDIUMTEXT'; }
+KW_LONGTEXT  = "LONGTEXT"i  !ident_start { return 'LONGTEXT'; }
+KW_JSON     = "JSON"i     !ident_start { return 'JSON'; }
+KW_DATE     = "DATE"i     !ident_start { return 'DATE'; }
+KW_DATETIME     = "DATETIME"i     !ident_start { return 'DATETIME'; }
+KW_TIME     = "TIME"i     !ident_start { return 'TIME'; }
+KW_TIMESTAMP = "TIMESTAMP"i !ident_start { return 'TIMESTAMP'; }
+KW_ZEROFILL = "ZEROFILL"i !ident_start { return 'ZEROFILL'; }
+KW_UNSIGNED = "UNSIGNED"i !ident_start { return 'UNSIGNED'; }
+KW_CHAR     = "CHAR"i     !ident_start { return 'CHAR'; }
+KW_VARCHAR  = "VARCHAR"i  !ident_start { return 'VARCHAR';}
+KW_NUMERIC  = "NUMERIC"i  !ident_start { return 'NUMERIC'; }
+KW_DECIMAL  = "DECIMAL"i  !ident_start { return 'DECIMAL'; }
+KW_INT      = "INT"i      !ident_start { return 'INT'; }
+KW_INTEGER  = "INTEGER"i  !ident_start { return 'INTEGER'; }
+KW_SMALLINT = "SMALLINT"i !ident_start { return 'SMALLINT'; }
+KW_TINYINT  = "TINYINT"i  !ident_start { return 'TINYINT'; }
+KW_BIGINT   = "BIGINT"i   !ident_start { return 'BIGINT'; }
+KW_FLOAT   = "FLOAT"i   !ident_start { return 'FLOAT'; }
+KW_DOUBLE   = "DOUBLE"i   !ident_start { return 'DOUBLE'; }
+KW_BIT      = "BIT"i      !ident_start { return 'BIT'; }
+KW_REAL     = "REAL"i   !ident_start { return 'REAL'; }
+KW_INDEX   = "INDEX"i  !ident_start { return 'INDEX'; }
+KW_KEY     = "KEY"i  !ident_start { return 'KEY'; }
+KW_COLUMN  = "COLUMN"i  !ident_start { return 'COLUMN'; }
+KW_MODIFY   = "MODIFY"i  !ident_start { return 'MODIFY'; }
+KW_DEFAULT  = "DEFAULT"i    !ident_start
+KW_COMMENT     = "COMMENT"i  !ident_start { return 'COMMENT'; }
+KW_RENAME   = "RENAME"i     !ident_start
+
+
+KW_VIEW           = "VIEW"i    !ident_start { return 'VIEW'; }
