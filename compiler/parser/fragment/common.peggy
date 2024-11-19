@@ -345,11 +345,8 @@ create_option_character_set_kw
 
 literal_not_null
   = KW_NOT_NULL {
-    return {
-      type: 'not null',
-      value: 'not null',
-    }
-  }
+    return 'not null';
+}
 
 
 KW_NOT_NULL = "NOT NULL"i   !ident_start
@@ -385,6 +382,7 @@ KW_MODIFY   = "MODIFY"i  !ident_start { return 'MODIFY'; }
 KW_DEFAULT  = "DEFAULT"i    !ident_start
 KW_COMMENT     = "COMMENT"i  !ident_start { return 'COMMENT'; }
 KW_RENAME   = "RENAME"i     !ident_start
+KW_ENUM     = "ENUM"i   !ident_start { return 'ENUM'; }
 
 
 KW_VIEW           = "VIEW"i    !ident_start { return 'VIEW'; }

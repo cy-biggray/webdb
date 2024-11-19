@@ -107,6 +107,10 @@ function exec(command = '') {
   });
 }
 
+async function run(command) {
+  return await exec('npm run ' + command);
+}
+
 function execSync(command = '') {
   let param = Array.from(arguments) || [];
   if (!param.length) return '';
@@ -149,6 +153,7 @@ function execSync(command = '') {
 }
 
 module.exports = {
+  run,
   exec,
   execSync
 };

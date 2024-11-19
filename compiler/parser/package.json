@@ -5,8 +5,8 @@
   "main": "index.js",
   "scripts": {
     "pffe-test": "node ./test/release.js",
-    "release": "node ./scripts/release.js",
     "compiler-file": "node ./scripts/compiler.js",
+    "compiler-file:select": "node ./scripts/select.js",
     "compiler-engine": "pffe",
     "compiler-parser": "node ./scripts/build.js",
     "t": "tsc",

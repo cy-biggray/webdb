@@ -1,20 +1,35 @@
-import { KW_DROP, __, KW_TABLE } from '../common.peggy';
+import { KW_DROP, __, KW_TABLE, KW_DATABASE } from '../common.peggy';
 import { table_ref_list } from '../resource/table-list.peggy';
 
 drop_stmt
+  = drop_table_stmt
+  / drop_db_stmt
+
+drop_table_stmt
   = a:KW_DROP __
     r:KW_TABLE __
     t:table_ref_list {
-      if(t) t.forEach(tt => tableList.add(`${a}::${tt.db}::${tt.table}`));
+      let froms = t.froms || [];
+      if(froms.length) {
+        froms = froms.map(f=>f.name).filter(Boolean);
+      }
       return {
-        tableList: Array.from(tableList),
-        columnList: columnListTableAlias(columnList),
-        ast: {
-          type: a.toLowerCase(),
-          keyword: r.toLowerCase(),
-          prefix: ife,
-          name: t
-        }
-      };
-    }
-  
+        type: 'drop',
+        table: froms
+      }
+}
+
+drop_db_stmt
+  = a:KW_DROP __
+    r:KW_TABLE __
+    t:table_ref_list {
+      let froms = t.froms || [];
+      if(froms.length) {
+        froms = froms.map(f=>f.name).filter(Boolean);
+      }
+      return {
+        type: 'drop',
+        database: froms
+      }
+}
+ 

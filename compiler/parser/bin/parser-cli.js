@@ -1,7 +1,7 @@
 const { actionConfig } = require('../constants/config');
 const { prompts } = require('enquirer');
+const { exec } = require('@dswda/service-utils/fs');
 const chalk = require('chalk');
-const { execSync } = require('child_process');
 chalk.level = 1;
 
 const message = msg => console.log(chalk.cyan(msg));
@@ -32,7 +32,7 @@ async function compiler(choices) {
   if (Array.isArray(choices)) {
     fnStr = choices.join(',');
   }
-  execSync(`npm run compiler-file -- -f=${fnStr}`);
+  await exec(`npm run compiler-file -- -f=${fnStr}`);
 }
 
 module.exports = { cli };

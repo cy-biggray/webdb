@@ -15,8 +15,12 @@ import {
   COMMA,
   RPAREN,
   column_without_kw,
-  ident_start
-    } from '../common.peggy';
+  ident_start,
+  ident_name,
+  literal_not_null,
+  literal_null,
+  KW_ENUM
+  } from '../common.peggy';
 import { default_expr } from '../resource/expr.peggy';
 import { value_item } from './insert.peggy'; 
 
@@ -39,7 +43,7 @@ create_db_stmt
 
 
 proc_func_name
-  = dt:(ident_name_type / backticks_quoted_ident) tail:(__ DOT __ ((ident_name_type / backticks_quoted_ident)))? {
+  = dt:(ident_name / backticks_quoted_ident) tail:(__ DOT __ ((ident_name / backticks_quoted_ident)))? {
     return dt;
     }
 
@@ -55,10 +59,9 @@ create_db_definition
     for (let index = 0; index < tail.length; index++) {
         const arr = tail[index];
         if(!arr || !Array.isArray(arr)) {
-            continue;
+          continue;
         }
         list.push(arr[1])
-        
     }
     return list;
   }
@@ -66,21 +69,19 @@ create_db_definition
 
 create_option_character_set
   = kw:KW_DEFAULT? __ t:(create_option_character_set_kw / 'CHARSET'i / 'COLLATE'i) __ s:(KW_ASSIGIN_EQUAL)? __ v:ident_without_kw_type {
-
     let keyword = kw && `${kw[0].toLowerCase()} ${t.toLowerCase()}` || t.toLowerCase();
     let defaultKeyword = false;
     if(keyword.startsWith('default ')) {
         keyword = keyword.replace(/^default /,'');
         defaultKeyword = true;
-
     }
     return {
       keyword,
-      symbol: s,
-      value: v
+      op: s,
+      value: v,
+      defaultKeyword
     }
   }
-
 
 ident_without_kw_type
   = ident_name_type / quoted_ident_type
@@ -108,7 +109,7 @@ create_table_stmt
         if(field['autoIncrement']) {
             table['autoIncrement'] = true;
         }
-        table.fields.push(field)
+        table.fields.push(field);
       }
       return table;
         
@@ -144,19 +145,18 @@ create_column_definition
     d:data_type? __
     cdo:column_definition_opt_list? {
       if(!cdo) {
-        cdo = {}
+        cdo = {};
       }
       return {
         name: c,
         type: d,
-        autoIncrement: !!cdo['autoIncrement'],
+        autoIncrement: !!cdo['auto_increment'],
         unique: !!cdo['unique key'],
-        primaryKey: !!cdo['primaryKey'],
+        primaryKey: !!cdo['primary key'],
         notNull: !!cdo['not null']
       }
  
     }
-
 
 column_definition_opt_list
   = head:column_definition_opt __ tail:(__ column_definition_opt)* {
@@ -169,13 +169,12 @@ column_definition_opt_list
     }
     for (let index = 0; index < tail.length; index++) {
       const arr = tail[index];
+      if(!arr) continue;
       let defi = arr[1];
       if(!defi) continue;
       columnDefinition[defi] = defi;
     }
     return columnDefinition;
-
-   
   }
 
 column_definition_opt
@@ -190,19 +189,19 @@ column_definition_opt
   }
   / 'UNIQUE'i __ k:('KEY'i)? {
     const sql = ['unique']
-    if (k) sql.push(k)
+    if (k) sql.push(k);
     return sql.join(' ').toLowerCase('');
   }
   / p:('PRIMARY'i)? __ 'KEY'i {
-    const sql = []
-    if (p) sql.push('primary')
-    sql.push('key')
+    const sql = [];
+    if (p) sql.push('primary');
+    sql.push('key');
     return sql.join(' ').toLowerCase('');
   }
 
 data_type
-  = promary_type
-  / o:'object'i {return o.toLowerCase()}
+  = primary_type
+  / o:'object'i  {return o.toLowerCase()}
   / a:'array'i {return a.toLowerCase()}
   / d:'date'i {return d.toLowerCase()}
   / blob_type
@@ -214,7 +213,7 @@ data_type
   / s:'set'i {return s.toLowerCase()}
 
 
-promary_type
+primary_type
   = 'number'i
   / 'string'i
   / 'boolean'i
@@ -224,15 +223,13 @@ promary_type
   / 'bigint'i
 
 blob_type
-  = 'blob'i {return 'blob'}
+  = 'blob'i { return 'blob' }
 
 enum_type
   = t:KW_ENUM __ e:value_item {
-    e.parentheses = true
     return {
       dataType: t,
       expr: e
     }
   }
 
-KW_ENUM     = "ENUM"i   !ident_start { return 'ENUM'; }

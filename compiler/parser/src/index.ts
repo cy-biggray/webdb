@@ -5,7 +5,7 @@ export type ParserConfig = {
 };
 class Parser {
   constructor() {
-    parser.parse('init configt');
+    parser.parse('init config');
   }
 
   parse(sql: string) {

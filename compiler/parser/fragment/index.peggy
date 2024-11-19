@@ -3,7 +3,11 @@ import { union_stmt } from './action/select.peggy';
 import { delete_stmt } from './action/delete.peggy';
 import { replace_insert_stmt, insert_into_set } from './action/insert.peggy';
 import { update_stmt } from './action/update.peggy';
-import { cmd_stmt } from './cmd_stmt.peggy';
+import { drop_stmt } from './action/drop.peggy';
+import { create_stmt } from './action/create.peggy';
+import { alter_stmt } from './action/alter.peggy';
+import { rename_stmt } from './action/rename.peggy';
+
 
 {
 
@@ -42,4 +46,7 @@ crud_stmt
   / replace_insert_stmt
   / insert_into_set
   / delete_stmt
-  / cmd_stmt
+  / drop_stmt
+  / create_stmt
+  / rename_stmt
+  / alter_stmt

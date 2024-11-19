@@ -48,14 +48,22 @@ export enum AlterTableType {
   ADD = 'add',
   DROP = 'drop',
   MODIFY = 'modify',
-  CHANGE = 'change',
-  RENAME = 'rename'
+  CHANGE = 'change'
+  // RENAME = 'rename'
 }
 
-export type AlterTable = {
-  type: AlterTableType;
-  name: string;
+export type AlterTableField = {
+  action: AlterTableType;
   field: TableFieldMeta;
+};
+export type AlterTable = {
+  name: string;
+  actions: Array<AlterTableField>;
+};
+
+export type RenameTable = {
+  oldName: string;
+  name: string;
 };
 
 export * from './field';

@@ -63,7 +63,6 @@ const enterMap = formmatEnter(formats);
 
 const workerPlugin = function () {
   if (hasOwn(buildOptions, 'useWorker') && !buildOptions.useWorker) return {};
-  // return webWorker({
   return require('@dswda/rollup-plugin-worker').default({
     parser(option) {
       const { from } = option;

@@ -1,6 +1,8 @@
 
 
+
 {
+
   let reservedMap = {'FROM':true,'JOIN':true,
   'ON':true,'WHERE':true,'ORDER':true,'BY':true,'GROUP':true,'LEFT':true,'RIGHT':true,'SET':true}
   function createFields(tail) {
@@ -20,11 +22,13 @@ start
   = __ n:(multiple_stmt) {
     return n
   }
+  / init_config
 
 multiple_stmt
   = head:crud_stmt tail:(__ SEMICOLON)* {
     return head;
     }
+
 
 /* functions */
 
@@ -34,8 +38,10 @@ crud_stmt
   / replace_insert_stmt
   / insert_into_set
   / delete_stmt
-  // / cmd_stmt  todo... 暂时不支持dtl
-
+  / drop_stmt
+  / create_stmt
+  / rename_stmt
+  / alter_stmt
 __
   = (whitespace / comment)*
 
@@ -66,6 +72,11 @@ EOF = !.
 
 SEMICOLON = ';'
 
+init_config
+ = 'init config' {
+  return 'success!!'
+ }
+
 union_stmt
   = head:select_stmt tail: __ ob: order_by_clause? __ l:limit_clause? {
     return head;
@@ -84,7 +95,6 @@ KW_BY       = "BY"i         !ident_start
 
 order_by_list
   = head:order_by_element tail:(__ COMMA __ order_by_element)* {
-      // return createList(head, tail);
       let orders = [];
       if(head) {
         orders.push(head)
@@ -148,8 +158,6 @@ KW_LIMIT    = "LIMIT"i      !ident_start
 
 literal_numeric
   = n:number {
-      // if (n && n.type === 'bigint') return n
-      // return { type: 'number', value: n };
       return n;
     }
 
@@ -204,11 +212,6 @@ column_clause
   = head: (KW_ALL / (STAR !ident_start) / STAR) tail:(__ COMMA __ column_list_item)* {
       let fields = [];
       return [{name:'*'}]
-      //  if(head) {
-      //   return [{name:'*'}]
-      // }
-      // if(!tail || !tail.length) return []
-      // return createFields(tail);
     }
   / head:column_list_item tail:(__ COMMA __ column_list_item)* {
     let fields = [];
@@ -248,7 +251,9 @@ column_list_item
     }
 
 ident
-  = name:ident_name !{ return reservedMap[name.toUpperCase()] === true; } {
+  = name:ident_name !{ 
+    return reservedMap[name.toUpperCase()] === true; 
+    } {
       return name;
     }
   / name:quoted_ident {
@@ -366,6 +371,13 @@ on_clause
 
 KW_ON       = "ON"i       !ident_start
 
+where_clause
+  = KW_WHERE __ e:or_and_where_expr {
+    return e;
+    }
+
+KW_WHERE    = "WHERE"i      !ident_start
+
 or_and_where_expr
 	= head:expr tail:(__ (KW_AND / KW_OR / COMMA) __ expr)* {
     let wheres = []
@@ -449,9 +461,7 @@ comparison_op_right
   / like_op_right
 
 like_op_right
-  // = op:like_op __ right:(literal / comparison_expr) {
   = op:like_op __ right:(literal) {
-      // return { op: op, right: right };
       return {
         attr: 'like',
         value: right
@@ -460,28 +470,20 @@ like_op_right
 
 literal
   = literal_numeric
-  // / b:'BINARY'i? __ s:literal_string ca:(__ collate_expr)? {
-  //   if (b) s.prefix = b.toLowerCase()
-  //   if (ca) s.suffix = { collate: ca[1] }
-  //   return s
-  // }
   / literal_bool
   / literal_null
 
 literal_bool
   = KW_TRUE {
-      // return { type: 'bool', value: true };
       return true;
     }
   / KW_FALSE {
-      // return { type: 'bool', value: false };
       return false;
     }
 
 literal_null
   = KW_NULL {
-      // return { type: 'null', value: null };
-      return null;
+      return 'null';
     }
 
 KW_TRUE     = "TRUE"i       !ident_start
@@ -499,8 +501,11 @@ KW_NOT      = "NOT"i        !ident_start { return 'NOT'; }
 KW_LIKE     = "LIKE"i       !ident_start { return 'LIKE'; }
 
 arithmetic_op_right
-  = l:(__ arithmetic_comparison_operator __ value:additive_expr !{
-      return reservedMap[value.toUpperCase()]
+  = l:(__ arithmetic_comparison_operator __ value:table_value !{
+    if(Object.prototype.toString.call(value) !== '[object String]') {
+      return false;
+    }
+      return reservedMap[value.toUpperCase()];
 
   })+ {
       return {
@@ -512,12 +517,31 @@ arithmetic_op_right
 arithmetic_comparison_operator
   = ">=" / ">" / "<=" / "<>" / "<" / "==" / "=" / "!="
 
-where_clause
-  = KW_WHERE __ e:or_and_where_expr {
-    return e;
-    }
+table_value
+ = dt:ident_effective tail:(__ DOT __ ident_effective)? {
+  if(!tail) return dt;
+  return dt + '.' + tail[3]
+ }
 
-KW_WHERE    = "WHERE"i      !ident_start
+ident_effective
+ = start: [{'"]? parts:ident_part* end:['"}]? {
+  if((start && !end) || (!start && end)) {
+    throw new Error('ident effective parm identifier error');
+   
+  }
+  let identName = parts.join('');
+  if(!start && !end) {
+    return identName;
+  }
+  if(start.match(/'"/)) {
+    return start + identName + end;
+  }
+  let value = getConfigValue && getConfigValue(identName);
+  if(!value) {
+    return identName;
+  }
+  return value;
+ }
 
 delete_stmt
 = KW_DELETE    __
@@ -679,3 +703,397 @@ update_stmt
   }
 
 KW_UPDATE   = "UPDATE"i     !ident_start
+
+drop_stmt
+  = drop_table_stmt
+  / drop_db_stmt
+
+drop_table_stmt
+  = a:KW_DROP __
+    r:KW_TABLE __
+    t:table_ref_list {
+      let froms = t.froms || [];
+      if(froms.length) {
+        froms = froms.map(f=>f.name).filter(Boolean);
+      }
+      return {
+        type: 'drop',
+        table: froms
+      }
+}
+
+KW_DROP     = "DROP"i       !ident_start { return 'DROP'; }
+
+KW_TABLE    = "TABLE"i      !ident_start { return 'TABLE'; }
+
+drop_db_stmt
+  = a:KW_DROP __
+    r:KW_TABLE __
+    t:table_ref_list {
+      let froms = t.froms || [];
+      if(froms.length) {
+        froms = froms.map(f=>f.name).filter(Boolean);
+      }
+      return {
+        type: 'drop',
+        database: froms
+      }
+}
+
+create_stmt
+  = create_table_stmt
+  / create_db_stmt
+
+create_table_stmt
+  = a:KW_CREATE __
+    KW_TABLE __
+    t:table_name __
+    c:create_table_definition? __  {
+      let table = {
+          name: t,
+          fields: [],
+          primaryKey: '',
+          auto: false
+      }
+      if(!c) {
+        return table;
+      }
+      for (let index = 0; index < c.length; index++) {
+        const field = c[index];
+        if(field['primaryKey']) {
+            table['primaryKey'] = true;
+        }
+        if(field['autoIncrement']) {
+            table['autoIncrement'] = true;
+        }
+        table.fields.push(field);
+      }
+      return table;
+        
+    
+    }
+
+KW_CREATE   = "CREATE"i     !ident_start
+
+create_db_stmt
+  = a:KW_CREATE __
+    k:KW_DATABASE __
+    t:proc_func_name __
+    c:create_db_definition? {
+        return {
+            type: "createDatabase",
+            name: t,
+            definition: c
+        }
+    }
+
+KW_DATABASE = "DATABASE"i      !ident_start { return 'DATABASE'; }
+
+create_table_definition
+  = LPAREN __ head:create_definition tail:(__ COMMA __ create_definition)* __ RPAREN {
+    let fields = [];
+    if(head) {
+        fields.push(head);
+    }
+    if(!tail) {
+      return fields;
+    }
+
+    for (let index = 0; index < tail.length; index++) {
+        const arr = tail[index];
+        if(!arr) continue;
+        let value = arr[3];
+        if(!value) continue;
+        fields.push(value);
+    }
+    return fields;
+  }
+
+proc_func_name
+  = dt:(ident_name / backticks_quoted_ident) tail:(__ DOT __ ((ident_name / backticks_quoted_ident)))? {
+    return dt;
+    }
+
+create_db_definition
+  = head:create_option_character_set tail:(__ create_option_character_set)* {
+    let list = [];
+    if(head) {
+        list.push(head);
+    }
+    if(!tail) {
+        return list;
+    }
+    for (let index = 0; index < tail.length; index++) {
+        const arr = tail[index];
+        if(!arr || !Array.isArray(arr)) {
+          continue;
+        }
+        list.push(arr[1])
+    }
+    return list;
+  }
+
+create_definition
+  = create_column_definition
+
+create_option_character_set
+  = kw:KW_DEFAULT? __ t:(create_option_character_set_kw / 'CHARSET'i / 'COLLATE'i) __ s:(KW_ASSIGIN_EQUAL)? __ v:ident_without_kw_type {
+    let keyword = kw && `${kw[0].toLowerCase()} ${t.toLowerCase()}` || t.toLowerCase();
+    let defaultKeyword = false;
+    if(keyword.startsWith('default ')) {
+        keyword = keyword.replace(/^default /,'');
+        defaultKeyword = true;
+    }
+    return {
+      keyword,
+      op: s,
+      value: v,
+      defaultKeyword
+    }
+  }
+
+KW_DEFAULT  = "DEFAULT"i    !ident_start
+
+create_option_character_set_kw
+  = 'CHARACTER'i __ 'SET'i {
+    return 'CHARACTER SET'
+}
+
+KW_ASSIGIN_EQUAL = '='
+
+create_column_definition
+  = c:column_without_kw __
+    d:data_type? __
+    cdo:column_definition_opt_list? {
+      if(!cdo) {
+        cdo = {};
+      }
+      return {
+        name: c,
+        type: d,
+        autoIncrement: !!cdo['auto_increment'],
+        unique: !!cdo['unique key'],
+        primaryKey: !!cdo['primary key'],
+        notNull: !!cdo['not null']
+      }
+ 
+    }
+
+ident_without_kw_type
+  = ident_name_type / quoted_ident_type
+
+ident_name_type
+  = n:ident_name {
+    return n;
+}
+
+quoted_ident_type
+  = double_quoted_ident / single_quoted_ident / backticks_quoted_ident
+
+data_type
+  = primary_type
+  / o:'object'i  {return o.toLowerCase()}
+  / a:'array'i {return a.toLowerCase()}
+  / d:'date'i {return d.toLowerCase()}
+  / blob_type
+  / f:'file'i {return f.toLowerCase()}
+  / arr:'arraybuffer'i {return arr.toLowerCase()}
+  / td:'typedarray'i {return td.toLowerCase()}
+  / dv:'dataview'i {return dv.toLowerCase()}
+  / m:'map'i {return m.toLowerCase()}
+  / s:'set'i {return s.toLowerCase()}
+
+column_definition_opt_list
+  = head:column_definition_opt __ tail:(__ column_definition_opt)* {
+    let columnDefinition = {};
+    if(head) {
+      columnDefinition[head] = head;
+    }
+    if(!tail) {
+      return columnDefinition;
+    }
+    for (let index = 0; index < tail.length; index++) {
+      const arr = tail[index];
+      if(!arr) continue;
+      let defi = arr[1];
+      if(!defi) continue;
+      columnDefinition[defi] = defi;
+    }
+    return columnDefinition;
+  }
+
+primary_type
+  = 'number'i
+  / 'string'i
+  / 'boolean'i
+  / 'undefined'i
+  / 'null'i
+  / 'symbol'i
+  / 'bigint'i
+
+blob_type
+  = 'blob'i { return 'blob' }
+
+column_definition_opt
+  = n:(literal_not_null / literal_null) {
+    return n;
+  }
+  / d:default_expr {
+    return d;
+  }
+  / a:('AUTO_INCREMENT'i / 'AUTOINCREMENT'i) {
+    return a.toLowerCase();
+  }
+  / 'UNIQUE'i __ k:('KEY'i)? {
+    const sql = ['unique']
+    if (k) sql.push(k);
+    return sql.join(' ').toLowerCase('');
+  }
+  / p:('PRIMARY'i)? __ 'KEY'i {
+    const sql = [];
+    if (p) sql.push('primary');
+    sql.push('key');
+    return sql.join(' ').toLowerCase('');
+  }
+
+literal_not_null
+  = KW_NOT_NULL {
+    return 'not null';
+}
+
+KW_NOT_NULL = "NOT NULL"i   !ident_start
+
+default_expr
+  = KW_DEFAULT __ ce:expr {
+    return ce;
+}
+
+alter_stmt
+  = alter_table_stmt
+
+alter_table_stmt
+  = KW_ALTER  __
+    KW_TABLE __
+    t:table_name __
+    e:alter_action_list {
+      return {
+        name: t,
+        actions: e || []
+      }
+}
+
+KW_ALTER    = "ALTER"i      !ident_start
+
+alter_action_list
+  = head:alter_action tail:(__ COMMA __ alter_action)* {
+    let alters = [];
+    if(head) {
+      alters.push(head);
+    }
+    if(!tail || !tail.length) {
+      return alters;
+    }
+    for (let index = 0; index < tail.length; index++) {
+      const action = tail[index];
+      if(!action || !action.length) continue;
+      alters.push(action[3]);
+    }
+    return alters;
+}
+
+alter_action
+  = ALTER_ADD_COLUMN
+  / ALTER_DROP_COLUMN
+  / ALTER_MODIFY_COLUMN
+  / ALTER_CHANGE_COLUMN
+
+ALTER_ADD_COLUMN
+  = KW_ADD __
+    kc:KW_COLUMN? __
+    cd:create_column_definition {
+      return {
+        action: 'add',
+        field: cd
+      }
+    }
+
+KW_ADD     = "ADD"i     !ident_start { return 'ADD'; }
+
+KW_COLUMN  = "COLUMN"i  !ident_start { return 'COLUMN'; }
+
+ALTER_DROP_COLUMN
+  = KW_DROP __
+    kc:KW_COLUMN? __
+    c:column_ref {
+      return {
+        action: "drop",
+        field: {
+            name: c
+        }
+      
+      }
+    }
+
+ALTER_MODIFY_COLUMN
+  = KW_MODIFY __
+    kc:KW_COLUMN? __
+    cd:create_column_definition __ af:alter_column_suffix? {
+      return {
+        action: 'modify',
+        field: cd
+      }
+    }
+
+KW_MODIFY   = "MODIFY"i  !ident_start { return 'MODIFY'; }
+
+ALTER_CHANGE_COLUMN
+  = 'CHANGE'i __ kc:KW_COLUMN? __ od:column_ref __ cd:create_column_definition __ af:alter_column_suffix? {
+    return {
+        action: "change",
+        field: cd
+      }
+  }
+
+alter_column_suffix
+  = k:('after'i / 'first'i) __ i:column_ref {
+    return {
+      keyword: k,
+      expr: i
+    }
+  }
+
+rename_stmt
+  = KW_RENAME  __
+    KW_TABLE __
+    t:table_to_list {
+      return t;
+}
+
+KW_RENAME   = "RENAME"i     !ident_start
+
+table_to_list
+  = head:table_to_item tail:(__ COMMA __ table_to_item)* {
+      let rts = [];
+      if(head) {
+        rts.push(head);
+      }
+      if(!tail || !tail.length) {
+        return rts;
+      }
+      for (let index = 0; index < tail.length; index++) {
+        const rt = tail[index];
+        if(!rt || !rt.length) continue;
+        rts.push(rt[3]);
+      }
+      return rts;
+}
+
+table_to_item
+  = head:table_name __ KW_TO __ tail:table_name {
+    return {
+        oldName: head,
+        name: tail
+    }
+}
+
+KW_TO       = "TO"i         !ident_start

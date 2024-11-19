@@ -14,8 +14,7 @@ import {
   KW_TO,
   KW_AS,
   ident
-
-} from '../common.peggy';
+  } from '../common.peggy';
 import { table_ref_list } from '../resource/table-list.peggy';
 import { create_column_definition } from './create.peggy';
 
@@ -28,16 +27,27 @@ alter_table_stmt
     KW_TABLE __
     t:table_name __
     e:alter_action_list {
-      console.log('lxh--- alter table stmt',t,e)
-
-
-    }
-
+      return {
+        name: t,
+        actions: e || []
+      }
+}
 
 alter_action_list
   = head:alter_action tail:(__ COMMA __ alter_action)* {
-    console.log('lxh---alter action list',head,tail);
-    return []
+    let alters = [];
+    if(head) {
+      alters.push(head);
+    }
+    if(!tail || !tail.length) {
+      return alters;
+    }
+    for (let index = 0; index < tail.length; index++) {
+      const action = tail[index];
+      if(!action || !action.length) continue;
+      alters.push(action[3]);
+    }
+    return alters;
 }
 
 
@@ -61,10 +71,9 @@ ALTER_ADD_COLUMN
     kc:KW_COLUMN? __
     cd:create_column_definition {
       return {
-        type: 'add',
-        field:cd
+        action: 'add',
+        field: cd
       }
-  
     }
 
 ALTER_DROP_COLUMN
@@ -72,7 +81,7 @@ ALTER_DROP_COLUMN
     kc:KW_COLUMN? __
     c:column_ref {
       return {
-        type: "drop",
+        action: "drop",
         field: {
             name: c
         }
@@ -80,38 +89,36 @@ ALTER_DROP_COLUMN
       }
     }
 
-
 ALTER_MODIFY_COLUMN
   = KW_MODIFY __
     kc:KW_COLUMN? __
     cd:create_column_definition __ af:alter_column_suffix? {
       return {
-        type: 'modify',
-        field:cd
+        action: 'modify',
+        field: cd
       }
     }
 
+// private
 ALTER_RENAME_COLUMN
   = KW_RENAME __ KW_COLUMN __ c:column_ref __
   kw:(KW_TO / KW_AS)? __
   tn:column_ref {
-    console.log('lxh--- alter rename column',kw,tn);
-    return {}
-   
+    return {};
   }
 
+// private
 ALTER_RENAME_TABLE
   = KW_RENAME __
   kw:(KW_TO / KW_AS)? __
   tn:ident {
-    return {
-    }
+    return {};
   }
 
 ALTER_CHANGE_COLUMN
   = 'CHANGE'i __ kc:KW_COLUMN? __ od:column_ref __ cd:create_column_definition __ af:alter_column_suffix? {
     return {
-        type:"change",
+        action: "change",
         field: cd
       }
   }

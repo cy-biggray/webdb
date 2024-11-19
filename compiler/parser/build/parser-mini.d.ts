@@ -81,14 +81,18 @@ export type ParseFunction = <Options extends ParseOptions>(
 export declare const parse: ParseFunction;
 export declare const PeggySyntaxError: typeof _PeggySyntaxError;
 export type PeggySyntaxError = _PeggySyntaxError;
-export type Start = MultipleStmt;
+export type Start = MultipleStmt | InitConfig;
 export type MultipleStmt = CrudStmt;
 export type CrudStmt =
   | UnionStmt
   | UpdateStmt
   | ReplaceInsertStmt
   | InsertIntoSet
-  | DeleteStmt;
+  | DeleteStmt
+  | DropStmt
+  | CreateStmt
+  | RenameStmt
+  | AlterTableStmt;
 export type __ = (Whitespace | Comment)[];
 export type Whitespace = string;
 export type Comment = BlockComment | LineComment | PoundSignComment;
@@ -99,6 +103,7 @@ export type PoundSignComment = ['#', [undefined, Char][]];
 export type EOL = EOF | string[];
 export type EOF = undefined;
 export type SEMICOLON = ';';
+export type InitConfig = 'success!!';
 export type UnionStmt = SelectStmt;
 export type OrderByClause = OrderByList;
 export type KWORDER = [string, undefined];
@@ -194,6 +199,8 @@ export type KWRIGHT = [string, undefined];
 export type KWINNER = [string, undefined];
 export type OnClause = OrAndWhereExpr;
 export type KWON = [string, undefined];
+export type WhereClause = OrAndWhereExpr;
+export type KWWHERE = [string, undefined];
 export type OrAndWhereExpr = any[];
 export type OrExpr = any[];
 export type KWOR = 'OR';
@@ -210,7 +217,7 @@ export type LikeOpRight = {
 };
 export type Literal = LiteralNumeric | LiteralBool | LiteralNull;
 export type LiteralBool = boolean;
-export type LiteralNull = null;
+export type LiteralNull = 'null';
 export type KWTRUE = [string, undefined];
 export type KWFALSE = [string, undefined];
 export type KWNULL = [string, undefined];
@@ -219,7 +226,7 @@ export type KWNOT = 'NOT';
 export type KWLIKE = 'LIKE';
 export type ArithmeticOpRight = {
   attr: ArithmeticComparisonOperator;
-  value: AdditiveExpr;
+  value: TableValue;
 };
 export type ArithmeticComparisonOperator =
   | '>='
@@ -230,8 +237,8 @@ export type ArithmeticComparisonOperator =
   | '=='
   | '='
   | '!=';
-export type WhereClause = OrAndWhereExpr;
-export type KWWHERE = [string, undefined];
+export type TableValue = string | IdentEffective;
+export type IdentEffective = any;
 export type DeleteStmt = {
   from: any;
   where: WhereClause | null;
@@ -284,4 +291,110 @@ export type UpdateStmt = {
   limit: LimitClause | null;
 };
 export type KWUPDATE = [string, undefined];
+export type DropStmt = DropTableStmt | DropDbStmt;
+export type DropTableStmt = {
+  type: 'drop';
+  table: any;
+};
+export type KWDROP = 'DROP';
+export type KWTABLE = 'TABLE';
+export type DropDbStmt = {
+  type: 'drop';
+  database: any;
+};
+export type CreateStmt = CreateTableStmt | CreateDbStmt;
+export type CreateTableStmt = {
+  name: TableName;
+  fields: never[];
+  primaryKey: string;
+  auto: boolean;
+};
+export type KWCREATE = [string, undefined];
+export type CreateDbStmt = {
+  type: 'createDatabase';
+  name: ProcFuncName;
+  definition: CreateDbDefinition | null;
+};
+export type KWDATABASE = 'DATABASE';
+export type CreateTableDefinition = any[];
+export type ProcFuncName = IdentName | BackticksQuotedIdent;
+export type CreateDbDefinition = any[];
+export type CreateOptionCharacterSet = {
+  keyword: any;
+  op: KWASSIGINEQUAL | null;
+  value: IdentWithoutKwType;
+  defaultKeyword: boolean;
+};
+export type KWDEFAULT = [string, undefined];
+export type CreateOptionCharacterSetKw = 'CHARACTER SET';
+export type KWASSIGINEQUAL = '=';
+export type CreateColumnDefinition = {
+  name: ColumnWithoutKw;
+  type: DataType | null;
+  autoIncrement: boolean;
+  unique: boolean;
+  primaryKey: boolean;
+  notNull: boolean;
+};
+export type IdentWithoutKwType = IdentNameType | QuotedIdentType;
+export type IdentNameType = IdentName;
+export type QuotedIdentType =
+  | DoubleQuotedIdent
+  | SingleQuotedIdent
+  | BackticksQuotedIdent;
+export type DataType = PrimaryType | string | BlobType;
+export type ColumnDefinitionOptList = {};
+export type PrimaryType = string;
+export type BlobType = 'blob';
+export type ColumnDefinitionOpt =
+  | (LiteralNotNull | LiteralNull)
+  | DefaultExpr
+  | string;
+export type LiteralNotNull = 'not null';
+export type KWNOTNULL = [string, undefined];
+export type DefaultExpr = OrExpr;
+export type AlterTableStmt = {
+  name: TableName;
+  actions: never[] | NonNullable<AlterActionList>;
+};
+export type KWALTER = [string, undefined];
+export type AlterActionList = any[];
+export type AlterAction =
+  | ALTERADDCOLUMN
+  | ALTERDROPCOLUMN
+  | ALTERMODIFYCOLUMN
+  | ALTERCHANGECOLUMN;
+export type ALTERADDCOLUMN = {
+  action: 'add';
+  field: CreateColumnDefinition;
+};
+export type KWADD = 'ADD';
+export type KWCOLUMN = 'COLUMN';
+export type ALTERDROPCOLUMN = {
+  action: 'drop';
+  field: {
+    name: ColumnRef;
+  };
+};
+export type ALTERMODIFYCOLUMN = {
+  action: 'modify';
+  field: CreateColumnDefinition;
+};
+export type KWMODIFY = 'MODIFY';
+export type ALTERCHANGECOLUMN = {
+  action: 'change';
+  field: CreateColumnDefinition;
+};
+export type AlterColumnSuffix = {
+  keyword: string;
+  expr: ColumnRef;
+};
+export type RenameStmt = TableToList;
+export type KWRENAME = [string, undefined];
+export type TableToList = any[];
+export type TableToItem = {
+  oldName: TableName;
+  name: TableName;
+};
+export type KWTO = [string, undefined];
 export {};

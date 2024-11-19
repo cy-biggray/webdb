@@ -2,7 +2,6 @@
  * 内部定制化插件,不适用于通用项目
  */
 const path = require('path');
-const esbuild = require('esbuild');
 const fs = require('fs');
 const { readFile } = require('../utils');
 

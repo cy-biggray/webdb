@@ -18,11 +18,10 @@ expr
   //  / union_stmt
 
 default_expr
-  = KW_DEFAULT __ ce: expr {
-
+  = KW_DEFAULT __ ce:expr {
     return ce;
+}
 
-  }
 _expr
   = or_expr
   // / unary_expr  //暂不支持运算符
@@ -90,10 +89,10 @@ comparison_op_right
 
 arithmetic_op_right
   = l:(__ arithmetic_comparison_operator __ value:table_value !{
-    if(Object.prototype.toString.call(value) !== '[object Object]') {
+    if(Object.prototype.toString.call(value) !== '[object String]') {
       return false;
     }
-      return reservedMap[value.toUpperCase()]
+      return reservedMap[value.toUpperCase()];
 
   })+ {
       return {
