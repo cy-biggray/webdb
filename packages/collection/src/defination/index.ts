@@ -1,9 +1,8 @@
 import { Table, TableFieldMeta } from '@dswda/types';
 
-import { db } from '..';
 import { diffStore } from './utils';
 import { storeList } from './collect';
-
+import DataManager from '../DataManager';
 /**
  * 删除索引(在版本升级期间使用,那么就是删除索引必须升级版本)
  * @param store  store的实例
@@ -51,9 +50,15 @@ export const createBaseStore = (table: Table) => {
   const key: object | undefined = primaryKey
     ? { keyPath: primaryKey }
     : undefined;
+  if (!DataManager.db) {
+    return false;
+  }
   const store = key
-    ? db.createObjectStore(name, { autoIncrement: !!auto })
-    : db.createObjectStore(name, { keyPath: key, autoIncrement: !!auto });
+    ? DataManager.db.createObjectStore(name, { autoIncrement: !!auto })
+    : DataManager.db.createObjectStore(name, {
+        keyPath: key,
+        autoIncrement: !!auto
+      });
   addFields(store, fields as Array<TableFieldMeta>);
 };
 

@@ -1,17 +1,5 @@
 import { promise, promiseAll } from '@dswda/shared';
-import { db } from '..';
-
-export function closeDB() {
-  db.close();
-}
-
-export function delDB(dbName: string) {
-  db.deleteObjectStore(dbName);
-}
-
-export const dbName = () => {
-  return db.name;
-};
+import DataManager from '../DataManager';
 
 export function storeList(): Array<unknown> {
   const list: Array<string> = [];
@@ -23,7 +11,7 @@ export function storeList(): Array<unknown> {
 }
 
 export function storeContainer(): DOMStringList {
-  return db.objectStoreNames;
+  return DataManager.db!.objectStoreNames;
 }
 
 export function getStore(name: string): boolean {
@@ -58,7 +46,10 @@ export function addStoreList(
 }
 
 export function dbVersion() {
-  return db.version;
+  if (!DataManager.hasDB()) {
+    return false;
+  }
+  return DataManager.db!.version;
 }
 
 // 清除store和索引

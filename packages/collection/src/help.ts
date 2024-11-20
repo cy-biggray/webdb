@@ -1,5 +1,4 @@
 import {
-  FieldType,
   DataBase,
   Table,
   queryOptions,
@@ -11,7 +10,6 @@ import {
 } from '@dswda/types';
 import { clone, isArray, isObject, isString, isUnf } from '@dswda/shared';
 import { RequestParameterReturnType } from './enum';
-import { __internalTableField } from './common/config';
 
 /**
  * @param tables Table
@@ -20,16 +18,6 @@ import { __internalTableField } from './common/config';
  * 2. 判断表结构是否一致，不一致删除老数据，添加新的表结构
  */
 export const checkTableExist = (tables: Array<Table> | undefined) => {
-  const internalTableMap: Table = {
-    name: __internalTableField,
-    fields: [
-      {
-        name: 'table',
-        type: FieldType.text
-      }
-    ]
-  };
-  tables?.push(internalTableMap);
   return tables;
 };
 

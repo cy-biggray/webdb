@@ -48,6 +48,15 @@ export function openStore(
   });
 }
 
+export function onlyOpenStore(
+  db: IDBDatabase,
+  name: string,
+  // eslint-disable-next-line no-undef
+  options?: IDBObjectStoreParameters
+) {
+  return db.createObjectStore(name, options);
+}
+
 export function openCurson(
   this: IDBObjectStore | IDBIndex,
   joinType: JoinType,

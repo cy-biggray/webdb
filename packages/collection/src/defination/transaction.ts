@@ -1,7 +1,7 @@
 import { isArray, promise } from '@dswda/shared';
 import { IDBTransactionMode } from '../enum';
-import { db } from '..';
 import { errHandle } from '../errHandle';
+import DataManager from '../DataManager';
 
 /**
  * 创建事务
@@ -15,7 +15,13 @@ export function createTra(
 ) {
   return promise((res, rej) => {
     const storeList = isArray(storeName) ? storeName : [storeName];
-    const transaction = db.transaction(storeList as Array<string>, model);
+    if (!DataManager.db) {
+      return rej!('not found active database');
+    }
+    const transaction = DataManager.db.transaction(
+      storeList as Array<string>,
+      model
+    );
     transaction.oncomplete = function (event) {
       res!(event);
     };

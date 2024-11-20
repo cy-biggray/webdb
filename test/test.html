@@ -6,44 +6,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>test db</title>
   <script src="../packages/dswda/dist/dswda.global.js"></script>
-  <script src="../middles/middle-parse-sql/dist/middle-parse-sql.global.js"></script>
+  <!-- <script src="../middles/middle-parse-sql/dist/middle-parse-sql.global.js"></script> -->
+  <script src="./index.js"></script>
 </head>
 <body>
   <script>
 
 let { createDB } = dswda
 debugger
-  let app = createDB({
-      dname:'db4',
-      tables:[
-        {
-          name:'tb1',
-          primaryKey:'id',
-          auto:true,
-          fields:[{
-            name:'id',
-            unique:true,
-            default:2,
-            type:'varchar(10)'
-          },{
-            name:'name',
-            unique:false,
-            type:'string',
-          },{
-            name:'age',
-            unique:false,
-            type:'string'
-          }],
-        }
-      ],
-      version:1
-    })
+  let app = createDB()
  
 console.log('lxh---middleware',webdbMiddleParseSql,webdbMiddleParseSql.default)
 
-app.addMiddle(webdbMiddleParseSql.default())
+// app.addMiddle(webdbMiddleParseSql.default())
 let db = app.start();
-app.exec().then(res=>{
+app.exec(structure).then(res=>{
   console.log('lxh---res',res);
   window.db = res;
   // res.sql('select * from tb1').then(data=>{

@@ -2,23 +2,36 @@ import {
   AbstractDB,
   AcceptType,
   AlterTable,
+  AlterTableType,
+  ChangeStructureType,
   DataBase,
   DeleteType,
   InsertType,
+  OpenDBSource,
   queryOptions,
   Table,
+  TableFieldMeta,
   UpdateType
 } from '@dswda/types';
 import { ResultType } from './enum';
 import { indexedDB, isString } from '@dswda/shared';
-import { checkTableExist } from './help';
-import { closeDB, createStore } from './defination/index';
+import DataManager, {
+  isInnerType,
+  innerDatabase,
+  setInnerDB
+} from './DataManager';
+import {
+  addFields,
+  createStore,
+  delIndex,
+  onlyOpenStore
+} from './defination/index';
 import { resultCB } from './result';
 import { errHandle } from './errHandle';
 import { ResultDDLType, ResultDMLType, ResultDQLType } from './types/result';
 import { select, insert, del, update } from './operation';
+
 export let dbReq: IDBOpenDBRequest;
-export let db: IDBDatabase;
 export let resultCollect: ResultDDLType | ResultDMLType | ResultDQLType;
 // store
 export const name = 'indexeddb';
@@ -26,6 +39,95 @@ export const name = 'indexeddb';
 export const supportEstimate = !!(
   navigator.storage && navigator.storage.estimate
 );
+
+function changeStructureForInit(tables: DOMStringList, source: Array<Table>) {
+  if (!tables || !tables.length) {
+    createStore(source);
+    return true;
+  }
+  // todo...数据结构不一致时
+}
+
+// alter structure data base
+function changeStructureForAlter(
+  db: IDBDatabase,
+  tables: DOMStringList,
+  source: AlterTable
+) {
+  if (!tables || !tables.length) {
+    // 没有table 不需要修改
+    return true;
+  }
+  const { name, actions } = source;
+  if (tables.contains(name)) {
+    // 每次仅且修改一个table
+    return false;
+  }
+  if (!actions || !actions.length) return true;
+
+  for (let index = 0; index < actions.length; index++) {
+    const { action, field } = actions[index];
+    if (!validAction(action)) continue;
+    oprationAction(db, action, field, name);
+  }
+}
+
+function changeStructure<S = Array<Table>>(
+  event: IDBVersionChangeEvent,
+  structure: OpenDBSource<S> | undefined
+) {
+  if (!structure) {
+    return true;
+  }
+  if (!event) {
+    return false;
+  }
+  const { transaction, result } = event.target as IDBOpenDBRequest;
+  if (!transaction) {
+    return false;
+  }
+  DataManager.setTransaction(transaction);
+  if (result) {
+    DataManager.setDB(result);
+  }
+  const tables: DOMStringList = transaction.objectStoreNames;
+  const { type, source } = structure;
+  switch (type) {
+    case ChangeStructureType.INIT:
+      changeStructureForInit(tables, source as Array<Table>);
+      break;
+    case ChangeStructureType.ALTER:
+      changeStructureForAlter(result, tables, source as AlterTable);
+      break;
+    case ChangeStructureType.INNER:
+    default:
+  }
+}
+
+function oprationAction(
+  db: IDBDatabase,
+  action: AlterTableType,
+  field: TableFieldMeta,
+  tableName: string
+) {
+  const store = onlyOpenStore(db, tableName);
+  switch (action) {
+    case AlterTableType.ADD:
+      addFields(store, [field]);
+      break;
+    case AlterTableType.DROP:
+      // todo...判断column是否存在
+      delIndex(store, field.name);
+  }
+}
+
+function validAction(action: AlterTableType) {
+  //  1. indexeddb只能add和drop
+  //  2. 如果需要其他alter的话，需要后期复杂的操作(导出数据->drop table->add table->导入数据（还需要考虑结构不一致时，数据的兼容性。））)。
+  //  第二个问题时，希望开发者自己根据结构的变动去主动改变。可以更加灵活的去设定数据的有效性
+  if (!action) return false;
+  return action === AlterTableType.ADD || action === AlterTableType.DROP;
+}
 
 class Collection extends AbstractDB {
   name = name;
@@ -58,24 +160,39 @@ class Collection extends AbstractDB {
     throw new Error('Unsupported method');
   }
 
+  async openDbs(list: Array<Parameters<typeof this.openDb>>) {
+    const results = [];
+    for (let index = 0; index < list.length; index++) {
+      const param = list[index];
+      const result = await this.openDb(...param);
+      results.push(result);
+    }
+    return results;
+  }
+
   /**
    * @param name
    * @param version
    * @param tables
    * @returns
    */
-  openDb(name: string, version?: number, tables?: Array<Table>) {
+  openDb<S>(name: string, version?: number, source?: OpenDBSource<S>) {
     return resultCB(ResultType.DDL, callBackOptions => {
       const idbOpenRequest = (dbReq = indexedDB.open(name, version));
       idbOpenRequest.onsuccess = function () {
-        db = idbOpenRequest.result;
+        if (!source) return false;
+        if (!isInnerType(source.type)) {
+          DataManager.setDB(idbOpenRequest.result);
+        } else {
+          setInnerDB(idbOpenRequest.result);
+        }
       };
       idbOpenRequest.onupgradeneeded = function (event: IDBVersionChangeEvent) {
-        const { result } = event.target as any;
-        db = result;
-        if (tables) {
-          createStore(tables);
+        if (isInnerType(source?.type)) {
+          setInnerDB(idbOpenRequest.result);
+          return true;
         }
+        changeStructure(event, source);
       };
       idbOpenRequest.onerror = function (event) {
         callBackOptions.error(event);
@@ -85,7 +202,7 @@ class Collection extends AbstractDB {
         callBackOptions.error();
       };
       idbOpenRequest.onsuccess = function () {
-        callBackOptions.data.result = db = dbReq.result;
+        callBackOptions.data.result = DataManager.setDB(dbReq.result);
         callBackOptions.success();
       };
     });
@@ -138,9 +255,11 @@ class Collection extends AbstractDB {
    * @returns
    */
   initDB(options: DataBase) {
-    return resultCB(ResultType.DDL, callBackOptions => {
+    return resultCB(ResultType.DDL, async callBackOptions => {
       // 如果当前有连接，则强制关闭
-      if (this.isConn()) closeDB();
+      if (this.isConn()) {
+        DataManager.closeDB();
+      }
       if (!options) return false;
       const { dname, tables, version } = options;
       if (!tables) {
@@ -148,13 +267,40 @@ class Collection extends AbstractDB {
           callBackOptions.success(res.result.name)
         );
       }
-      const tb = checkTableExist(tables);
-      if (tb) {
-        this.openDb(dname, version, tb).then(res =>
-          callBackOptions.success(res.result.name)
-        );
+      // const tb = checkTableExist(tables);
+      const stru = await innerDatabase([]);
+      if (!stru) {
+        this.openDb(dname, version, {
+          type: ChangeStructureType.INIT,
+          source: tables || []
+        }).then(res => {
+          // todo... 将数据结构更新到inner database
+          callBackOptions.success(res.result.name);
+        });
         return;
       }
+      this.openDbs([
+        [
+          stru.dname,
+          stru.version,
+          {
+            type: ChangeStructureType.INNER,
+            source: stru.tables || []
+          }
+        ],
+        [
+          dname,
+          version,
+          {
+            type: ChangeStructureType.INIT,
+            source: tables || []
+          }
+        ]
+      ]).then(results => {
+        const dataResult = results[1];
+        callBackOptions.success(dataResult.name);
+      });
+
       callBackOptions.success();
     });
   }
@@ -177,7 +323,14 @@ class Collection extends AbstractDB {
   }
 
   alterTable(table: AlterTable) {
-    return true;
+    return resultCB(ResultType.DDL, async callBackOptions => {
+      const result = changeStructureForAlter(
+        DataManager.db!,
+        DataManager.transaction!.objectStoreNames!,
+        table
+      );
+      callBackOptions.success(result);
+    });
   }
 
   isSupportMethod(methodName: string): boolean {
@@ -190,7 +343,7 @@ class Collection extends AbstractDB {
   }
 
   isConn() {
-    return !!db;
+    return !!DataManager.db;
   }
 }
 

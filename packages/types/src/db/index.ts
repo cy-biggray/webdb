@@ -29,6 +29,17 @@ export interface DataBase {
   version?: number;
 }
 
+// 内置数据表格
+
+export interface InnerTable {
+  name: string;
+  fieldType: Record<string, TableFieldType>;
+}
+
+export interface InnerDatabase extends DataBase {
+  tables: Array<InnerTable>;
+}
+
 export enum AcceptType {
   SQL = 'sql',
   NORMAL = 'normal'
@@ -64,6 +75,17 @@ export type AlterTable = {
 export type RenameTable = {
   oldName: string;
   name: string;
+};
+
+export enum ChangeStructureType {
+  'INNER' = 'inner', // 内置database
+  'ALTER' = 'alter', // 改变数据结构
+  'INIT' = 'init' // 初始化数据结构，创建数据结构｜改变数据结构
+}
+
+export type OpenDBSource<T> = {
+  type: ChangeStructureType;
+  source: T;
 };
 
 export * from './field';
