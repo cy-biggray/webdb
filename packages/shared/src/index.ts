@@ -19,3 +19,4 @@ export * from './cursor';
 export * from './queryIndex';
 export * from './buffer';
 export * from './middle';
+export * from './define';

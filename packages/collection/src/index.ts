@@ -14,11 +14,13 @@ import {
   UpdateType
 } from '@dswda/types';
 import { ResultType } from './enum';
-import { indexedDB, isString } from '@dswda/shared';
+import { defineListener, indexedDB, isString } from '@dswda/shared';
 import DataManager, {
   isInnerType,
   innerDatabase,
-  setInnerDB
+  setInnerDB,
+  UpdateStructureAction,
+  updateStructure
 } from './DataManager';
 import {
   addFields,
@@ -40,12 +42,27 @@ export const supportEstimate = !!(
   navigator.storage && navigator.storage.estimate
 );
 
+enum WaitUpgrade {
+  NONE = 1 << 1,
+  WAIT = 1 << 2,
+  DONE = 1 << 3
+}
+
+export type OpenDatabase = {
+  upgrade: boolean;
+  result: any;
+};
+
 function changeStructureForInit(tables: DOMStringList, source: Array<Table>) {
   if (!tables || !tables.length) {
     createStore(source);
     return true;
   }
   // todo...数据结构不一致时
+}
+
+function changeStructureForDropTable(tableName: string) {
+  DataManager.delStore(tableName);
 }
 
 // alter structure data base
@@ -99,8 +116,15 @@ function changeStructure<S = Array<Table>>(
     case ChangeStructureType.ALTER:
       changeStructureForAlter(result, tables, source as AlterTable);
       break;
+    case ChangeStructureType.DROP_TABLE:
+      changeStructureForDropTable(source as string);
+      break;
     case ChangeStructureType.INNER:
+      // Inner 理论上只有第一次add， 不会 alter | drop | modify
+      changeStructureForInit(tables, source as Array<Table>);
+      break;
     default:
+      break;
   }
 }
 
@@ -177,8 +201,26 @@ class Collection extends AbstractDB {
    * @returns
    */
   openDb<S>(name: string, version?: number, source?: OpenDBSource<S>) {
+    const doneOptions = {
+      WaitUpgrade: WaitUpgrade.NONE,
+      done: false
+    };
     return resultCB(ResultType.DDL, callBackOptions => {
       const idbOpenRequest = (dbReq = indexedDB.open(name, version));
+      defineListener(doneOptions, 'WaitUpgrade', WaitUpgrade.NONE, {
+        set(value) {
+          if (value & WaitUpgrade.DONE && doneOptions.done) {
+            done();
+          }
+        }
+      });
+
+      function done() {
+        callBackOptions.success({
+          upgrade: !!(doneOptions.WaitUpgrade & WaitUpgrade.DONE),
+          result: { database: name }
+        });
+      }
       idbOpenRequest.onsuccess = function () {
         if (!source) return false;
         if (!isInnerType(source.type)) {
@@ -188,22 +230,29 @@ class Collection extends AbstractDB {
         }
       };
       idbOpenRequest.onupgradeneeded = function (event: IDBVersionChangeEvent) {
+        doneOptions.WaitUpgrade |= WaitUpgrade.WAIT;
         if (isInnerType(source?.type)) {
           setInnerDB(idbOpenRequest.result);
-          return true;
         }
         changeStructure(event, source);
+        doneOptions.WaitUpgrade |= WaitUpgrade.DONE;
+
+        return true;
       };
-      idbOpenRequest.onerror = function (event) {
+      idbOpenRequest.onerror = function (event: Event) {
         callBackOptions.error(event);
       };
-      idbOpenRequest.onblocked = function (event) {
+      idbOpenRequest.onblocked = function (event: IDBVersionChangeEvent) {
         errHandle(event);
         callBackOptions.error();
       };
       idbOpenRequest.onsuccess = function () {
         callBackOptions.data.result = DataManager.setDB(dbReq.result);
-        callBackOptions.success();
+        doneOptions.done = true;
+        done();
+        // if (!(doneOptions.WaitUpgrade & WaitUpgrade.WAIT)) {
+        //   done();
+        // }
       };
     });
   }
@@ -266,6 +315,7 @@ class Collection extends AbstractDB {
         this.openDb(dname, version).then(res =>
           callBackOptions.success(res.result.name)
         );
+        return;
       }
       // const tb = checkTableExist(tables);
       const stru = await innerDatabase([]);
@@ -274,8 +324,7 @@ class Collection extends AbstractDB {
           type: ChangeStructureType.INIT,
           source: tables || []
         }).then(res => {
-          // todo... 将数据结构更新到inner database
-          callBackOptions.success(res.result.name);
+          callBackOptions.success(res.result);
         });
         return;
       }
@@ -296,12 +345,18 @@ class Collection extends AbstractDB {
             source: tables || []
           }
         ]
-      ]).then(results => {
-        const dataResult = results[1];
-        callBackOptions.success(dataResult.name);
-      });
-
-      callBackOptions.success();
+      ])
+        .then(async results => {
+          await updateStructure(dname, tables, UpdateStructureAction.CREATE);
+          return results[1];
+        })
+        .then(result => {
+          callBackOptions.success(result.name);
+        })
+        .catch(err => {
+          callBackOptions.error(err);
+        });
+      // callBackOptions.success();
     });
   }
 
@@ -310,16 +365,35 @@ class Collection extends AbstractDB {
     return this.initDB(options);
   }
 
-  dropDB(dbName: string) {
-    return true;
-  }
-
   createTable(table: Table) {
-    return true;
+    return resultCB(ResultType.DDL, async callBackOptions => {
+      createStore([table]);
+      callBackOptions.success();
+    });
   }
 
-  dropTable(tableName: string) {
-    return true;
+  /**
+   * 删除store。 必须变更version  如果不传递version，则在原有的version上++
+   * @param tableName
+   * @param version
+   * @returns  new version
+   */
+  dropTable(tableName: string, version?: number) {
+    return resultCB(ResultType.DDL, async callBackOptions => {
+      const db = DataManager.db;
+      const has = db?.objectStoreNames.contains(tableName);
+      if (!has) {
+        callBackOptions.success();
+        return;
+      }
+      let preVersion = version || DataManager.db?.version || 0;
+      this.openDb(DataManager.dbName(), ++preVersion, {
+        type: ChangeStructureType.DROP_TABLE,
+        source: tableName
+      }).then(() => {
+        callBackOptions.success();
+      });
+    });
   }
 
   alterTable(table: AlterTable) {
@@ -359,7 +433,6 @@ function Create(): AbstractDB {
 }
 export default Create();
 
-export * from './dcl';
 export * from './defination';
 export { CommonConfig } from './errHandle';
 export * from './operation';

@@ -1,3 +1,4 @@
+// web field type
 export enum FieldType {
   'string' = 'STRING',
   'number' = 'NUMBER',

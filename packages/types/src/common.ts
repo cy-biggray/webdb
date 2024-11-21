@@ -17,3 +17,8 @@ export enum TableFieldType {
   BIG_INT = 'bigint',
   ANY = 'any' // default
 }
+
+export type Listener = {
+  set?: (value: any) => any;
+  get?: (value: any) => any;
+};

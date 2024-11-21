@@ -1,18 +1,37 @@
 import {
   ChangeStructureType,
   InnerDatabase,
-  InnerTable,
   Table,
   TableFieldMeta,
   TableFieldType
 } from '@dswda/types';
-import { __internalDatabase } from './common/config';
+import { __internalDatabase, __internalDatabaseTable } from './common/config';
+import { insert } from './operation';
 
 class DataManager {
   db: IDBDatabase | null = null;
   transaction: IDBTransaction | null = null;
+  dbs: Array<IDBDatabase> = [];
 
   setDB(db: IDBDatabase) {
+    this.db = db;
+    return db;
+  }
+
+  pushDB(db: IDBDatabase) {
+    return this.dbs.push(db);
+  }
+
+  putDB(): IDBDatabase | undefined {
+    return this.dbs.pop();
+  }
+
+  switchDB(db?: IDBDatabase) {
+    if (!db) {
+      this.dbs.length && (this.db = this.putDB()!);
+      return this.db;
+    }
+    this.pushDB(this.db!);
     this.db = db;
     return db;
   }
@@ -32,7 +51,7 @@ class DataManager {
     return this.db.close();
   }
 
-  delDB(dbName: string) {
+  delStore(dbName: string) {
     if (!this.db) {
       return false;
     }
@@ -108,23 +127,55 @@ function createInnerDataBase(
   const stru: InnerDatabase = {
     dname: __internalDatabase,
     version: 1,
-    tables: []
+    tables: __internalDatabaseTable
   };
   if (!tables) {
     return stru;
   }
-  const tlist: Array<InnerTable> = [];
+
+  return stru;
+}
+
+export enum UpdateStructureAction {
+  CREATE = 'create', // 直接赋值
+  ALTER = 'alter' // 修改表结构
+}
+
+async function updateStructure(
+  databaseName: string,
+  tables: Array<Table>,
+  action: UpdateStructureAction
+) {
+  const dm = create();
+  dm.switchDB(innerDB);
+  switch (action) {
+    case UpdateStructureAction.CREATE:
+      await insertDataForInnerDatabase(databaseName, tables);
+      break;
+  }
+  dm.switchDB();
+}
+async function insertDataForInnerDatabase(
+  databaseName: string,
+  tables: Array<Table>
+) {
+  const tableInfo = createInnerTable(tables);
+  const result = await insert({
+    into: 'databases',
+    values: [tableInfo]
+  });
+  return result;
+}
+
+function createInnerTable(tables: Array<Table>) {
+  const tm: Record<string, any> = {};
   for (let index = 0; index < tables.length; index++) {
     const tableStru = tables[index];
     const ft = getTableFieldType(tableStru.fields);
-    const tableInfo = {
-      name: tableStru.name,
-      fieldType: ft || {}
-    };
-    tlist.push(tableInfo);
+    tm.name = tableStru.name;
+    tm.table = ft || {};
   }
-  stru.tables = tlist;
-  return stru;
+  return tm;
 }
 
 async function innerDatabase(
@@ -144,6 +195,8 @@ function isInnerType(type: ChangeStructureType | undefined) {
 }
 
 export {
+  updateStructure,
+  createInnerTable,
   setInnerDB,
   innerDB,
   isInnerType,

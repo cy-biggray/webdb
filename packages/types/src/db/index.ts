@@ -30,14 +30,15 @@ export interface DataBase {
 }
 
 // 内置数据表格
-
 export interface InnerTable {
-  name: string;
-  fieldType: Record<string, TableFieldType>;
+  name: string; // database name
+  // fieldType: Record<string, TableFieldType>;
+  fields?: Array<TableFieldMeta>;
 }
 
 export interface InnerDatabase extends DataBase {
-  tables: Array<InnerTable>;
+  // tables: Array<InnerTable>;
+  tables: Array<Table>;
 }
 
 export enum AcceptType {
@@ -80,7 +81,8 @@ export type RenameTable = {
 export enum ChangeStructureType {
   'INNER' = 'inner', // 内置database
   'ALTER' = 'alter', // 改变数据结构
-  'INIT' = 'init' // 初始化数据结构，创建数据结构｜改变数据结构
+  'INIT' = 'init', // 初始化数据结构，创建数据结构｜改变数据结构
+  'DROP_TABLE' = 'dropTable' // drop table
 }
 
 export type OpenDBSource<T> = {

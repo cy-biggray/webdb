@@ -1,7 +1,5 @@
 import { Table, TableFieldMeta } from '@dswda/types';
 
-import { diffStore } from './utils';
-import { storeList } from './collect';
 import DataManager from '../DataManager';
 /**
  * 删除索引(在版本升级期间使用,那么就是删除索引必须升级版本)
@@ -42,11 +40,11 @@ export const addField = (store: IDBObjectStore, field: TableFieldMeta) => {
  * @returns
  */
 export const createBaseStore = (table: Table) => {
-  const diffTable = diffStore(table, storeList());
-  if (!diffTable) {
-    return;
-  }
-  const { name, fields, primaryKey, auto = false } = diffTable;
+  // const diffTable = diffStore(table, storeList());
+  // if (!diffTable) {
+  //   return;
+  // }
+  const { name, fields, primaryKey, auto = false } = table;
   const key: object | undefined = primaryKey
     ? { keyPath: primaryKey }
     : undefined;

@@ -231,3 +231,11 @@ export function objectIterator<M extends object>(
   def(obj, Symbol.iterator, createObjectSymbolHandler<M>(returnTypeFn));
   return obj;
 }
+
+export async function wait(timer = 1000) {
+  return new Promise(resolve => {
+    setTimeout(() => {
+      resolve(timer);
+    }, timer);
+  });
+}

@@ -5,8 +5,8 @@ export type ResultDDLType = {
     type: ResultCode;
     result: IDBDatabase | undefined;
   };
-  success: (prm?: any) => any;
-  error: (prm?: any) => any;
+  success: <P>(options?: P) => any;
+  error: <P>(options?: P) => any;
   promise: Promise<any>;
 };
 
@@ -16,8 +16,8 @@ export type ResultDMLType = {
     result: boolean;
     promise: Promise<any>;
   };
-  success: (prm?: any) => any;
-  error: (prm?: any) => any;
+  success: <P>(options?: P) => any;
+  error: <P>(options?: P) => any;
   promise: Promise<any>;
 };
 
@@ -26,7 +26,7 @@ export type ResultDQLType = {
     type: ResultCode;
     result: Array<any>;
   };
-  success: (prm?: any) => any;
-  error: (prm?: any) => any;
+  success: <P>(options?: P) => any;
+  error: <P>(options?: P) => any;
   promise: Promise<any>;
 };
