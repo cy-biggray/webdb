@@ -55,11 +55,11 @@ function createSource(): Function {
   };
 }
 
-function createRequestMiddleContext(type: string, data: any): Context;
+function createRequestMiddleContext(type: string, data: Array<any>): Context;
 
 function createRequestMiddleContext(context: {
   type: string;
-  data: any;
+  data: Array<any>;
 }): Context;
 
 function createRequestMiddleContext(): Context {
@@ -118,13 +118,14 @@ export const registerStore = (app: APP): AbstractDB => {
 async function sendData(
   source: AbstractDatabaseOptional | WorkerPool,
   type: collectionMethodNames,
-  data: any
+  data: Array<any> // resetParam
 ) {
   if (source instanceof WorkerPool) {
     const result = await source.send({ data, type });
     return result;
   }
-  const result = await source[type](data, undefined);
+  // @ts-ignore
+  const result = await source[type](...data, undefined);
   return result;
 }
 export async function createLock(
@@ -143,14 +144,14 @@ export async function createLock(
   } catch (error) {
     err('locking fail', type);
     lock.unLock(type);
-    return promiseReject(noop);
+    throw error;
   }
 }
 
-export const executeDb = function <T>(
+export const executeDb = function <T extends Array<any>>(
   this: DatabaseContext,
   type: collectionMethodNames,
-  data: T,
+  data: T, // resetParam: Array<unknow>
   useWorker = false
 ): Promise<MiddleContext> {
   // eslint-disable-next-line prefer-const
@@ -179,7 +180,7 @@ export const executeDb = function <T>(
     }
   } catch (error) {
     err(error);
-    return promise(noop);
+    throw error;
   }
 };
 
@@ -217,8 +218,7 @@ export const createDB = (): APP<AbstractDatabaseOptional> => {
   };
 
   app.exec = async (dBase: DataBase): Promise<any> => {
-    const { result } = await api.initDB(dBase);
-    return result;
+    return await api.initDB(dBase);
   };
   return app as APP<AbstractDatabaseOptional>;
 };

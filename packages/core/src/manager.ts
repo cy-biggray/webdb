@@ -9,7 +9,10 @@ import {
   InsertType,
   queryOptions,
   AcceptType,
-  DeleteType
+  DeleteType,
+  InsertTypeMeta,
+  API,
+  Table
 } from '@dswda/types';
 
 import {
@@ -32,13 +35,19 @@ export const createExecManager = (app: APP) => {
   const { config } = app;
   let executeFn: <T>(
     type: collectionMethodNames,
-    data: T
+    data: Array<any>
   ) => Promise<MiddleContext>;
 
-  const execDB = <T>(type: collectionMethodNames, data: T) => {
+  const execDB = <T extends Array<any>>(
+    type: collectionMethodNames,
+    data: T
+  ) => {
     return executeDb.call(app._context, type, data, false);
   };
-  const execWorker = <T>(type: collectionMethodNames, data: T) => {
+  const execWorker = <T extends Array<any>>(
+    type: collectionMethodNames,
+    data: T
+  ) => {
     return executeDb.call(app._context, type, data, true);
   };
   switch (config.model) {
@@ -51,18 +60,31 @@ export const createExecManager = (app: APP) => {
       executeFn = execDB;
       break;
   }
-  return function exec<T>(type: collectionMethodNames, data?: T) {
-    return executeFn<T>(type, data!);
+  return function exec<T = any>(
+    type: collectionMethodNames,
+    ...resetParam: Array<any>
+  ) {
+    return executeFn<T>(type, resetParam);
   };
 };
+
 export const createQueryManager = (app: APP): AbstractDatabaseOptional => {
   const { storeType } = app;
   const exec = createExecManager(app);
-  const api: AbstractDatabaseOptional = {
+  const api: API = {
     name: 'execManager',
     accept: AcceptType.NORMAL,
     suppoerMethods() {
       return Object.keys(this);
+    },
+    /**
+     *新增store(增加store。 必须升级版本。 如果不传version，则从现在的version++)
+     * @param table
+     * @param version
+     * @returns
+     */
+    async createTable(table: Table, version?: number) {
+      return exec(SupportCapacity.CREATE_TABLE, table, version);
     },
     async sql(sql: string) {
       // 仅当use @dswda/middle-parse-sql 时才可以正常执行
@@ -128,12 +150,14 @@ export const createQueryManager = (app: APP): AbstractDatabaseOptional => {
     },
 
     async get(name: string) {
-      return exec(SupportCapacity.GET, name);
+      return this.select({ from: name });
     },
 
-    async set(k: string, v: any) {
-      // 暂时不支持 get/set 操作
-      return exec(SupportCapacity.SET, { k, v });
+    async set(k: string, v: InsertTypeMeta) {
+      return this.insert({
+        into: k,
+        values: [v]
+      });
     },
 
     storeNames() {

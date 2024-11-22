@@ -10,7 +10,7 @@ export type MiddleContext = {
   type: MiddleContextType;
   result: {
     type: collectionMethodNames;
-    data: any;
+    data: Array<any>;
   };
 };
 

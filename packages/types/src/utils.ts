@@ -52,9 +52,10 @@ export enum SupportCapacity {
   UPDATE = 'update',
   DELETE = 'del',
   QRY = 'qry',
-  GET = 'get',
-  SET = 'set',
-  SQL = 'sql'
+  // GET = 'get',
+  // SET = 'set',
+  SQL = 'sql',
+  CREATE_TABLE = 'createTable'
 }
 
 export type MethodOfextraKeyToKeyAndCamelCaseToSnakeCase =

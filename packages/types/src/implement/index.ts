@@ -4,7 +4,8 @@ import {
   UpdateType,
   DeleteType,
   AcceptType,
-  DataBase
+  DataBase,
+  Table
 } from '../db';
 
 // kv结构的
@@ -20,7 +21,7 @@ export interface Common {
   isSupportMethod(name: string): boolean; // 判断方法是否可用
 }
 
-export abstract class AbstractKVDB implements KVDB, Common {
+export abstract class AbstractKVDB implements Common {
   abstract name: string;
   abstract get(name: string): Promise<any>;
   abstract set(k: string, v: any): Promise<any>;
@@ -44,8 +45,8 @@ export interface DB extends Common, BaseDatabaseProper {
   insert(qry: InsertType): Promise<any>;
   update(qry: UpdateType): Promise<any>;
   del(qry: DeleteType): Promise<any>;
-  get(name: string): Promise<any>;
-  set(k: string, v: any): Promise<any>;
+  // get(name: string): Promise<any>;
+  // set(k: string, v: any): Promise<any>;
   suppoerMethods(): Array<string>;
   existMethod(name: string): boolean;
   isSupportMethod(name: string): boolean;
@@ -73,8 +74,8 @@ export abstract class AbstractDB implements DB {
   abstract update(qry: UpdateType): Promise<any>;
   abstract del(qry: DeleteType): Promise<any>;
 
-  abstract get(name: string): Promise<any>;
-  abstract set(k: string, v: any): Promise<any>;
+  // abstract get(name: string): Promise<any>;
+  // abstract set(k: string, v: any): Promise<any>;
 
   abstract suppoerMethods(): Array<string>;
   abstract existMethod(name: string): boolean;
@@ -93,4 +94,5 @@ export abstract class AbstractDatabaseOptional
   abstract version?(): string;
   abstract switchOrigin?(storeName: string): boolean;
   currentStoreName?: string;
+  abstract createTable(table: Table): Promise<any>;
 }

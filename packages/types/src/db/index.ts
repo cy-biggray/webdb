@@ -1,4 +1,8 @@
-import { TableFieldType } from '@dswda/types';
+import {
+  AbstractDatabaseOptional,
+  InsertTypeMeta,
+  TableFieldType
+} from '@dswda/types';
 
 export interface TableFieldMeta {
   name: string;
@@ -82,12 +86,18 @@ export enum ChangeStructureType {
   'INNER' = 'inner', // 内置database
   'ALTER' = 'alter', // 改变数据结构
   'INIT' = 'init', // 初始化数据结构，创建数据结构｜改变数据结构
-  'DROP_TABLE' = 'dropTable' // drop table
+  'DROP_TABLE' = 'dropTable', // drop table
+  'CREATE_TABLE' = 'createTable' // create table
 }
 
 export type OpenDBSource<T> = {
   type: ChangeStructureType;
   source: T;
+};
+
+export type API = AbstractDatabaseOptional & {
+  get(name: string): Promise<any>;
+  set(name: string, v: InsertTypeMeta): Promise<any>;
 };
 
 export * from './field';

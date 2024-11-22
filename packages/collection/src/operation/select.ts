@@ -2,7 +2,7 @@ import { JoinType, GroupBy, Having, OrderType, Where } from '@dswda/types';
 
 import { isString, promise } from '@dswda/shared';
 import { WhereManager } from './where';
-import { MergeTableOptions } from './mergeTableOptions';
+// import { MergeTableOptions } from './mergeTableOptions';
 import TemporaryTableInfomationManagement from './TemporaryTableInfomationManagement';
 import { CustomCursorValue } from '../defination/store';
 import { WhereRaw } from './where/help';
@@ -27,7 +27,7 @@ export function processSelect(
   temporaryTableInfomationManagement: TemporaryTableInfomationManagement
 ): Promise<any> {
   if (!where || !where.length) {
-    return processSelectAll(store, temporaryTableInfomationManagement);
+    return processSelectAll(store);
   }
   where as Where;
   const schedulerFn = async function (
@@ -52,10 +52,7 @@ export function processSelect(
   return whereInstance.execute().then(cbFn);
 }
 
-export function processSelectAll(
-  store: IDBObjectStore,
-  temporaryTableInfomationManagement: TemporaryTableInfomationManagement
-): Promise<any> {
+export function processSelectAll(store: IDBObjectStore): Promise<any> {
   return promise((res, rej) => {
     const request = store.openCursor();
     const result: Array<IDBCursorWithValue> = [];

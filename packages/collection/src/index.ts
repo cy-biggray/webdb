@@ -58,7 +58,33 @@ function changeStructureForInit(tables: DOMStringList, source: Array<Table>) {
     createStore(source);
     return true;
   }
-  // todo...数据结构不一致时
+
+  /**
+   ***** 以下都是基于同一个database。如果opendb打开的是一个新的database，就没有下面这些问题  *******
+   *
+   * 1. 当version不更新，使用openDB打开database时：
+   *    就算数据结构不一致也不会触发数据结构的更新(当前没有强校验数据结构，indexeddb也没有做。)
+   *
+   * 2. 当升级version时，如果有重复的store name(store name 重复但是结构不一致时也不行)。会报错；如果有新的tables，则会添加上，
+   *    但是已经存在的stores不会删除。只会增加新的store。
+   *
+   * 3. 如果想更新存在的store步骤：
+   *     1. 打开database。
+   *     2. 手动更新数据结构
+   *     3. 开发者手动备份数据
+   *     4. 删除数据库
+   *     5. 创建一个新结构的数据库
+   *     6. 根据新的数据结构选择性的导入数据
+   *
+   * todo... 后面的版本会考虑解决问题3。
+   *
+   */
+
+  createStore(source);
+}
+
+function changeStructureForCreateTable(table: Table) {
+  createStore([table]);
 }
 
 function changeStructureForDropTable(tableName: string) {
@@ -119,6 +145,10 @@ function changeStructure<S = Array<Table>>(
     case ChangeStructureType.DROP_TABLE:
       changeStructureForDropTable(source as string);
       break;
+    case ChangeStructureType.CREATE_TABLE:
+      changeStructureForCreateTable(source as Table);
+      break;
+
     case ChangeStructureType.INNER:
       // Inner 理论上只有第一次add， 不会 alter | drop | modify
       changeStructureForInit(tables, source as Array<Table>);
@@ -155,33 +185,27 @@ function validAction(action: AlterTableType) {
 
 class Collection extends AbstractDB {
   name = name;
-  select(qry: queryOptions): Promise<any> {
-    return select(qry as queryOptions);
+  select(options: queryOptions): Promise<any> {
+    return select(options as queryOptions);
   }
 
-  insert(qry: InsertType): Promise<any> {
-    return insert(qry);
+  insert(options: InsertType): Promise<any> {
+    return insert(options);
   }
 
-  update(qry: UpdateType): Promise<any> {
-    return update(qry);
+  update(options: UpdateType): Promise<any> {
+    return update(options);
   }
 
-  del(qry: DeleteType): Promise<any> {
-    return del(qry);
+  del(options: DeleteType): Promise<any> {
+    return del(options);
   }
 
   accept: AcceptType = AcceptType.NORMAL;
-  get(name: string): Promise<any> {
-    throw new Error('Unsupported method');
-  }
-
-  set(k: string, v: any): Promise<any> {
-    throw new Error('Unsupported method');
-  }
 
   existMethod(name: string): boolean {
-    throw new Error('Unsupported method');
+    if (!name) return false;
+    return this.suppoerMethods().indexOf(name) > -1;
   }
 
   async openDbs(list: Array<Parameters<typeof this.openDb>>) {
@@ -218,7 +242,7 @@ class Collection extends AbstractDB {
       function done() {
         callBackOptions.success({
           upgrade: !!(doneOptions.WaitUpgrade & WaitUpgrade.DONE),
-          result: { database: name }
+          result: idbOpenRequest.result
         });
       }
       idbOpenRequest.onsuccess = function () {
@@ -234,17 +258,22 @@ class Collection extends AbstractDB {
         if (isInnerType(source?.type)) {
           setInnerDB(idbOpenRequest.result);
         }
+        // 这儿的错误直接冒泡到上面。 如果捕获错误的话，会直接升级成功。当升级失败时，由开发者处理
         changeStructure(event, source);
+
         doneOptions.WaitUpgrade |= WaitUpgrade.DONE;
 
         return true;
       };
       idbOpenRequest.onerror = function (event: Event) {
-        callBackOptions.error(event);
+        const message =
+          (event.target as IDBOpenDBRequest)?.error?.message ||
+          'An error occurred opening the database. Procedure';
+        callBackOptions.error({ event, message });
       };
       idbOpenRequest.onblocked = function (event: IDBVersionChangeEvent) {
         errHandle(event);
-        callBackOptions.error();
+        callBackOptions.error(event);
       };
       idbOpenRequest.onsuccess = function () {
         callBackOptions.data.result = DataManager.setDB(dbReq.result);
@@ -282,7 +311,12 @@ class Collection extends AbstractDB {
       }
       const { usage, quota } = await navigator.storage.estimate();
       const remainingInMB = ((quota! - usage!) / (1024 * 1024)).toFixed(2);
-      callBackOptions.data.result = [remainingInMB];
+      callBackOptions.data.result = [
+        {
+          unit: 'MB',
+          value: Number(remainingInMB)
+        }
+      ];
       callBackOptions.success();
     });
   }
@@ -312,20 +346,28 @@ class Collection extends AbstractDB {
       if (!options) return false;
       const { dname, tables, version } = options;
       if (!tables) {
-        this.openDb(dname, version).then(res =>
-          callBackOptions.success(res.result.name)
-        );
+        this.openDb(dname, version)
+          .then(res => callBackOptions.success(res.result.name))
+          .catch(result => {
+            callBackOptions.error(result?.result);
+          });
         return;
       }
       // const tb = checkTableExist(tables);
-      const stru = await innerDatabase([]);
+      const stru = await innerDatabase([]).catch(err => {
+        callBackOptions.error(err);
+      });
       if (!stru) {
         this.openDb(dname, version, {
           type: ChangeStructureType.INIT,
           source: tables || []
-        }).then(res => {
-          callBackOptions.success(res.result);
-        });
+        })
+          .then(res => {
+            callBackOptions.success(res.result);
+          })
+          .catch(result => {
+            callBackOptions.error(result?.result);
+          });
         return;
       }
       this.openDbs([
@@ -361,14 +403,33 @@ class Collection extends AbstractDB {
   }
 
   createDB(options: DataBase) {
-    // todo...有问题。 见问题1
     return this.initDB(options);
   }
 
-  createTable(table: Table) {
+  createTable(table: Table, version?: number) {
     return resultCB(ResultType.DDL, async callBackOptions => {
-      createStore([table]);
-      callBackOptions.success();
+      if (this.isConn()) {
+        DataManager.closeDB();
+      }
+      const db = DataManager.db;
+      const has = db?.objectStoreNames.contains(table.name);
+      if (has) {
+        callBackOptions.error({
+          message: `store ${table.name} already exists`
+        });
+        return;
+      }
+      let preVersion = version || DataManager.db?.version || 0;
+      this.openDb(DataManager.dbName(), ++preVersion, {
+        type: ChangeStructureType.CREATE_TABLE,
+        source: table
+      })
+        .then(() => {
+          callBackOptions.success();
+        })
+        .catch(data => {
+          callBackOptions.error(data?.result);
+        });
     });
   }
 
@@ -380,30 +441,43 @@ class Collection extends AbstractDB {
    */
   dropTable(tableName: string, version?: number) {
     return resultCB(ResultType.DDL, async callBackOptions => {
+      if (this.isConn()) {
+        DataManager.closeDB();
+      }
       const db = DataManager.db;
       const has = db?.objectStoreNames.contains(tableName);
       if (!has) {
-        callBackOptions.success();
+        callBackOptions.error({
+          message: `No store found, store name: ${tableName}`
+        });
         return;
       }
       let preVersion = version || DataManager.db?.version || 0;
       this.openDb(DataManager.dbName(), ++preVersion, {
         type: ChangeStructureType.DROP_TABLE,
         source: tableName
-      }).then(() => {
-        callBackOptions.success();
-      });
+      })
+        .then(() => {
+          callBackOptions.success();
+        })
+        .catch(data => {
+          callBackOptions.error(data?.result);
+        });
     });
   }
 
-  alterTable(table: AlterTable) {
+  alterTable(table: AlterTable, version?: number) {
     return resultCB(ResultType.DDL, async callBackOptions => {
-      const result = changeStructureForAlter(
-        DataManager.db!,
-        DataManager.transaction!.objectStoreNames!,
-        table
-      );
-      callBackOptions.success(result);
+      if (this.isConn()) {
+        DataManager.closeDB();
+      }
+
+      // const result = changeStructureForAlter(
+      //   DataManager.db!,
+      //   DataManager.transaction!.objectStoreNames!,
+      //   table
+      // );
+      // callBackOptions.success(result);
     });
   }
 
@@ -413,7 +487,17 @@ class Collection extends AbstractDB {
   }
 
   suppoerMethods(): Array<string> {
-    return ['select', 'insert', 'update', 'del', 'initDB'];
+    return [
+      'select',
+      'insert',
+      'update',
+      'del',
+      'initDB',
+      'delDB',
+      'useSize',
+      'residueSize',
+      'createTable'
+    ];
   }
 
   isConn() {

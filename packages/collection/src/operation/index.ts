@@ -36,7 +36,7 @@ import {
   noop,
   isObject
 } from '@dswda/shared';
-import { MergeTableOptions } from './mergeTableOptions';
+// import { MergeTableOptions } from './mergeTableOptions';
 import TemporaryTableInfomationManagement from './TemporaryTableInfomationManagement';
 import { WhereRaw } from './where/help';
 import { handingDifferentTypesOfJoin } from './join';
@@ -233,10 +233,7 @@ export async function select(qry: queryOptions): Promise<any> {
             temporaryTableInfomationManagement
           );
         } else {
-          const tableList = await processSelectAll(
-            store,
-            temporaryTableInfomationManagement
-          );
+          const tableList = await processSelectAll(store);
           result = mergeTableData(result, tableList, store);
         }
         temporaryTableInfomationManagement
@@ -256,10 +253,7 @@ export async function select(qry: queryOptions): Promise<any> {
             name: store.name,
             fields: domStringListToArray(store.indexNames)
           });
-          result = await processSelectAll(
-            store,
-            temporaryTableInfomationManagement
-          );
+          result = await processSelectAll(store);
           temporaryTableInfomationManagement.setResult(result);
           if (queryOptions.join) {
             await joinLogic(
@@ -276,7 +270,7 @@ export async function select(qry: queryOptions): Promise<any> {
 
     searchTableData(queryOptions.from)
       .then(collectionResult.bind(callBackOptions))
-      .catch(callBackOptions.error || noop);
+      .catch(callBackOptions.error);
   });
 }
 

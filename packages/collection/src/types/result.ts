@@ -6,7 +6,7 @@ export type ResultDDLType = {
     result: IDBDatabase | undefined;
   };
   success: <P>(options?: P) => any;
-  error: <P>(options?: P) => any;
+  error: <P>(options?: P, ...resetParam: Array<any>) => any;
   promise: Promise<any>;
 };
 
@@ -17,7 +17,7 @@ export type ResultDMLType = {
     promise: Promise<any>;
   };
   success: <P>(options?: P) => any;
-  error: <P>(options?: P) => any;
+  error: <P>(options?: P, ...resetParam: Array<any>) => any;
   promise: Promise<any>;
 };
 
@@ -27,6 +27,6 @@ export type ResultDQLType = {
     result: Array<any>;
   };
   success: <P>(options?: P) => any;
-  error: <P>(options?: P) => any;
+  error: <P>(options?: P, ...resetParam: Array<any>) => any;
   promise: Promise<any>;
 };
