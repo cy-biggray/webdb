@@ -18,6 +18,15 @@ class DataManager {
     return db;
   }
 
+  activeDB() {
+    return this.db;
+  }
+
+  dbVersion() {
+    // -1 没有active db
+    return this.db?.version || -1;
+  }
+
   pushDB(db: IDBDatabase) {
     return this.dbs.push(db);
   }

@@ -48,6 +48,14 @@ export function openStore(
   });
 }
 
+export function openStoreForTransaction(
+  transaction: IDBTransaction,
+  tableName: string
+): IDBObjectStore {
+  const objectStore: IDBObjectStore = transaction.objectStore(tableName);
+  return objectStore;
+}
+
 export function onlyOpenStore(
   db: IDBDatabase,
   name: string,

@@ -5,7 +5,8 @@ import {
   DeleteType,
   AcceptType,
   DataBase,
-  Table
+  Table,
+  AlterTable
 } from '../db';
 
 // kv结构的
@@ -95,4 +96,5 @@ export abstract class AbstractDatabaseOptional
   abstract switchOrigin?(storeName: string): boolean;
   currentStoreName?: string;
   abstract createTable(table: Table): Promise<any>;
+  abstract alterTable(table: AlterTable): Promise<any>;
 }

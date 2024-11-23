@@ -8,13 +8,14 @@ import {
   DeleteType,
   InsertType,
   OpenDBSource,
+  OpenDBSuccess,
   queryOptions,
   Table,
   TableFieldMeta,
   UpdateType
 } from '@dswda/types';
 import { ResultType } from './enum';
-import { defineListener, indexedDB, isString } from '@dswda/shared';
+import { defineListener, get, indexedDB, isString } from '@dswda/shared';
 import DataManager, {
   isInnerType,
   innerDatabase,
@@ -26,7 +27,7 @@ import {
   addFields,
   createStore,
   delIndex,
-  onlyOpenStore
+  openStoreForTransaction
 } from './defination/index';
 import { resultCB } from './result';
 import { errHandle } from './errHandle';
@@ -91,9 +92,9 @@ function changeStructureForDropTable(tableName: string) {
   DataManager.delStore(tableName);
 }
 
-// alter structure data base
+// alter store structure data base
 function changeStructureForAlter(
-  db: IDBDatabase,
+  transaction: IDBTransaction,
   tables: DOMStringList,
   source: AlterTable
 ) {
@@ -102,7 +103,7 @@ function changeStructureForAlter(
     return true;
   }
   const { name, actions } = source;
-  if (tables.contains(name)) {
+  if (!tables.contains(name)) {
     // 每次仅且修改一个table
     return false;
   }
@@ -111,7 +112,7 @@ function changeStructureForAlter(
   for (let index = 0; index < actions.length; index++) {
     const { action, field } = actions[index];
     if (!validAction(action)) continue;
-    oprationAction(db, action, field, name);
+    oprationAction(transaction, action, field, name);
   }
 }
 
@@ -139,8 +140,8 @@ function changeStructure<S = Array<Table>>(
     case ChangeStructureType.INIT:
       changeStructureForInit(tables, source as Array<Table>);
       break;
-    case ChangeStructureType.ALTER:
-      changeStructureForAlter(result, tables, source as AlterTable);
+    case ChangeStructureType.ALTER_TABLE:
+      changeStructureForAlter(transaction, tables, source as AlterTable);
       break;
     case ChangeStructureType.DROP_TABLE:
       changeStructureForDropTable(source as string);
@@ -159,12 +160,12 @@ function changeStructure<S = Array<Table>>(
 }
 
 function oprationAction(
-  db: IDBDatabase,
+  transaction: IDBTransaction,
   action: AlterTableType,
   field: TableFieldMeta,
   tableName: string
 ) {
-  const store = onlyOpenStore(db, tableName);
+  const store = openStoreForTransaction(transaction, tableName);
   switch (action) {
     case AlterTableType.ADD:
       addFields(store, [field]);
@@ -240,9 +241,19 @@ class Collection extends AbstractDB {
       });
 
       function done() {
-        callBackOptions.success({
+        callBackOptions.success<OpenDBSuccess>({
           upgrade: !!(doneOptions.WaitUpgrade & WaitUpgrade.DONE),
-          result: idbOpenRequest.result
+          // result: idbOpenRequest.result
+          databaseName: get(
+            idbOpenRequest,
+            'result.name',
+            DataManager.db?.name
+          ),
+          version: get(
+            idbOpenRequest,
+            'result.result.version',
+            DataManager.dbVersion()
+          )
         });
       }
       idbOpenRequest.onsuccess = function () {
@@ -273,7 +284,10 @@ class Collection extends AbstractDB {
       };
       idbOpenRequest.onblocked = function (event: IDBVersionChangeEvent) {
         errHandle(event);
-        callBackOptions.error(event);
+        const message =
+          (event.target as IDBOpenDBRequest)?.error?.message ||
+          'The request has not finished.';
+        callBackOptions.error({ event, message });
       };
       idbOpenRequest.onsuccess = function () {
         callBackOptions.data.result = DataManager.setDB(dbReq.result);
@@ -296,7 +310,12 @@ class Collection extends AbstractDB {
       }
       const { usage } = await navigator.storage.estimate();
       const usageInMB = (usage! / (1024 * 1024)).toFixed(2);
-      callBackOptions.data.result = [usageInMB];
+      callBackOptions.data.result = [
+        {
+          unit: 'MB',
+          value: Number(usageInMB)
+        }
+      ];
       callBackOptions.success();
     });
   }
@@ -347,7 +366,7 @@ class Collection extends AbstractDB {
       const { dname, tables, version } = options;
       if (!tables) {
         this.openDb(dname, version)
-          .then(res => callBackOptions.success(res.result.name))
+          .then(res => callBackOptions.success(res.result))
           .catch(result => {
             callBackOptions.error(result?.result);
           });
@@ -393,7 +412,7 @@ class Collection extends AbstractDB {
           return results[1];
         })
         .then(result => {
-          callBackOptions.success(result.name);
+          callBackOptions.success(result.result);
         })
         .catch(err => {
           callBackOptions.error(err);
@@ -424,8 +443,9 @@ class Collection extends AbstractDB {
         type: ChangeStructureType.CREATE_TABLE,
         source: table
       })
-        .then(() => {
-          callBackOptions.success();
+        .then(res => {
+          const result: OpenDBSuccess = res.result;
+          callBackOptions.success(result);
         })
         .catch(data => {
           callBackOptions.error(data?.result);
@@ -457,8 +477,9 @@ class Collection extends AbstractDB {
         type: ChangeStructureType.DROP_TABLE,
         source: tableName
       })
-        .then(() => {
-          callBackOptions.success();
+        .then(res => {
+          const result: OpenDBSuccess = res.result;
+          callBackOptions.success(result);
         })
         .catch(data => {
           callBackOptions.error(data?.result);
@@ -471,13 +492,26 @@ class Collection extends AbstractDB {
       if (this.isConn()) {
         DataManager.closeDB();
       }
-
-      // const result = changeStructureForAlter(
-      //   DataManager.db!,
-      //   DataManager.transaction!.objectStoreNames!,
-      //   table
-      // );
-      // callBackOptions.success(result);
+      const db = DataManager.db;
+      const has = db?.objectStoreNames.contains(table.name);
+      if (!has) {
+        callBackOptions.error({
+          message: `No store found, store name: ${table.name}`
+        });
+        return;
+      }
+      let preVersion = version || DataManager.db?.version || 0;
+      this.openDb(DataManager.dbName(), ++preVersion, {
+        type: ChangeStructureType.ALTER_TABLE,
+        source: table
+      })
+        .then(res => {
+          const result: OpenDBSuccess = res.result;
+          callBackOptions.success(result);
+        })
+        .catch(data => {
+          callBackOptions.error(data?.result);
+        });
     });
   }
 
@@ -496,7 +530,10 @@ class Collection extends AbstractDB {
       'delDB',
       'useSize',
       'residueSize',
-      'createTable'
+      'createTable',
+      'alterTable',
+      'createDB',
+      'openDB'
     ];
   }
 

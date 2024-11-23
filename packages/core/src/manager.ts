@@ -12,7 +12,8 @@ import {
   DeleteType,
   InsertTypeMeta,
   API,
-  Table
+  Table,
+  AlterTable
 } from '@dswda/types';
 
 import {
@@ -85,6 +86,9 @@ export const createQueryManager = (app: APP): AbstractDatabaseOptional => {
      */
     async createTable(table: Table, version?: number) {
       return exec(SupportCapacity.CREATE_TABLE, table, version);
+    },
+    async alterTable(table: AlterTable, version?: number) {
+      return exec(SupportCapacity.ALTER_TABLE, table, version);
     },
     async sql(sql: string) {
       // 仅当use @dswda/middle-parse-sql 时才可以正常执行

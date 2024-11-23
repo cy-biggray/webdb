@@ -62,9 +62,9 @@ export enum BuiltInStoreType {
 
 export enum AlterTableType {
   ADD = 'add',
-  DROP = 'drop',
-  MODIFY = 'modify',
-  CHANGE = 'change'
+  DROP = 'drop'
+  // MODIFY = 'modify',  // 目前不支持
+  // CHANGE = 'change'  // 目前不支持
   // RENAME = 'rename'
 }
 
@@ -84,7 +84,7 @@ export type RenameTable = {
 
 export enum ChangeStructureType {
   'INNER' = 'inner', // 内置database
-  'ALTER' = 'alter', // 改变数据结构
+  'ALTER_TABLE' = 'alterTable', // 改变数据结构
   'INIT' = 'init', // 初始化数据结构，创建数据结构｜改变数据结构
   'DROP_TABLE' = 'dropTable', // drop table
   'CREATE_TABLE' = 'createTable' // create table
@@ -93,6 +93,13 @@ export enum ChangeStructureType {
 export type OpenDBSource<T> = {
   type: ChangeStructureType;
   source: T;
+};
+
+export type OpenDBSuccess = {
+  upgrade: Boolean;
+  result?: IDBDatabase;
+  databaseName: string;
+  version: number;
 };
 
 export type API = AbstractDatabaseOptional & {
