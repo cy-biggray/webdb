@@ -18,7 +18,7 @@ const GLOBAL_FUNCTION_MAP = new Map();
 GLOBAL_FUNCTION.forEach(fn => GLOBAL_FUNCTION_MAP.set(fn, fn));
 
 // 获取函数名称
-function getFunctionName(path) {
+function getFunctionName(path: any) {
   if (path.node.id) {
     return path.node.id.name;
   }
@@ -57,7 +57,7 @@ export type FunctionMeta = {
 };
 export type CodeGraph = Map<string, FunctionMeta>;
 // 收集函数、类、异步函数、生成器等依赖
-function createJsGraph(ast) {
+function createJsGraph(ast: any) {
   const codeGraph: CodeGraph = new Map();
   const currentScopeStack: Array<string> = []; // 用于记录当前的作用域栈
   const moduleDependencies: Map<string, Array<ModuleDependence>> = new Map();
@@ -97,9 +97,9 @@ function createJsGraph(ast) {
 
   traverse(ast, {
     //  import
-    ImportDeclaration(path) {
+    ImportDeclaration(path: any) {
       const importedModule: string = path.node.source.value;
-      path.node.specifiers.forEach(specifier => {
+      path.node.specifiers.forEach((specifier: any) => {
         addModule(
           importedModule,
           ModuleType.MODULE,
@@ -109,19 +109,19 @@ function createJsGraph(ast) {
       });
     },
     //  require
-    CallExpression(path) {
+    CallExpression(path: any) {
       // require
       if (path.node.callee.name === 'require' && path.node.arguments.length) {
         const requiredModule = path.node.arguments[0].value;
 
         // 检查是否在解构赋值中
-        const variableDeclarator = path.findParent(p =>
+        const variableDeclarator = path.findParent((p: any) =>
           p.isVariableDeclarator()
         );
         if (variableDeclarator) {
           // 处理解构赋值
           if (variableDeclarator.id.type === 'ObjectPattern') {
-            variableDeclarator.id.properties.forEach(prop => {
+            variableDeclarator.id.properties.forEach((prop: any) => {
               addModule(
                 requiredModule,
                 ModuleType.REQUIRE,
@@ -150,14 +150,14 @@ function createJsGraph(ast) {
     },
 
     // 动态 import
-    Import(path) {
-      // todo... 不支持动态import
+    Import(path: any) {
+      //  不支持动态import
       // const dynamicImport = path.parent.arguments[0].value;
       // moduleDependencies.dynamicImport = dynamicImport;
     },
     'FunctionDeclaration|FunctionExpression|ArrowFunctionExpression|ClassMethod|ObjectMethod|FunctionExpression|ObjectProperty':
       {
-        enter(path) {
+        enter(path: any) {
           const funcName = getFunctionName(path);
           if (funcName) {
             currentScopeStack.push(funcName);
@@ -176,7 +176,7 @@ function createJsGraph(ast) {
       },
 
     // 装饰器
-    Decorator(path) {
+    Decorator(path: any) {
       const funcName = currentScopeStack[currentScopeStack.length - 1];
       if (funcName) {
         const decoratorName = path.node.expression.name;
@@ -185,7 +185,7 @@ function createJsGraph(ast) {
     },
 
     // 变量引用
-    Identifier(path) {
+    Identifier(path: any) {
       const funcName = currentScopeStack[currentScopeStack.length - 1];
       // todo... 全局声明的变量，在函数内调用会被忽略掉。 解决： 需要先全局拿到变量的名称，然后对比下
       if (funcName && !path.scope.hasBinding(path.node.name)) {
@@ -199,7 +199,7 @@ function createJsGraph(ast) {
     },
 
     // 处理类方法与构造函数
-    ClassMethod(path) {
+    ClassMethod(path: any) {
       const className = path.parentPath.node.id.name;
       const methodName = path.node.key.name;
       const fullMethodName = `${className}.${methodName}`;
@@ -215,7 +215,7 @@ function createJsGraph(ast) {
     },
 
     // 生成器 yield
-    YieldExpression(path) {
+    YieldExpression(path: any) {
       const funcName = currentScopeStack[currentScopeStack.length - 1];
       if (funcName) {
         functionsPutDependence(funcName, 'yield ' + path.node.argument.name);
@@ -223,7 +223,7 @@ function createJsGraph(ast) {
     },
 
     // 异步函数的 await 语句
-    AwaitExpression(path) {
+    AwaitExpression(path: any) {
       const funcName = currentScopeStack[currentScopeStack.length - 1];
       if (funcName) {
         functionsPutDependence(funcName, 'await ' + path.node.argument.name);
@@ -234,31 +234,11 @@ function createJsGraph(ast) {
   return codeGraph;
 }
 
-// 输出依赖图
-function printDependencyGraph(functions) {
-  console.log('=== Module Dependencies ===');
-
-  console.log('\n=== Function Dependencies ===');
-  for (const [func, details] of Object.entries(functions)) {
-    // @ts-ignore
-    const deps = [...details.dependencies].join(', ');
-    // @ts-ignore
-    const extVars = [...details.externalVars].join(', ');
-    // @ts-ignore
-    // console.log(
-    //   `${func}: { dependencies: [${deps}], externalVars: [${extVars}], async: ${details.async}, generator: ${details.generator} }`
-    // );
-    // @ts-ignore
-    console.log(`Code for ${func}:\n${details.code}\n`);
-  }
-}
-
 function parserJsCode(code: string) {
   // debugger;
   // 解析代码并生成依赖图
   const ast = parseCode(code);
   const graph = createJsGraph(ast);
-  // printDependencyGraph(functions);
   return graph;
 }
 export { createJsGraph, parserJsCode };
