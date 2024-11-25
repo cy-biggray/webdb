@@ -5,7 +5,7 @@ export interface TableInfo {
 
 // 临时表数据 | 入参 | 查询结果
 
-class TemporaryTableInfomationManagement {
+class TemporaryTableManage {
   intermediateTableName = '';
   intermediateFields: Array<string> = [];
   intermediateTables: Array<string> = [];
@@ -100,4 +100,4 @@ class TemporaryTableInfomationManagement {
     return this.intermediateFields.indexOf(fieldName) > -1;
   }
 }
-export default TemporaryTableInfomationManagement;
+export default TemporaryTableManage;

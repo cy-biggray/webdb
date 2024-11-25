@@ -45,6 +45,29 @@ const structure = {
           type: 'string'
         }
       ]
+    },
+    {
+      name: 'tb2',
+      primaryKey: 'id',
+      auto: true,
+      fields: [
+        {
+          name: 'id',
+          unique: true,
+          default: 2,
+          type: 'varchar(10)'
+        },
+        {
+          name: 'name',
+          unique: false,
+          type: 'string'
+        },
+        {
+          name: 'age',
+          unique: false,
+          type: 'string'
+        }
+      ]
     }
   ],
   version

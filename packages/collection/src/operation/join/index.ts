@@ -11,7 +11,7 @@ import {
   isObject
 } from '@dswda/shared';
 import { CustomCursorValue } from '../../defination/store';
-import TemporaryTableInfomationManagement from '../TemporaryTableInfomationManagement';
+import TemporaryTableManage from '../TemporaryTableManage';
 import { WhereRaw } from '../where/help';
 
 function checkForFieldRepeatability(
@@ -39,7 +39,7 @@ function checkForFieldRepeatability(
 export function processJoin(
   cursor: CustomCursorValue,
   temporaryTableData: Array<object>,
-  temporaryTableInfomationManagement: TemporaryTableInfomationManagement,
+  temporaryTableManage: TemporaryTableManage,
   whereRawList: Array<WhereRaw>,
   tableIndex: MultiValueQueryIndex | undefined
 ) {
@@ -176,7 +176,7 @@ function getCurValue(
 export function processRightJoin(
   cursor: CustomCursorValue,
   temporaryTableData: Array<object>,
-  temporaryTableInfomationManagement: TemporaryTableInfomationManagement,
+  temporaryTableManage: TemporaryTableManage,
   whereRawList: Array<WhereRaw>,
   tableIndex: MultiValueQueryIndex | undefined
 ) {
@@ -185,7 +185,7 @@ export function processRightJoin(
     return [];
   }
   checkForFieldRepeatability(cursor, (field: string) =>
-    temporaryTableInfomationManagement.hasField(field)
+    temporaryTableManage.hasField(field)
   );
   if (cursorValue && getLength(temporaryTableData)) {
     return diffData();
@@ -193,12 +193,12 @@ export function processRightJoin(
   if (!cursorValue) {
     checkForFieldRepeatability(
       cursor,
-      (field: string) => temporaryTableInfomationManagement.hasField(field),
+      (field: string) => temporaryTableManage.hasField(field),
       'violatingValue'
     );
     return [
       mergeObject(
-        temporaryTableInfomationManagement.generateEmptyObjectsBaseedOnFields(),
+        temporaryTableManage.generateEmptyObjectsBaseedOnFields(),
         violatingValue
       )
     ];
@@ -207,7 +207,7 @@ export function processRightJoin(
   if (!getLength(temporaryTableData)) {
     return [
       mergeObject(
-        temporaryTableInfomationManagement.generateEmptyObjectsBaseedOnFields(),
+        temporaryTableManage.generateEmptyObjectsBaseedOnFields(),
         cursorValue
       )
     ];
@@ -250,7 +250,7 @@ export function processRightJoin(
       if (isSearch) {
         return [
           mergeObject(
-            temporaryTableInfomationManagement.generateEmptyObjectsBaseedOnFields(),
+            temporaryTableManage.generateEmptyObjectsBaseedOnFields(),
             cursorValue
           )
         ];
@@ -262,7 +262,7 @@ export function processRightJoin(
       if (!resultRawIndexData) {
         return [
           mergeObject(
-            temporaryTableInfomationManagement.generateEmptyObjectsBaseedOnFields(),
+            temporaryTableManage.generateEmptyObjectsBaseedOnFields(),
             cursorValue
           )
         ];
@@ -272,7 +272,7 @@ export function processRightJoin(
       if (!find) {
         return [
           mergeObject(
-            temporaryTableInfomationManagement.generateEmptyObjectsBaseedOnFields(),
+            temporaryTableManage.generateEmptyObjectsBaseedOnFields(),
             cursorValue
           )
         ];
@@ -284,7 +284,7 @@ export function processRightJoin(
     return !findResult.length
       ? [
           mergeObject(
-            temporaryTableInfomationManagement.generateEmptyObjectsBaseedOnFields(),
+            temporaryTableManage.generateEmptyObjectsBaseedOnFields(),
             cursorValue
           )
         ]
@@ -296,7 +296,7 @@ export function processRightJoin(
 export function processLeftJoin(
   cursor: CustomCursorValue,
   temporaryTableData: Array<object>,
-  temporaryTableInfomationManagement: TemporaryTableInfomationManagement,
+  temporaryTableManage: TemporaryTableManage,
   whereRawList: Array<WhereRaw>
 ): Array<object> {
   if (!getLength(temporaryTableData)) {
@@ -305,20 +305,20 @@ export function processLeftJoin(
   const {
     tableName,
     cursorValue,
-    temporaryTableInfomationManagement: customTemporaryTableInfomationManagement
+    temporaryTableManage: customTemporaryTableManage
   } = cursor;
   if (!cursorValue) {
     const emptyField =
-      customTemporaryTableInfomationManagement?.generateEmptyObjectsBaseedOnFields(
-        function (field: string) {
-          if (
-            Object.prototype.hasOwnProperty.call(temporaryTableData[0], field)
-          ) {
-            return tableName + '.' + field;
-          }
-          return field;
+      customTemporaryTableManage?.generateEmptyObjectsBaseedOnFields(function (
+        field: string
+      ) {
+        if (
+          Object.prototype.hasOwnProperty.call(temporaryTableData[0], field)
+        ) {
+          return tableName + '.' + field;
         }
-      );
+        return field;
+      });
     return temporaryTableData.map(item => {
       return mergeObject(item, emptyField!);
     });
@@ -344,7 +344,7 @@ export function processLeftJoin(
   return mergeTableDataByLeftJoin(
     cursor,
     temporaryTableData,
-    temporaryTableInfomationManagement,
+    temporaryTableManage,
     whereRawList
   );
 }
@@ -352,26 +352,26 @@ export function processLeftJoin(
 function mergeTableDataByLeftJoin(
   cursor: CustomCursorValue,
   temporaryTableData: Array<object>,
-  temporaryTableInfomationManagement: TemporaryTableInfomationManagement,
+  temporaryTableManage: TemporaryTableManage,
   whereRawList: Array<WhereRaw>
 ) {
   const {
     tableName,
     cursorValue,
-    temporaryTableInfomationManagement: customTemporaryTableInfomationManagement
+    temporaryTableManage: customTemporaryTableManage
   } = cursor;
   let list: Array<object> = [];
   function createEmptyObject(leftData: object): object {
     const emptyObjecgt =
-      customTemporaryTableInfomationManagement!.generateEmptyObjectsBaseedOnFields(
-        function (field: string) {
-          if (hasOwn(leftData, field)) {
-            return tableName + '.' + field;
-          } else {
-            return field;
-          }
+      customTemporaryTableManage!.generateEmptyObjectsBaseedOnFields(function (
+        field: string
+      ) {
+        if (hasOwn(leftData, field)) {
+          return tableName + '.' + field;
+        } else {
+          return field;
         }
-      );
+      });
     return emptyObjecgt;
   }
   temporaryTableData.forEach(leftData => {
@@ -442,7 +442,7 @@ function mergeTableDataByLeftJoin(
 export function processCrossJoin(
   cursor: CustomCursorValue,
   temporaryTableData: Array<object>,
-  temporaryTableInfomationManagement: TemporaryTableInfomationManagement,
+  temporaryTableManage: TemporaryTableManage,
   whereRawList: Array<WhereRaw>,
   tableIndex: MultiValueQueryIndex | undefined
 ): Array<object> {
@@ -514,7 +514,7 @@ export function processCrossJoin(
 export function handingDifferentTypesOfJoin(
   cursor: CustomCursorValue,
   temporaryTableData: Array<any>,
-  temporaryTableInfomationManagement: TemporaryTableInfomationManagement,
+  temporaryTableManage: TemporaryTableManage,
   whereRawList: Array<WhereRaw>,
   tableIndex: MultiValueQueryIndex | undefined,
   joinType: JoinType = JoinType.CROSS_JOIN
@@ -524,7 +524,7 @@ export function handingDifferentTypesOfJoin(
       return processCrossJoin(
         cursor,
         temporaryTableData,
-        temporaryTableInfomationManagement,
+        temporaryTableManage,
         whereRawList,
         tableIndex
       );
@@ -533,7 +533,7 @@ export function handingDifferentTypesOfJoin(
       return processJoin(
         cursor,
         temporaryTableData,
-        temporaryTableInfomationManagement,
+        temporaryTableManage,
         whereRawList,
         tableIndex
       );
@@ -542,7 +542,7 @@ export function handingDifferentTypesOfJoin(
       return processLeftJoin(
         cursor,
         temporaryTableData,
-        temporaryTableInfomationManagement,
+        temporaryTableManage,
         whereRawList
       );
     case JoinType.RIGHT_JOIN:
@@ -550,7 +550,7 @@ export function handingDifferentTypesOfJoin(
       return processRightJoin(
         cursor,
         temporaryTableData,
-        temporaryTableInfomationManagement,
+        temporaryTableManage,
         whereRawList,
         tableIndex
       );

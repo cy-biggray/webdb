@@ -1,7 +1,7 @@
 import { createTra } from './transaction';
 import { IDBTransactionMode } from '../enum';
 import { domStringListToArray, getStoreByCursor, promise } from '@dswda/shared';
-import TemporaryTableInfomationManagement from '../operation/TemporaryTableInfomationManagement';
+import TemporaryTableManage from '../operation/TemporaryTableManage';
 import { JoinType } from '@dswda/types';
 import { isLeftJoin } from '../common/utils';
 
@@ -19,7 +19,7 @@ export enum IDBCursorDirectionType {
 export type CustomCursorValue = {
   tableName: string;
   cursorValue?: any;
-  temporaryTableInfomationManagement?: TemporaryTableInfomationManagement;
+  temporaryTableManage?: TemporaryTableManage;
   cursor?: IDBCursorWithValue;
   violatingValue?: any; // 不合法的数据。 rg: right join判断条件时，虽然简单查询条件不满足，但是仍然要返回当前行的合并数据
 };
@@ -104,8 +104,7 @@ export function openCurson(
     let result: Array<any> = [];
     const cursonResult = this.openCursor(range, direction);
 
-    const temporaryTableInfomationManagement =
-      new TemporaryTableInfomationManagement();
+    const temporaryTableManage = new TemporaryTableManage();
     const customCursor: CustomCursorValue = {
       tableName: ''
     };
@@ -117,19 +116,18 @@ export function openCurson(
     async function onSuccess(event: Event) {
       const cursor: IDBCursorWithValue = (event?.target as IDBRequest)?.result;
       if (cursor) {
-        if (!temporaryTableInfomationManagement.size()) {
+        if (!temporaryTableManage.size()) {
           const store = getStoreByCursor(cursor);
 
           customCursor.cursor = cursor;
           customCursor.tableName = (store as IDBObjectStore).name;
-          temporaryTableInfomationManagement.add({
+          temporaryTableManage.add({
             name: (store as IDBObjectStore).name,
             fields: domStringListToArray((store as IDBObjectStore).indexNames)
           });
         }
 
-        customCursor.temporaryTableInfomationManagement =
-          temporaryTableInfomationManagement;
+        customCursor.temporaryTableManage = temporaryTableManage;
 
         if (isLeftJoin(joinType)) {
           result.push(cursor.value);
@@ -145,8 +143,7 @@ export function openCurson(
         }
         cursor.continue();
       } else {
-        customCursor.temporaryTableInfomationManagement =
-          temporaryTableInfomationManagement;
+        customCursor.temporaryTableManage = temporaryTableManage;
 
         customCursor.cursorValue = result;
 

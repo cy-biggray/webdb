@@ -19,12 +19,17 @@ export const __internalDatabaseTable = [
         type: TableFieldType.NUMBER
       },
       {
-        name: 'table',
+        name: 'fields',
         unique: false,
         type: TableFieldType.ARRAY
       },
       {
-        name: 'name',
+        name: 'databases',
+        unique: false,
+        type: TableFieldType.ANY
+      },
+      {
+        name: 'tableName',
         unique: false,
         type: TableFieldType.ANY
       }

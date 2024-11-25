@@ -87,6 +87,9 @@ export const createQueryManager = (app: APP): AbstractDatabaseOptional => {
     async createTable(table: Table, version?: number) {
       return exec(SupportCapacity.CREATE_TABLE, table, version);
     },
+    async dropTable(tableName: string, version?: number) {
+      return exec(SupportCapacity.DROP_TABLE, tableName, version);
+    },
     async alterTable(table: AlterTable, version?: number) {
       return exec(SupportCapacity.ALTER_TABLE, table, version);
     },

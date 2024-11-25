@@ -95,6 +95,7 @@ export abstract class AbstractDatabaseOptional
   abstract version?(): string;
   abstract switchOrigin?(storeName: string): boolean;
   currentStoreName?: string;
-  abstract createTable(table: Table): Promise<any>;
-  abstract alterTable(table: AlterTable): Promise<any>;
+  abstract createTable(table: Table, version?: number): Promise<any>;
+  abstract alterTable(table: AlterTable, version?: number): Promise<any>;
+  abstract dropTable(tableName: string, version?: number): Promise<any>;
 }

@@ -296,9 +296,12 @@ export function normalizeDeleteOptions(
     returnOption.message = 'cannot find from source!';
     return returnOption;
   }
+  returnOption.data = {
+    from: enterOptions.from
+  };
   if (enterOptions.where) {
     const where = normalizeOptionWhere(enterOptions.where);
-    where && (enterOptions.where = where);
+    where && (returnOption.data.where = where);
   }
   return returnOption;
 }

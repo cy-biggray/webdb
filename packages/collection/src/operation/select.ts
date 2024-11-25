@@ -3,7 +3,7 @@ import { JoinType, GroupBy, Having, OrderType, Where } from '@dswda/types';
 import { isString, promise } from '@dswda/shared';
 import { WhereManager } from './where';
 // import { MergeTableOptions } from './mergeTableOptions';
-import TemporaryTableInfomationManagement from './TemporaryTableInfomationManagement';
+import TemporaryTableManage from './TemporaryTableManage';
 import { CustomCursorValue } from '../defination/store';
 import { WhereRaw } from './where/help';
 
@@ -24,7 +24,7 @@ export function processSelect(
   where: Where | undefined,
   scheduler: (...args: Array<any>) => any,
   type: JoinType = JoinType.INNER_JOIN,
-  temporaryTableInfomationManagement: TemporaryTableInfomationManagement
+  temporaryTableManage: TemporaryTableManage
 ): Promise<any> {
   if (!where || !where.length) {
     return processSelectAll(store);
@@ -46,7 +46,7 @@ export function processSelect(
     where,
     store,
     type,
-    temporaryTableInfomationManagement,
+    temporaryTableManage,
     schedulerFn
   );
   return whereInstance.execute().then(cbFn);

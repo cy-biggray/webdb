@@ -408,7 +408,7 @@ class Collection extends AbstractDB {
         ]
       ])
         .then(async results => {
-          await updateStructure(dname, tables, UpdateStructureAction.CREATE);
+          await updateStructure(dname, tables, UpdateStructureAction.INSERT);
           return results[1];
         })
         .then(result => {
@@ -443,8 +443,15 @@ class Collection extends AbstractDB {
         type: ChangeStructureType.CREATE_TABLE,
         source: table
       })
-        .then(res => {
+        .then(async res => {
           const result: OpenDBSuccess = res.result;
+          await updateStructure(
+            result.databaseName,
+            [table],
+            UpdateStructureAction.INSERT
+          ).catch(data => {
+            callBackOptions.error(data?.result);
+          });
           callBackOptions.success(result);
         })
         .catch(data => {
@@ -477,8 +484,15 @@ class Collection extends AbstractDB {
         type: ChangeStructureType.DROP_TABLE,
         source: tableName
       })
-        .then(res => {
+        .then(async res => {
           const result: OpenDBSuccess = res.result;
+          await updateStructure<string>(
+            result.databaseName,
+            tableName,
+            UpdateStructureAction.DELETE
+          ).catch(data => {
+            callBackOptions.error(data?.result);
+          });
           callBackOptions.success(result);
         })
         .catch(data => {
@@ -505,7 +519,7 @@ class Collection extends AbstractDB {
         type: ChangeStructureType.ALTER_TABLE,
         source: table
       })
-        .then(res => {
+        .then(async res => {
           const result: OpenDBSuccess = res.result;
           callBackOptions.success(result);
         })
@@ -532,6 +546,7 @@ class Collection extends AbstractDB {
       'residueSize',
       'createTable',
       'alterTable',
+      'dropTable',
       'createDB',
       'openDB'
     ];

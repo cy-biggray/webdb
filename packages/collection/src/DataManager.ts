@@ -3,10 +3,11 @@ import {
   InnerDatabase,
   Table,
   TableFieldMeta,
-  TableFieldType
+  TableFieldType,
+  WhereField
 } from '@dswda/types';
 import { __internalDatabase, __internalDatabaseTable } from './common/config';
-import { insert } from './operation';
+import { del, insert } from './operation';
 
 class DataManager {
   db: IDBDatabase | null = null;
@@ -147,44 +148,69 @@ function createInnerDataBase(
 
 export enum UpdateStructureAction {
   CREATE = 'create', // 直接赋值
-  ALTER = 'alter' // 修改表结构
+  ALTER = 'alter', // 修改表结构
+  UPDATE = 'update', // 更新数据
+  INSERT = 'insert', // 插入数据
+  DELETE = 'delete' // 删除数据
 }
 
-async function updateStructure(
+async function updateStructure<T = Array<Table>>(
   databaseName: string,
-  tables: Array<Table>,
+  tables: T,
   action: UpdateStructureAction
 ) {
   const dm = create();
   dm.switchDB(innerDB);
   switch (action) {
-    case UpdateStructureAction.CREATE:
-      await insertDataForInnerDatabase(databaseName, tables);
+    case UpdateStructureAction.INSERT:
+      await insertDataForInnerDatabase(databaseName, tables as Array<Table>);
+      break;
+    case UpdateStructureAction.DELETE:
+      await deleteDataForInnerDatabase(databaseName, tables as string);
       break;
   }
   dm.switchDB();
+}
+
+async function deleteDataForInnerDatabase(databaseName: string, name: string) {
+  const result = await del({
+    from: 'databases',
+    where: [
+      {
+        tableName: {
+          attr: WhereField.EQUAL,
+          value: name
+        }
+      }
+    ]
+  });
+  return result;
 }
 async function insertDataForInnerDatabase(
   databaseName: string,
   tables: Array<Table>
 ) {
-  const tableInfo = createInnerTable(tables);
+  const tableInfos = createInnerTable(databaseName, tables);
   const result = await insert({
     into: 'databases',
-    values: [tableInfo]
+    values: tableInfos
   });
   return result;
 }
 
-function createInnerTable(tables: Array<Table>) {
-  const tm: Record<string, any> = {};
+function createInnerTable(databaseName: string, tables: Array<Table>) {
+  const tms = [];
   for (let index = 0; index < tables.length; index++) {
+    const tm: Record<string, any> = {
+      databaseName
+    };
     const tableStru = tables[index];
     const ft = getTableFieldType(tableStru.fields);
-    tm.name = tableStru.name;
-    tm.table = ft || {};
+    tm.tableName = tableStru.name;
+    tm.fields = ft || {};
+    tms.push(tm);
   }
-  return tm;
+  return tms;
 }
 
 async function innerDatabase(

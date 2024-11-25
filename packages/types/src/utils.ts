@@ -56,7 +56,8 @@ export enum SupportCapacity {
   // SET = 'set',
   SQL = 'sql',
   CREATE_TABLE = 'createTable', // 创建新的store
-  ALTER_TABLE = 'alterTable' // 修改store
+  ALTER_TABLE = 'alterTable', // 修改store
+  DROP_TABLE = 'dropTable' // 修改store
 }
 
 export type MethodOfextraKeyToKeyAndCamelCaseToSnakeCase =

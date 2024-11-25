@@ -18,7 +18,7 @@ import { WhereRaw, WhereUpleToRaw } from './help';
 import { WhereField, WhereUple, Where, JoinType } from '@dswda/types';
 import { createRange } from '../../defination/range';
 import { PromiseSettledResult } from '..';
-import TemporaryTableInfomationManagement from '../TemporaryTableInfomationManagement';
+import TemporaryTableManage from '../TemporaryTableManage';
 import { isRightType } from '../../common/utils';
 
 export class WhereManager {
@@ -32,9 +32,7 @@ export class WhereManager {
     public whereList: Where,
     public store: IDBObjectStore,
     public joinType: JoinType = JoinType.INNER_JOIN,
-    public temporaryTableInfomationManagement:
-      | TemporaryTableInfomationManagement
-      | undefined,
+    public temporaryTableManage: TemporaryTableManage | undefined,
     scheduler?: (
       cursor: CustomCursorValue,
       whereRaw: Array<WhereRaw>,
@@ -137,8 +135,8 @@ export class WhereManager {
         simpleRaw &&
         simpleRaw.k &&
         simpleRaw.originValue &&
-        this.temporaryTableInfomationManagement &&
-        this.temporaryTableInfomationManagement!.tableSize() < 2
+        this.temporaryTableManage &&
+        this.temporaryTableManage!.tableSize() < 2
       ) {
         range = createRange({
           attr: simpleRaw.attr,
@@ -259,7 +257,13 @@ export class WhereManager {
       if (isRightType(this.joinType)) {
         cursor.violatingValue = cursor.cursorValue;
       }
-      cursor.cursorValue = '';
+
+      /**
+       * deleteScheduler判断 hasOwn('cursorValue') && cursor.cursorValue === raw.originValue
+       * 如果不存在，删除属性
+       */
+      // cursor.cursorValue = '';
+      delete cursor.cursorValue;
       const result = await this.scheduler(cursor, [], this.joinType);
       return result;
     }

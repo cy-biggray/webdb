@@ -37,7 +37,7 @@ import {
   isObject
 } from '@dswda/shared';
 // import { MergeTableOptions } from './mergeTableOptions';
-import TemporaryTableInfomationManagement from './TemporaryTableInfomationManagement';
+import TemporaryTableManage from './TemporaryTableManage';
 import { WhereRaw } from './where/help';
 import { handingDifferentTypesOfJoin } from './join';
 export interface PromiseFulfilledResult<T> {
@@ -102,10 +102,12 @@ function collectionResult(
 
 export function addTableData(qry: InsertType): Promise<boolean> {
   const { into, values } = qry;
-  return createTra(into, IDBTransactionMode.READWRITE).then(res => {
-    const objectStore: IDBObjectStore = res.objectStore(into);
-    return addStoreList(objectStore, values!);
-  });
+  return createTra(into, IDBTransactionMode.READWRITE).then(
+    (res: IDBTransaction) => {
+      const objectStore: IDBObjectStore = res.objectStore(into);
+      return addStoreList(objectStore, values!);
+    }
+  );
 }
 
 export const insert = (insertOption: InsertType) => {
@@ -135,10 +137,9 @@ export async function select(qry: queryOptions): Promise<any> {
     const queryOptions = checkSelectOptions(qry)!;
     let result: Array<any> = [];
     let tableIndex: MultiValueQueryIndex;
-    const temporaryTableInfomationManagement =
-      new TemporaryTableInfomationManagement();
+    const temporaryTableManage = new TemporaryTableManage();
 
-    temporaryTableInfomationManagement
+    temporaryTableManage
       .setResult(result)
       .setOptions<SelectOption>(queryOptions);
 
@@ -151,7 +152,7 @@ export async function select(qry: queryOptions): Promise<any> {
         return handingDifferentTypesOfJoin(
           cursor,
           [],
-          temporaryTableInfomationManagement,
+          temporaryTableManage,
           whereRawList,
           undefined,
           JoinType
@@ -161,7 +162,7 @@ export async function select(qry: queryOptions): Promise<any> {
         return handingDifferentTypesOfJoin(
           cursor,
           result,
-          temporaryTableInfomationManagement,
+          temporaryTableManage,
           [],
           undefined,
           JoinType
@@ -178,7 +179,7 @@ export async function select(qry: queryOptions): Promise<any> {
       const mergeData = handingDifferentTypesOfJoin(
         cursor,
         result,
-        temporaryTableInfomationManagement,
+        temporaryTableManage,
         whereRawList,
         tableIndex,
         JoinType
@@ -193,9 +194,8 @@ export async function select(qry: queryOptions): Promise<any> {
     ) {
       if (!temporaryTableData.length || !tableList.length) return [];
       const list: Array<object> = [];
-      const temporaryTableInfomationManagement =
-        new TemporaryTableInfomationManagement();
-      temporaryTableInfomationManagement.add({
+      const temporaryTableManage = new TemporaryTableManage();
+      temporaryTableManage.add({
         name: store.name,
         fields: domStringListToArray(store.indexNames)
       });
@@ -218,7 +218,7 @@ export async function select(qry: queryOptions): Promise<any> {
     }
     async function joinLogic(
       joinList: Array<Join>,
-      temporaryTableInfomationManagement: TemporaryTableInfomationManagement
+      temporaryTableManage: TemporaryTableManage
     ) {
       if (!joinList.length) return result;
       for (let index = 0; index < joinList.length; index++) {
@@ -230,13 +230,13 @@ export async function select(qry: queryOptions): Promise<any> {
             join.on,
             detectingTableRowData,
             join.type,
-            temporaryTableInfomationManagement
+            temporaryTableManage
           );
         } else {
           const tableList = await processSelectAll(store);
           result = mergeTableData(result, tableList, store);
         }
-        temporaryTableInfomationManagement
+        temporaryTableManage
           .add({
             name: store.name,
             fields: domStringListToArray(store.indexNames)
@@ -249,17 +249,14 @@ export async function select(qry: queryOptions): Promise<any> {
       return openStore(tableName, IDBTransactionMode.READONLY).then(
         async store => {
           // debugger;
-          temporaryTableInfomationManagement.add({
+          temporaryTableManage.add({
             name: store.name,
             fields: domStringListToArray(store.indexNames)
           });
           result = await processSelectAll(store);
-          temporaryTableInfomationManagement.setResult(result);
+          temporaryTableManage.setResult(result);
           if (queryOptions.join) {
-            await joinLogic(
-              queryOptions.join,
-              temporaryTableInfomationManagement
-            );
+            await joinLogic(queryOptions.join, temporaryTableManage);
           }
           // await optimizationResult();
 
@@ -281,15 +278,14 @@ export function del(qry?: DeleteType | string): Promise<any> {
       callBackOptions.error(message);
       return;
     }
-    const temporaryTableInfomationManagement =
-      new TemporaryTableInfomationManagement();
+    const temporaryTableManage = new TemporaryTableManage();
     const cnFn = (data: Array<PromiseSettledResult<any>>) => {
       return collectionResult.call(callBackOptions, data);
     };
 
     openStore((data as DeleteType).from, IDBTransactionMode.READWRITE)
       .then(store => {
-        temporaryTableInfomationManagement.add({
+        temporaryTableManage.add({
           name: store.name,
           fields: domStringListToArray(store.indexNames)
         });
@@ -318,11 +314,8 @@ export function update(qry: UpdateType): Promise<any> {
     if (type === RequestParameterReturnType.ERR) {
       callBackOptions.error(message);
     }
-    const temporaryTableInfomationManagement =
-      new TemporaryTableInfomationManagement();
-    temporaryTableInfomationManagement.setOptions<UpdateType>(
-      data as UpdateType
-    );
+    const temporaryTableManage = new TemporaryTableManage();
+    temporaryTableManage.setOptions<UpdateType>(data as UpdateType);
     const cnFn = (data: Array<PromiseSettledResult<any>>) => {
       return collectionResult.call(callBackOptions, data);
     };
