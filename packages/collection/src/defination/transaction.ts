@@ -1,5 +1,5 @@
 import { isArray, promise } from '@dswda/shared';
-import { IDBTransactionMode } from '../enum';
+import { IDBTransactionMode } from '@dswda/types';
 import { errHandle } from '../errHandle';
 import DataManager from '../DataManager';
 

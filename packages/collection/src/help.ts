@@ -6,10 +6,10 @@ import {
   SelectOption,
   JoinType,
   DeleteType,
-  Field
+  Field,
+  RequestParameterReturnType
 } from '@dswda/types';
 import { clone, isArray, isObject, isString, isUnf } from '@dswda/shared';
-import { RequestParameterReturnType } from './enum';
 
 /**
  * @param tables Table

@@ -1,0 +1,474 @@
+import { error, isArray, isObject, isString, promise } from '@dswda/shared';
+import DatabaseFactory, { CursorCallBackValue } from './DatabaseFactory';
+import { InsertTypeMeta, JoinType, Table, TableFieldMeta } from '@dswda/types';
+import { CustomCursorValue } from '../operation/where';
+import TemporaryTableManage from '../operation/TemporaryTableManage';
+import { isLeftJoin } from '../common/utils';
+
+export enum Engine {
+  LOCAL = 'localStorage',
+  SESSION = 'sessionStorage',
+  CUSTOM = 'custom' // 外部传进来的自定的engine，todo....
+}
+
+export interface CoreDataTablesStore {
+  init: number;
+  primaryKey?: string;
+  fields: Record<string, any>;
+  autoIncrement: boolean;
+  data: Record<string | number, Record<string, any>>; // todoo...没有推导出fields.name的集合
+}
+
+export type CoreDataTables = Record<string, CoreDataTablesStore>;
+
+export type CoreData = {
+  version: number;
+  tables: CoreDataTables | null;
+};
+
+export type CoreTarget = {
+  databaseName: string;
+  db: DatabaseFactory;
+};
+
+export type CoreError = {
+  target: any;
+};
+
+export type CoreSuccess = {
+  //   oldVersion?: number | null;
+  //   newVersion?: number | null;
+  target: CoreTarget;
+  result: any; // 存储的数据
+};
+
+export type CoreUpGradeNeeded = {
+  oldVersion?: number | null;
+  newVersion?: number;
+  target: CoreTarget;
+  result: any;
+};
+
+export type CoreOpen<T> = {
+  onerror?: (this: T, ev: CoreError) => any | null;
+  onsuccess?: (this: T, ev: CoreSuccess) => any | null;
+  onupgradeneeded?: (this: T, ev: CoreUpGradeNeeded) => any | null;
+  databaseName?: string;
+  version?: number;
+};
+
+// 前缀
+
+const DB_PREFIX = '__iternal__database__';
+
+const VALID_KEY_REG = new RegExp('^' + DB_PREFIX + '.+');
+
+const STORAGE = {
+  LOCAL: localStorage,
+  SESSION: sessionStorage
+};
+
+export interface CoreDefine {
+  open(name: string, version: number | undefined): CoreOpen<this>;
+}
+
+/**
+ * Storage的api调用。
+ *   1.增加版本管理(参考indexeddb)。 可以忽略版本号
+ *
+ * 规则如下：
+ *
+ *   1. 每一行为一个database.以字符串形式存储(Storage的限制)
+ *   2. INIT_VERSION 为初始化版本号。 每次存储时，校验版本号，数据不符合时删除数据，然后重置版本号
+ *   3. VERSION 为版本号的item key.
+ *
+ */
+
+class Core implements CoreDefine {
+  dataDB: Storage = STORAGE.LOCAL;
+  db: DatabaseFactory;
+
+  constructor(public engine: Engine = Engine.LOCAL) {
+    this.loadEngine(engine);
+    this.db = new DatabaseFactory();
+  }
+
+  setDB(db: DatabaseFactory) {
+    if (!db) return null;
+    this.db = db;
+    return db;
+  }
+
+  loadEngine(engine: Engine) {
+    if (engine === Engine.LOCAL) {
+      this.dataDB = STORAGE.LOCAL;
+    } else if (engine === Engine.SESSION) {
+      this.dataDB = STORAGE.SESSION;
+    } else {
+      // default
+
+      this.dataDB = STORAGE.LOCAL;
+    }
+
+    return this;
+  }
+
+  databases(): Array<string> {
+    const keys = [];
+    for (let index = 0; index < this.dataDB.length; index++) {
+      const key = this.dataDB.key(index);
+      const valid = this.validInnerDatabaseKey(key!);
+      if (!valid) continue;
+      keys.push(this.decryptDatabaseName(key!)!);
+    }
+    return keys;
+  }
+
+  deleteDatabase(name: string) {
+    this.removeItem(name);
+    return true;
+  }
+
+  validVersion(version: number): boolean {
+    if (!version || !Number(version)) return false;
+    return true;
+  }
+
+  hasVersion(databaseName: string) {
+    const version = this.getDatabaseVersion(databaseName);
+    if (version === null || version === undefined) {
+      return true;
+    }
+    // 异常数据 ｜ 被人为修改版本号为非number类型。 result： 重置版本号
+
+    if (!Number(version)) {
+      console.warn(
+        `The version number has been changed to an invalid value and has been reset`
+      );
+      return false;
+    }
+    if (!version) {
+      // 没有version(包括0)，初始化
+      return false;
+    }
+    return true;
+  }
+
+  //   给添加database的地方添加前缀，后面可以考虑对key进行加密
+  encipherDatabaseName(databaseName: string) {
+    return DB_PREFIX + databaseName;
+  }
+
+  decryptDatabaseName(databaseName: string) {
+    if (!databaseName) return databaseName;
+    return databaseName.replace(new RegExp(DB_PREFIX), '');
+  }
+
+  //   对数据解包
+  unpackData(result: any) {
+    return JSON.parse(result || 'null');
+  }
+
+  //  对数据打包
+  packagedData(result: CoreData | string | null): string {
+    if (isString(result)) {
+      return result as string;
+    }
+    return JSON.stringify(result);
+  }
+
+  get(databaseName: string): CoreData | null {
+    if (!this.dataDB) {
+      return null;
+    }
+    return this.getItem(databaseName);
+  }
+
+  hasDB() {
+    return !!this.get(this.db.databaseName);
+  }
+
+  open(name: string, version: number | undefined): CoreOpen<this> {
+    const returnData: CoreOpen<this> = {};
+
+    const callError = (message?: any) => {
+      returnData.onerror &&
+        returnData.onerror.call(this, {
+          message,
+          target: {
+            databaseName: name,
+            db: null
+          },
+          result: null
+        });
+    };
+    const callSuccess = (result: CoreData | null) => {
+      returnData.databaseName = name;
+      returnData.version = version;
+
+      returnData.onsuccess &&
+        returnData.onsuccess.call(this, {
+          target: {
+            databaseName: name,
+            db: this.db
+          },
+          result
+        });
+    };
+
+    const callUpgradeNeeded = (
+      result: CoreData | null,
+      oldVersion: number | null,
+      newVersion: number
+    ) => {
+      returnData.onupgradeneeded &&
+        returnData.onupgradeneeded.call(this, {
+          target: { databaseName: name, db: this.db },
+          result,
+          oldVersion,
+          newVersion
+        });
+    };
+    setTimeout(() => {
+      try {
+        // non existent database
+        if (!this.hasDatabase(name)) {
+          this.checkDBConsistency(name, null);
+          this.initializesDatabaseData(name, 1);
+          callUpgradeNeeded(this.db.value, 0, 1);
+          callSuccess(this.db.value);
+          return returnData;
+        }
+
+        const databaseData: CoreData = this.getItem(name);
+        this.checkDBConsistency(name, databaseData);
+        const getVersion = () => {
+          const version = this.getDatabaseVersionForData(databaseData);
+          return Number(version);
+        };
+        if (version === undefined) {
+          // 不传入版本号，使用当前的database的版本号。如果存储的数据异常，则给默认0.
+          version = getVersion();
+        }
+        if (!this.hasVersion(name)) {
+          // 新打开的(如果认为的修改version，这时候打开的database数据会被重置)
+          this.initializesDatabaseData(name, version);
+          callSuccess(this.db.value);
+          return returnData;
+        }
+        if (Number(version) < getVersion()) {
+          callError(
+            'The open version cannot be earlier than the current version'
+          );
+          return returnData;
+        }
+        let result = this.get(name);
+        if (Number(version) > getVersion()!) {
+          callUpgradeNeeded(result, getVersion(), version);
+        }
+        result = this.get(name);
+        callSuccess(result);
+        this.db.setValue(Object.assign(result!, { version }));
+        this.flush();
+      } catch (error) {
+        callError(error);
+      }
+    }, 0);
+    return returnData;
+  }
+
+  initializesDatabaseData(
+    name: string,
+    version: number,
+    flush = true,
+    resetLoad = true
+  ): CoreData {
+    const result = { version, tables: null };
+    this.db.initData(name, result, resetLoad);
+    if (flush) {
+      this.flush();
+    }
+    return result;
+  }
+
+  private validInnerDatabaseKey(key: string): boolean {
+    if (!key) return false;
+    return VALID_KEY_REG.test(key);
+  }
+
+  private setItem(key: string, value: string) {
+    const encipherkey = this.encipherDatabaseName(key);
+    this.dataDB.setItem(encipherkey, value);
+    return this;
+  }
+
+  private getItem(key: string) {
+    const encipherKey = this.encipherDatabaseName(key);
+    const result = this.dataDB.getItem(encipherKey);
+    try {
+      return JSON.parse(result || 'null');
+    } catch (err) {
+      error('database data exception: ' + err);
+    }
+  }
+
+  private flush() {
+    this.setItem(this.db.databaseName, this.packagedData(this.db.value));
+  }
+
+  private hasDatabase(databaseName: string) {
+    const encipherKey = this.encipherDatabaseName(databaseName);
+    return Object.prototype.hasOwnProperty.call(this.dataDB, encipherKey);
+  }
+
+  private removeItem(key: string) {
+    const encipherKey = this.encipherDatabaseName(key);
+    return this.dataDB.removeItem(encipherKey);
+  }
+
+  //   open成功后，检查是否是同一个database,core只保留最后一个databaseFactory
+
+  private checkDBConsistency(databaseName: string, result: CoreData | null) {
+    if (!this.db.databaseName) {
+      this.db = new DatabaseFactory(databaseName, result);
+      return false;
+    }
+    if (this.db.databaseName === databaseName) {
+      return true;
+    }
+    this.db = new DatabaseFactory(databaseName, result);
+    return false;
+  }
+
+  getDatabaseVersion(databaseName: string) {
+    const result = this.getItem(databaseName);
+    if (!result || !isObject(result)) return undefined;
+    return result.version;
+  }
+
+  getDatabaseVersionForData(data: CoreData) {
+    if (!isObject(data)) return null;
+    const { version } = data;
+    return version || null;
+  }
+
+  createStore(tables: Array<Table> | Table) {
+    if (!isArray(tables)) {
+      tables = [tables as Table];
+    }
+    this.db.createStore(tables as Array<Table>);
+    this.flush();
+  }
+
+  insert(tableName: string, values: InsertTypeMeta) {
+    if (!tableName || !values) {
+      error('table name cannot be empty');
+      return false;
+    }
+
+    const insertData = [];
+    for (const key in values) {
+      if (!Object.prototype.hasOwnProperty.call(values, key)) {
+        continue;
+      }
+      const meta = values[key];
+      insertData.push(meta);
+    }
+    if (!insertData.length) {
+      error('insert at least one piece of data');
+      return false;
+    }
+    const result = this.db.insert(tableName, insertData);
+    this.flush();
+    return result;
+  }
+
+  selectAll(tableName: string) {
+    return this.db.select(tableName);
+  }
+
+  deleteAll(tableName: string) {
+    const result = this.db.clear(tableName);
+    this.flush();
+    return result;
+  }
+
+  dropTable(tableNames: Array<string> | string) {
+    if (!isArray(tableNames)) {
+      tableNames = [tableNames as string];
+    }
+    this.db.dropTables(tableNames as Array<string>);
+    this.flush();
+  }
+
+  addFields(tableName: string, fields: Array<TableFieldMeta>) {
+    this.db.addFields(tableName, fields);
+    this.flush();
+  }
+
+  addField(tableName: string, field: TableFieldMeta) {
+    this.db.addFields(tableName, [field]);
+    this.flush();
+  }
+
+  deleteFields(tableName: string, fieldNames: Array<string>) {
+    this.db.deleteFields(tableName, fieldNames);
+    this.flush();
+  }
+
+  deleteField(tableName: string, fieldName: string) {
+    this.db.deleteFields(tableName, [fieldName]);
+    this.flush();
+  }
+
+  openCursor(
+    tableName: string,
+    joinType: JoinType,
+    validateCursonData: (cursor: CustomCursorValue) => Promise<Array<object>>
+  ) {
+    return promise(res => {
+      let result: Array<any> = [];
+      const temporaryTableManage = new TemporaryTableManage();
+
+      this.db.cursor(tableName, openCursor.bind(this)).then(() => {
+        // todo...需要判断有没有更新数据。更细数据后在flush
+        this.flush();
+        res(result);
+      });
+      async function openCursor(this: Core, cursor: CursorCallBackValue) {
+        const customCursor: CustomCursorValue = {
+          tableName,
+          temporaryTableManage,
+          cursor
+        };
+        if (cursor) {
+          if (!temporaryTableManage.size()) {
+            temporaryTableManage.add({
+              name: tableName,
+              fields: this.db.objectStoreNames()
+            });
+          }
+
+          if (isLeftJoin(joinType)) {
+            result.push(cursor);
+            return true;
+          }
+          customCursor.cursorValue = cursor.result;
+
+          const data = await validateCursonData(customCursor);
+          if (data.length) {
+            result = result.concat(data);
+          }
+        } else {
+          customCursor.cursorValue = result;
+          if (isLeftJoin(joinType)) {
+            result = await validateCursonData(customCursor);
+          }
+        }
+        return true;
+      }
+    });
+  }
+}
+
+export default Core;

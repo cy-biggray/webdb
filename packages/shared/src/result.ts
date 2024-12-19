@@ -1,4 +1,10 @@
-import { ResultType, ResultCode } from './enum';
+import {
+  ResultType,
+  ResultCode,
+  ResultDDLType,
+  ResultDQLType,
+  resultCollectType
+} from '@dswda/types';
 import {
   clone,
   hasOwn,
@@ -7,10 +13,7 @@ import {
   noop,
   promise,
   promiseNoop
-} from '@dswda/shared';
-import { ResultDDLType, ResultDMLType, ResultDQLType } from './types/result';
-
-export type resultCollectType = ResultDDLType | ResultDMLType | ResultDQLType;
+} from '.';
 
 const resultDDL: ResultDDLType = {
   data: {

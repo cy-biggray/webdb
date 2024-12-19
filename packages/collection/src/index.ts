@@ -12,10 +12,21 @@ import {
   queryOptions,
   Table,
   TableFieldMeta,
-  UpdateType
+  UpdateType,
+  ResultType,
+  ResultDDLType,
+  ResultDMLType,
+  ResultDQLType,
+  WaitUpgrade
 } from '@dswda/types';
-import { ResultType } from './enum';
-import { defineListener, get, indexedDB, isString } from '@dswda/shared';
+import {
+  resultCB,
+  defineListener,
+  formatUnits,
+  get,
+  indexedDB,
+  isString
+} from '@dswda/shared';
 import DataManager, {
   isInnerType,
   innerDatabase,
@@ -29,9 +40,7 @@ import {
   delIndex,
   openStoreForTransaction
 } from './defination/index';
-import { resultCB } from './result';
 import { errHandle } from './errHandle';
-import { ResultDDLType, ResultDMLType, ResultDQLType } from './types/result';
 import { select, insert, del, update } from './operation';
 
 export let dbReq: IDBOpenDBRequest;
@@ -42,12 +51,6 @@ export const name = 'indexeddb';
 export const supportEstimate = !!(
   navigator.storage && navigator.storage.estimate
 );
-
-enum WaitUpgrade {
-  NONE = 1 << 1,
-  WAIT = 1 << 2,
-  DONE = 1 << 3
-}
 
 export type OpenDatabase = {
   upgrade: boolean;
@@ -209,10 +212,11 @@ class Collection extends AbstractDB {
     return this.suppoerMethods().indexOf(name) > -1;
   }
 
-  async openDbs(list: Array<Parameters<typeof this.openDb>>) {
+  async openDbs(list: Array<Array<any>>) {
     const results = [];
     for (let index = 0; index < list.length; index++) {
       const param = list[index];
+      // @ts-ignore
       const result = await this.openDb(...param);
       results.push(result);
     }
@@ -241,7 +245,7 @@ class Collection extends AbstractDB {
       });
 
       function done() {
-        callBackOptions.success<OpenDBSuccess>({
+        callBackOptions.success({
           upgrade: !!(doneOptions.WaitUpgrade & WaitUpgrade.DONE),
           // result: idbOpenRequest.result
           databaseName: get(
@@ -270,7 +274,7 @@ class Collection extends AbstractDB {
           setInnerDB(idbOpenRequest.result);
         }
         // 这儿的错误直接冒泡到上面。 如果捕获错误的话，会直接升级成功。当升级失败时，由开发者处理
-        changeStructure(event, source);
+        changeStructure<S>(event, source);
 
         doneOptions.WaitUpgrade |= WaitUpgrade.DONE;
 
@@ -309,13 +313,7 @@ class Collection extends AbstractDB {
         return;
       }
       const { usage } = await navigator.storage.estimate();
-      const usageInMB = (usage! / (1024 * 1024)).toFixed(2);
-      callBackOptions.data.result = [
-        {
-          unit: 'MB',
-          value: Number(usageInMB)
-        }
-      ];
+      callBackOptions.data.result = [formatUnits(usage!)];
       callBackOptions.success();
     });
   }
@@ -329,13 +327,7 @@ class Collection extends AbstractDB {
         return;
       }
       const { usage, quota } = await navigator.storage.estimate();
-      const remainingInMB = ((quota! - usage!) / (1024 * 1024)).toFixed(2);
-      callBackOptions.data.result = [
-        {
-          unit: 'MB',
-          value: Number(remainingInMB)
-        }
-      ];
+      callBackOptions.data.result = [formatUnits(quota! - usage!)];
       callBackOptions.success();
     });
   }

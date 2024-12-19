@@ -213,14 +213,14 @@ export class WhereManager {
       return result;
     }
 
-    const whereField = [];
-    const normalWhere = [];
-    const whereToassociateATable = [];
+    // const whereField = [];
+    const normalWhere: Array<WhereRaw> = [];
+    const whereToassociateATable: Array<WhereRaw> = [];
 
     for (let index = 0; index < whereRawList.length; index++) {
       const whereRaw = whereRawList[index];
       if (whereRaw.vStore) {
-        whereField.push(whereRaw.v);
+        // whereField.push(whereRaw.v);
         whereToassociateATable.push(whereRaw);
       } else {
         normalWhere.push(whereRaw);

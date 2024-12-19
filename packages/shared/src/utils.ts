@@ -239,3 +239,26 @@ export async function wait(timer = 1000) {
     }, timer);
   });
 }
+
+export function formatUnits(kb: number) {
+  const units = ['KB', 'MB', 'GB', 'TB', 'PB'];
+  let unitIndex = 0;
+  if (kb <= 0 || !kb) {
+    return {
+      unit: 'KB',
+      value: 0
+    };
+  }
+  while (kb >= 1024 && unitIndex < units.length - 1) {
+    kb /= 1024;
+    unitIndex++;
+  }
+  return {
+    unit: units[unitIndex],
+    value: Number(kb.toFixed(2))
+  };
+}
+
+export function error(msg: any) {
+  throw new Error(msg);
+}

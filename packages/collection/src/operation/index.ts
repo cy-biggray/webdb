@@ -1,9 +1,3 @@
-import {
-  ResultType,
-  IDBTransactionMode,
-  RequestParameterReturnType
-} from '../enum';
-import { resultCB, resultCollectType } from '../result';
 import { getStore, createTra, addStoreList } from '../defination';
 import {
   checkSelectOptions,
@@ -21,7 +15,11 @@ import {
   Join,
   InsertTypeMeta,
   InsertType,
-  DeleteType
+  DeleteType,
+  ResultType,
+  IDBTransactionMode,
+  RequestParameterReturnType,
+  resultCollectType
 } from '@dswda/types';
 import { processSelectAll, processSelect } from './select';
 import { processUpdateLogic } from './update';
@@ -34,7 +32,8 @@ import {
   MultiValueQueryIndex,
   promiseResolve,
   noop,
-  isObject
+  isObject,
+  resultCB
 } from '@dswda/shared';
 // import { MergeTableOptions } from './mergeTableOptions';
 import TemporaryTableManage from './TemporaryTableManage';

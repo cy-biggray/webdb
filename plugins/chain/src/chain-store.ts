@@ -25,7 +25,7 @@ class chainStore {
     );
   }
 
-  exec<T>(method: collectionMethodNames, options: T) {
+  exec<T extends number>(method: collectionMethodNames, options: T) {
     let db = null;
     if (!this.db || !(db = this.db.db)) return null;
     // todo... db.method和method不一定对的上。还没有映射关系

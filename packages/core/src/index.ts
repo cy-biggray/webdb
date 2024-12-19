@@ -91,7 +91,7 @@ function middleResponseContext(
   result: typeof Promise.resolve,
   requestContext: MiddleContext
 ): Context {
-  const context = {
+  const context: MiddleContext = {
     type: MiddleContextType.RESPONSE,
     result: {
       type,

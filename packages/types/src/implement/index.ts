@@ -40,7 +40,7 @@ export interface BaseDatabaseProper {
 export interface DB extends Common, BaseDatabaseProper {
   delDB(name: string): Promise<any>;
   createDB(qry: any): Promise<any>;
-  openDb(name: string, version: number): Promise<any>;
+  // openDb(name: string, version: number): Promise<any>;
   initDB(qry: DataBase): Promise<any>;
   select(qry: queryOptions): Promise<any>;
   insert(qry: InsertType): Promise<any>;
@@ -68,7 +68,7 @@ export abstract class AbstractDB implements DB {
   abstract accept: AcceptType;
   abstract delDB(name: string): Promise<any>;
   abstract createDB(qry: any): Promise<any>;
-  abstract openDb(name: string, version: number): Promise<any>;
+  // abstract openDb(name: string, version: number): Promise<any>;
   abstract initDB(qry: DataBase): Promise<any>;
   abstract select(qry: queryOptions): Promise<any>;
   abstract insert(qry: InsertType): Promise<any>;

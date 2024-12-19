@@ -25,7 +25,8 @@ import {
   InsertType,
   Field,
   GroupBy,
-  AbstractDB
+  AbstractDB,
+  JoinType
 } from '@dswda/types';
 import {
   ParameterReturnType,
@@ -126,8 +127,11 @@ export function normalizeOptionHaving(
 
 export function normalizeOptionJoinMeta(join: Join): Join | undefined {
   if (!join || !isObject(join)) return undefined;
-  const { name, on, type } = join;
+  let { name, on, type } = join;
   if (!name) return undefined;
+  if (!type) {
+    type = JoinType.INNER_JOIN;
+  }
   if (!isJoinType(type)) return undefined;
   const result = normalizeOptionWhere(on);
   if (!result) {
@@ -268,6 +272,7 @@ export function normalizeUpdateOptions(
     const where = normalizeOptionWhere(enterOptions.where);
     where && (enterOptions.where = where);
   }
+  returnOption.data = enterOptions;
   return returnOption;
 }
 

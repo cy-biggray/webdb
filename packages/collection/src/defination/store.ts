@@ -1,8 +1,7 @@
 import { createTra } from './transaction';
-import { IDBTransactionMode } from '../enum';
 import { domStringListToArray, getStoreByCursor, promise } from '@dswda/shared';
 import TemporaryTableManage from '../operation/TemporaryTableManage';
-import { JoinType } from '@dswda/types';
+import { JoinType, IDBTransactionMode } from '@dswda/types';
 import { isLeftJoin } from '../common/utils';
 
 export type BufferSource = ArrayBufferView | ArrayBuffer;
@@ -102,7 +101,10 @@ export function openCurson(
 ): Promise<any> | void {
   const cb = (res?: (value?: any) => void, rej?: (reason?: any) => void) => {
     let result: Array<any> = [];
-    const cursonResult = this.openCursor(range, direction);
+    const cursonResult: IDBRequest<IDBCursorWithValue | null> = this.openCursor(
+      range,
+      direction
+    );
 
     const temporaryTableManage = new TemporaryTableManage();
     const customCursor: CustomCursorValue = {

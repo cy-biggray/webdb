@@ -115,9 +115,9 @@ export const createQueryManager = (app: APP): AbstractDatabaseOptional => {
       const result = await exec(SupportCapacity.CREATE_DB, options);
       return result;
     },
-    async openDb(name: string, version: number) {
-      return exec(SupportCapacity.OPEN_DB, { name, version });
-    },
+    // async openDb(name: string, version: number) {
+    //   return exec(SupportCapacity.OPEN_DB, { name, version });
+    // },
 
     async initDB(options: DataBase) {
       const result = await exec(SupportCapacity.INIT_DB, options);

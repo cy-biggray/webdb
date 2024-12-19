@@ -95,9 +95,10 @@ export type OpenDBSource<T> = {
   source: T;
 };
 
-export type OpenDBSuccess = {
+export type OpenDBSuccess<S = IDBDatabase> = {
   upgrade: Boolean;
-  result?: IDBDatabase;
+  // result?: IDBDatabase;
+  result?: S;
   databaseName: string;
   version: number;
 };
@@ -114,3 +115,4 @@ export * from './insert';
 export * from './select';
 export * from './update';
 export * from './delete';
+export * from './storeDefine';

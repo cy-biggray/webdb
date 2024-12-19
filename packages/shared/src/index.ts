@@ -20,3 +20,4 @@ export * from './queryIndex';
 export * from './buffer';
 export * from './middle';
 export * from './define';
+export * from './result';
