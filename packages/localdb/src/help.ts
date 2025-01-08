@@ -16,7 +16,7 @@ export function normalizeParm(qry: DataBase) {
 }
 
 function normalizeFrom(queryOptions: queryOptions): Array<Field> | undefined {
-  const { from } = queryOptions;
+  const { from, as } = queryOptions;
   if (!from) return undefined;
   if (isString(from)) return [{ name: from as string, as }];
 
