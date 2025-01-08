@@ -1,64 +1,25 @@
 import {
   DataBase,
-  Table,
   queryOptions,
   UpdateType,
   SelectOption,
   JoinType,
   DeleteType,
   Field,
-  RequestParameterReturnType
+  ReturnType,
+  ReturnResult
 } from '@dswda/types';
-import { clone, isArray, isObject, isString, isUnf } from '@dswda/shared';
-
-/**
- * @param tables Table
- * @returns
- * 1. 判断表格是否存在，不存在则创建，
- * 2. 判断表结构是否一致，不一致删除老数据，添加新的表结构
- */
-export const checkTableExist = (tables: Array<Table> | undefined) => {
-  return tables;
-};
-
-export const validateParams = (qry: DataBase) => {
-  // todo...
-  console.log('1. 验证是否有传参 2. 验证db是否存在 3. 验证table是否存在', qry);
-  return true;
-};
+import { clone, isObject, isString, isUnf } from '@dswda/shared';
 
 export function normalizeParm(qry: DataBase) {
   if (!qry || qry.dname) return false;
 }
-// 请求参数
-type queryParamsType<T> = {
-  type: RequestParameterReturnType;
-  data?: T;
-  message?: string;
-};
 
-function normalizeFrom(from: queryOptions['from']): Array<Field> | undefined {
+function normalizeFrom(queryOptions: queryOptions): Array<Field> | undefined {
+  const { from } = queryOptions;
   if (!from) return undefined;
-  if (isString(from)) return [{ name: from as string, as: '' }];
-  if (isArray(from)) {
-    return (from as Array<string | Field>)
-      .map(f => {
-        if (isString(f)) {
-          return {
-            name: f,
-            as: ''
-          };
-        }
-        if (isObject(f) && (f as Field).name) {
-          return {
-            name: (f as Field).name,
-            as: (f as Field).as || ''
-          };
-        }
-        return undefined;
-      })
-      .filter(Boolean) as Array<Field>;
-  }
+  if (isString(from)) return [{ name: from as string, as }];
+
   return undefined;
 }
 
@@ -70,11 +31,10 @@ export function checkSelectOptions(
   if (!enterOption.from) {
     return undefined;
   }
-  const tables: Array<Field> | undefined = normalizeFrom(enterOption.from);
+  const tables: Array<Field> | undefined = normalizeFrom(enterOption);
   if (!tables) {
     return undefined;
   }
-  // const tables = enterOption.from.split(',');
   option._tables = tables.slice(0).map((table: Field) => {
     !option.tMap && (option.tMap = new Map());
     option.tMap.set(table.name, table);
@@ -100,23 +60,23 @@ export function checkSelectOptions(
 }
 
 export function checkUpdateOption(updateOption: UpdateType) {
-  let obj: queryParamsType<UpdateType>;
+  let returnOptions: ReturnResult<UpdateType>;
   if (!updateOption.from || !updateOption.set || !isObject(updateOption.set)) {
-    obj = {
-      type: RequestParameterReturnType.ERR,
+    returnOptions = {
+      type: ReturnType.ERROR,
       message: 'Invalid parameter'
     };
-    return obj;
+    return returnOptions;
   }
   if (!updateOption.where) {
-    obj = {
-      type: RequestParameterReturnType.UNDEF,
+    returnOptions = {
+      type: ReturnType.NONE,
       data: updateOption
     };
-    return obj;
+    return returnOptions;
   }
   return {
-    type: RequestParameterReturnType.PARAM,
+    type: ReturnType.PARAM,
     data: updateOption
   };
 }
@@ -127,18 +87,18 @@ export function checkUpdateOption(updateOption: UpdateType) {
  */
 export function checkDeleteOption(
   deleteOption?: DeleteType | string
-): queryParamsType<DeleteType | string> {
-  let option: queryParamsType<DeleteType | string>;
+): ReturnResult<DeleteType | string> {
+  let option: ReturnResult<DeleteType | string>;
   if (isUnf(deleteOption)) {
     option = {
-      type: RequestParameterReturnType.ERR,
+      type: ReturnType.ERROR,
       message: 'The parameter cannot be undefined'
     };
     return option;
   }
   if (isString(deleteOption)) {
     option = {
-      type: RequestParameterReturnType.UNDEF,
+      type: ReturnType.NONE,
       data: {
         from: deleteOption as string
       }
@@ -147,20 +107,20 @@ export function checkDeleteOption(
   }
   if (!isObject(deleteOption!)) {
     option = {
-      type: RequestParameterReturnType.UNDEF,
+      type: ReturnType.NONE,
       data: 'The parameter must be an object'
     };
     return option;
   }
   if ((deleteOption as DeleteType)?.where) {
     option = {
-      type: RequestParameterReturnType.PARAM,
+      type: ReturnType.PARAM,
       data: deleteOption
     };
     return option;
   }
   return {
-    type: RequestParameterReturnType.UNDEF,
+    type: ReturnType.NONE,
     data: deleteOption
   };
 }

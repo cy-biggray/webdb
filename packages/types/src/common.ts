@@ -22,3 +22,6 @@ export type Listener = {
   set?: (value: any) => any;
   get?: (value: any) => any;
 };
+
+export type ResolveType = typeof Promise.resolve;
+export type RejectType = typeof Promise.reject;

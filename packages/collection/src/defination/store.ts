@@ -1,5 +1,10 @@
 import { createTra } from './transaction';
-import { domStringListToArray, getStoreByCursor, promise } from '@dswda/shared';
+import {
+  domStringListToArray,
+  getLength,
+  getStoreByCursor,
+  promise
+} from '@dswda/shared';
 import TemporaryTableManage from '../operation/TemporaryTableManage';
 import { JoinType, IDBTransactionMode } from '@dswda/types';
 import { isLeftJoin } from '../common/utils';
@@ -114,8 +119,7 @@ export function openCurson(
     cursonResult.onerror = function (event) {
       rej!(event);
     };
-    cursonResult.onsuccess = onSuccess;
-    async function onSuccess(event: Event) {
+    cursonResult.onsuccess = async function onSuccess(event: Event) {
       const cursor: IDBCursorWithValue = (event?.target as IDBRequest)?.result;
       if (cursor) {
         if (!temporaryTableManage.size()) {
@@ -140,7 +144,7 @@ export function openCurson(
         customCursor.cursorValue = cursor.value;
 
         const data = await validateCursonData(customCursor);
-        if (data.length) {
+        if (getLength(data)) {
           result = result.concat(data);
         }
         cursor.continue();
@@ -155,7 +159,7 @@ export function openCurson(
 
         res!(result);
       }
-    }
+    };
   };
   return promise(cb);
 }

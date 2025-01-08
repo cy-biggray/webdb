@@ -40,10 +40,6 @@ export const addField = (store: IDBObjectStore, field: TableFieldMeta) => {
  * @returns
  */
 export const createBaseStore = (table: Table) => {
-  // const diffTable = diffStore(table, storeList());
-  // if (!diffTable) {
-  //   return;
-  // }
   const { name, fields, primaryKey, auto = false } = table;
   const key: object | undefined = primaryKey
     ? { keyPath: primaryKey }

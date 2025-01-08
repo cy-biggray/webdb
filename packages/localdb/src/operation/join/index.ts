@@ -384,7 +384,8 @@ function mergeTableDataByLeftJoin(
       );
       result = result.concat(MultipleData);
       if (skip) {
-        break;
+        // break;
+        continue;
       }
     }
     if (!result.length) {
@@ -468,9 +469,6 @@ export function processCrossJoin(
   let isSearch = false;
   for (let index = 0; index < whereRawList.length; index++) {
     const raw: WhereRaw = whereRawList[index];
-    // const curValue =
-    //   cursorValue[raw.k] ||
-    //   cursorValue[raw.kStore + '.' + raw.k];
     let curValue: any = [];
     const {
       find: findValue,
@@ -511,7 +509,7 @@ export function processCrossJoin(
     : findResult.map(item => ({ ...item, ...cursorValue }));
 }
 
-export function handingDifferentTypesOfJoin(
+export function diffTypesOfJoin(
   cursor: CustomCursorValue,
   temporaryTableData: Array<any>,
   temporaryTableManage: TemporaryTableManage,

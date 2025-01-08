@@ -14,13 +14,13 @@ import {
   get
 } from '@dswda/shared';
 import { APP, createAPP, DatabaseContext } from './constructor';
-// import { executeProxyHandle } from './execManagerProxy';
 import {
   DataBase,
   SupportCapacity,
   collectionMethodNames,
   AbstractDatabaseOptional,
-  AbstractDB
+  AbstractDB,
+  ResolveType
 } from '@dswda/types';
 
 import { registerBuiltInStore } from './builtInStore';
@@ -88,7 +88,7 @@ function createRequestMiddleContext(): Context {
 }
 function middleResponseContext(
   type: collectionMethodNames,
-  result: typeof Promise.resolve,
+  result: ResolveType,
   requestContext: MiddleContext
 ): Context {
   const context: MiddleContext = {
@@ -105,7 +105,7 @@ function middleResponseContext(
 }
 
 export const registerStore = (app: APP): AbstractDB => {
-  const { _context, storeType } = app;
+  const { storeType } = app;
   // 加载顺序要保证内置store优先进入，防止注册的store重名
   const store = storeType.get();
   if (!store) {
@@ -151,13 +151,13 @@ export async function createLock(
 export const executeDb = function <T extends Array<any>>(
   this: DatabaseContext,
   type: collectionMethodNames,
-  data: T, // resetParam: Array<unknow>
+  data: T,
   useWorker = false
 ): Promise<MiddleContext> {
   // eslint-disable-next-line prefer-const
   let requestContext: Context;
   let responseContext: Context;
-  const callFn = (response: typeof Promise.resolve) => {
+  const callFn = (response: ResolveType) => {
     responseContext = middleResponseContext(
       type,
       response,
@@ -196,7 +196,6 @@ function createExecuteManager(app: APP): AbstractDatabaseOptional {
   const activeInstance = registerStore(app);
   const api = createQueryManager(app);
   setCurrentActive(activeInstance!);
-  // return new Proxy(api, executeProxyHandle);
   return api;
 }
 

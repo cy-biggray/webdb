@@ -1,9 +1,17 @@
-import { error, isArray, isObject, isString, promise } from '@dswda/shared';
+import {
+  error,
+  getLength,
+  isArray,
+  isObject,
+  isString,
+  promise
+} from '@dswda/shared';
 import DatabaseFactory, { CursorCallBackValue } from './DatabaseFactory';
 import { InsertTypeMeta, JoinType, Table, TableFieldMeta } from '@dswda/types';
 import { CustomCursorValue } from '../operation/where';
 import TemporaryTableManage from '../operation/TemporaryTableManage';
 import { isLeftJoin } from '../common/utils';
+import { LocalStore } from '..';
 
 export enum Engine {
   LOCAL = 'localStorage',
@@ -456,7 +464,7 @@ class Core implements CoreDefine {
           customCursor.cursorValue = cursor.result;
 
           const data = await validateCursonData(customCursor);
-          if (data.length) {
+          if (getLength(data)) {
             result = result.concat(data);
           }
         } else {

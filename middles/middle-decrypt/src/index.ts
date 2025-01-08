@@ -1,4 +1,4 @@
-import { get, isObject, isRequestContext, MiddleContext } from '@dswda/shared';
+import { isRequestContext, MiddleContext } from '@dswda/shared';
 
 function processRequest(context: MiddleContext) {
   return context;

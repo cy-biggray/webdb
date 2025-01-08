@@ -1,3 +1,5 @@
+import { hasOwn } from '@dswda/shared';
+
 export interface TableInfo {
   name: string;
   fields: Array<string>;
@@ -51,9 +53,7 @@ class TemporaryTableManage {
     const intermediateTableFields: Record<string, any> = {};
     for (let index = 0; index < fields.length; index++) {
       const field = fields[index];
-      if (
-        Object.prototype.hasOwnProperty.call(intermediateTableFields, field)
-      ) {
+      if (hasOwn(intermediateTableFields, field)) {
         this.intermediateFields.push(name + '.' + field);
         intermediateTableFields[field] = name + '.' + field;
         continue;

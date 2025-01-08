@@ -205,7 +205,7 @@ class Collection extends AbstractDB {
     return del(options);
   }
 
-  accept: AcceptType = AcceptType.NORMAL;
+  accept: AcceptType = AcceptType.STORE;
 
   existMethod(name: string): boolean {
     if (!name) return false;
@@ -364,7 +364,6 @@ class Collection extends AbstractDB {
           });
         return;
       }
-      // const tb = checkTableExist(tables);
       const stru = await innerDatabase([]).catch(err => {
         callBackOptions.error(err);
       });
@@ -409,7 +408,6 @@ class Collection extends AbstractDB {
         .catch(err => {
           callBackOptions.error(err);
         });
-      // callBackOptions.success();
     });
   }
 

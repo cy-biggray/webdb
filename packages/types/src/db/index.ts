@@ -47,7 +47,7 @@ export interface InnerDatabase extends DataBase {
 
 export enum AcceptType {
   SQL = 'sql',
-  NORMAL = 'normal'
+  STORE = 'normal'
 }
 
 export enum UseModel {
@@ -106,6 +106,19 @@ export type OpenDBSuccess<S = IDBDatabase> = {
 export type API = AbstractDatabaseOptional & {
   get(name: string): Promise<any>;
   set(name: string, v: InsertTypeMeta): Promise<any>;
+};
+
+export enum ReturnType {
+  NONE = 0, // 无参数
+  PARAM = 1, // 存在参数
+  ERROR = 2 // 错误
+}
+
+// 返回结构
+export type ReturnResult<T> = {
+  type: ReturnType;
+  data?: T;
+  message?: string;
 };
 
 export * from './field';

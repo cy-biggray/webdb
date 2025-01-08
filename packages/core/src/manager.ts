@@ -13,7 +13,8 @@ import {
   InsertTypeMeta,
   API,
   Table,
-  AlterTable
+  AlterTable,
+  ReturnType
 } from '@dswda/types';
 
 import {
@@ -29,7 +30,6 @@ import {
   normalizeInsertOptions,
   normalizeSelectOptions
 } from './help';
-import { ParameterReturnType } from './common/enum';
 import { APP } from './constructor';
 
 export const createExecManager = (app: APP) => {
@@ -74,10 +74,8 @@ export const createQueryManager = (app: APP): AbstractDatabaseOptional => {
   const exec = createExecManager(app);
   const api: API = {
     name: 'execManager',
-    accept: AcceptType.NORMAL,
-    suppoerMethods() {
-      return Object.keys(this);
-    },
+    accept: AcceptType.STORE,
+
     /**
      *新增store(增加store。 必须升级版本。 如果不传version，则从现在的version++)
      * @param table
@@ -104,9 +102,6 @@ export const createQueryManager = (app: APP): AbstractDatabaseOptional => {
     async residueSize() {
       return exec(SupportCapacity.RESUDUE_SIZE);
     },
-    async updateDb(options: any) {
-      return exec(SupportCapacity.UPDATE_DB, options);
-    },
 
     async delDB(name: string) {
       return exec(SupportCapacity.DEL_DB, name);
@@ -115,9 +110,6 @@ export const createQueryManager = (app: APP): AbstractDatabaseOptional => {
       const result = await exec(SupportCapacity.CREATE_DB, options);
       return result;
     },
-    // async openDb(name: string, version: number) {
-    //   return exec(SupportCapacity.OPEN_DB, { name, version });
-    // },
 
     async initDB(options: DataBase) {
       const result = await exec(SupportCapacity.INIT_DB, options);
@@ -125,35 +117,35 @@ export const createQueryManager = (app: APP): AbstractDatabaseOptional => {
     },
 
     async select(options: queryOptions | string) {
-      const parmObj = normalizeSelectOptions(options);
-      if (parmObj.type === ParameterReturnType.ERR) {
-        return promiseReject(parmObj.data);
+      const normalizeOptions = normalizeSelectOptions(options);
+      if (normalizeOptions.type === ReturnType.ERROR) {
+        return promiseReject(normalizeOptions.data);
       }
-      return exec(SupportCapacity.SELECT, parmObj.data);
+      return exec(SupportCapacity.SELECT, normalizeOptions.data);
     },
 
     async insert(options: InsertType) {
-      const parmObj = normalizeInsertOptions(options);
-      if (parmObj.type === ParameterReturnType.ERR) {
-        return promiseReject(parmObj.data);
+      const normalizeOptions = normalizeInsertOptions(options);
+      if (normalizeOptions.type === ReturnType.ERROR) {
+        return promiseReject(normalizeOptions.data);
       }
-      return exec(SupportCapacity.INSERT, parmObj.data);
+      return exec(SupportCapacity.INSERT, normalizeOptions.data);
     },
 
     async update(options: UpdateType) {
-      const parmObj = normalizeUpdateOptions(options);
-      if (parmObj.type === ParameterReturnType.ERR) {
-        return promiseReject(parmObj.data);
+      const normalizeOptions = normalizeUpdateOptions(options);
+      if (normalizeOptions.type === ReturnType.ERROR) {
+        return promiseReject(normalizeOptions.data);
       }
-      return exec(SupportCapacity.UPDATE, parmObj.data);
+      return exec(SupportCapacity.UPDATE, normalizeOptions.data);
     },
 
     async del(options: DeleteType) {
-      const parmObj = normalizeDeleteOptions(options);
-      if (parmObj.type === ParameterReturnType.ERR) {
-        return promiseReject(parmObj.data);
+      const normalizeOptions = normalizeDeleteOptions(options);
+      if (normalizeOptions.type === ReturnType.ERROR) {
+        return promiseReject(normalizeOptions.data);
       }
-      return exec(SupportCapacity.DELETE, parmObj.data);
+      return exec(SupportCapacity.DELETE, normalizeOptions.data);
     },
 
     async get(name: string) {
@@ -191,6 +183,9 @@ export const createQueryManager = (app: APP): AbstractDatabaseOptional => {
     },
     isSupportMethod: function (name: collectionMethodNames): boolean {
       return !!this[name];
+    },
+    suppoerMethods() {
+      return Object.keys(this);
     }
   };
   def(api, '__root', app);

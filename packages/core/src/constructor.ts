@@ -84,7 +84,6 @@ export function createAPP() {
     version,
     config: config,
     storeType: storeType,
-    // _dbConstructor: dBase,
     exec: () => promiseResolve(undefined),
     start: () => undefined,
     get model(): UseModel {

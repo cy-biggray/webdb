@@ -1,11 +1,5 @@
-import { getLength, hasOwn, promise, resultCB } from '@dswda/shared';
-import {
-  DeleteType,
-  JoinType,
-  RequestParameterReturnType,
-  resultCollectType,
-  ResultType
-} from '@dswda/types';
+import { hasOwn, promise, resultCB } from '@dswda/shared';
+import { DeleteType, JoinType, ReturnType, ResultType } from '@dswda/types';
 import { checkDeleteOption } from '../help';
 import TemporaryTableManage from './TemporaryTableManage';
 import { PromiseSettledResult } from '@dswda/collection';
@@ -13,52 +7,19 @@ import Core from '../core';
 import { CustomCursorValue, WhereManager } from './where';
 import { WhereRaw } from './where/help';
 
-function collectionResult(
-  this: resultCollectType,
-  result: Array<PromiseSettledResult<any>>
-) {
-  this.data.result = [];
-  if (!getLength(result)) {
-    this.success();
-    return;
-  }
-  const firstData = result[0];
-  if (!hasOwn(firstData, 'status') && !hasOwn(firstData, 'value')) {
-    // process select all
-    this.data.result = result;
-    this.success();
-    return;
-  }
-
-  // process select
-  for (let i = 0; i < result.length; i++) {
-    const item = result[i];
-    switch (item.status) {
-      case 'fulfilled':
-        this.data.result.push(...(item.value || []));
-        break;
-      case 'rejected':
-        // todo...是否需要判断,因为一个数组可能错误不一样
-        this.data.result = [];
-        this.error(item.reason);
-        return;
-      default:
-        this.error();
-    }
-  }
-  this.success();
-}
+import { collectionResult } from './select';
 
 export function del(core: Core, options?: DeleteType | string): Promise<any> {
   return resultCB(ResultType.DML, callBackOptions => {
     const { type, data, message } = checkDeleteOption(options);
-    if (type === RequestParameterReturnType.ERR) {
+    if (type === ReturnType.ERROR) {
       callBackOptions.error(message);
       return;
     }
     const temporaryTableManage = new TemporaryTableManage();
-    const cnFn = (data: Array<PromiseSettledResult<any>>) => {
-      return collectionResult.call(callBackOptions, data);
+    const callBacl = (data: Array<PromiseSettledResult<any>>) => {
+      const result = collectionResult(data);
+      callBackOptions.success(result);
     };
 
     const { from } = data as DeleteType;
@@ -69,12 +30,14 @@ export function del(core: Core, options?: DeleteType | string): Promise<any> {
     });
 
     switch (type) {
-      case RequestParameterReturnType.UNDEF:
-        processDeleteAll(core, from).then(cnFn).catch(callBackOptions.error);
+      case ReturnType.NONE:
+        processDeleteAll(core, from)
+          .then(callBacl)
+          .catch(callBackOptions.error);
         break;
-      case RequestParameterReturnType.PARAM:
+      case ReturnType.PARAM:
         processDeleteLogic(core, data as DeleteType)
-          .then(cnFn)
+          .then(callBacl)
           .catch(callBackOptions.error);
         break;
       default:
@@ -97,9 +60,7 @@ export function processDeleteLogic(core: Core, option?: DeleteType) {
     WhereRaw: WhereRaw[]
   ): Promise<Array<object>> {
     const innerCursor = cursor.cursor!;
-    // if (!(innerCursor instanceof IDBCursorWithValue)) {
-    //   return [];
-    // }
+
     if (!WhereRaw.length) {
       hasOwn(cursor, 'cursorValue') && innerCursor.delete();
       return [];

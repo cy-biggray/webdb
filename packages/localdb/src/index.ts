@@ -141,7 +141,7 @@ function changeStructureForInit(
 }
 
 class LocalStore implements AbstractDB {
-  accept: AcceptType = AcceptType.NORMAL;
+  accept: AcceptType = AcceptType.STORE;
   core: Core;
   constructor(engine: Engine = Engine.LOCAL) {
     this.core = new Core(engine);

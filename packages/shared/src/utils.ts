@@ -192,7 +192,7 @@ export function clone(value: any) {
   return obj;
 }
 
-export function createObjectSymbolHandler<M extends object>(
+export function createObjectSymbol<M extends object>(
   returnTypeFn?: (key: ExtractNormalKey<M>, value: any) => any
 ) {
   return function apiSymbolHandler(this: M) {
@@ -228,7 +228,7 @@ export function objectIterator<M extends object>(
   returnTypeFn?: (key: ExtractNormalKey<M>, value: any) => any
 ) {
   if (isObject(obj)) return false;
-  def(obj, Symbol.iterator, createObjectSymbolHandler<M>(returnTypeFn));
+  def(obj, Symbol.iterator, createObjectSymbol<M>(returnTypeFn));
   return obj;
 }
 
@@ -261,4 +261,20 @@ export function formatUnits(kb: number) {
 
 export function error(msg: any) {
   throw new Error(msg);
+}
+
+export function arrayToMap(array: Array<any>, fn = (data: any) => data) {
+  if (!array.length) {
+    return array;
+  }
+  const map = {};
+
+  for (let index = 0; index < array.length; index++) {
+    const meta = array[index];
+    const value = fn(meta);
+    if (isObject(value)) {
+      Object.assign(map, value);
+    }
+  }
+  return map;
 }

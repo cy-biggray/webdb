@@ -1,7 +1,6 @@
 import { DatabasePlugin } from './constructor';
 import { isObject, isFunction, isString, isArray, hasOwn } from '@dswda/shared';
 import { warn } from './log';
-import { ReturnOptions } from './common';
 import {
   isOrderType,
   isGroupByType,
@@ -26,13 +25,11 @@ import {
   Field,
   GroupBy,
   AbstractDB,
-  JoinType
+  JoinType,
+  ReturnType,
+  ReturnResult
 } from '@dswda/types';
-import {
-  ParameterReturnType,
-  isJoinType,
-  isWhereFieldType
-} from './common/enum';
+import { isJoinType, isWhereFieldType } from './common/enum';
 export function checkStore(store: AbstractDB) {
   if (!isObject(store)) return false;
   if (!store?.name) return false;
@@ -179,29 +176,26 @@ export function normalizeOptionFields(
   return fieldList;
 }
 
-export function returnAbnormalParameters(option: ReturnOptions<any>) {
-  return option.type === ParameterReturnType.ERR;
+export function returnAbnormalParameters(option: ReturnResult<any>) {
+  return option.type === ReturnType.ERROR;
 }
-export function returnNormalParameters(option: ReturnOptions<any>) {
-  return (
-    option.type === ParameterReturnType.PARAM ||
-    option.type === ParameterReturnType.UNDEF
-  );
+export function returnNormalParameters(option: ReturnResult<any>) {
+  return option.type === ReturnType.PARAM || option.type === ReturnType.NONE;
 }
 
 export function normalizeSelectOptions(
   options: queryOptions | string
-): ReturnOptions<queryOptions> {
-  const returnOption: ReturnOptions<queryOptions> = {
-    type: ParameterReturnType.PARAM
+): ReturnResult<queryOptions> {
+  const returnOption: ReturnResult<queryOptions> = {
+    type: ReturnType.PARAM
   };
   if (!options) {
-    returnOption.type = ParameterReturnType.ERR;
+    returnOption.type = ReturnType.ERROR;
     returnOption.message = 'pararmeter cannot be empty!';
     return returnOption;
   }
   if (isString(options)) {
-    returnOption.type = ParameterReturnType.UNDEF;
+    returnOption.type = ReturnType.NONE;
     returnOption.data = {
       from: options as string
     };
@@ -209,7 +203,7 @@ export function normalizeSelectOptions(
   }
   const enterOptinos = options as queryOptions;
   if (!isObject(options) || !enterOptinos.from) {
-    returnOption.type = ParameterReturnType.ERR;
+    returnOption.type = ReturnType.ERROR;
     returnOption.message = 'Invalid parameters or non-existent from!';
     return returnOption;
   }
@@ -245,12 +239,12 @@ export function normalizeUpdateSet(updateSet: SetMeta): SetMeta | undefined {
 
 export function normalizeUpdateOptions(
   options: UpdateType
-): ReturnOptions<UpdateType> {
-  const returnOption: ReturnOptions<UpdateType> = {
-    type: ParameterReturnType.PARAM
+): ReturnResult<UpdateType> {
+  const returnOption: ReturnResult<UpdateType> = {
+    type: ReturnType.PARAM
   };
   if (!options || !isObject(options)) {
-    returnOption.type = ParameterReturnType.ERR;
+    returnOption.type = ReturnType.ERROR;
     returnOption.message = 'pInvalid parameters or non-existent from!';
     return returnOption;
   }
@@ -258,13 +252,13 @@ export function normalizeUpdateOptions(
   const enterOptions = options as UpdateType;
 
   if (!enterOptions.from) {
-    returnOption.type = ParameterReturnType.ERR;
+    returnOption.type = ReturnType.ERROR;
     returnOption.message = 'cannot find from source!';
     return returnOption;
   }
   const checkSet = normalizeUpdateSet(enterOptions.set);
   if (!checkSet) {
-    returnOption.type = ParameterReturnType.ERR;
+    returnOption.type = ReturnType.ERROR;
     returnOption.message = 'Parameter set incorrect!';
     return returnOption;
   }
@@ -278,18 +272,18 @@ export function normalizeUpdateOptions(
 
 export function normalizeDeleteOptions(
   options: DeleteType | string
-): ReturnOptions<DeleteType> {
-  const returnOption: ReturnOptions<DeleteType> = {
-    type: ParameterReturnType.PARAM
+): ReturnResult<DeleteType> {
+  const returnOption: ReturnResult<DeleteType> = {
+    type: ReturnType.PARAM
   };
   if (!options || !isObject(options)) {
-    returnOption.type = ParameterReturnType.ERR;
+    returnOption.type = ReturnType.ERROR;
     returnOption.message = 'pInvalid parameters or non-existent from!';
     return returnOption;
   }
 
   if (isString(options)) {
-    returnOption.type = ParameterReturnType.UNDEF;
+    returnOption.type = ReturnType.NONE;
     returnOption.data = {
       from: options as string
     };
@@ -297,7 +291,7 @@ export function normalizeDeleteOptions(
   }
   const enterOptions = options as DeleteType;
   if (!enterOptions.from) {
-    returnOption.type = ParameterReturnType.ERR;
+    returnOption.type = ReturnType.ERROR;
     returnOption.message = 'cannot find from source!';
     return returnOption;
   }
@@ -313,23 +307,23 @@ export function normalizeDeleteOptions(
 
 export function normalizeInsertOptions(
   options: InsertType
-): ReturnOptions<InsertType> {
-  const returnOption: ReturnOptions<InsertType> = {
-    type: ParameterReturnType.PARAM
+): ReturnResult<InsertType> {
+  const returnOption: ReturnResult<InsertType> = {
+    type: ReturnType.PARAM
   };
   if (!options || !isObject(options)) {
-    returnOption.type = ParameterReturnType.ERR;
+    returnOption.type = ReturnType.ERROR;
     returnOption.message = 'pInvalid parameters or non-existent from!';
     return returnOption;
   }
   const { into, values } = options;
   if (!into) {
-    returnOption.type = ParameterReturnType.ERR;
+    returnOption.type = ReturnType.ERROR;
     returnOption.message = 'Invalid parameters into!';
     return returnOption;
   }
   if (!values || !isArray(values) || !values.length) {
-    returnOption.type = ParameterReturnType.ERR;
+    returnOption.type = ReturnType.ERROR;
     returnOption.message = 'Invalid parameters values!';
     return returnOption;
   }
@@ -340,7 +334,7 @@ export function normalizeInsertOptions(
     valueList.push(insertValue);
   }
   if (!valueList.length) {
-    returnOption.type = ParameterReturnType.ERR;
+    returnOption.type = ReturnType.ERROR;
     returnOption.message = 'Invalid parameters values!';
     return returnOption;
   }

@@ -12,12 +12,6 @@ import * as parser from '@babel/parser';
 import { File } from '@babel/types';
 import { normalizePath } from '@rollup/pluginutils';
 
-// export type NormalizePath = (filename: string) => string;
-
-// const normalizePath: NormalizePath = function normalizePath(filename: string) {
-//   return filename.split(win32.sep).join(posix.sep);
-// };
-
 function getAbsolutePath(filePath: string) {
   if (isAbsolute(filePath)) return normalizePath(filePath);
   return normalizePath(path.resolve(process.cwd(), filePath));

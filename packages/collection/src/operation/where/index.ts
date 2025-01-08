@@ -1,12 +1,4 @@
-import {
-  getLength,
-  isArray,
-  isObject,
-  promise,
-  isFunction,
-  sortBy,
-  hasOwn
-} from '@dswda/shared';
+import { getLength, isArray, isObject, promise, hasOwn } from '@dswda/shared';
 import {
   CustomCursorValue,
   IDBCursorDirection,
@@ -39,9 +31,9 @@ export class WhereManager {
       joinType: JoinType
     ) => Promise<Array<object>>
   ) {
-    scheduler &&
-      isFunction(scheduler) &&
-      (this.scheduler = scheduler.bind(this));
+    if (scheduler) {
+      this.scheduler = scheduler.bind(this);
+    }
   }
 
   execute() {
@@ -49,13 +41,13 @@ export class WhereManager {
   }
 
   executeWhereListLogic(whereList: Where) {
-    const promiseList: Array<any> = [];
+    const promises: Array<any> = [];
 
     const mergeTableData = (
       tableData: Array<PromiseSettledResult<Array<object>>>
     ): Array<any> => {
       // 合并数据
-      if (tableData && isArray(tableData) && getLength(tableData)) {
+      if (isArray(tableData) && getLength(tableData)) {
         const data = tableData!.reduce((pre, current) => {
           if (!hasOwn(pre, 'value') || !hasOwn(current, 'value'))
             return current;
@@ -72,10 +64,10 @@ export class WhereManager {
 
     for (let index = 0; index < whereList.length; index++) {
       const where = whereList[index];
-      promiseList.push(this.handleWhereLogic(where));
+      promises.push(this.handleWhereLogic(where));
     }
 
-    return Promise.allSettled<any>(promiseList).then(mergeTableData);
+    return Promise.allSettled<any>(promises).then(mergeTableData);
   }
 
   checkTheOrderOfTheTable(whereRaw: WhereRaw): WhereRaw {
@@ -149,50 +141,22 @@ export class WhereManager {
         }
         openCurson
           .call(
-            openIndex(this.store, simpleRaw.v),
+            openIndex(this.store, simpleRaw.k),
             this.joinType,
             validateCursonData,
             range,
             direction
           )
-          .then(this.handleCursorResult.bind(this))
           .then(res)
           .catch(rej);
       } else {
         simpleRaw && whereRawList.unshift(simpleRaw);
         openCurson
           .call(this.store, this.joinType, validateCursonData, null, direction)
-          .then(this.handleCursorResult.bind(this))
           .then(res)
           .catch(rej);
       }
     });
-  }
-
-  /**
-   * 处理游标结果集
-   * 1. select的field 暂时在这儿处理
-   * 2. 一些工具函数，比如: select count(age)
-   * 3. 后期持续对外放的一些方法; eg: toArray(),等等...
-   * 4. limit 暂时放这儿处理
-   *  ...
-   * @param cursorData
-   * @returns
-   */
-  handleCursorResult(cursorData: Array<object>) {
-    const result = cursorData;
-    return result;
-  }
-
-  handleSelectLimit(limit: Array<number>, result: Array<any>) {
-    return result.slice(limit[0], limit[1]);
-  }
-
-  handleSelectOrderBy(
-    orderBy: { sort: string; value: string },
-    result: Array<any>
-  ) {
-    return sortBy(result, orderBy.value, orderBy.sort || 'asc');
   }
 
   /**
@@ -213,14 +177,12 @@ export class WhereManager {
       return result;
     }
 
-    // const whereField = [];
     const normalWhere: Array<WhereRaw> = [];
     const whereToassociateATable: Array<WhereRaw> = [];
 
     for (let index = 0; index < whereRawList.length; index++) {
       const whereRaw = whereRawList[index];
       if (whereRaw.vStore) {
-        // whereField.push(whereRaw.v);
         whereToassociateATable.push(whereRaw);
       } else {
         normalWhere.push(whereRaw);
@@ -268,6 +230,7 @@ export class WhereManager {
       return result;
     }
 
+    // 携带复杂条件在schduler中验证
     const result = await this.scheduler(
       cursor,
       whereToassociateATable,

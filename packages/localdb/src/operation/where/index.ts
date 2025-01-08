@@ -1,11 +1,4 @@
-import {
-  getLength,
-  isArray,
-  isObject,
-  promise,
-  sortBy,
-  hasOwn
-} from '@dswda/shared';
+import { getLength, isArray, isObject, promise, hasOwn } from '@dswda/shared';
 
 import { WhereRaw, WhereUpleToRaw } from './help';
 import { WhereField, WhereUple, Where, JoinType } from '@dswda/types';
@@ -50,7 +43,7 @@ export class WhereManager {
   }
 
   executeWhereListLogic(whereList: Where) {
-    const promiseList: Array<any> = [];
+    const promises: Array<any> = [];
 
     const mergeTableData = (
       tableData: Array<PromiseSettledResult<Array<object>>>
@@ -70,10 +63,10 @@ export class WhereManager {
 
     for (let index = 0; index < whereList.length; index++) {
       const where = whereList[index];
-      promiseList.push(this.handleWhereLogic(where));
+      promises.push(this.handleWhereLogic(where));
     }
 
-    return Promise.allSettled<any>(promiseList).then(mergeTableData);
+    return Promise.allSettled<any>(promises).then(mergeTableData);
   }
 
   checkTheOrderOfTheTable(whereRaw: WhereRaw): WhereRaw {
@@ -131,32 +124,6 @@ export class WhereManager {
   }
 
   /**
-   * 处理游标结果集
-   * 1. select的field 暂时在这儿处理
-   * 2. 一些工具函数，比如: select count(age)
-   * 3. 后期持续对外放的一些方法; eg: toArray(),等等...
-   * 4. limit 暂时放这儿处理
-   *  ...
-   * @param cursorData
-   * @returns
-   */
-  handleCursorResult(cursorData: Array<object>) {
-    const result = cursorData;
-    return result;
-  }
-
-  handleSelectLimit(limit: Array<number>, result: Array<any>) {
-    return result.slice(limit[0], limit[1]);
-  }
-
-  handleSelectOrderBy(
-    orderBy: { sort: string; value: string },
-    result: Array<any>
-  ) {
-    return sortBy(result, orderBy.value, orderBy.sort || 'asc');
-  }
-
-  /**
    * 验证打开游标内的数据，
    * 1. 验证上层传递过来的scheduler
    * 2. 验证and的where条件
@@ -174,14 +141,12 @@ export class WhereManager {
       return result;
     }
 
-    // const whereField = [];
     const normalWhere: Array<WhereRaw> = [];
     const whereToassociateATable: Array<WhereRaw> = [];
 
     for (let index = 0; index < whereRawList.length; index++) {
       const whereRaw = whereRawList[index];
       if (whereRaw.vStore) {
-        // whereField.push(whereRaw.v);
         whereToassociateATable.push(whereRaw);
       } else {
         normalWhere.push(whereRaw);
@@ -229,6 +194,7 @@ export class WhereManager {
       return result;
     }
 
+    // 携带复杂条件在schduler中验证
     const result = await this.scheduler(
       cursor,
       whereToassociateATable,

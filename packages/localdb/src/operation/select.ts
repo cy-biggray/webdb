@@ -5,13 +5,13 @@ import {
   mergeObject,
   MultiValueQueryIndex,
   promise,
+  promiseReject,
   resultCB
 } from '@dswda/shared';
 import {
   Join,
   JoinType,
   queryOptions,
-  resultCollectType,
   ResultType,
   SelectOption,
   Where
@@ -23,23 +23,19 @@ import { CursorCallBackValue } from '../core/DatabaseFactory';
 import { PromiseSettledResult } from '@dswda/collection';
 import { WhereRaw } from './where/help';
 import { CustomCursorValue, WhereManager } from './where';
-import { handingDifferentTypesOfJoin } from './join';
+import { diffTypesOfJoin } from './join';
+import { processFields } from './datascraps';
 
-function collectionResult(
-  this: resultCollectType,
-  result: Array<PromiseSettledResult<any>>
-) {
-  this.data.result = [];
+export function collectionResult(result: Array<PromiseSettledResult<any>>) {
+  let queryData: Array<any> = [];
   if (!getLength(result)) {
-    this.success();
-    return;
+    return queryData;
   }
   const firstData = result[0];
   if (!hasOwn(firstData, 'status') && !hasOwn(firstData, 'value')) {
     // process select all
-    this.data.result = result;
-    this.success();
-    return;
+    queryData = result;
+    return queryData;
   }
 
   // process select
@@ -47,24 +43,25 @@ function collectionResult(
     const item = result[i];
     switch (item.status) {
       case 'fulfilled':
-        this.data.result.push(...(item.value || []));
+        queryData.push(...(item.value || []));
         break;
       case 'rejected':
-        // todo...是否需要判断,因为一个数组可能错误不一样
-        this.data.result = [];
-        this.error(item.reason);
+        queryData = [];
+        promiseReject(item.reason);
         return;
       default:
-        this.error();
+        promiseReject('Execution failure');
     }
   }
-  this.success();
+  return queryData;
 }
 
 export async function select(core: Core, options: queryOptions): Promise<any> {
-  // const mergeTableOptions = new MergeTableOptions();
   return resultCB(ResultType.DQL, callBackOptions => {
-    const queryOptions = checkSelectOptions(options)!;
+    const queryOptions = checkSelectOptions(options);
+    if (!queryOptions) {
+      return callBackOptions.error('Parameter error');
+    }
     let result: Array<any> = [];
     let tableIndex: MultiValueQueryIndex;
     const temporaryTableManage = new TemporaryTableManage();
@@ -79,7 +76,7 @@ export async function select(core: Core, options: queryOptions): Promise<any> {
       JoinType: JoinType.CROSS_JOIN
     ): Array<object> {
       if (!getLength(result)) {
-        return handingDifferentTypesOfJoin(
+        return diffTypesOfJoin(
           cursor,
           [],
           temporaryTableManage,
@@ -89,7 +86,7 @@ export async function select(core: Core, options: queryOptions): Promise<any> {
         );
       }
       if (!whereRawList.length) {
-        return handingDifferentTypesOfJoin(
+        return diffTypesOfJoin(
           cursor,
           result,
           temporaryTableManage,
@@ -106,7 +103,7 @@ export async function select(core: Core, options: queryOptions): Promise<any> {
           result
         );
       }
-      const mergeData = handingDifferentTypesOfJoin(
+      const mergeData = diffTypesOfJoin(
         cursor,
         result,
         temporaryTableManage,
@@ -136,7 +133,7 @@ export async function select(core: Core, options: queryOptions): Promise<any> {
             mergeObject(
               leftItem,
               customObject(rightItem, function (field: string) {
-                if (Object.prototype.hasOwnProperty.call(leftItem, field)) {
+                if (hasOwn(leftItem, field)) {
                   return tableName + '.' + field;
                 }
                 return field;
@@ -176,25 +173,48 @@ export async function select(core: Core, options: queryOptions): Promise<any> {
       }
     }
 
+    function processDataScraps(queryData: Array<any> | undefined) {
+      if (!queryData || !queryData.length) {
+        callBackOptions.success(queryData);
+        return true;
+      }
+      const { fields } = options || {};
+      if (fields?.length) {
+        queryData = processFields(queryData, fields);
+      }
+      callBackOptions.success(queryData);
+      return true;
+    }
+    function checkWhere(cursor: CustomCursorValue) {
+      return [cursor.cursorValue];
+    }
+
     function searchTableData(tableName: string): Promise<any> {
       return promise(async (resolve, reject) => {
         temporaryTableManage.add({
           name: core.db.databaseName,
           fields: core.db.objectStoreNames()
         });
-        result = await processSelectAll(core, tableName);
+        result = await processSelect(
+          core,
+          tableName,
+          queryOptions?.where,
+          checkWhere,
+          JoinType.INNER_JOIN,
+          temporaryTableManage
+        );
         temporaryTableManage.setResult(result);
-        if (queryOptions.join) {
-          await joinLogic(queryOptions.join, temporaryTableManage);
+        if (queryOptions!.join) {
+          await joinLogic(queryOptions!.join, temporaryTableManage);
         }
-        // await optimizationResult();
 
         return resolve(result);
       });
     }
 
     searchTableData(queryOptions.from)
-      .then(collectionResult.bind(callBackOptions))
+      .then(collectionResult)
+      .then(processDataScraps)
       .catch(callBackOptions.error);
   });
 }
@@ -230,7 +250,7 @@ export function processSelect(
     whereRaw: Array<WhereRaw>,
     type: JoinType
   ): Promise<Array<object>> {
-    return scheduler && scheduler(cursor, whereRaw, type);
+    return scheduler(cursor, whereRaw, type);
   };
 
   const cbFn = function (res: Array<any>) {

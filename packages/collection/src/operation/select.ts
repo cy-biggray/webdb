@@ -35,7 +35,7 @@ export function processSelect(
     whereRaw: Array<WhereRaw>,
     type: JoinType
   ): Promise<Array<object>> {
-    return scheduler && scheduler(cursor, whereRaw, type);
+    return scheduler(cursor, whereRaw, type);
   };
 
   const cbFn = function (res: Array<any>) {

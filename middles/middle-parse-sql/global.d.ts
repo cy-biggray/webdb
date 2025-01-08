@@ -1,4 +1,4 @@
-declare module 'sqlite-parser' {
-  const parser: (sql: string) => any;
-  export default parser;
+declare module '@dswda/parser' {
+  const parse: (sql: string) => any;
+  export { parse };
 }

@@ -1,11 +1,5 @@
-import { getLength, hasOwn, promise, resultCB } from '@dswda/shared';
-import {
-  JoinType,
-  RequestParameterReturnType,
-  resultCollectType,
-  ResultType,
-  UpdateType
-} from '@dswda/types';
+import { hasOwn, promise, resultCB } from '@dswda/shared';
+import { JoinType, ReturnType, ResultType, UpdateType } from '@dswda/types';
 import { checkUpdateOption } from '../help';
 import TemporaryTableManage from './TemporaryTableManage';
 import { PromiseSettledResult } from '@dswda/collection';
@@ -13,61 +7,27 @@ import { CustomCursorValue, WhereManager } from './where';
 import { WhereRaw } from './where/help';
 import Core from '../core';
 import { CursorCallBackValue } from '../core/DatabaseFactory';
-
-function collectionResult(
-  this: resultCollectType,
-  result: Array<PromiseSettledResult<any>>
-) {
-  this.data.result = [];
-  if (!getLength(result)) {
-    this.success();
-    return;
-  }
-  const firstData = result[0];
-  if (!hasOwn(firstData, 'status') && !hasOwn(firstData, 'value')) {
-    // process select all
-    this.data.result = result;
-    this.success();
-    return;
-  }
-
-  // process select
-  for (let i = 0; i < result.length; i++) {
-    const item = result[i];
-    switch (item.status) {
-      case 'fulfilled':
-        this.data.result.push(...(item.value || []));
-        break;
-      case 'rejected':
-        // todo...是否需要判断,因为一个数组可能错误不一样
-        this.data.result = [];
-        this.error(item.reason);
-        return;
-      default:
-        this.error();
-    }
-  }
-  this.success();
-}
+import { collectionResult } from './select';
 
 // 仅支持单表更新
 export function update(core: Core, options: UpdateType): Promise<any> {
   return resultCB(ResultType.DML, callBackOptions => {
     const { type, data, message } = checkUpdateOption(options);
-    if (type === RequestParameterReturnType.ERR) {
+    if (type === ReturnType.ERROR) {
       callBackOptions.error(message);
     }
     const temporaryTableManage = new TemporaryTableManage();
     temporaryTableManage.setOptions<UpdateType>(data as UpdateType);
-    const cnFn = (data: Array<PromiseSettledResult<any>>) => {
-      return collectionResult.call(callBackOptions, data);
+    const callBack = (data: Array<PromiseSettledResult<any>>) => {
+      const result = collectionResult(data);
+      callBackOptions.success(result);
     };
 
     const handleOpenStore = (core: Core) => {
       switch (type) {
-        case RequestParameterReturnType.UNDEF:
-        case RequestParameterReturnType.PARAM:
-          processUpdateLogic(core, data!).then(cnFn);
+        case ReturnType.NONE:
+        case ReturnType.PARAM:
+          processUpdateLogic(core, data!).then(callBack);
           break;
         default:
           callBackOptions.success();

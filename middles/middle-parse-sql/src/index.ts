@@ -1,5 +1,4 @@
 import { Context, get, isRequestContext, MiddleContext } from '@dswda/shared';
-// import Sql from './sqlite';
 import Parser from '@dswda/parser';
 
 function processRequest(context: MiddleContext) {
@@ -8,7 +7,6 @@ function processRequest(context: MiddleContext) {
   const type = get(contextResult, 'type', '');
 
   if (!param || type !== 'sql') return context;
-  // const parse = new Sql();
   let parseOptions = {};
   try {
     parseOptions = Parser.parse(param);

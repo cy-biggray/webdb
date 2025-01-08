@@ -18,7 +18,7 @@ import {
   DeleteType,
   ResultType,
   IDBTransactionMode,
-  RequestParameterReturnType,
+  ReturnType,
   resultCollectType
 } from '@dswda/types';
 import { processSelectAll, processSelect } from './select';
@@ -33,12 +33,14 @@ import {
   promiseResolve,
   noop,
   isObject,
-  resultCB
+  resultCB,
+  promiseReject
 } from '@dswda/shared';
 // import { MergeTableOptions } from './mergeTableOptions';
 import TemporaryTableManage from './TemporaryTableManage';
 import { WhereRaw } from './where/help';
-import { handingDifferentTypesOfJoin } from './join';
+import { diffTypesOfJoin } from './join';
+import { processFields } from './datascraps';
 export interface PromiseFulfilledResult<T> {
   status: 'fulfilled';
   value: T;
@@ -63,21 +65,16 @@ export function isUpdateSetMetaType(updateSetMeta: SetMeta) {
   return true;
 }
 
-function collectionResult(
-  this: resultCollectType,
-  result: Array<PromiseSettledResult<any>>
-) {
-  this.data.result = [];
+function collectionResult(result: Array<PromiseSettledResult<any>>) {
+  let queryData: Array<any> = [];
   if (!getLength(result)) {
-    this.success();
-    return;
+    return queryData;
   }
   const firstData = result[0];
   if (!hasOwn(firstData, 'status') && !hasOwn(firstData, 'value')) {
     // process select all
-    this.data.result = result;
-    this.success();
-    return;
+    queryData = result;
+    return queryData;
   }
 
   // process select
@@ -85,22 +82,21 @@ function collectionResult(
     const item = result[i];
     switch (item.status) {
       case 'fulfilled':
-        this.data.result.push(...(item.value || []));
+        queryData.push(...(item.value || []));
         break;
       case 'rejected':
-        // todo...是否需要判断,因为一个数组可能错误不一样
-        this.data.result = [];
-        this.error(item.reason);
+        queryData = [];
+        promiseReject(item.reason);
         return;
       default:
-        this.error();
+        promiseReject('Execution failure');
     }
   }
-  this.success();
+  return queryData;
 }
 
-export function addTableData(qry: InsertType): Promise<boolean> {
-  const { into, values } = qry;
+export function addTableData(options: InsertType): Promise<boolean> {
+  const { into, values } = options;
   return createTra(into, IDBTransactionMode.READWRITE).then(
     (res: IDBTransaction) => {
       const objectStore: IDBObjectStore = res.objectStore(into);
@@ -130,10 +126,9 @@ function processDeleteAll(store: IDBObjectStore, cbData: resultCollectType) {
     .catch(cbData?.error || noop);
 }
 
-export async function select(qry: queryOptions): Promise<any> {
-  // const mergeTableOptions = new MergeTableOptions();
+export async function select(options: queryOptions): Promise<any> {
   return resultCB(ResultType.DQL, callBackOptions => {
-    const queryOptions = checkSelectOptions(qry)!;
+    const queryOptions = checkSelectOptions(options)!;
     let result: Array<any> = [];
     let tableIndex: MultiValueQueryIndex;
     const temporaryTableManage = new TemporaryTableManage();
@@ -148,7 +143,7 @@ export async function select(qry: queryOptions): Promise<any> {
       JoinType: JoinType.CROSS_JOIN
     ): Array<object> {
       if (!getLength(result)) {
-        return handingDifferentTypesOfJoin(
+        return diffTypesOfJoin(
           cursor,
           [],
           temporaryTableManage,
@@ -158,7 +153,7 @@ export async function select(qry: queryOptions): Promise<any> {
         );
       }
       if (!whereRawList.length) {
-        return handingDifferentTypesOfJoin(
+        return diffTypesOfJoin(
           cursor,
           result,
           temporaryTableManage,
@@ -175,7 +170,7 @@ export async function select(qry: queryOptions): Promise<any> {
           result
         );
       }
-      const mergeData = handingDifferentTypesOfJoin(
+      const mergeData = diffTypesOfJoin(
         cursor,
         result,
         temporaryTableManage,
@@ -204,7 +199,7 @@ export async function select(qry: queryOptions): Promise<any> {
             mergeObject(
               leftItem,
               customObject(rightItem, function (field: string) {
-                if (Object.prototype.hasOwnProperty.call(leftItem, field)) {
+                if (hasOwn(leftItem, field)) {
                   return store.name + '.' + field;
                 }
                 return field;
@@ -252,34 +247,58 @@ export async function select(qry: queryOptions): Promise<any> {
             name: store.name,
             fields: domStringListToArray(store.indexNames)
           });
-          result = await processSelectAll(store);
+          result = await processSelect(
+            store,
+            queryOptions.where,
+            checkWhere,
+            JoinType.INNER_JOIN,
+            temporaryTableManage
+          );
+
           temporaryTableManage.setResult(result);
           if (queryOptions.join) {
             await joinLogic(queryOptions.join, temporaryTableManage);
           }
-          // await optimizationResult();
 
           return promiseResolve(result);
         }
       );
     }
 
+    function processDataScraps(queryData: Array<any> | undefined) {
+      if (!queryData || !queryData.length) {
+        callBackOptions.success(queryData);
+        return true;
+      }
+      const { fields } = options || {};
+      if (fields?.length) {
+        queryData = processFields(queryData, fields);
+      }
+      callBackOptions.success(queryData);
+      return true;
+    }
+    function checkWhere(cursor: CustomCursorValue) {
+      return [cursor.cursorValue];
+    }
+
     searchTableData(queryOptions.from)
-      .then(collectionResult.bind(callBackOptions))
+      .then(collectionResult)
+      .then(processDataScraps)
       .catch(callBackOptions.error);
   });
 }
 
-export function del(qry?: DeleteType | string): Promise<any> {
+export function del(options?: DeleteType | string): Promise<any> {
   return resultCB(ResultType.DML, callBackOptions => {
-    const { type, data, message } = checkDeleteOption(qry);
-    if (type === RequestParameterReturnType.ERR) {
+    const { type, data, message } = checkDeleteOption(options);
+    if (type === ReturnType.ERROR) {
       callBackOptions.error(message);
       return;
     }
     const temporaryTableManage = new TemporaryTableManage();
-    const cnFn = (data: Array<PromiseSettledResult<any>>) => {
-      return collectionResult.call(callBackOptions, data);
+    const callBack = (data: Array<PromiseSettledResult<any>>) => {
+      const result = collectionResult(data);
+      callBackOptions.success(result);
     };
 
     openStore((data as DeleteType).from, IDBTransactionMode.READWRITE)
@@ -289,12 +308,12 @@ export function del(qry?: DeleteType | string): Promise<any> {
           fields: domStringListToArray(store.indexNames)
         });
         switch (type) {
-          case RequestParameterReturnType.UNDEF:
+          case ReturnType.NONE:
             processDeleteAll(store, callBackOptions);
             break;
-          case RequestParameterReturnType.PARAM:
+          case ReturnType.PARAM:
             processDeleteLogic(store, data as DeleteType)
-              .then(cnFn)
+              .then(callBack)
               .catch(callBackOptions.error);
             break;
           default:
@@ -307,23 +326,24 @@ export function del(qry?: DeleteType | string): Promise<any> {
 }
 
 // 当前仅智齿单表更新
-export function update(qry: UpdateType): Promise<any> {
+export function update(options: UpdateType): Promise<any> {
   return resultCB(ResultType.DML, callBackOptions => {
-    const { type, data, message } = checkUpdateOption(qry);
-    if (type === RequestParameterReturnType.ERR) {
+    const { type, data, message } = checkUpdateOption(options);
+    if (type === ReturnType.ERROR) {
       callBackOptions.error(message);
     }
     const temporaryTableManage = new TemporaryTableManage();
     temporaryTableManage.setOptions<UpdateType>(data as UpdateType);
-    const cnFn = (data: Array<PromiseSettledResult<any>>) => {
-      return collectionResult.call(callBackOptions, data);
+    const callBack = (data: Array<PromiseSettledResult<any>>) => {
+      const result = collectionResult(data);
+      callBackOptions.success(result);
     };
 
     const handleOpenStore = (store: IDBObjectStore) => {
       switch (type) {
-        case RequestParameterReturnType.UNDEF:
-        case RequestParameterReturnType.PARAM:
-          processUpdateLogic(store, data!).then(cnFn);
+        case ReturnType.NONE:
+        case ReturnType.PARAM:
+          processUpdateLogic(store, data!).then(callBack);
           break;
         default:
           callBackOptions.success();
