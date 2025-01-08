@@ -14,9 +14,10 @@ function replaceAbsolutePath(filePath = '') {
   if (!filePath || !fileReg.test(filePath)) return { path, dir };
   const absolutePath = path.resolve(process.cwd(), './packages/') + '\\';
   const packageName = filePath.replace(fileReg, '');
-  dir = path.resolve(
-    filePath.replace(fileReg, absolutePath).replace(/\//g, '\\')
-  );
+  // dir = path.resolve(
+  //   filePath.replace(fileReg, absolutePath).replace(/\//g, '\\')
+  // );
+  dir = filePath.replace(fileReg, absolutePath);
   replacePath = path.resolve(dir, './src/index.ts');
   return { path: normalizePath(replacePath), dir, packageName };
 }
@@ -65,12 +66,13 @@ const webWorkerPlugin = function (options) {
         const {
           pluginData: { dir, packageName }
         } = args;
-        const workerEnterFilePath = path
-          .resolve(dir, `./dist/${packageName}.worker.js`)
-          .replace(/\\/g, '\\');
-        const methodCorePath = path.resolve(
-          dir,
-          `./dist/${packageName}.global.js`
+        const workerEnterFilePath = normalizePath(
+          path
+            .resolve(dir, `./dist/${packageName}.worker.js`)
+            .replace(/\\/g, '\\')
+        );
+        const methodCorePath = normalizePath(
+          path.resolve(dir, `./dist/${packageName}.global.js`)
         );
         const base64 = await mergeFileToBase64(
           methodCorePath,
