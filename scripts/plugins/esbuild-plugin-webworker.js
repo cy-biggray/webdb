@@ -4,6 +4,7 @@
 const path = require('path');
 const fs = require('fs');
 const { readFile } = require('../utils');
+const { normalizePath } = require('@rollup/pluginutils');
 
 const fileReg = /^webworker::@dswda\//;
 
@@ -17,7 +18,7 @@ function replaceAbsolutePath(filePath = '') {
     filePath.replace(fileReg, absolutePath).replace(/\//g, '\\')
   );
   replacePath = path.resolve(dir, './src/index.ts');
-  return { path: replacePath, dir, packageName };
+  return { path: normalizePath(replacePath), dir, packageName };
 }
 
 async function pathToBase64(filePath = '') {
