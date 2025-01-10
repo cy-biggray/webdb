@@ -11,7 +11,7 @@ import {
   isObject
 } from '@dswda/shared';
 import { CustomCursorValue } from '../../defination/store';
-import TemporaryTableManage from '../TemporaryTableManage';
+import TempTable from '../TempTable';
 import { WhereRaw } from '../where/help';
 
 function checkForFieldRepeatability(
@@ -39,7 +39,7 @@ function checkForFieldRepeatability(
 export function processJoin(
   cursor: CustomCursorValue,
   temporaryTableData: Array<object>,
-  temporaryTableManage: TemporaryTableManage,
+  tempTable: TempTable,
   whereRawList: Array<WhereRaw>,
   tableIndex: MultiValueQueryIndex | undefined
 ) {
@@ -176,7 +176,7 @@ function getCurValue(
 export function processRightJoin(
   cursor: CustomCursorValue,
   temporaryTableData: Array<object>,
-  temporaryTableManage: TemporaryTableManage,
+  tempTable: TempTable,
   whereRawList: Array<WhereRaw>,
   tableIndex: MultiValueQueryIndex | undefined
 ) {
@@ -185,7 +185,7 @@ export function processRightJoin(
     return [];
   }
   checkForFieldRepeatability(cursor, (field: string) =>
-    temporaryTableManage.hasField(field)
+    tempTable.hasField(field)
   );
   if (cursorValue && getLength(temporaryTableData)) {
     return diffData();
@@ -193,12 +193,12 @@ export function processRightJoin(
   if (!cursorValue) {
     checkForFieldRepeatability(
       cursor,
-      (field: string) => temporaryTableManage.hasField(field),
+      (field: string) => tempTable.hasField(field),
       'violatingValue'
     );
     return [
       mergeObject(
-        temporaryTableManage.generateEmptyObjectsBaseedOnFields(),
+        tempTable.generateEmptyObjectsBaseedOnFields(),
         violatingValue
       )
     ];
@@ -206,10 +206,7 @@ export function processRightJoin(
 
   if (!getLength(temporaryTableData)) {
     return [
-      mergeObject(
-        temporaryTableManage.generateEmptyObjectsBaseedOnFields(),
-        cursorValue
-      )
+      mergeObject(tempTable.generateEmptyObjectsBaseedOnFields(), cursorValue)
     ];
   }
 
@@ -250,7 +247,7 @@ export function processRightJoin(
       if (isSearch) {
         return [
           mergeObject(
-            temporaryTableManage.generateEmptyObjectsBaseedOnFields(),
+            tempTable.generateEmptyObjectsBaseedOnFields(),
             cursorValue
           )
         ];
@@ -262,7 +259,7 @@ export function processRightJoin(
       if (!resultRawIndexData) {
         return [
           mergeObject(
-            temporaryTableManage.generateEmptyObjectsBaseedOnFields(),
+            tempTable.generateEmptyObjectsBaseedOnFields(),
             cursorValue
           )
         ];
@@ -272,7 +269,7 @@ export function processRightJoin(
       if (!find) {
         return [
           mergeObject(
-            temporaryTableManage.generateEmptyObjectsBaseedOnFields(),
+            tempTable.generateEmptyObjectsBaseedOnFields(),
             cursorValue
           )
         ];
@@ -284,7 +281,7 @@ export function processRightJoin(
     return !findResult.length
       ? [
           mergeObject(
-            temporaryTableManage.generateEmptyObjectsBaseedOnFields(),
+            tempTable.generateEmptyObjectsBaseedOnFields(),
             cursorValue
           )
         ]
@@ -296,7 +293,7 @@ export function processRightJoin(
 export function processLeftJoin(
   cursor: CustomCursorValue,
   temporaryTableData: Array<object>,
-  temporaryTableManage: TemporaryTableManage,
+  tempTable: TempTable,
   whereRawList: Array<WhereRaw>
 ): Array<object> {
   if (!getLength(temporaryTableData)) {
@@ -305,7 +302,7 @@ export function processLeftJoin(
   const {
     tableName,
     cursorValue,
-    temporaryTableManage: customTemporaryTableManage
+    tempTable: customTemporaryTableManage
   } = cursor;
   if (!cursorValue) {
     const emptyField =
@@ -344,7 +341,7 @@ export function processLeftJoin(
   return mergeTableDataByLeftJoin(
     cursor,
     temporaryTableData,
-    temporaryTableManage,
+    tempTable,
     whereRawList
   );
 }
@@ -352,13 +349,13 @@ export function processLeftJoin(
 function mergeTableDataByLeftJoin(
   cursor: CustomCursorValue,
   temporaryTableData: Array<object>,
-  temporaryTableManage: TemporaryTableManage,
+  tempTable: TempTable,
   whereRawList: Array<WhereRaw>
 ) {
   const {
     tableName,
     cursorValue,
-    temporaryTableManage: customTemporaryTableManage
+    tempTable: customTemporaryTableManage
   } = cursor;
   let list: Array<object> = [];
   function createEmptyObject(leftData: object): object {
@@ -443,7 +440,7 @@ function mergeTableDataByLeftJoin(
 export function processCrossJoin(
   cursor: CustomCursorValue,
   temporaryTableData: Array<object>,
-  temporaryTableManage: TemporaryTableManage,
+  tempTable: TempTable,
   whereRawList: Array<WhereRaw>,
   tableIndex: MultiValueQueryIndex | undefined
 ): Array<object> {
@@ -512,7 +509,7 @@ export function processCrossJoin(
 export function diffTypesOfJoin(
   cursor: CustomCursorValue,
   temporaryTableData: Array<any>,
-  temporaryTableManage: TemporaryTableManage,
+  tempTable: TempTable,
   whereRawList: Array<WhereRaw>,
   tableIndex: MultiValueQueryIndex | undefined,
   joinType: JoinType = JoinType.CROSS_JOIN
@@ -522,7 +519,7 @@ export function diffTypesOfJoin(
       return processCrossJoin(
         cursor,
         temporaryTableData,
-        temporaryTableManage,
+        tempTable,
         whereRawList,
         tableIndex
       );
@@ -531,7 +528,7 @@ export function diffTypesOfJoin(
       return processJoin(
         cursor,
         temporaryTableData,
-        temporaryTableManage,
+        tempTable,
         whereRawList,
         tableIndex
       );
@@ -540,7 +537,7 @@ export function diffTypesOfJoin(
       return processLeftJoin(
         cursor,
         temporaryTableData,
-        temporaryTableManage,
+        tempTable,
         whereRawList
       );
     case JoinType.RIGHT_JOIN:
@@ -548,7 +545,7 @@ export function diffTypesOfJoin(
       return processRightJoin(
         cursor,
         temporaryTableData,
-        temporaryTableManage,
+        tempTable,
         whereRawList,
         tableIndex
       );

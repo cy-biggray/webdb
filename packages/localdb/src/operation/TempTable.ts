@@ -1,4 +1,5 @@
 import { hasOwn } from '@dswda/shared';
+
 export interface TableInfo {
   name: string;
   fields: Array<string>;
@@ -6,7 +7,7 @@ export interface TableInfo {
 
 // 临时表数据 | 入参 | 查询结果
 
-class TemporaryTableManage {
+class TempTable {
   intermediateTableName = '';
   intermediateFields: Array<string> = [];
   intermediateTables: Array<string> = [];
@@ -99,4 +100,4 @@ class TemporaryTableManage {
     return this.intermediateFields.indexOf(fieldName) > -1;
   }
 }
-export default TemporaryTableManage;
+export default TempTable;

@@ -10,7 +10,7 @@ import { WhereRaw, WhereUpleToRaw } from './help';
 import { WhereField, WhereUple, Where, JoinType } from '@dswda/types';
 import { createRange } from '../../defination/range';
 import { PromiseSettledResult } from '..';
-import TemporaryTableManage from '../TemporaryTableManage';
+import TempTable from '../TempTable';
 import { isRightType } from '../../common/utils';
 
 export class WhereManager {
@@ -24,7 +24,7 @@ export class WhereManager {
     public whereList: Where,
     public store: IDBObjectStore,
     public joinType: JoinType = JoinType.INNER_JOIN,
-    public temporaryTableManage: TemporaryTableManage | undefined,
+    public tempTable: TempTable | undefined,
     scheduler?: (
       cursor: CustomCursorValue,
       whereRaw: Array<WhereRaw>,
@@ -127,8 +127,8 @@ export class WhereManager {
         simpleRaw &&
         simpleRaw.k &&
         simpleRaw.originValue &&
-        this.temporaryTableManage &&
-        this.temporaryTableManage!.tableSize() < 2
+        this.tempTable &&
+        this.tempTable!.tableSize() < 2
       ) {
         range = createRange({
           attr: simpleRaw.attr,

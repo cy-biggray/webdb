@@ -17,7 +17,7 @@ import {
   Where
 } from '@dswda/types';
 import { checkSelectOptions } from '../help';
-import TemporaryTableManage from './TemporaryTableManage';
+import TempTable from './/TempTable';
 import Core from '../core';
 import { CursorCallBackValue } from '../core/DatabaseFactory';
 import { PromiseSettledResult } from '@dswda/collection';
@@ -64,11 +64,9 @@ export async function select(core: Core, options: queryOptions): Promise<any> {
     }
     let result: Array<any> = [];
     let tableIndex: MultiValueQueryIndex;
-    const temporaryTableManage = new TemporaryTableManage();
+    const tempTable = new TempTable();
 
-    temporaryTableManage
-      .setResult(result)
-      .setOptions<SelectOption>(queryOptions);
+    tempTable.setResult(result).setOptions<SelectOption>(queryOptions);
 
     function detectingTableRowData(
       cursor: CustomCursorValue,
@@ -79,7 +77,7 @@ export async function select(core: Core, options: queryOptions): Promise<any> {
         return diffTypesOfJoin(
           cursor,
           [],
-          temporaryTableManage,
+          tempTable,
           whereRawList,
           undefined,
           JoinType
@@ -89,7 +87,7 @@ export async function select(core: Core, options: queryOptions): Promise<any> {
         return diffTypesOfJoin(
           cursor,
           result,
-          temporaryTableManage,
+          tempTable,
           [],
           undefined,
           JoinType
@@ -106,7 +104,7 @@ export async function select(core: Core, options: queryOptions): Promise<any> {
       const mergeData = diffTypesOfJoin(
         cursor,
         result,
-        temporaryTableManage,
+        tempTable,
         whereRawList,
         tableIndex,
         JoinType
@@ -122,8 +120,8 @@ export async function select(core: Core, options: queryOptions): Promise<any> {
     ) {
       if (!temporaryTableData.length || !tableList.length) return [];
       const list: Array<object> = [];
-      const temporaryTableManage = new TemporaryTableManage();
-      temporaryTableManage.add({
+      const tempTable = new TempTable();
+      tempTable.add({
         name: tableName,
         fields: core.db.objectStoreNames()
       });
@@ -144,10 +142,7 @@ export async function select(core: Core, options: queryOptions): Promise<any> {
       });
       return list;
     }
-    async function joinLogic(
-      joinList: Array<Join>,
-      temporaryTableManage: TemporaryTableManage
-    ) {
+    async function joinLogic(joinList: Array<Join>, tempTable: TempTable) {
       if (!joinList.length) return result;
       for (let index = 0; index < joinList.length; index++) {
         const join = joinList[index];
@@ -158,13 +153,13 @@ export async function select(core: Core, options: queryOptions): Promise<any> {
             join.on,
             detectingTableRowData,
             join.type,
-            temporaryTableManage
+            tempTable
           );
         } else {
           const tableList = await processSelectAll(core, join.name);
           result = mergeTableData(result, tableList, core, join.name);
         }
-        temporaryTableManage
+        tempTable
           .add({
             name: join.name,
             fields: core.db.objectStoreNames()
@@ -191,7 +186,7 @@ export async function select(core: Core, options: queryOptions): Promise<any> {
 
     function searchTableData(tableName: string): Promise<any> {
       return promise(async (resolve, reject) => {
-        temporaryTableManage.add({
+        tempTable.add({
           name: core.db.databaseName,
           fields: core.db.objectStoreNames()
         });
@@ -201,11 +196,11 @@ export async function select(core: Core, options: queryOptions): Promise<any> {
           queryOptions?.where,
           checkWhere,
           JoinType.INNER_JOIN,
-          temporaryTableManage
+          tempTable
         );
-        temporaryTableManage.setResult(result);
+        tempTable.setResult(result);
         if (queryOptions!.join) {
-          await joinLogic(queryOptions!.join, temporaryTableManage);
+          await joinLogic(queryOptions!.join, tempTable);
         }
 
         return resolve(result);
@@ -239,7 +234,7 @@ export function processSelect(
   where: Where | undefined,
   scheduler: (...args: Array<any>) => any,
   type: JoinType = JoinType.INNER_JOIN,
-  temporaryTableManage: TemporaryTableManage
+  tempTable: TempTable
 ): Promise<any> {
   if (!where || !where.length) {
     return processSelectAll(core, tableName);
@@ -253,17 +248,13 @@ export function processSelect(
     return scheduler(cursor, whereRaw, type);
   };
 
-  const cbFn = function (res: Array<any>) {
-    return res;
-  };
-
   const whereInstance = new WhereManager(
     where,
     core,
     tableName,
     type,
-    temporaryTableManage,
+    tempTable,
     schedulerFn
   );
-  return whereInstance.execute().then(cbFn);
+  return whereInstance.execute();
 }

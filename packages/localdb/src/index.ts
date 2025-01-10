@@ -31,7 +31,7 @@ import dbManager, {
   setInnerDB,
   updateStructure,
   UpdateStructureAction
-} from './DataManager';
+} from './manager';
 
 import Core, {
   CoreDataTablesStore,
@@ -43,7 +43,9 @@ import Core, {
 import DatabaseFactory from './core/DatabaseFactory';
 import { del, insert, select, update } from './operation';
 import { __internalDatabase } from './common/config';
+import { StorageFactoryInterface } from './core/storage';
 
+export { StorageFactoryInterface };
 export const supportEstimate = !!(
   navigator.storage && navigator.storage.estimate
 );
@@ -143,7 +145,7 @@ function changeStructureForInit(
 class LocalStore implements AbstractDB {
   accept: AcceptType = AcceptType.STORE;
   core: Core;
-  constructor(engine: Engine = Engine.LOCAL) {
+  constructor(engine: Engine | StorageFactoryInterface) {
     this.core = new Core(engine);
     dbManager.unitCore(this.core);
   }
@@ -425,29 +427,29 @@ class LocalStore implements AbstractDB {
 
   useSize() {
     return resultCB(ResultType.DDL, async callBackOptions => {
-      if (!supportEstimate) {
-        callBackOptions.error(
-          'The current browser does not support storage statistics'
-        );
-        return;
-      }
-      const { usage } = await navigator.storage.estimate();
-      callBackOptions.data.result = [formatUnits(usage!)];
-      callBackOptions.success();
+      this.core.storage
+        .useSize()
+        .then(source => {
+          callBackOptions.data.result = [source];
+          callBackOptions.success();
+        })
+        .catch(err => {
+          callBackOptions.error(err);
+        });
     });
   }
 
   residueSize() {
     return resultCB(ResultType.DDL, async callBackOptions => {
-      if (!supportEstimate) {
-        callBackOptions.error(
-          'The current browser does not support storage statistics'
-        );
-        return;
-      }
-      const { usage, quota } = await navigator.storage.estimate();
-      callBackOptions.data.result = [formatUnits(quota! - usage!)];
-      callBackOptions.success();
+      this.core.storage
+        .residueSize()
+        .then(source => {
+          callBackOptions.data.result = [source];
+          callBackOptions.success();
+        })
+        .catch(err => {
+          callBackOptions.error(err);
+        });
     });
   }
 

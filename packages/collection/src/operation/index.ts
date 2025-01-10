@@ -36,8 +36,7 @@ import {
   resultCB,
   promiseReject
 } from '@dswda/shared';
-// import { MergeTableOptions } from './mergeTableOptions';
-import TemporaryTableManage from './TemporaryTableManage';
+import TempTable from './TempTable';
 import { WhereRaw } from './where/help';
 import { diffTypesOfJoin } from './join';
 import { processFields } from './datascraps';
@@ -131,11 +130,9 @@ export async function select(options: queryOptions): Promise<any> {
     const queryOptions = checkSelectOptions(options)!;
     let result: Array<any> = [];
     let tableIndex: MultiValueQueryIndex;
-    const temporaryTableManage = new TemporaryTableManage();
+    const tempTable = new TempTable();
 
-    temporaryTableManage
-      .setResult(result)
-      .setOptions<SelectOption>(queryOptions);
+    tempTable.setResult(result).setOptions<SelectOption>(queryOptions);
 
     function detectingTableRowData(
       cursor: CustomCursorValue,
@@ -146,7 +143,7 @@ export async function select(options: queryOptions): Promise<any> {
         return diffTypesOfJoin(
           cursor,
           [],
-          temporaryTableManage,
+          tempTable,
           whereRawList,
           undefined,
           JoinType
@@ -156,7 +153,7 @@ export async function select(options: queryOptions): Promise<any> {
         return diffTypesOfJoin(
           cursor,
           result,
-          temporaryTableManage,
+          tempTable,
           [],
           undefined,
           JoinType
@@ -173,7 +170,7 @@ export async function select(options: queryOptions): Promise<any> {
       const mergeData = diffTypesOfJoin(
         cursor,
         result,
-        temporaryTableManage,
+        tempTable,
         whereRawList,
         tableIndex,
         JoinType
@@ -188,8 +185,8 @@ export async function select(options: queryOptions): Promise<any> {
     ) {
       if (!temporaryTableData.length || !tableList.length) return [];
       const list: Array<object> = [];
-      const temporaryTableManage = new TemporaryTableManage();
-      temporaryTableManage.add({
+      const tempTable = new TempTable();
+      tempTable.add({
         name: store.name,
         fields: domStringListToArray(store.indexNames)
       });
@@ -210,10 +207,7 @@ export async function select(options: queryOptions): Promise<any> {
       });
       return list;
     }
-    async function joinLogic(
-      joinList: Array<Join>,
-      temporaryTableManage: TemporaryTableManage
-    ) {
+    async function joinLogic(joinList: Array<Join>, tempTable: TempTable) {
       if (!joinList.length) return result;
       for (let index = 0; index < joinList.length; index++) {
         const join = joinList[index];
@@ -224,13 +218,13 @@ export async function select(options: queryOptions): Promise<any> {
             join.on,
             detectingTableRowData,
             join.type,
-            temporaryTableManage
+            tempTable
           );
         } else {
           const tableList = await processSelectAll(store);
           result = mergeTableData(result, tableList, store);
         }
-        temporaryTableManage
+        tempTable
           .add({
             name: store.name,
             fields: domStringListToArray(store.indexNames)
@@ -243,7 +237,7 @@ export async function select(options: queryOptions): Promise<any> {
       return openStore(tableName, IDBTransactionMode.READONLY).then(
         async store => {
           // debugger;
-          temporaryTableManage.add({
+          tempTable.add({
             name: store.name,
             fields: domStringListToArray(store.indexNames)
           });
@@ -252,12 +246,12 @@ export async function select(options: queryOptions): Promise<any> {
             queryOptions.where,
             checkWhere,
             JoinType.INNER_JOIN,
-            temporaryTableManage
+            tempTable
           );
 
-          temporaryTableManage.setResult(result);
+          tempTable.setResult(result);
           if (queryOptions.join) {
-            await joinLogic(queryOptions.join, temporaryTableManage);
+            await joinLogic(queryOptions.join, tempTable);
           }
 
           return promiseResolve(result);
@@ -295,7 +289,7 @@ export function del(options?: DeleteType | string): Promise<any> {
       callBackOptions.error(message);
       return;
     }
-    const temporaryTableManage = new TemporaryTableManage();
+    const tempTable = new TempTable();
     const callBack = (data: Array<PromiseSettledResult<any>>) => {
       const result = collectionResult(data);
       callBackOptions.success(result);
@@ -303,7 +297,7 @@ export function del(options?: DeleteType | string): Promise<any> {
 
     openStore((data as DeleteType).from, IDBTransactionMode.READWRITE)
       .then(store => {
-        temporaryTableManage.add({
+        tempTable.add({
           name: store.name,
           fields: domStringListToArray(store.indexNames)
         });
@@ -332,8 +326,8 @@ export function update(options: UpdateType): Promise<any> {
     if (type === ReturnType.ERROR) {
       callBackOptions.error(message);
     }
-    const temporaryTableManage = new TemporaryTableManage();
-    temporaryTableManage.setOptions<UpdateType>(data as UpdateType);
+    const tempTable = new TempTable();
+    tempTable.setOptions<UpdateType>(data as UpdateType);
     const callBack = (data: Array<PromiseSettledResult<any>>) => {
       const result = collectionResult(data);
       callBackOptions.success(result);

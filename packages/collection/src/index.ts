@@ -33,7 +33,7 @@ import DataManager, {
   setInnerDB,
   UpdateStructureAction,
   updateStructure
-} from './DataManager';
+} from './manager';
 import {
   addFields,
   createStore,
@@ -80,7 +80,6 @@ function changeStructureForInit(tables: DOMStringList, source: Array<Table>) {
    *     5. 创建一个新结构的数据库
    *     6. 根据新的数据结构选择性的导入数据
    *
-   * todo... 后面的版本会考虑解决问题3。
    *
    */
 

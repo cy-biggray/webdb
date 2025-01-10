@@ -1,6 +1,7 @@
 import {
   error,
   getLength,
+  hasOwn,
   isArray,
   isObject,
   isString,
@@ -9,14 +10,14 @@ import {
 import DatabaseFactory, { CursorCallBackValue } from './DatabaseFactory';
 import { InsertTypeMeta, JoinType, Table, TableFieldMeta } from '@dswda/types';
 import { CustomCursorValue } from '../operation/where';
-import TemporaryTableManage from '../operation/TemporaryTableManage';
+import TempTable from '../operation/TempTable';
 import { isLeftJoin } from '../common/utils';
-import { LocalStore } from '..';
+import { StorageFactory, StorageFactoryInterface } from './storage';
 
+// 内置storage
 export enum Engine {
   LOCAL = 'localStorage',
-  SESSION = 'sessionStorage',
-  CUSTOM = 'custom' // 外部传进来的自定的engine，todo....
+  SESSION = 'sessionStorage'
 }
 
 export interface CoreDataTablesStore {
@@ -76,6 +77,11 @@ const STORAGE = {
   SESSION: sessionStorage
 };
 
+export type UseSize = {
+  unit: string;
+  value: number;
+};
+
 export interface CoreDefine {
   open(name: string, version: number | undefined): CoreOpen<this>;
 }
@@ -93,10 +99,10 @@ export interface CoreDefine {
  */
 
 class Core implements CoreDefine {
-  dataDB: Storage = STORAGE.LOCAL;
+  storage: StorageFactoryInterface = new StorageFactory(STORAGE.LOCAL);
   db: DatabaseFactory;
 
-  constructor(public engine: Engine = Engine.LOCAL) {
+  constructor(public engine: Engine | StorageFactoryInterface) {
     this.loadEngine(engine);
     this.db = new DatabaseFactory();
   }
@@ -107,24 +113,21 @@ class Core implements CoreDefine {
     return db;
   }
 
-  loadEngine(engine: Engine) {
+  loadEngine(engine: Engine | StorageFactoryInterface) {
     if (engine === Engine.LOCAL) {
-      this.dataDB = STORAGE.LOCAL;
+      this.storage = new StorageFactory(STORAGE.LOCAL);
     } else if (engine === Engine.SESSION) {
-      this.dataDB = STORAGE.SESSION;
-    } else {
-      // default
-
-      this.dataDB = STORAGE.LOCAL;
+      this.storage = new StorageFactory(STORAGE.SESSION);
     }
+    this.storage = engine as StorageFactoryInterface;
 
     return this;
   }
 
   databases(): Array<string> {
     const keys = [];
-    for (let index = 0; index < this.dataDB.length; index++) {
-      const key = this.dataDB.key(index);
+    for (let index = 0; index < this.storage.length; index++) {
+      const key = this.storage.key(index);
       const valid = this.validInnerDatabaseKey(key!);
       if (!valid) continue;
       keys.push(this.decryptDatabaseName(key!)!);
@@ -186,7 +189,7 @@ class Core implements CoreDefine {
   }
 
   get(databaseName: string): CoreData | null {
-    if (!this.dataDB) {
+    if (!this.storage) {
       return null;
     }
     return this.getItem(databaseName);
@@ -306,13 +309,13 @@ class Core implements CoreDefine {
 
   private setItem(key: string, value: string) {
     const encipherkey = this.encipherDatabaseName(key);
-    this.dataDB.setItem(encipherkey, value);
+    this.storage.setItem(encipherkey, value);
     return this;
   }
 
   private getItem(key: string) {
     const encipherKey = this.encipherDatabaseName(key);
-    const result = this.dataDB.getItem(encipherKey);
+    const result = this.storage.getItem(encipherKey);
     try {
       return JSON.parse(result || 'null');
     } catch (err) {
@@ -326,12 +329,12 @@ class Core implements CoreDefine {
 
   private hasDatabase(databaseName: string) {
     const encipherKey = this.encipherDatabaseName(databaseName);
-    return Object.prototype.hasOwnProperty.call(this.dataDB, encipherKey);
+    return hasOwn(this.storage, encipherKey);
   }
 
   private removeItem(key: string) {
     const encipherKey = this.encipherDatabaseName(key);
-    return this.dataDB.removeItem(encipherKey);
+    return this.storage.removeItem(encipherKey);
   }
 
   //   open成功后，检查是否是同一个database,core只保留最后一个databaseFactory
@@ -436,7 +439,7 @@ class Core implements CoreDefine {
   ) {
     return promise(res => {
       let result: Array<any> = [];
-      const temporaryTableManage = new TemporaryTableManage();
+      const tempTable = new TempTable();
 
       this.db.cursor(tableName, openCursor.bind(this)).then(() => {
         // todo...需要判断有没有更新数据。更细数据后在flush
@@ -446,12 +449,12 @@ class Core implements CoreDefine {
       async function openCursor(this: Core, cursor: CursorCallBackValue) {
         const customCursor: CustomCursorValue = {
           tableName,
-          temporaryTableManage,
+          tempTable,
           cursor
         };
         if (cursor) {
-          if (!temporaryTableManage.size()) {
-            temporaryTableManage.add({
+          if (!tempTable.size()) {
+            tempTable.add({
               name: tableName,
               fields: this.db.objectStoreNames()
             });

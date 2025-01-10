@@ -2,7 +2,7 @@ import { getLength, isArray, isObject, promise, hasOwn } from '@dswda/shared';
 
 import { WhereRaw, WhereUpleToRaw } from './help';
 import { WhereField, WhereUple, Where, JoinType } from '@dswda/types';
-import TemporaryTableManage from '../TemporaryTableManage';
+import TempTable from '../TempTable';
 import { isRightType } from '../../common/utils';
 import { CursorCallBackValue } from '../../core/DatabaseFactory';
 import { PromiseSettledResult } from '@dswda/collection';
@@ -11,7 +11,7 @@ import Core from '../../core';
 export type CustomCursorValue = {
   tableName: string;
   cursorValue?: any;
-  temporaryTableManage?: TemporaryTableManage;
+  tempTable?: TempTable;
   cursor?: CursorCallBackValue;
   violatingValue?: any; // 不合法的数据。 eg: right join判断条件，虽然简单条件不满足，但是仍然要返回当前行的合并数据，由schduler函数再次筛选
 };
@@ -28,7 +28,7 @@ export class WhereManager {
     public core: Core,
     public tableName: string,
     public joinType: JoinType = JoinType.INNER_JOIN,
-    public temporaryTableManage: TemporaryTableManage | undefined,
+    public tempTable: TempTable | undefined,
     scheduler: (
       cursor: CustomCursorValue,
       whereRaw: Array<WhereRaw>,

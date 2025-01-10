@@ -5,7 +5,7 @@ import {
   getStoreByCursor,
   promise
 } from '@dswda/shared';
-import TemporaryTableManage from '../operation/TemporaryTableManage';
+import TempTable from '../operation/TempTable';
 import { JoinType, IDBTransactionMode } from '@dswda/types';
 import { isLeftJoin } from '../common/utils';
 
@@ -23,7 +23,7 @@ export enum IDBCursorDirectionType {
 export type CustomCursorValue = {
   tableName: string;
   cursorValue?: any;
-  temporaryTableManage?: TemporaryTableManage;
+  tempTable?: TempTable;
   cursor?: IDBCursorWithValue;
   violatingValue?: any; // 不合法的数据。 rg: right join判断条件时，虽然简单查询条件不满足，但是仍然要返回当前行的合并数据
 };
@@ -111,7 +111,7 @@ export function openCurson(
       direction
     );
 
-    const temporaryTableManage = new TemporaryTableManage();
+    const tempTable = new TempTable();
     const customCursor: CustomCursorValue = {
       tableName: ''
     };
@@ -122,18 +122,18 @@ export function openCurson(
     cursonResult.onsuccess = async function onSuccess(event: Event) {
       const cursor: IDBCursorWithValue = (event?.target as IDBRequest)?.result;
       if (cursor) {
-        if (!temporaryTableManage.size()) {
+        if (!tempTable.size()) {
           const store = getStoreByCursor(cursor);
 
           customCursor.cursor = cursor;
           customCursor.tableName = (store as IDBObjectStore).name;
-          temporaryTableManage.add({
+          tempTable.add({
             name: (store as IDBObjectStore).name,
             fields: domStringListToArray((store as IDBObjectStore).indexNames)
           });
         }
 
-        customCursor.temporaryTableManage = temporaryTableManage;
+        customCursor.tempTable = tempTable;
 
         if (isLeftJoin(joinType)) {
           result.push(cursor.value);
@@ -149,7 +149,7 @@ export function openCurson(
         }
         cursor.continue();
       } else {
-        customCursor.temporaryTableManage = temporaryTableManage;
+        customCursor.tempTable = tempTable;
 
         customCursor.cursorValue = result;
 

@@ -1,7 +1,7 @@
 import { hasOwn, promise, resultCB } from '@dswda/shared';
 import { JoinType, ReturnType, ResultType, UpdateType } from '@dswda/types';
 import { checkUpdateOption } from '../help';
-import TemporaryTableManage from './TemporaryTableManage';
+import TempTable from './TempTable';
 import { PromiseSettledResult } from '@dswda/collection';
 import { CustomCursorValue, WhereManager } from './where';
 import { WhereRaw } from './where/help';
@@ -16,8 +16,8 @@ export function update(core: Core, options: UpdateType): Promise<any> {
     if (type === ReturnType.ERROR) {
       callBackOptions.error(message);
     }
-    const temporaryTableManage = new TemporaryTableManage();
-    temporaryTableManage.setOptions<UpdateType>(data as UpdateType);
+    const tempTable = new TempTable();
+    tempTable.setOptions<UpdateType>(data as UpdateType);
     const callBack = (data: Array<PromiseSettledResult<any>>) => {
       const result = collectionResult(data);
       callBackOptions.success(result);

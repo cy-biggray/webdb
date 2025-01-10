@@ -1,7 +1,7 @@
 import { hasOwn, promise, resultCB } from '@dswda/shared';
 import { DeleteType, JoinType, ReturnType, ResultType } from '@dswda/types';
 import { checkDeleteOption } from '../help';
-import TemporaryTableManage from './TemporaryTableManage';
+import TempTable from './/TempTable';
 import { PromiseSettledResult } from '@dswda/collection';
 import Core from '../core';
 import { CustomCursorValue, WhereManager } from './where';
@@ -16,7 +16,7 @@ export function del(core: Core, options?: DeleteType | string): Promise<any> {
       callBackOptions.error(message);
       return;
     }
-    const temporaryTableManage = new TemporaryTableManage();
+    const tempTable = new TempTable();
     const callBacl = (data: Array<PromiseSettledResult<any>>) => {
       const result = collectionResult(data);
       callBackOptions.success(result);
@@ -24,7 +24,7 @@ export function del(core: Core, options?: DeleteType | string): Promise<any> {
 
     const { from } = data as DeleteType;
 
-    temporaryTableManage.add({
+    tempTable.add({
       name: from,
       fields: core.db.objectStoreNames()
     });

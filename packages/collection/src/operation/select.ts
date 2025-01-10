@@ -2,13 +2,12 @@ import { JoinType, GroupBy, Having, OrderType, Where } from '@dswda/types';
 
 import { isString, promise } from '@dswda/shared';
 import { WhereManager } from './where';
-// import { MergeTableOptions } from './mergeTableOptions';
-import TemporaryTableManage from './TemporaryTableManage';
+import TempTable from './TempTable';
 import { CustomCursorValue } from '../defination/store';
 import { WhereRaw } from './where/help';
 
 export function isHavingType(having: Having) {
-  return true;
+  return isString(having);
 }
 
 export function isGroupByType(groupBy: GroupBy) {
@@ -24,7 +23,7 @@ export function processSelect(
   where: Where | undefined,
   scheduler: (...args: Array<any>) => any,
   type: JoinType = JoinType.INNER_JOIN,
-  temporaryTableManage: TemporaryTableManage
+  tempTable: TempTable
 ): Promise<any> {
   if (!where || !where.length) {
     return processSelectAll(store);
@@ -38,18 +37,14 @@ export function processSelect(
     return scheduler(cursor, whereRaw, type);
   };
 
-  const cbFn = function (res: Array<any>) {
-    return res;
-  };
-
   const whereInstance = new WhereManager(
     where,
     store,
     type,
-    temporaryTableManage,
+    tempTable,
     schedulerFn
   );
-  return whereInstance.execute().then(cbFn);
+  return whereInstance.execute();
 }
 
 export function processSelectAll(store: IDBObjectStore): Promise<any> {
