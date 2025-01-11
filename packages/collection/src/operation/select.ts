@@ -14,7 +14,7 @@ export function isGroupByType(groupBy: GroupBy) {
   return isString(groupBy);
 }
 
-export function isOrderType(orderType: OrderType) {
+export function isOrderType(orderType: OrderType): boolean {
   return orderType === OrderType.DESC || orderType === OrderType.ASC;
 }
 
@@ -24,7 +24,7 @@ export function processSelect(
   scheduler: (...args: Array<any>) => any,
   type: JoinType = JoinType.INNER_JOIN,
   tempTable: TempTable
-): Promise<any> {
+) {
   if (!where || !where.length) {
     return processSelectAll(store);
   }
@@ -47,7 +47,7 @@ export function processSelect(
   return whereInstance.execute();
 }
 
-export function processSelectAll(store: IDBObjectStore): Promise<any> {
+export function processSelectAll(store: IDBObjectStore) {
   return promise((res, rej) => {
     const request = store.openCursor();
     const result: Array<IDBCursorWithValue> = [];
@@ -56,12 +56,12 @@ export function processSelectAll(store: IDBObjectStore): Promise<any> {
       if (curson?.value) {
         result.push(curson.value);
       } else {
-        res!(result);
+        res(result);
       }
       curson?.continue();
     };
     request.onerror = function (event) {
-      rej!(event);
+      rej(event);
     };
   });
 }

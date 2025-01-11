@@ -1,26 +1,19 @@
 import { noop } from './noop';
 
-export type PromiseResolve = (value?: any) => void;
+export type PromiseResolve<T = any> = (value: T | PromiseLike<T>) => void;
 export type PromiseReject = (reason?: any) => void;
 
-function promise(
-  cb: (resolve: PromiseResolve, reject?: PromiseReject) => any
-): Promise<any>;
-function promise(
-  cb: (resolve: PromiseResolve, reject: PromiseReject) => any
-): Promise<any> {
-  return new Promise(cb);
-}
-export { promise };
+export const promise = <T = any>(
+  cb: (resolve: PromiseResolve<T>, reject: PromiseReject) => void
+) => {
+  return new Promise<T>(cb);
+};
 
-export const promiseAll = (promises: Array<Promise<any>>): Promise<any> =>
-  Promise.all(promises);
+export const promiseAll = <T = any>(promises: any) => Promise.all<T>(promises);
 
-export const promiseResolve = (value: any): Promise<any> =>
-  Promise.resolve(value);
+export const promiseResolve = <T = any>(value: T) => Promise.resolve(value);
 
-export const promiseReject = (value: any): Promise<any> =>
-  Promise.reject(value);
+export const promiseReject = <T = any>(value: T) => Promise.reject(value);
 export const promiseNoop = () => {
   return promise(noop);
 };

@@ -1,5 +1,11 @@
 import { hasOwn, promise, resultCB } from '@dswda/shared';
-import { JoinType, ReturnType, ResultType, UpdateType } from '@dswda/types';
+import {
+  JoinType,
+  ReturnType,
+  ResultType,
+  UpdateType,
+  ResultDML
+} from '@dswda/types';
 import { checkUpdateOption } from '../help';
 import TempTable from './TempTable';
 import { PromiseSettledResult } from '@dswda/collection';
@@ -10,8 +16,8 @@ import { CursorCallBackValue } from '../core/DatabaseFactory';
 import { collectionResult } from './select';
 
 // 仅支持单表更新
-export function update(core: Core, options: UpdateType): Promise<any> {
-  return resultCB(ResultType.DML, callBackOptions => {
+export function update(core: Core, options: UpdateType) {
+  return resultCB<ResultDML>(ResultType.DML, callBackOptions => {
     const { type, data, message } = checkUpdateOption(options);
     if (type === ReturnType.ERROR) {
       callBackOptions.error(message);
@@ -42,15 +48,12 @@ export function update(core: Core, options: UpdateType): Promise<any> {
   });
 }
 
-export function processUpdateLogic(
-  core: Core,
-  option: UpdateType
-): Promise<any> {
+export function processUpdateLogic(core: Core, option: UpdateType) {
   function updateData(cursor: CustomCursorValue) {
     return promise(async res => {
       const set = option.set;
       if (!hasOwn(cursor, 'cursorValue')) {
-        return res!([]);
+        return res([]);
       }
       const cursorValue = cursor.cursorValue;
       for (const key in set) {

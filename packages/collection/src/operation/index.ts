@@ -19,7 +19,9 @@ import {
   ResultType,
   IDBTransactionMode,
   ReturnType,
-  resultCollectType
+  ResultCollect,
+  ResultDML,
+  ResultDQL
 } from '@dswda/types';
 import { processSelectAll, processSelect } from './select';
 import { processUpdateLogic } from './update';
@@ -105,7 +107,7 @@ export function addTableData(options: InsertType): Promise<boolean> {
 }
 
 export const insert = (insertOption: InsertType) => {
-  return resultCB(ResultType.DML, callBackOptions => {
+  return resultCB<ResultDML>(ResultType.DML, callBackOptions => {
     if (!getStore(insertOption.into)) {
       callBackOptions.error();
       return;
@@ -117,7 +119,7 @@ export const insert = (insertOption: InsertType) => {
   });
 };
 
-function processDeleteAll(store: IDBObjectStore, cbData: resultCollectType) {
+function processDeleteAll(store: IDBObjectStore, cbData: ResultCollect) {
   deleteAll(store)
     .then(res => {
       cbData?.success(res);
@@ -125,8 +127,8 @@ function processDeleteAll(store: IDBObjectStore, cbData: resultCollectType) {
     .catch(cbData?.error || noop);
 }
 
-export async function select(options: queryOptions): Promise<any> {
-  return resultCB(ResultType.DQL, callBackOptions => {
+export async function select(options: queryOptions) {
+  return resultCB<ResultDQL>(ResultType.DQL, callBackOptions => {
     const queryOptions = checkSelectOptions(options)!;
     let result: Array<any> = [];
     let tableIndex: MultiValueQueryIndex;
@@ -233,7 +235,7 @@ export async function select(options: queryOptions): Promise<any> {
       }
     }
 
-    function searchTableData(tableName: string): Promise<any> {
+    function searchTableData(tableName: string) {
       return openStore(tableName, IDBTransactionMode.READONLY).then(
         async store => {
           // debugger;
@@ -282,8 +284,8 @@ export async function select(options: queryOptions): Promise<any> {
   });
 }
 
-export function del(options?: DeleteType | string): Promise<any> {
-  return resultCB(ResultType.DML, callBackOptions => {
+export function del(options?: DeleteType | string) {
+  return resultCB<ResultDML>(ResultType.DML, callBackOptions => {
     const { type, data, message } = checkDeleteOption(options);
     if (type === ReturnType.ERROR) {
       callBackOptions.error(message);
@@ -320,8 +322,8 @@ export function del(options?: DeleteType | string): Promise<any> {
 }
 
 // 当前仅智齿单表更新
-export function update(options: UpdateType): Promise<any> {
-  return resultCB(ResultType.DML, callBackOptions => {
+export function update(options: UpdateType) {
+  return resultCB<ResultDML>(ResultType.DML, callBackOptions => {
     const { type, data, message } = checkUpdateOption(options);
     if (type === ReturnType.ERROR) {
       callBackOptions.error(message);

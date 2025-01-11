@@ -1,9 +1,11 @@
 import {
   ResultType,
   ResultCode,
-  ResultDDLType,
-  ResultDQLType,
-  resultCollectType
+  ResultDDL,
+  ResultDQL,
+  ResultCollect,
+  ResultData,
+  ResultDML
 } from '@dswda/types';
 import {
   clone,
@@ -15,7 +17,7 @@ import {
   promiseNoop
 } from '.';
 
-const resultDDL: ResultDDLType = {
+const resultDDL: ResultDDL = {
   data: {
     type: ResultCode.SUCCESS,
     result: undefined
@@ -25,7 +27,7 @@ const resultDDL: ResultDDLType = {
   promise: promise(noop)
 };
 
-const resultDQL: ResultDQLType = {
+const resultDQL: ResultDQL = {
   data: {
     type: ResultCode.SUCCESS,
     result: []
@@ -35,19 +37,18 @@ const resultDQL: ResultDQLType = {
   promise: promise(noop)
 };
 
-// result应该是一个bool
-const resultDML = {
+const resultDML: ResultDML = {
   data: {
     type: ResultCode.SUCCESS,
-    result: []
+    result: true
   },
   success: noop,
   error: noop,
   promise: promise(noop)
 };
 
-export function resultFactory(type: ResultType) {
-  let result: resultCollectType;
+export function resultFactory(type: ResultType): ResultCollect {
+  let result: ResultCollect;
   switch (type) {
     case ResultType.DDL:
       result = resultDDL;
@@ -63,45 +64,48 @@ export function resultFactory(type: ResultType) {
 }
 
 // @modifyeResult
-export const resultCB = (
+export const resultCB = <T extends ResultCollect = ResultDDL>(
   type: ResultType,
-  fn: (prm: resultCollectType) => any
-): Promise<any> => {
+  fn: (prm: ResultCollect) => void
+): Promise<T['data']> => {
   if (!isFunction(fn)) return promiseNoop();
-  const result = resultFactory(type);
+  const result: ResultCollect = resultFactory(type);
 
-  return promise((res, rej) => {
-    result.success = function <T>(data: T) {
-      data && (result.data.result = data);
-      res!(result.data);
+  return promise<T['data']>((res, rej) => {
+    result.success = function (data: T['data']['result']) {
+      // data && (result.data.result = data);
+      result.data.result = data;
+      res(result.data);
     };
-    result.error = function <T>(data: T, ...resetParam: Array<any>) {
+    result.error = function <T>(data: T, ...reset: Array<any>) {
       result.data.result = data;
       result.data.type = -1;
 
-      if (resetParam.length) {
-        addParam(result.data, resetParam);
+      if (reset.length) {
+        addExtraParam(result.data, reset);
       }
 
-      rej!(result.data);
+      rej(result.data);
     };
     fn(result);
   });
 };
 
-function addParam(returnObject: Object, resetParam: Array<any>) {
-  if (!resetParam.length) return false;
-  for (let index = 0; index < resetParam.length; index++) {
-    const param = resetParam[index];
-    if (!isObject(param)) continue;
-    add(param);
+function addExtraParam(
+  returnData: ResultData,
+  reset: Array<Record<string, any>>
+) {
+  if (!reset.length) return false;
+  for (let index = 0; index < reset.length; index++) {
+    const p = reset[index];
+    if (!isObject(p)) continue;
+    add(p);
   }
 
-  function add(param: Object) {
-    for (const key in param) {
-      if (!hasOwn(returnObject, key)) {
-        // @ts-ignore
-        returnObject[key] = param[key];
+  function add(p: Record<string, any>) {
+    for (const key in p) {
+      if (!hasOwn(returnData, key)) {
+        returnData[key] = p[key];
       }
     }
   }

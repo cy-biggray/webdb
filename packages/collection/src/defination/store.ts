@@ -3,7 +3,9 @@ import {
   domStringListToArray,
   getLength,
   getStoreByCursor,
-  promise
+  promise,
+  PromiseResolve,
+  PromiseReject
 } from '@dswda/shared';
 import TempTable from '../operation/TempTable';
 import { JoinType, IDBTransactionMode } from '@dswda/types';
@@ -42,13 +44,13 @@ export function openStore(
   model: IDBTransactionMode = IDBTransactionMode.READONLY
 ): Promise<IDBObjectStore> {
   return promise((res, rej) => {
-    if (!name) rej!();
+    if (!name) rej();
     createTra(name, model)
       .then(transition => {
         const objectStore: IDBObjectStore = transition.objectStore(name);
-        res!(objectStore);
+        res(objectStore);
       })
-      .catch(rej!);
+      .catch(rej);
   });
 }
 
@@ -103,8 +105,8 @@ export function openCurson(
   validateCursonData: (cursor: CustomCursorValue) => Promise<Array<object>>,
   range?: IDBValidKey | IDBKeyRange | null,
   direction?: IDBCursorDirection
-): Promise<any> | void {
-  const cb = (res?: (value?: any) => void, rej?: (reason?: any) => void) => {
+) {
+  const cb = (res: PromiseResolve, rej: PromiseReject) => {
     let result: Array<any> = [];
     const cursonResult: IDBRequest<IDBCursorWithValue | null> = this.openCursor(
       range,
@@ -117,7 +119,7 @@ export function openCurson(
     };
 
     cursonResult.onerror = function (event) {
-      rej!(event);
+      rej(event);
     };
     cursonResult.onsuccess = async function onSuccess(event: Event) {
       const cursor: IDBCursorWithValue = (event?.target as IDBRequest)?.result;
@@ -157,7 +159,7 @@ export function openCurson(
           result = await validateCursonData(customCursor);
         }
 
-        res!(result);
+        res(result);
       }
     };
   };
@@ -170,14 +172,14 @@ export function updateCursor(
 ): Promise<typeof cursorValue> {
   return promise((res, rej) => {
     if (!(cursor instanceof IDBCursorWithValue)) {
-      rej!([]);
+      rej([]);
     }
     const updateRequest = cursor.update(cursorValue);
     updateRequest.onsuccess = function () {
-      res!(cursorValue);
+      res(cursorValue);
     };
     updateRequest.onerror = function (event) {
-      rej!(event);
+      rej(event);
     };
   });
 }

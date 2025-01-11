@@ -12,6 +12,7 @@ import {
   Join,
   JoinType,
   queryOptions,
+  ResultDQL,
   ResultType,
   SelectOption,
   Where
@@ -56,8 +57,8 @@ export function collectionResult(result: Array<PromiseSettledResult<any>>) {
   return queryData;
 }
 
-export async function select(core: Core, options: queryOptions): Promise<any> {
-  return resultCB(ResultType.DQL, callBackOptions => {
+export async function select(core: Core, options: queryOptions) {
+  return resultCB<ResultDQL>(ResultType.DQL, callBackOptions => {
     const queryOptions = checkSelectOptions(options);
     if (!queryOptions) {
       return callBackOptions.error('Parameter error');
@@ -184,8 +185,8 @@ export async function select(core: Core, options: queryOptions): Promise<any> {
       return [cursor.cursorValue];
     }
 
-    function searchTableData(tableName: string): Promise<any> {
-      return promise(async (resolve, reject) => {
+    function searchTableData(tableName: string) {
+      return promise(async resolve => {
         tempTable.add({
           name: core.db.databaseName,
           fields: core.db.objectStoreNames()
@@ -221,9 +222,10 @@ export function processSelectAll(
   return promise((res, rej) => {
     try {
       const request = core.selectAll(tableName);
+      // todo...
       res(request);
     } catch (error) {
-      rej!(error);
+      rej(error);
     }
   });
 }
@@ -235,7 +237,7 @@ export function processSelect(
   scheduler: (...args: Array<any>) => any,
   type: JoinType = JoinType.INNER_JOIN,
   tempTable: TempTable
-): Promise<any> {
+) {
   if (!where || !where.length) {
     return processSelectAll(core, tableName);
   }

@@ -10,19 +10,14 @@ import {
   OpenDBSource,
   OpenDBSuccess,
   queryOptions,
+  ResultDDL,
   ResultType,
   Table,
   TableFieldMeta,
   UpdateType,
   WaitUpgrade
 } from '@dswda/types';
-import {
-  formatUnits,
-  isString,
-  promise,
-  promiseResolve,
-  resultCB
-} from '@dswda/shared';
+import { isString, promise, promiseResolve, resultCB } from '@dswda/shared';
 
 import dbManager, {
   innerDatabase,
@@ -150,8 +145,8 @@ class LocalStore implements AbstractDB {
     dbManager.unitCore(this.core);
   }
 
-  delDB(name: string): Promise<any> {
-    return resultCB(ResultType.DDL, callBackOptions => {
+  delDB(name: string) {
+    return resultCB<ResultDDL>(ResultType.DDL, callBackOptions => {
       const delResult = this.core.deleteDatabase(name);
       callBackOptions.success(delResult);
     });
@@ -162,7 +157,7 @@ class LocalStore implements AbstractDB {
   }
 
   createTable(table: Table, version?: number) {
-    return resultCB(ResultType.DDL, async callBackOptions => {
+    return resultCB<ResultDDL>(ResultType.DDL, async callBackOptions => {
       const has = this.core.db.hasStore(table.name);
       if (has) {
         callBackOptions.error({
@@ -266,7 +261,7 @@ class LocalStore implements AbstractDB {
     return resultCB(ResultType.DDL, async callBackOptions => {
       const idbOpenRequest = this.core.open(name, version);
       function done() {
-        callBackOptions.success<OpenDBSuccess<DatabaseFactory>>({
+        callBackOptions.success({
           upgrade: !!(doneOptions.WaitUpgrade & WaitUpgrade.DONE),
           databaseName: idbOpenRequest.databaseName!,
           version: idbOpenRequest.version!
@@ -378,23 +373,22 @@ class LocalStore implements AbstractDB {
         .catch(err => {
           callBackOptions.error(err);
         });
-      // callBackOptions.success();
     });
   }
 
-  select(options: queryOptions): Promise<any> {
+  select(options: queryOptions) {
     return select(this.core, options as queryOptions);
   }
 
-  insert(options: InsertType): Promise<any> {
+  insert(options: InsertType) {
     return insert(this.core, options);
   }
 
-  del(options: DeleteType): Promise<any> {
+  del(options: DeleteType) {
     return del(this.core, options);
   }
 
-  update(options: UpdateType): Promise<any> {
+  update(options: UpdateType) {
     return update(this.core, options);
   }
 
@@ -408,14 +402,14 @@ class LocalStore implements AbstractDB {
   get(name: string) {
     return promise((res, rej) => {
       try {
-        res!(localStorage.getItem(name));
+        res(localStorage.getItem(name));
       } catch (error) {
-        rej!(error);
+        rej(error);
       }
     });
   }
 
-  set(k: string, v: any): Promise<any> {
+  set(k: string, v: any) {
     // debugger;
     try {
       localStorage.setItem(k, v);
@@ -498,7 +492,7 @@ function Create() {
   if (active) {
     return active;
   }
-  active = new LocalStore();
+  active = new LocalStore(Engine.LOCAL);
   return active;
 }
 export default Create();

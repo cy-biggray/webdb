@@ -1,4 +1,4 @@
-import { promise } from '@dswda/shared';
+import { promise, PromiseReject, PromiseResolve } from '@dswda/shared';
 import { IDBValidKey, IDBCursorDirection } from './store';
 
 export function openIndex(store: IDBObjectStore, name: string) {
@@ -10,26 +10,26 @@ export function indexCount(index: IDBIndex) {
 }
 
 export function indexGet(this: IDBIndex, value: string) {
-  const cb = (res?: (value?: any) => void, rej?: (reason?: any) => void) => {
+  const cb = (res: PromiseResolve, rej: PromiseReject) => {
     const indexResult = this.get(value);
     indexResult.onerror = function (event) {
-      rej!(event);
+      rej(event);
     };
     indexResult.onsuccess = function () {
-      res!(indexResult.result);
+      res(indexResult.result);
     };
   };
   return promise(cb);
 }
 
 export function indexGetAll(this: IDBIndex) {
-  const cb = (res?: (value?: any) => void, rej?: (reason?: any) => void) => {
+  const cb = (res: PromiseResolve, rej: PromiseReject) => {
     const indexResult = this.getAll();
     indexResult.onerror = function (event) {
-      rej!(event);
+      rej(event);
     };
     indexResult.onsuccess = function () {
-      res!(indexResult.result);
+      res(indexResult.result);
     };
   };
   return promise(cb);
@@ -65,11 +65,11 @@ export function indexOpenCurson(
   range?: IDBValidKey | IDBKeyRange | null,
   direction?: IDBCursorDirection
 ) {
-  const cb = (res?: (value?: any) => void, rej?: (reason?: any) => void) => {
+  const cb = (res: PromiseResolve, rej: PromiseReject) => {
     const result: Array<unknown> = [];
     const cursonResult = this.openCursor(range, direction);
     cursonResult.onerror = function (event) {
-      rej!(event);
+      rej(event);
     };
     cursonResult.onsuccess = function () {
       const curson: any = cursonResult.result?.value;
@@ -78,9 +78,9 @@ export function indexOpenCurson(
           result.push(curson);
         }
       } else {
-        res!(result);
+        res(result);
       }
-      res!(cursonResult.result);
+      res(cursonResult.result);
     };
   };
   return promise(cb);

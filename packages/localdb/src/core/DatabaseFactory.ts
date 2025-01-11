@@ -248,7 +248,7 @@ function cursor(
   return promise(async (res, rej) => {
     if (!this.storeNameMap.has(tableName)) {
       error('No store found, name:' + tableName);
-      return rej!(false);
+      return rej(false);
     }
     const result = this.getTable(tableName);
     if (!result) {

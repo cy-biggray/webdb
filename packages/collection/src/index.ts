@@ -14,9 +14,6 @@ import {
   TableFieldMeta,
   UpdateType,
   ResultType,
-  ResultDDLType,
-  ResultDMLType,
-  ResultDQLType,
   WaitUpgrade
 } from '@dswda/types';
 import {
@@ -44,7 +41,6 @@ import { errHandle } from './errHandle';
 import { select, insert, del, update } from './operation';
 
 export let dbReq: IDBOpenDBRequest;
-export let resultCollect: ResultDDLType | ResultDMLType | ResultDQLType;
 // store
 export const name = 'indexeddb';
 
@@ -188,19 +184,19 @@ function validAction(action: AlterTableType) {
 
 class Collection extends AbstractDB {
   name = name;
-  select(options: queryOptions): Promise<any> {
+  select(options: queryOptions) {
     return select(options as queryOptions);
   }
 
-  insert(options: InsertType): Promise<any> {
+  insert(options: InsertType) {
     return insert(options);
   }
 
-  update(options: UpdateType): Promise<any> {
+  update(options: UpdateType) {
     return update(options);
   }
 
-  del(options: DeleteType): Promise<any> {
+  del(options: DeleteType) {
     return del(options);
   }
 
@@ -246,7 +242,6 @@ class Collection extends AbstractDB {
       function done() {
         callBackOptions.success({
           upgrade: !!(doneOptions.WaitUpgrade & WaitUpgrade.DONE),
-          // result: idbOpenRequest.result
           databaseName: get(
             idbOpenRequest,
             'result.name',
@@ -296,9 +291,6 @@ class Collection extends AbstractDB {
         callBackOptions.data.result = DataManager.setDB(dbReq.result);
         doneOptions.done = true;
         done();
-        // if (!(doneOptions.WaitUpgrade & WaitUpgrade.WAIT)) {
-        //   done();
-        // }
       };
     });
   }

@@ -1,11 +1,15 @@
 import { promise, promiseAll } from '@dswda/shared';
 import DataManager from '../manager';
 
-export function storeList(): Array<unknown> {
+export function storeList(): Array<string> {
   const list: Array<string> = [];
   const container = storeContainer();
   for (let i = 0; i < container.length; i++) {
-    list.push(container.item(i)!);
+    const item: string | null = container.item(i);
+    if (!item) {
+      continue;
+    }
+    list.push(item);
   }
   return list;
 }
@@ -26,10 +30,10 @@ export function addStore(store: IDBObjectStore, meta: object) {
   return promise((res, rej) => {
     const result = store.add(meta);
     result.onsuccess = function (event) {
-      res!((event.target! as any).result);
+      res((event.target! as any).result);
     };
     result.onerror = function () {
-      rej!();
+      rej();
     };
   });
 }

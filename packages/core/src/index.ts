@@ -173,7 +173,10 @@ export const executeDb = function <T extends Array<any>>(
   try {
     if (activeStore) {
       requestContext = createRequestMiddleContext(type, data);
-      return this.middleware!(requestContext).then(lock);
+      if (!this.middleware) {
+        return Promise.resolve(requestContext).then(lock);
+      }
+      return this.middleware(requestContext).then(lock);
     } else {
       err('not find activeStore');
       return promise(noop);

@@ -105,7 +105,7 @@ export class WorkerPool {
 
   send(task: any) {
     return promise((resolve, reject) => {
-      this.taskQueue.push([task, resolve!, reject!]);
+      this.taskQueue.push([task, resolve, reject]);
       this.processTaskQueue();
     });
   }

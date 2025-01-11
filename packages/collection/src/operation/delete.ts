@@ -5,13 +5,13 @@ import { CustomCursorValue } from '../defination/store';
 import { WhereRaw } from './where/help';
 
 export function deleteAll(store: IDBObjectStore) {
-  return promise((res, rej) => {
+  return promise<boolean>((res, rej) => {
     const objectStoreRequest = store.clear();
     objectStoreRequest.onsuccess = function () {
-      res!(objectStoreRequest.result);
+      res(true);
     };
     objectStoreRequest.onerror = function (event) {
-      rej!(event.target);
+      rej(event.target);
     };
   });
 }

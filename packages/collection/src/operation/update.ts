@@ -4,15 +4,12 @@ import { UpdateType, JoinType } from '@dswda/types';
 import { CustomCursorValue, updateCursor } from '../defination/store';
 import { WhereRaw } from './where/help';
 
-export function processUpdateLogic(
-  store: IDBObjectStore,
-  option: UpdateType
-): Promise<any> {
+export function processUpdateLogic(store: IDBObjectStore, option: UpdateType) {
   function updateData(cursor: CustomCursorValue) {
     return promise(async res => {
       const set = option.set;
       if (!hasOwn(cursor, 'cursorValue')) {
-        return res!([]);
+        return res([]);
       }
       const cursorValue = cursor.cursorValue;
       for (const key in set) {

@@ -21,41 +21,38 @@ export enum ResultType {
 // 返回错误码， 后期慢慢补充
 export enum ResultCode {
   SUCCESS = 0,
-  ERROR = 1
+  ERROR = 1,
+  UNKNOWN = -1
 }
 
-export type ResultDDLType = {
-  data: {
-    type: ResultCode;
-    result: IDBDatabase | undefined;
-  };
-  success: <P>(options?: P) => any;
-  error: <P>(options?: P, ...resetParam: Array<any>) => any;
-  promise: Promise<any>;
+export type ResultData<R = any> = {
+  type: ResultCode;
+  result: R;
+  [key: string]: any;
 };
-
-export type ResultDMLType = {
-  data: {
-    type: ResultCode;
-    result: boolean;
-    promise: Promise<any>;
-  };
-  success: <P>(options?: P) => any;
-  error: <P>(options?: P, ...resetParam: Array<any>) => any;
+export interface BaseResult {
+  data: ResultData;
+  // success: <P>(options?: P) => any;
+  error: <P>(options?: P, ...resetParam: Array<any>) => void;
   promise: Promise<any>;
-};
+}
 
-export type ResultDQLType = {
-  data: {
-    type: ResultCode;
-    result: Array<any>;
-  };
-  success: <P>(options?: P) => any;
-  error: <P>(options?: P, ...resetParam: Array<any>) => any;
-  promise: Promise<any>;
-};
+export interface ResultDDL extends BaseResult {
+  data: ResultData<any>;
+  success: (options?: any) => void;
+}
 
-export type resultCollectType = ResultDDLType | ResultDMLType | ResultDQLType;
+export interface ResultDML extends BaseResult {
+  data: ResultData<boolean>;
+  success: (options?: boolean) => void;
+}
+
+export interface ResultDQL extends BaseResult {
+  data: ResultData<Array<any>>;
+  success: (options?: Array<any>) => void;
+}
+
+export type ResultCollect = ResultDDL | ResultDML | ResultDQL;
 
 export enum WaitUpgrade {
   NONE = 1 << 1,

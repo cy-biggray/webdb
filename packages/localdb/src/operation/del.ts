@@ -1,5 +1,11 @@
 import { hasOwn, promise, resultCB } from '@dswda/shared';
-import { DeleteType, JoinType, ReturnType, ResultType } from '@dswda/types';
+import {
+  DeleteType,
+  JoinType,
+  ReturnType,
+  ResultType,
+  ResultDML
+} from '@dswda/types';
 import { checkDeleteOption } from '../help';
 import TempTable from './/TempTable';
 import { PromiseSettledResult } from '@dswda/collection';
@@ -9,8 +15,8 @@ import { WhereRaw } from './where/help';
 
 import { collectionResult } from './select';
 
-export function del(core: Core, options?: DeleteType | string): Promise<any> {
-  return resultCB(ResultType.DML, callBackOptions => {
+export function del(core: Core, options?: DeleteType | string) {
+  return resultCB<ResultDML>(ResultType.DML, callBackOptions => {
     const { type, data, message } = checkDeleteOption(options);
     if (type === ReturnType.ERROR) {
       callBackOptions.error(message);

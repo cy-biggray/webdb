@@ -16,22 +16,21 @@ export function createTra(
   return promise((res, rej) => {
     const storeList = isArray(storeName) ? storeName : [storeName];
     if (!DataManager.db) {
-      return rej!('not found active database');
+      return rej('not found active database');
     }
     const transaction = DataManager.db.transaction(
       storeList as Array<string>,
       model
     );
     transaction.oncomplete = function (event) {
-      // res!(event);
       console.log('transaction finish!!!!!', event);
     };
     transaction.onerror = function (event) {
       // todo... transaction报错，这儿方法居然抓不到。eg: 给一个不存在的storename
       transaction.abort();
       errHandle(event);
-      rej!(event);
+      rej(event);
     };
-    res!(transaction);
+    res(transaction);
   });
 }
