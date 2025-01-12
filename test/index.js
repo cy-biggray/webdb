@@ -21,7 +21,7 @@
 
 const version = 2;
 const structure = {
-  dname: 'db4',
+  dname: 'db1 ',
   tables: [
     {
       name: 'tb1',

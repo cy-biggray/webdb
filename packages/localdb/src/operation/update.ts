@@ -36,7 +36,7 @@ export function update(core: Core, options: UpdateType) {
           processUpdateLogic(core, data!).then(callBack);
           break;
         default:
-          callBackOptions.success();
+          callBackOptions.success(true);
           break;
       }
     };

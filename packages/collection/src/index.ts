@@ -330,7 +330,7 @@ class Collection extends AbstractDB {
         callBackOptions.error(event);
       };
       delResult.onsuccess = function () {
-        callBackOptions.success();
+        callBackOptions.success(true);
       };
     });
   }

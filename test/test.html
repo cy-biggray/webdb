@@ -20,7 +20,7 @@ debugger
 
 // app.addMiddle(webdbMiddleParseSql.default())
 let db = app.start();
-app.exec(structure).then(res=>{
+db.initDB(structure).then(res=>{
   console.log('lxh---res',res);
   window.db = res;
   // res.sql('select * from tb1').then(data=>{

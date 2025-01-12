@@ -74,7 +74,11 @@ export const resultCB = <T extends ResultCollect = ResultDDL>(
   return promise<T['data']>((res, rej) => {
     result.success = function (data: T['data']['result']) {
       // data && (result.data.result = data);
-      result.data.result = data;
+      if (data) {
+        // 没有数据时，可能直接赋值了。 tip: callBackOptions.data.result = 111;
+        // 当右数据时，再覆盖老数据。
+        result.data.result = data;
+      }
       res(result.data);
     };
     result.error = function <T>(data: T, ...reset: Array<any>) {
