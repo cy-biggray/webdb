@@ -8,7 +8,7 @@ import {
   WhereMeta,
   SetMeta,
   UpdateType,
-  queryOptions,
+  QueryOptions,
   InsertTypeMeta,
   InsertType,
   Table,
@@ -181,7 +181,7 @@ function processCreateWheresSql(wheres: Array<WhereMeta>) {
 }
 
 // v1.0 只支持单表
-function processTransformSelect(parm: queryOptions): SQLResponse {
+function processTransformSelect(parm: QueryOptions): SQLResponse {
   const { fields, from, where } = parm;
   let sql = 'select ';
   if (!isArray(fields) || !fields!.length) return { type: -1 };

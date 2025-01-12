@@ -1,19 +1,20 @@
 import {
   InsertType,
-  queryOptions,
+  QueryOptions,
   UpdateType,
   DeleteType,
   AcceptType,
   DataBase,
   Table,
-  AlterTable
+  AlterTable,
+  ResultData
 } from '../db';
 
 // kv结构的
 export interface KVDB {
   name: string;
-  get(name: string): Promise<any>;
-  set(k: string, v: any): Promise<any>;
+  get(name: string): Promise<ResultData>;
+  set(k: string, v: any): Promise<ResultData>;
   clear(): void;
 }
 
@@ -24,8 +25,8 @@ export interface Common {
 
 export abstract class AbstractKVDB implements Common {
   abstract name: string;
-  abstract get(name: string): Promise<any>;
-  abstract set(k: string, v: any): Promise<any>;
+  abstract get(name: string): Promise<ResultData>;
+  abstract set(k: string, v: any): Promise<ResultData>;
   abstract suppoerMethods(): Array<string>;
   abstract isSupportMethod(name: string): boolean;
   abstract clear(): void;
@@ -38,13 +39,13 @@ export interface BaseDatabaseProper {
 
 // 必须实现
 export interface DB extends Common, BaseDatabaseProper {
-  delDB(name: string): Promise<any>;
-  createDB(options: any): Promise<any>;
-  initDB(options: DataBase): Promise<any>;
-  select(options: queryOptions): Promise<any>;
-  insert(options: InsertType): Promise<any>;
-  update(options: UpdateType): Promise<any>;
-  del(options: DeleteType): Promise<any>;
+  delDB(name: string): Promise<ResultData>;
+  createDB(options: any): Promise<ResultData>;
+  initDB(options: DataBase): Promise<ResultData>;
+  select(options: QueryOptions): Promise<ResultData>;
+  insert(options: InsertType): Promise<ResultData>;
+  update(options: UpdateType): Promise<ResultData>;
+  del(options: DeleteType): Promise<ResultData>;
   suppoerMethods(): Array<string>;
   existMethod(name: string): boolean;
   isSupportMethod(name: string): boolean;
@@ -52,26 +53,26 @@ export interface DB extends Common, BaseDatabaseProper {
 
 // 可选的
 export interface DbOptional {
-  sql(sql: string): Promise<any>;
-  useSize(): Promise<any>;
-  residueSize(): Promise<any>;
+  sql(sql: string): Promise<ResultData>;
+  useSize(): Promise<ResultData>;
+  residueSize(): Promise<ResultData>;
 }
 
 // 必须要实现的抽象类
 export abstract class AbstractDB implements DB {
   abstract name: string;
   abstract accept: AcceptType;
-  abstract delDB(name: string): Promise<any>;
-  abstract createDB(options: any): Promise<any>;
-  abstract initDB(options: DataBase): Promise<any>;
-  abstract select(options: queryOptions): Promise<any>;
-  abstract insert(options: InsertType): Promise<any>;
-  abstract update(options: UpdateType): Promise<any>;
-  abstract del(options: DeleteType): Promise<any>;
+  abstract delDB(name: string): Promise<ResultData>;
+  abstract createDB(options: any): Promise<ResultData>;
+  abstract initDB(options: DataBase): Promise<ResultData>;
+  abstract select(options: QueryOptions): Promise<ResultData>;
+  abstract insert(options: InsertType): Promise<ResultData>;
+  abstract update(options: UpdateType): Promise<ResultData>;
+  abstract del(options: DeleteType): Promise<ResultData>;
 
-  abstract createTable(table: Table, version?: number): Promise<any>;
-  abstract alterTable(table: AlterTable, version?: number): Promise<any>;
-  abstract dropTable(tableName: string, version?: number): Promise<any>;
+  abstract createTable(table: Table, version?: number): Promise<ResultData>;
+  abstract alterTable(table: AlterTable, version?: number): Promise<ResultData>;
+  abstract dropTable(tableName: string, version?: number): Promise<ResultData>;
 
   abstract suppoerMethods(): Array<string>;
   abstract existMethod(name: string): boolean;
@@ -82,9 +83,9 @@ export abstract class AbstractDatabaseOptional
   extends AbstractDB
   implements DB
 {
-  abstract sql(sql: string): Promise<any>;
-  abstract useSize(): Promise<any>;
-  abstract residueSize(): Promise<any>;
+  abstract sql(sql: string): Promise<ResultData>;
+  abstract useSize(): Promise<ResultData>;
+  abstract residueSize(): Promise<ResultData>;
   abstract storeNames?(): Array<string>;
   abstract version?(): string;
   abstract switchOrigin?(storeName: string): boolean;

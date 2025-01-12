@@ -9,7 +9,7 @@ import { CustomCursorValue, openStore } from '../defination/store';
 import {
   SetMeta,
   UpdateType,
-  queryOptions,
+  QueryOptions,
   SelectOption,
   JoinType,
   Join,
@@ -127,7 +127,7 @@ function processDeleteAll(store: IDBObjectStore, cbData: ResultCollect) {
     .catch(cbData?.error || noop);
 }
 
-export async function select(options: queryOptions) {
+export async function select(options: QueryOptions) {
   return resultCB<ResultDQL>(ResultType.DQL, callBackOptions => {
     const queryOptions = checkSelectOptions(options)!;
     let result: Array<any> = [];

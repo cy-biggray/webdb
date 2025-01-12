@@ -13,7 +13,7 @@ import {
   Order,
   UpdateType,
   WhereUpleValue,
-  queryOptions,
+  QueryOptions,
   WhereUple,
   Where,
   Limit,
@@ -184,9 +184,9 @@ export function returnNormalParameters(option: ReturnResult<any>) {
 }
 
 export function normalizeSelectOptions(
-  options: queryOptions | string
-): ReturnResult<queryOptions> {
-  const returnOption: ReturnResult<queryOptions> = {
+  options: QueryOptions | string
+): ReturnResult<QueryOptions> {
+  const returnOption: ReturnResult<QueryOptions> = {
     type: ReturnType.PARAM
   };
   if (!options) {
@@ -201,7 +201,7 @@ export function normalizeSelectOptions(
     };
     return returnOption;
   }
-  const enterOptinos = options as queryOptions;
+  const enterOptinos = options as QueryOptions;
   if (!isObject(options) || !enterOptinos.from) {
     returnOption.type = ReturnType.ERROR;
     returnOption.message = 'Invalid parameters or non-existent from!';

@@ -55,7 +55,7 @@ export enum UseModel {
   NORMAL = 'normal'
 }
 
-export enum BuiltInStoreType {
+export enum BuiltInStore {
   INDEXED_DB = 'indexeddb',
   LOCAL_DB = 'localdb'
 }

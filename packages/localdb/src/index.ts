@@ -9,7 +9,7 @@ import {
   InsertType,
   OpenDBSource,
   OpenDBSuccess,
-  queryOptions,
+  QueryOptions,
   ResultDDL,
   ResultType,
   Table,
@@ -376,8 +376,8 @@ class LocalStore implements AbstractDB {
     });
   }
 
-  select(options: queryOptions) {
-    return select(this.core, options as queryOptions);
+  select(options: QueryOptions) {
+    return select(this.core, options as QueryOptions);
   }
 
   insert(options: InsertType) {

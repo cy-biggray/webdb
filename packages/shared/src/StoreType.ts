@@ -1,6 +1,6 @@
-import { AbstractDB, BuiltInStoreType } from '@dswda/types';
+import { AbstractDB, BuiltInStore } from '@dswda/types';
 
-export const DEFAULT_STORE = BuiltInStoreType.INDEXED_DB as string;
+export const DEFAULT_STORE = BuiltInStore.INDEXED_DB as string;
 
 class StoreType {
   type: Map<string, AbstractDB> = new Map();

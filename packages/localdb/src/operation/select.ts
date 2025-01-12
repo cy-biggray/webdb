@@ -11,7 +11,7 @@ import {
 import {
   Join,
   JoinType,
-  queryOptions,
+  QueryOptions,
   ResultDQL,
   ResultType,
   SelectOption,
@@ -57,7 +57,7 @@ export function collectionResult(result: Array<PromiseSettledResult<any>>) {
   return queryData;
 }
 
-export async function select(core: Core, options: queryOptions) {
+export async function select(core: Core, options: QueryOptions) {
   return resultCB<ResultDQL>(ResultType.DQL, callBackOptions => {
     const queryOptions = checkSelectOptions(options);
     if (!queryOptions) {

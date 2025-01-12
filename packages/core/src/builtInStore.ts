@@ -1,14 +1,14 @@
 import Indexdb from '@dswda/collection';
 import LocalDB from '@dswda/localdb';
 import { storeType } from '@dswda/shared';
-import { AbstractDB, BuiltInStoreType } from '@dswda/types';
+import { AbstractDB, BuiltInStore } from '@dswda/types';
 import { APP } from '.';
 
 export type DefaultDatabase = 'indexeddb' | 'localdb' | string;
 
 export const builtInStoreSource = {
-  [BuiltInStoreType.INDEXED_DB]: Indexdb,
-  [BuiltInStoreType.LOCAL_DB]: LocalDB
+  [BuiltInStore.INDEXED_DB]: Indexdb,
+  [BuiltInStore.LOCAL_DB]: LocalDB
 };
 
 // store: Object | class instance

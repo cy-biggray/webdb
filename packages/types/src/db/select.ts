@@ -29,7 +29,7 @@ export type Statistic = {
   avg: string;
 };
 
-export interface queryOptions {
+export interface QueryOptions {
   // from: string | Array<string | Field>;
   from: string;
   as?: string;
@@ -64,7 +64,7 @@ export interface queryOptions {
   };
 }
 
-export interface SelectOption extends queryOptions {
+export interface SelectOption extends QueryOptions {
   from: string;
   _tables?: Array<Field>;
   tMap: Map<string, Field>;

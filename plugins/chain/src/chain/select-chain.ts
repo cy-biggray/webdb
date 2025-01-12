@@ -1,5 +1,5 @@
 import { normalizeSelectOptions, returnAbnormalParameters } from '@dswda/core';
-import { ExtractAllKey, queryOptions } from '@dswda/types';
+import { ExtractAllKey, QueryOptions } from '@dswda/types';
 
 import chainStore from '../chain-store';
 import { DswdaChain, SmallUple } from '..';
@@ -12,7 +12,7 @@ import {
   objToArray
 } from '@dswda/shared';
 
-export type SelectChainMethod = ExtractAllKey<queryOptions> | SmallUple;
+export type SelectChainMethod = ExtractAllKey<QueryOptions> | SmallUple;
 
 const selectMethods: Array<SelectChainMethod> = [
   'from',
@@ -44,15 +44,15 @@ class SelectChain extends chainStore {
     return this.mergeOptions(this.normalizeOptions());
   }
 
-  normalizeOptions(): queryOptions {
-    const options: queryOptions = {
+  normalizeOptions(): QueryOptions {
+    const options: QueryOptions = {
       from: ''
     };
 
     if (!this.store.size) return options;
 
     for (const [key, value] of this.store) {
-      options[key as keyof queryOptions] = value;
+      options[key as keyof QueryOptions] = value;
     }
 
     const normalizeOption = normalizeSelectOptions(options);
@@ -69,12 +69,12 @@ class SelectChain extends chainStore {
     if (isBaseType(result)) {
       return [result];
     }
-    if (isObject(result)) return objToArray(result);
+    if (isObject(result)) return objToArray(result?.result);
     return [];
   }
 
   async end() {
-    const options: queryOptions = this.mergeOptions(this.normalizeOptions());
+    const options: QueryOptions = this.mergeOptions(this.normalizeOptions());
     const result = await this.core.dbManager.db?.select(options);
     return result;
   }

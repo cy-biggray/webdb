@@ -11,16 +11,17 @@ import {
   pickMiddle,
   sortMiddle,
   Context,
-  get
+  get,
+  promiseResolve
 } from '@dswda/shared';
 import { APP, createAPP, DatabaseContext } from './constructor';
 import {
-  DataBase,
   SupportCapacity,
   collectionMethodNames,
   AbstractDatabaseOptional,
   AbstractDB,
-  ResolveType
+  ResolveType,
+  ResultData
 } from '@dswda/types';
 
 import { registerBuiltInStore } from './builtInStore';
@@ -148,44 +149,47 @@ export async function createLock(
   }
 }
 
-export const executeDb = function <T extends Array<any>>(
+export function executeDb(
   this: DatabaseContext,
   type: collectionMethodNames,
-  data: T,
+  data: Array<any>,
   useWorker = false
-): Promise<MiddleContext> {
+): Promise<ResultData> {
   // eslint-disable-next-line prefer-const
   let requestContext: Context;
   let responseContext: Context;
-  const callFn = (response: ResolveType) => {
+  const responseCallBack = (response: ResolveType) => {
     responseContext = middleResponseContext(
       type,
       response,
       requestContext.request
     );
-    return this.middleware!(responseContext).then((context: MiddleContext) =>
+    if (!this.middleware) {
+      const data = get(responseContext, 'response.result.data', '');
+      return promiseResolve(data);
+    }
+    return this.middleware(responseContext).then((context: MiddleContext) =>
       get(context, 'response.result.data', '')
     );
   };
   const lock = (context: Context) => {
-    return createLock(context.request.result, useWorker).then(callFn);
+    return createLock(context.request.result, useWorker).then(responseCallBack);
   };
+  if (!activeStore) {
+    err('not find activeStore');
+    return promise(noop);
+  }
   try {
-    if (activeStore) {
-      requestContext = createRequestMiddleContext(type, data);
-      if (!this.middleware) {
-        return Promise.resolve(requestContext).then(lock);
-      }
-      return this.middleware(requestContext).then(lock);
-    } else {
-      err('not find activeStore');
-      return promise(noop);
+    requestContext = createRequestMiddleContext(type, data);
+    if (!this.middleware) {
+      return Promise.resolve(requestContext).then(lock);
     }
+    return this.middleware(requestContext).then(lock);
   } catch (error) {
     err(error);
     throw error;
   }
-};
+}
 
 export const setCurrentActive = (db: AbstractDB) => {
   activeStore = db;
@@ -219,9 +223,6 @@ export const createDB = (): APP<AbstractDatabaseOptional> => {
     return api;
   };
 
-  app.exec = async (dBase: DataBase): Promise<any> => {
-    return await api.initDB(dBase);
-  };
   return app as APP<AbstractDatabaseOptional>;
 };
 
