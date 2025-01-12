@@ -1,4 +1,4 @@
-import { hasOwn, promise } from '@dswda/shared';
+import { hasOwn, promise, promiseResolve } from '@dswda/shared';
 import { WhereManager } from './where';
 import { JoinType, DeleteType } from '@dswda/types';
 import { CustomCursorValue } from '../defination/store';
@@ -46,7 +46,8 @@ export function processDeleteLogic(store: IDBObjectStore, option?: DeleteType) {
       undefined,
       deleteScheduler
     );
-    return whereInstance.execute();
+    whereInstance.execute();
+    return promiseResolve(true);
   } else {
     return deleteAll(store);
   }

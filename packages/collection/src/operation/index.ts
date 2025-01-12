@@ -35,26 +35,12 @@ import {
   promiseResolve,
   noop,
   isObject,
-  resultCB,
-  promiseReject
+  resultCB
 } from '@dswda/shared';
 import TempTable from './TempTable';
 import { WhereRaw } from './where/help';
 import { diffTypesOfJoin } from './join';
 import { processFields } from './datascraps';
-export interface PromiseFulfilledResult<T> {
-  status: 'fulfilled';
-  value: T;
-}
-
-export interface PromiseRejectedResult {
-  status: 'rejected';
-  reason: any;
-}
-
-export type PromiseSettledResult<T> =
-  | PromiseFulfilledResult<T>
-  | PromiseRejectedResult;
 
 export function isInsertValueType(value: InsertTypeMeta) {
   if (!value || !isObject(value)) return false;
@@ -66,32 +52,16 @@ export function isUpdateSetMetaType(updateSetMeta: SetMeta) {
   return true;
 }
 
-function collectionResult(result: Array<PromiseSettledResult<any>>) {
-  let queryData: Array<any> = [];
+function collectionResult(result: Array<any>) {
+  const queryData: Array<any> = [];
   if (!getLength(result)) {
-    return queryData;
-  }
-  const firstData = result[0];
-  if (!hasOwn(firstData, 'status') && !hasOwn(firstData, 'value')) {
-    // process select all
-    queryData = result;
     return queryData;
   }
 
   // process select
   for (let i = 0; i < result.length; i++) {
     const item = result[i];
-    switch (item.status) {
-      case 'fulfilled':
-        queryData.push(...(item.value || []));
-        break;
-      case 'rejected':
-        queryData = [];
-        promiseReject(item.reason);
-        return;
-      default:
-        promiseReject('Execution failure');
-    }
+    queryData.push(...item);
   }
   return queryData;
 }
@@ -238,7 +208,6 @@ export async function select(options: QueryOptions) {
     function searchTableData(tableName: string) {
       return openStore(tableName, IDBTransactionMode.READONLY).then(
         async store => {
-          // debugger;
           tempTable.add({
             name: store.name,
             fields: domStringListToArray(store.indexNames)
@@ -261,8 +230,8 @@ export async function select(options: QueryOptions) {
       );
     }
 
-    function processDataScraps(queryData: Array<any> | undefined) {
-      if (!queryData || !queryData.length) {
+    function processDataScraps(queryData: Array<any>) {
+      if (!queryData.length) {
         callBackOptions.success(queryData);
         return true;
       }
@@ -292,9 +261,9 @@ export function del(options?: DeleteType | string) {
       return;
     }
     const tempTable = new TempTable();
-    const callBack = (data: Array<PromiseSettledResult<any>>) => {
-      const result = collectionResult(data);
-      callBackOptions.success(result);
+    const callBack = (data: boolean) => {
+      // const result = collectionResult(data);
+      callBackOptions.success(data);
     };
 
     openStore((data as DeleteType).from, IDBTransactionMode.READWRITE)
@@ -330,7 +299,7 @@ export function update(options: UpdateType) {
     }
     const tempTable = new TempTable();
     tempTable.setOptions<UpdateType>(data as UpdateType);
-    const callBack = (data: Array<PromiseSettledResult<any>>) => {
+    const callBack = (data: Array<any>) => {
       const result = collectionResult(data);
       callBackOptions.success(result);
     };

@@ -1,4 +1,10 @@
-import { getLength, isArray, isObject, promise, hasOwn } from '@dswda/shared';
+import {
+  getLength,
+  isArray,
+  isObject,
+  promise,
+  promiseAll
+} from '@dswda/shared';
 import {
   CustomCursorValue,
   IDBCursorDirection,
@@ -9,7 +15,6 @@ import {
 import { WhereRaw, WhereUpleToRaw } from './help';
 import { WhereField, WhereUple, Where, JoinType } from '@dswda/types';
 import { createRange } from '../../defination/range';
-import { PromiseSettledResult } from '..';
 import TempTable from '../TempTable';
 import { isRightType } from '../../common/utils';
 
@@ -40,34 +45,32 @@ export class WhereManager {
     return this.executeWhereListLogic(this.whereList);
   }
 
-  executeWhereListLogic(whereList: Where) {
+  executeWhereListLogic(whereList: Where): Promise<Array<any>> {
     const promises: Array<any> = [];
 
-    const mergeTableData = (
-      tableData: Array<PromiseSettledResult<Array<object>>>
-    ): Array<any> => {
+    function mergeTableData(tableData: Array<any>) {
       // 合并数据
       if (isArray(tableData) && getLength(tableData)) {
-        const data = tableData!.reduce((pre, current) => {
-          if (!hasOwn(pre, 'value') || !hasOwn(current, 'value'))
-            return current;
-          'value' in current &&
-            'value' in pre &&
-            (current.value = [...(pre.value || []), ...(current.value || [])]);
-          return current;
-        });
-        return [data] as Array<PromiseSettledResult<any>>;
+        if (tableData.length === 1) {
+          // 没有where or
+          return tableData[0] as Array<any>;
+        }
+
+        const data: Array<any> = tableData.reduce(
+          (pre: Array<any>, current: Array<any>) => pre.concat(current),
+          []
+        );
+        return data;
       } else {
         return [];
       }
-    };
+    }
 
     for (let index = 0; index < whereList.length; index++) {
       const where = whereList[index];
       promises.push(this.handleWhereLogic(where));
     }
-
-    return Promise.allSettled<any>(promises).then(mergeTableData);
+    return promiseAll(promises).then(mergeTableData);
   }
 
   checkTheOrderOfTheTable(whereRaw: WhereRaw): WhereRaw {
@@ -112,7 +115,7 @@ export class WhereManager {
     where: WhereUple,
     direction: IDBCursorDirection = IDBCursorDirectionType.NEXT
   ) {
-    return promise((res, rej) => {
+    return promise<Array<object>>((res, rej) => {
       let range: IDBKeyRange | null = null;
 
       const whereRawList = WhereUpleToRaw(where, this.store.name);

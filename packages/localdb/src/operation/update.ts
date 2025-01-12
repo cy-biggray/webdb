@@ -8,7 +8,6 @@ import {
 } from '@dswda/types';
 import { checkUpdateOption } from '../help';
 import TempTable from './TempTable';
-import { PromiseSettledResult } from '@dswda/collection';
 import { CustomCursorValue, WhereManager } from './where';
 import { WhereRaw } from './where/help';
 import Core from '../core';
@@ -24,7 +23,7 @@ export function update(core: Core, options: UpdateType) {
     }
     const tempTable = new TempTable();
     tempTable.setOptions<UpdateType>(data as UpdateType);
-    const callBack = (data: Array<PromiseSettledResult<any>>) => {
+    const callBack = (data: Array<any>) => {
       const result = collectionResult(data);
       callBackOptions.success(result);
     };
