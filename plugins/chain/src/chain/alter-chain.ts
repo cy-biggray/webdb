@@ -52,7 +52,7 @@ class AlterChain extends ChainStore {
 
   async end() {
     const options: AlterTable = this.mergeOptions(this.normalizeOptions());
-    const result = await this.core.dbManager.db?.alterTable(options);
+    const result = await this.core.dbManager.db!.alterTable(options);
     return result;
   }
 }

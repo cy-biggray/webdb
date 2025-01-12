@@ -5,7 +5,6 @@ import {
   mergeObject,
   MultiValueQueryIndex,
   promise,
-  promiseReject,
   resultCB
 } from '@dswda/shared';
 import {

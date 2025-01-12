@@ -35,7 +35,6 @@ import Core, {
   CoreUpGradeNeeded,
   Engine
 } from './core';
-import DatabaseFactory from './core/DatabaseFactory';
 import { del, insert, select, update } from './operation';
 import { __internalDatabase } from './common/config';
 import { StorageFactoryInterface } from './core/storage';

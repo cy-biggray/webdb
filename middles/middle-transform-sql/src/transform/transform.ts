@@ -12,10 +12,25 @@ import {
   InsertTypeMeta,
   InsertType,
   Table,
-  FieldType,
   TableFieldMeta
 } from '@dswda/types';
 import { TransformSQLOption } from '../index';
+
+// web field type
+export enum FieldType {
+  'string' = 'STRING',
+  'number' = 'NUMBER',
+  'char' = 'CHAR',
+  'varchar' = 'VARCHAR',
+  'text' = 'TEXT',
+  'int' = 'INT',
+  'smallint' = 'SMALLINT',
+  'bigint' = 'BIGINT',
+  'float' = 'FLOAT',
+  'double' = 'DOUBLE',
+  'date' = 'DATE',
+  'datetime' = 'DATETIME'
+}
 
 export type SQLResponse = {
   type: number;
