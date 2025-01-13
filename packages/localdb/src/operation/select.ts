@@ -18,7 +18,7 @@ import {
   Where
 } from '@dswda/types';
 import { checkSelectOptions } from '../help';
-import TempTable from './/TempTable';
+import TempTable from './TempTable';
 import Core from '../core';
 import { CursorCallBackValue } from '../core/DatabaseFactory';
 import { PromiseSettledResult } from '@dswda/collection';

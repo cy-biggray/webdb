@@ -7,7 +7,7 @@ import {
   ResultDML
 } from '@dswda/types';
 import { checkDeleteOption } from '../help';
-import TempTable from './/TempTable';
+import TempTable from './TempTable';
 import { PromiseSettledResult } from '@dswda/collection';
 import Core from '../core';
 import { CustomCursorValue, WhereManager } from './where';
