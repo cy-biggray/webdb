@@ -64,7 +64,7 @@ class UpdateChain extends chainStore {
 
   async end() {
     const options: UpdateType = this.mergeOptions(this.normalizeOptions());
-    const result = await this.core.dbManager.db?.update(options);
+    const result = await this.core.dbManager.db!.update(options);
     return result;
   }
 }

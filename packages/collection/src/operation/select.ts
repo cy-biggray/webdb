@@ -28,7 +28,6 @@ export function processSelect(
   if (!where || !where.length) {
     return processSelectAll(store);
   }
-  where as Where;
   const schedulerFn = async function (
     cursor: CustomCursorValue,
     whereRaw: Array<WhereRaw>,
@@ -48,9 +47,9 @@ export function processSelect(
 }
 
 export function processSelectAll(store: IDBObjectStore) {
-  return promise((res, rej) => {
+  return promise<Array<any>>((res, rej) => {
     const request = store.openCursor();
-    const result: Array<IDBCursorWithValue> = [];
+    const result: Array<object> = [];
     request.onsuccess = function () {
       const curson = request.result;
       if (curson?.value) {

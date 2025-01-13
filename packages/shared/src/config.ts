@@ -1,8 +1,6 @@
 import { isFunction, storeType } from '@dswda/shared';
 import { UseModel } from '@dswda/types';
 
-const DEFAULT_STORE = ['indexeddb', 'localdb'];
-
 class Config {
   catchCount = 5; // 缓存store数量
   model = UseModel.NORMAL; // 默认process使用模式

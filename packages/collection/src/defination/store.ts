@@ -75,14 +75,14 @@ export function openCurson(
   this: IDBObjectStore | IDBIndex,
   joinType: JoinType,
   validateCursonData: (cursor: CustomCursorValue) => Promise<Array<object>>
-): Promise<any>;
+): Promise<Array<object>>;
 
 export function openCurson(
   this: IDBObjectStore | IDBIndex,
   joinType: JoinType,
   validateCursonData: (cursor: CustomCursorValue) => Promise<Array<object>>,
   range?: IDBValidKey | IDBKeyRange | null
-): Promise<any>;
+): Promise<Array<object>>;
 
 export function openCurson(
   this: IDBObjectStore | IDBIndex,
@@ -90,7 +90,7 @@ export function openCurson(
   validateCursonData: (cursor: CustomCursorValue) => Promise<Array<object>>,
   range?: IDBValidKey | IDBKeyRange | null,
   direction?: IDBCursorDirection
-): Promise<any>;
+): Promise<Array<object>>;
 
 /**
  * store打开游标
@@ -105,7 +105,7 @@ export function openCurson(
   validateCursonData: (cursor: CustomCursorValue) => Promise<Array<object>>,
   range?: IDBValidKey | IDBKeyRange | null,
   direction?: IDBCursorDirection
-) {
+): Promise<Array<object>> {
   const cb = (res: PromiseResolve, rej: PromiseReject) => {
     let result: Array<any> = [];
     const cursonResult: IDBRequest<IDBCursorWithValue | null> = this.openCursor(

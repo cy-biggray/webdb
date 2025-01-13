@@ -62,7 +62,7 @@ class InsertChain extends chainStore {
 
   async end() {
     const options: InsertType = this.mergeOptions(this.normalizeOptions());
-    const result = await this.core.dbManager.db?.insert(options);
+    const result = await this.core.dbManager.db!.insert(options);
     return result;
   }
 }

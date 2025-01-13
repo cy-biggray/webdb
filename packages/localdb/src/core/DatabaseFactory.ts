@@ -235,6 +235,7 @@ class DatabaseFactory implements DatabaseFactoryInterface {
       return true;
     }
     result.data = {};
+    return true;
   }
 }
 DatabaseFactory.prototype.createStore = createStore;

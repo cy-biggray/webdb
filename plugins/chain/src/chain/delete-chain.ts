@@ -56,7 +56,7 @@ class DeleteChain extends ChainStore {
 
   async end() {
     const options: DeleteType = this.mergeOptions(this.normalizeOptions());
-    const result = await this.core.dbManager.db?.del(options);
+    const result = await this.core.dbManager.db!.del(options);
     return result;
   }
 }

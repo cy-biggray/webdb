@@ -7,23 +7,18 @@ import {
   DataBase,
   UpdateType,
   InsertType,
-  queryOptions,
+  QueryOptions,
   AcceptType,
   DeleteType,
   InsertTypeMeta,
   API,
   Table,
   AlterTable,
-  ReturnType
+  ReturnType,
+  ResultData
 } from '@dswda/types';
 
-import {
-  def,
-  initWorker,
-  MiddleContext,
-  objectIterator,
-  promiseReject
-} from '@dswda/shared';
+import { def, initWorker, objectIterator, promiseReject } from '@dswda/shared';
 import {
   normalizeUpdateOptions,
   normalizeDeleteOptions,
@@ -34,21 +29,15 @@ import { APP } from './constructor';
 
 export const createExecManager = (app: APP) => {
   const { config } = app;
-  let executeFn: <T>(
+  let executeFn: (
     type: collectionMethodNames,
     data: Array<any>
-  ) => Promise<MiddleContext>;
+  ) => Promise<ResultData>;
 
-  const execDB = <T extends Array<any>>(
-    type: collectionMethodNames,
-    data: T
-  ) => {
+  const execDB = (type: collectionMethodNames, data: Array<any>) => {
     return executeDb.call(app._context, type, data, false);
   };
-  const execWorker = <T extends Array<any>>(
-    type: collectionMethodNames,
-    data: T
-  ) => {
+  const execWorker = (type: collectionMethodNames, data: Array<any>) => {
     return executeDb.call(app._context, type, data, true);
   };
   switch (config.model) {
@@ -61,11 +50,8 @@ export const createExecManager = (app: APP) => {
       executeFn = execDB;
       break;
   }
-  return function exec<T = any>(
-    type: collectionMethodNames,
-    ...resetParam: Array<any>
-  ) {
-    return executeFn<T>(type, resetParam);
+  return function exec(type: collectionMethodNames, ...reset: Array<any>) {
+    return executeFn(type, reset);
   };
 };
 
@@ -116,7 +102,7 @@ export const createQueryManager = (app: APP): AbstractDatabaseOptional => {
       return result;
     },
 
-    async select(options: queryOptions | string) {
+    async select(options: QueryOptions | string) {
       const normalizeOptions = normalizeSelectOptions(options);
       if (normalizeOptions.type === ReturnType.ERROR) {
         return promiseReject(normalizeOptions.data);

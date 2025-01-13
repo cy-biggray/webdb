@@ -1,6 +1,6 @@
 import {
   DataBase,
-  queryOptions,
+  QueryOptions,
   UpdateType,
   SelectOption,
   JoinType,
@@ -15,7 +15,7 @@ export function normalizeParm(qry: DataBase) {
   if (!qry || qry.dname) return false;
 }
 
-function normalizeFrom(queryOptions: queryOptions): Array<Field> | undefined {
+function normalizeFrom(queryOptions: QueryOptions): Array<Field> | undefined {
   const { from, as } = queryOptions;
   if (!from) return undefined;
   if (isString(from)) return [{ name: from as string, as }];
@@ -24,7 +24,7 @@ function normalizeFrom(queryOptions: queryOptions): Array<Field> | undefined {
 }
 
 export function checkSelectOptions(
-  enterOption: queryOptions
+  enterOption: QueryOptions
 ): SelectOption | undefined {
   if (!enterOption || !isObject(enterOption)) return undefined;
   const option = clone(enterOption);

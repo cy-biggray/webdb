@@ -5,13 +5,12 @@ import {
   mergeObject,
   MultiValueQueryIndex,
   promise,
-  promiseReject,
   resultCB
 } from '@dswda/shared';
 import {
   Join,
   JoinType,
-  queryOptions,
+  QueryOptions,
   ResultDQL,
   ResultType,
   SelectOption,
@@ -21,43 +20,26 @@ import { checkSelectOptions } from '../help';
 import TempTable from './TempTable';
 import Core from '../core';
 import { CursorCallBackValue } from '../core/DatabaseFactory';
-import { PromiseSettledResult } from '@dswda/collection';
 import { WhereRaw } from './where/help';
 import { CustomCursorValue, WhereManager } from './where';
 import { diffTypesOfJoin } from './join';
 import { processFields } from './datascraps';
 
-export function collectionResult(result: Array<PromiseSettledResult<any>>) {
-  let queryData: Array<any> = [];
+export function collectionResult(result: Array<any>) {
+  const queryData: Array<any> = [];
   if (!getLength(result)) {
-    return queryData;
-  }
-  const firstData = result[0];
-  if (!hasOwn(firstData, 'status') && !hasOwn(firstData, 'value')) {
-    // process select all
-    queryData = result;
     return queryData;
   }
 
   // process select
   for (let i = 0; i < result.length; i++) {
     const item = result[i];
-    switch (item.status) {
-      case 'fulfilled':
-        queryData.push(...(item.value || []));
-        break;
-      case 'rejected':
-        queryData = [];
-        promiseReject(item.reason);
-        return;
-      default:
-        promiseReject('Execution failure');
-    }
+    queryData.push(...item);
   }
   return queryData;
 }
 
-export async function select(core: Core, options: queryOptions) {
+export async function select(core: Core, options: QueryOptions) {
   return resultCB<ResultDQL>(ResultType.DQL, callBackOptions => {
     const queryOptions = checkSelectOptions(options);
     if (!queryOptions) {
@@ -113,6 +95,7 @@ export async function select(core: Core, options: queryOptions) {
       return mergeData;
     }
 
+    // 合并表数据
     function mergeTableData(
       temporaryTableData: Array<object>,
       tableList: Array<CursorCallBackValue>,
@@ -169,8 +152,8 @@ export async function select(core: Core, options: queryOptions) {
       }
     }
 
-    function processDataScraps(queryData: Array<any> | undefined) {
-      if (!queryData || !queryData.length) {
+    function processDataScraps(queryData: Array<any>) {
+      if (!queryData.length) {
         callBackOptions.success(queryData);
         return true;
       }
@@ -184,9 +167,8 @@ export async function select(core: Core, options: queryOptions) {
     function checkWhere(cursor: CustomCursorValue) {
       return [cursor.cursorValue];
     }
-
     function searchTableData(tableName: string) {
-      return promise(async resolve => {
+      return promise<Array<any>>(async resolve => {
         tempTable.add({
           name: core.db.databaseName,
           fields: core.db.objectStoreNames()
@@ -215,14 +197,10 @@ export async function select(core: Core, options: queryOptions) {
   });
 }
 
-export function processSelectAll(
-  core: Core,
-  tableName: string
-): Promise<Array<CursorCallBackValue>> {
+export function processSelectAll(core: Core, tableName: string) {
   return promise((res, rej) => {
     try {
       const request = core.selectAll(tableName);
-      // todo...
       res(request);
     } catch (error) {
       rej(error);
@@ -241,7 +219,6 @@ export function processSelect(
   if (!where || !where.length) {
     return processSelectAll(core, tableName);
   }
-  where as Where;
   const schedulerFn = async function (
     cursor: CustomCursorValue,
     whereRaw: Array<WhereRaw>,

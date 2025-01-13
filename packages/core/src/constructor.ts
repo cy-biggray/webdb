@@ -1,12 +1,7 @@
 import { version } from '.';
 
 import { checkPlugin, checkStore } from './help';
-import {
-  AbstractDatabaseOptional,
-  AbstractDB,
-  DataBase,
-  UseModel
-} from '@dswda/types';
+import { AbstractDatabaseOptional, AbstractDB, UseModel } from '@dswda/types';
 import {
   config,
   Config,
@@ -14,7 +9,6 @@ import {
   Compose,
   getLength,
   MiddleConfig,
-  promiseResolve,
   storeType,
   StoreTypeConstructor
 } from '@dswda/shared';
@@ -67,7 +61,6 @@ export interface APP<S = AbstractDatabaseOptional | undefined> {
   addMiddle: (middle: MiddleConfig) => APP;
   setStore: (storeName: string) => boolean;
   storeKeys?: Array<string>;
-  exec: (dBase: DataBase) => Promise<any>;
   start: () => S;
 }
 
@@ -84,7 +77,6 @@ export function createAPP() {
     version,
     config: config,
     storeType: storeType,
-    exec: () => promiseResolve(undefined),
     start: () => undefined,
     get model(): UseModel {
       return this.config.model!;

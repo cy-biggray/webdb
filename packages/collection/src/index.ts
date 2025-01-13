@@ -9,7 +9,7 @@ import {
   InsertType,
   OpenDBSource,
   OpenDBSuccess,
-  queryOptions,
+  QueryOptions,
   Table,
   TableFieldMeta,
   UpdateType,
@@ -184,8 +184,8 @@ function validAction(action: AlterTableType) {
 
 class Collection extends AbstractDB {
   name = name;
-  select(options: queryOptions) {
-    return select(options as queryOptions);
+  select(options: QueryOptions) {
+    return select(options as QueryOptions);
   }
 
   insert(options: InsertType) {
@@ -330,7 +330,7 @@ class Collection extends AbstractDB {
         callBackOptions.error(event);
       };
       delResult.onsuccess = function () {
-        callBackOptions.success();
+        callBackOptions.success(true);
       };
     });
   }

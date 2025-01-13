@@ -1,11 +1,16 @@
-import { getLength, isArray, isObject, promise, hasOwn } from '@dswda/shared';
+import {
+  getLength,
+  isArray,
+  isObject,
+  promise,
+  promiseAll
+} from '@dswda/shared';
 
 import { WhereRaw, WhereUpleToRaw } from './help';
 import { WhereField, WhereUple, Where, JoinType } from '@dswda/types';
 import TempTable from '../TempTable';
 import { isRightType } from '../../common/utils';
 import { CursorCallBackValue } from '../../core/DatabaseFactory';
-import { PromiseSettledResult } from '@dswda/collection';
 import Core from '../../core';
 
 export type CustomCursorValue = {
@@ -42,23 +47,22 @@ export class WhereManager {
     return this.executeWhereListLogic(this.whereList);
   }
 
-  executeWhereListLogic(whereList: Where) {
+  executeWhereListLogic(whereList: Where): Promise<Array<any>> {
     const promises: Array<any> = [];
 
-    const mergeTableData = (
-      tableData: Array<PromiseSettledResult<Array<object>>>
-    ): Array<any> => {
+    const mergeTableData = (tableData: Array<Array<object>>): Array<any> => {
       if (!tableData || !tableData.length) {
         return [];
       }
-      const data = tableData!.reduce((pre, current) => {
-        if (!hasOwn(pre, 'value') || !hasOwn(current, 'value')) return current;
-        'value' in current &&
-          'value' in pre &&
-          (current.value = [...(pre.value || []), ...(current.value || [])]);
-        return current;
-      });
-      return [data] as Array<PromiseSettledResult<any>>;
+      if (tableData.length === 1) {
+        // 没有where or
+        return tableData[0];
+      }
+      const data: Array<any> = tableData.reduce(
+        (pre: Array<any>, current: Array<any>) => pre.concat(current),
+        []
+      );
+      return data;
     };
 
     for (let index = 0; index < whereList.length; index++) {
@@ -66,7 +70,7 @@ export class WhereManager {
       promises.push(this.handleWhereLogic(where));
     }
 
-    return Promise.allSettled<any>(promises).then(mergeTableData);
+    return promiseAll(promises).then(mergeTableData);
   }
 
   checkTheOrderOfTheTable(whereRaw: WhereRaw): WhereRaw {
@@ -108,7 +112,7 @@ export class WhereManager {
   }
 
   handleWhereLogic(where: WhereUple) {
-    return promise((res, rej) => {
+    return promise<Array<object>>((res, rej) => {
       const whereRawList = WhereUpleToRaw(where, this.tableName);
       whereRawList.map(whereRaw => this.checkTheOrderOfTheTable(whereRaw));
       // const simpleRaw: WhereRaw | undefined = this.findSimpleRaw(whereRawList);

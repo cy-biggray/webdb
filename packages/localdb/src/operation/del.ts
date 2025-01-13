@@ -1,4 +1,4 @@
-import { hasOwn, promise, resultCB } from '@dswda/shared';
+import { hasOwn, promise, promiseResolve, resultCB } from '@dswda/shared';
 import {
   DeleteType,
   JoinType,
@@ -8,12 +8,9 @@ import {
 } from '@dswda/types';
 import { checkDeleteOption } from '../help';
 import TempTable from './TempTable';
-import { PromiseSettledResult } from '@dswda/collection';
 import Core from '../core';
 import { CustomCursorValue, WhereManager } from './where';
 import { WhereRaw } from './where/help';
-
-import { collectionResult } from './select';
 
 export function del(core: Core, options?: DeleteType | string) {
   return resultCB<ResultDML>(ResultType.DML, callBackOptions => {
@@ -23,9 +20,9 @@ export function del(core: Core, options?: DeleteType | string) {
       return;
     }
     const tempTable = new TempTable();
-    const callBacl = (data: Array<PromiseSettledResult<any>>) => {
-      const result = collectionResult(data);
-      callBackOptions.success(result);
+    const callBack = (data: boolean) => {
+      // const result = collectionResult(data);
+      callBackOptions.success(data);
     };
 
     const { from } = data as DeleteType;
@@ -38,12 +35,12 @@ export function del(core: Core, options?: DeleteType | string) {
     switch (type) {
       case ReturnType.NONE:
         processDeleteAll(core, from)
-          .then(callBacl)
+          .then(callBack)
           .catch(callBackOptions.error);
         break;
       case ReturnType.PARAM:
         processDeleteLogic(core, data as DeleteType)
-          .then(callBacl)
+          .then(callBack)
           .catch(callBackOptions.error);
         break;
       default:
@@ -54,7 +51,7 @@ export function del(core: Core, options?: DeleteType | string) {
 }
 
 function processDeleteAll(core: Core, tableName: string) {
-  return promise(res => {
+  return promise<boolean>(res => {
     const result = core.deleteAll(tableName);
     res(result);
   });
@@ -90,7 +87,8 @@ export function processDeleteLogic(core: Core, option?: DeleteType) {
       undefined,
       deleteScheduler
     );
-    return whereInstance.execute();
+    whereInstance.execute();
+    return promiseResolve(true);
   } else {
     return processDeleteAll(core, option!.from);
   }

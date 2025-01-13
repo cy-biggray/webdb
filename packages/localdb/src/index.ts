@@ -9,7 +9,7 @@ import {
   InsertType,
   OpenDBSource,
   OpenDBSuccess,
-  queryOptions,
+  QueryOptions,
   ResultDDL,
   ResultType,
   Table,
@@ -35,7 +35,6 @@ import Core, {
   CoreUpGradeNeeded,
   Engine
 } from './core';
-import DatabaseFactory from './core/DatabaseFactory';
 import { del, insert, select, update } from './operation';
 import { __internalDatabase } from './common/config';
 import { StorageFactoryInterface } from './core/storage';
@@ -376,8 +375,8 @@ class LocalStore implements AbstractDB {
     });
   }
 
-  select(options: queryOptions) {
-    return select(this.core, options as queryOptions);
+  select(options: QueryOptions) {
+    return select(this.core, options as QueryOptions);
   }
 
   insert(options: InsertType) {
