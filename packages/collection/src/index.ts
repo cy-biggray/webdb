@@ -14,7 +14,9 @@ import {
   TableFieldMeta,
   UpdateType,
   ResultType,
-  WaitUpgrade
+  WaitUpgrade,
+  ResultData,
+  ResultDDL
 } from '@dswda/types';
 import {
   resultCB,
@@ -22,7 +24,9 @@ import {
   formatUnits,
   get,
   indexedDB,
-  isString
+  isString,
+  errHandle,
+  CommonConfig
 } from '@dswda/shared';
 import DataManager, {
   isInnerType,
@@ -37,7 +41,6 @@ import {
   delIndex,
   openStoreForTransaction
 } from './defination/index';
-import { errHandle } from './errHandle';
 import { select, insert, del, update } from './operation';
 
 export let dbReq: IDBOpenDBRequest;
@@ -207,6 +210,12 @@ class Collection extends AbstractDB {
     return this.suppoerMethods().indexOf(name) > -1;
   }
 
+  sql(sql: string): Promise<ResultData> {
+    return resultCB<ResultDDL>(ResultType.DDL, callBackOptions => {
+      callBackOptions.error('Method not implemented. sql: ' + sql);
+    });
+  }
+
   async openDbs(list: Array<Array<any>>) {
     const results = [];
     for (let index = 0; index < list.length; index++) {
@@ -281,7 +290,7 @@ class Collection extends AbstractDB {
         callBackOptions.error({ event, message });
       };
       idbOpenRequest.onblocked = function (event: IDBVersionChangeEvent) {
-        errHandle(event);
+        errHandle('An error occurred opening db', event);
         const message =
           (event.target as IDBOpenDBRequest)?.error?.message ||
           'The request has not finished.';
@@ -533,7 +542,7 @@ class Collection extends AbstractDB {
     ];
   }
 
-  isConn() {
+  private isConn() {
     return !!DataManager.db;
   }
 }
@@ -551,5 +560,5 @@ function Create(): AbstractDB {
 export default Create();
 
 export * from './defination';
-export { CommonConfig } from './errHandle';
+export { CommonConfig };
 export * from './operation';

@@ -10,6 +10,7 @@ import {
   OpenDBSource,
   OpenDBSuccess,
   QueryOptions,
+  ResultData,
   ResultDDL,
   ResultType,
   Table,
@@ -142,6 +143,12 @@ class LocalStore implements AbstractDB {
   constructor(engine: Engine | StorageFactoryInterface) {
     this.core = new Core(engine);
     dbManager.unitCore(this.core);
+  }
+
+  sql(sql: string): Promise<ResultData> {
+    return resultCB<ResultDDL>(ResultType.DDL, callBackOptions => {
+      callBackOptions.error('Method not implemented. sql: ' + sql);
+    });
   }
 
   delDB(name: string) {

@@ -1,6 +1,12 @@
 import { DatabasePlugin } from './constructor';
-import { isObject, isFunction, isString, isArray, hasOwn } from '@dswda/shared';
-import { warn } from './log';
+import {
+  isObject,
+  isFunction,
+  isString,
+  isArray,
+  hasOwn,
+  warnHandle
+} from '@dswda/shared';
 import {
   isOrderType,
   isGroupByType,
@@ -38,11 +44,11 @@ export function checkStore(store: AbstractDB) {
 
 export function checkPlugin(plugin: DatabasePlugin) {
   if (!plugin.name) {
-    __DEV__ && warn('plugin name不存在或者为空');
+    warnHandle('plugin name does not exist or is empty');
     return false;
   }
   if (!plugin.type || !isFunction(plugin.instance)) {
-    __DEV__ && warn('type或者instance不存在');
+    warnHandle('The type or instance does not exist');
     return false;
   }
   return true;

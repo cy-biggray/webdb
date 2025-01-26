@@ -103,10 +103,12 @@ export type OpenDBSuccess<S = IDBDatabase> = {
   version: number;
 };
 
-export type API = AbstractDatabaseOptional & {
-  get(name: string): Promise<any>;
-  set(name: string, v: InsertTypeMeta): Promise<any>;
-};
+export abstract class API extends AbstractDatabaseOptional {
+  // eslint-disable-next-line no-undef
+  [key: string]: any;
+  abstract get(name: string): Promise<any>;
+  abstract set(name: string, v: InsertTypeMeta): Promise<any>;
+}
 
 export enum ReturnType {
   NONE = 0, // 无参数

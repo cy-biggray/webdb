@@ -1,4 +1,4 @@
-import { AbstractDatabaseOptional } from './implement';
+import { AbstractDatabaseOptional, AbstractDB } from './implement';
 
 export type ExtractKValueType<T> = {
   [K in keyof T as T[K] extends (...args: any[]) => any
@@ -63,4 +63,5 @@ export enum SupportCapacity {
 export type MethodOfextraKeyToKeyAndCamelCaseToSnakeCase =
   extraKeyToKeyAndCamelCaseToSnakeCase<extraKeyAsKey<AbstractDatabaseOptional>>;
 
-export type collectionMethodNames = ExtractKey<AbstractDatabaseOptional>;
+// export type collectionMethod = ExtractKey<AbstractDatabaseOptional>;
+export type collectionMethod = ExtractKey<AbstractDB>;

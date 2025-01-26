@@ -230,8 +230,8 @@ export async function select(options: QueryOptions) {
       );
     }
 
-    function processDataScraps(queryData: Array<any>) {
-      if (!queryData.length) {
+    function processDataScraps(queryData: Array<any> | undefined) {
+      if (!queryData || !queryData.length) {
         callBackOptions.success(queryData);
         return true;
       }
@@ -247,7 +247,7 @@ export async function select(options: QueryOptions) {
     }
 
     searchTableData(queryOptions.from)
-      .then(collectionResult)
+      // .then(collectionResult)
       .then(processDataScraps)
       .catch(callBackOptions.error);
   });
@@ -262,7 +262,6 @@ export function del(options?: DeleteType | string) {
     }
     const tempTable = new TempTable();
     const callBack = (data: boolean) => {
-      // const result = collectionResult(data);
       callBackOptions.success(data);
     };
 

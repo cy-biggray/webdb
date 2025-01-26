@@ -1,6 +1,9 @@
-import { isFunction, isObject } from '@dswda/shared';
-import { warn } from './log';
-import { extraReturn } from './constructor';
+import { isFunction, isObject, warnHandle } from '@dswda/shared';
+
+export interface extraReturn {
+  has(method: string): boolean;
+  [key: string]: any;
+}
 
 export function initProxy<T extends Record<string, any>>(
   manager: T,
@@ -43,8 +46,8 @@ function observe<T extends Record<string, any>>(
   }
   function definitionSetter(value: any) {
     __DEV__ && manager[key]
-      ? warn(`${key} Cannot be modfiend to ${value}`)
-      : warn(`cannot customize methods`);
+      ? warnHandle(`${key} Cannot be modfiend to ${value}`)
+      : warnHandle(`cannot customize methods`);
     return false;
   }
   Object.defineProperty(manager, key, {

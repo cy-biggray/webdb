@@ -77,6 +77,9 @@ export abstract class AbstractDB implements DB {
   abstract suppoerMethods(): Array<string>;
   abstract existMethod(name: string): boolean;
   abstract isSupportMethod(name: string): boolean;
+  abstract sql(sql: string): Promise<ResultData>;
+  abstract useSize(): Promise<ResultData>;
+  abstract residueSize(): Promise<ResultData>;
 }
 
 export abstract class AbstractDatabaseOptional
@@ -87,7 +90,6 @@ export abstract class AbstractDatabaseOptional
   abstract useSize(): Promise<ResultData>;
   abstract residueSize(): Promise<ResultData>;
   abstract storeNames?(): Array<string>;
-  abstract version?(): string;
   abstract switchOrigin?(storeName: string): boolean;
   currentStoreName?: string;
 }

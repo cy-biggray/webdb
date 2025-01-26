@@ -1,6 +1,5 @@
-import { isArray, promise } from '@dswda/shared';
+import { isArray, promise, errHandle } from '@dswda/shared';
 import { IDBTransactionMode } from '@dswda/types';
-import { errHandle } from '../errHandle';
 import DataManager from '../manager';
 
 /**
@@ -23,12 +22,12 @@ export function createTra(
       model
     );
     transaction.oncomplete = function (event) {
-      console.log('transaction finish!!!!!', event);
+      // console.log('transaction finish!!!!!', event);
     };
     transaction.onerror = function (event) {
       // todo... transaction报错，这儿方法居然抓不到。eg: 给一个不存在的storename
       transaction.abort();
-      errHandle(event);
+      errHandle('An error occurred executing a transaction', event);
       rej(event);
     };
     res(transaction);

@@ -3,7 +3,6 @@ import {
   noop,
   compose,
   promiseReject,
-  getLength,
   MiddleContext,
   MiddleContextType,
   WorkerPool,
@@ -12,22 +11,26 @@ import {
   sortMiddle,
   Context,
   get,
-  promiseResolve
+  promiseResolve,
+  Compose,
+  MiddleContextResult,
+  errHandle,
+  registerErrhandle,
+  registerWarnhandle
 } from '@dswda/shared';
-import { APP, createAPP, DatabaseContext } from './constructor';
+import { APP, createAPP } from './constructor';
 import {
   SupportCapacity,
-  collectionMethodNames,
-  AbstractDatabaseOptional,
   AbstractDB,
   ResolveType,
-  ResultData
+  ResultData,
+  API,
+  collectionMethod
 } from '@dswda/types';
 
 import { registerBuiltInStore } from './builtInStore';
 import { createQueryManager } from './manager';
 import ReadWriteLock from './lock';
-import { err } from './log';
 
 const lock = ReadWriteLock.init();
 
@@ -48,33 +51,20 @@ export function createWorkerResultFactory() {
   };
 }
 
-function createSource(): Function {
-  let source: WorkerPool | AbstractDB;
-  return function selectSource(useWorker: boolean): WorkerPool | AbstractDB {
+function createSource() {
+  let source: WorkerPool | AbstractDB | null;
+  return function selectSource(
+    useWorker: boolean
+  ): WorkerPool | AbstractDB | null {
     if (source) return source;
-    return (source = useWorker ? workerPool || activeStore! : activeStore!)!;
+    return (source = useWorker ? workerPool || activeStore : activeStore)!;
   };
 }
 
-function createRequestMiddleContext(type: string, data: Array<any>): Context;
-
-function createRequestMiddleContext(context: {
-  type: string;
-  data: Array<any>;
-}): Context;
-
-function createRequestMiddleContext(): Context {
-  // eslint-disable-next-line prefer-rest-params
-  const args = Array.prototype.slice.call(arguments);
-  let type: collectionMethodNames, data;
-  const firstArg = args.shift();
-  if (getLength(args)) {
-    type = firstArg;
-    data = args.shift();
-  } else {
-    type = firstArg.type || '';
-    data = firstArg.data || '';
-  }
+function createRequestMiddleContext(
+  type: collectionMethod,
+  data: Array<any>
+): Context {
   const context = {
     type: MiddleContextType.REQUEST,
     result: {
@@ -87,10 +77,11 @@ function createRequestMiddleContext(): Context {
     response: undefined
   };
 }
+
 function middleResponseContext(
-  type: collectionMethodNames,
+  type: collectionMethod,
   result: ResolveType,
-  requestContext: MiddleContext
+  requestContext?: MiddleContext
 ): Context {
   const context: MiddleContext = {
     type: MiddleContextType.RESPONSE,
@@ -110,53 +101,74 @@ export const registerStore = (app: APP): AbstractDB => {
   // 加载顺序要保证内置store优先进入，防止注册的store重名
   const store = storeType.get();
   if (!store) {
-    err('No store found');
+    errHandle('No store found');
     throw new Error('No store found');
   }
   return store;
 };
 
 async function sendData(
-  source: AbstractDatabaseOptional | WorkerPool,
-  type: collectionMethodNames,
-  data: Array<any> // resetParam
+  source: AbstractDB | WorkerPool,
+  type: collectionMethod,
+  args: Array<any> // reset param
 ) {
   if (source instanceof WorkerPool) {
-    const result = await source.send({ data, type });
+    const result = await source.send({ args, type });
     return result;
   }
+  const method = (source as AbstractDB)[type].bind(source);
   // @ts-ignore
-  const result = await source[type](...data, undefined);
+  const result = await method(...args);
   return result;
 }
 export async function createLock(
-  { type, data }: MiddleContext['result'],
+  app: APP,
+  result: MiddleContextResult,
   useWorker: boolean
 ) {
+  const { type, data } = result;
+
   if (!activeStore!.isSupportMethod(type)) {
-    err('current store db no exist method!');
+    errHandle('current store db no exist method!');
     return promiseReject(`no existent method!,type:${type}`);
   }
-  await lock.lock(type);
+  if (app.config.lock) {
+    await lock.lock(type);
+  }
   try {
-    const result = await sendData(selectSource(useWorker), type, data);
-    lock.unLock(type);
+    const source = selectSource(useWorker);
+    if (!source) {
+      errHandle('send data fail', type);
+      return promiseReject('Data source loading failure');
+    }
+    const result = await sendData(source, type, data);
+    if (app.config.lock) {
+      lock.unLock(type);
+    }
     return result;
   } catch (error) {
-    err('locking fail', type);
-    lock.unLock(type);
+    errHandle(`send data fail,type: ${type}`, error);
+    if (app.config.lock) {
+      lock.unLock(type);
+    }
     throw error;
   }
 }
 
 export function executeDb(
-  this: DatabaseContext,
-  type: collectionMethodNames,
+  this: APP,
+  type: collectionMethod,
   data: Array<any>,
   useWorker = false
 ): Promise<ResultData> {
-  // eslint-disable-next-line prefer-const
-  let requestContext: Context;
+  let requestContext: Context = {
+    request: undefined,
+    response: undefined
+  };
+  if (!activeStore) {
+    errHandle('not find activeStore');
+    return promise(noop);
+  }
   let responseContext: Context;
   const responseCallBack = (response: ResolveType) => {
     responseContext = middleResponseContext(
@@ -164,29 +176,33 @@ export function executeDb(
       response,
       requestContext.request
     );
-    if (!this.middleware) {
+    if (!this._context.middleware) {
       const data = get(responseContext, 'response.result.data', '');
       return promiseResolve(data);
     }
-    return this.middleware(responseContext).then((context: MiddleContext) =>
-      get(context, 'response.result.data', '')
-    );
+    return this._context
+      .middleware(responseContext)
+      .then((context: MiddleContext) =>
+        get(context, 'response.result.data', '')
+      );
   };
   const lock = (context: Context) => {
-    return createLock(context.request.result, useWorker).then(responseCallBack);
+    if (!context.request) {
+      return promiseReject('Request parameter execption');
+    }
+    return createLock(this, context.request.result, useWorker).then(
+      responseCallBack
+    );
   };
-  if (!activeStore) {
-    err('not find activeStore');
-    return promise(noop);
-  }
+
   try {
     requestContext = createRequestMiddleContext(type, data);
-    if (!this.middleware) {
+    if (!this._context.middleware) {
       return Promise.resolve(requestContext).then(lock);
     }
-    return this.middleware(requestContext).then(lock);
+    return this._context.middleware(requestContext).then(lock);
   } catch (error) {
-    err(error);
+    errHandle('Execution error', error);
     throw error;
   }
 }
@@ -199,35 +215,42 @@ export const cleanActiveDb = () => {
   activeStore = null;
 };
 
-function createExecuteManager(app: APP): AbstractDatabaseOptional {
+function createExecuteManager(app: APP): API {
   const activeInstance = registerStore(app);
   const api = createQueryManager(app);
-  setCurrentActive(activeInstance!);
+  setCurrentActive(activeInstance);
   return api;
 }
 
-export const registerMiddleware = (app: APP) => {
+export const registerMiddleware = (app: APP): Compose | undefined => {
   const { _context } = app;
-  if (!_context!) return noop;
+  if (!_context) return undefined;
   const { middles } = _context;
-  return (_context.middleware = compose(pickMiddle(sortMiddle(middles))));
+  if (!middles.length) {
+    return undefined;
+  }
+  const loadCompose = compose(pickMiddle(sortMiddle(middles)));
+  _context.middleware = loadCompose;
+  return _context.middleware;
 };
 
-export const createDB = (): APP<AbstractDatabaseOptional> => {
+export function createDB(): APP {
   const app = createAPP();
   registerBuiltInStore(app);
-  let api: AbstractDatabaseOptional;
-  app.start = function () {
-    registerMiddleware(app);
-    api = createExecuteManager(app);
-    return api;
-  };
+  return app;
+}
 
-  return app as APP<AbstractDatabaseOptional>;
-};
+export function appStart(app?: APP) {
+  if (!app) {
+    // 简化模式
+    app = createDB();
+  }
+  registerMiddleware(app);
+  const api = createExecuteManager(app);
+  return api;
+}
 
 export * from './common';
-export { err as errHandler, warn as warnHandler } from './log';
-export * from './log';
 export * from './help';
 export * from './constructor';
+export { registerErrhandle, registerWarnhandle };

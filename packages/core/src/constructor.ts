@@ -1,7 +1,5 @@
-import { version } from '.';
-
 import { checkPlugin, checkStore } from './help';
-import { AbstractDatabaseOptional, AbstractDB, UseModel } from '@dswda/types';
+import { AbstractDB, UseModel } from '@dswda/types';
 import {
   config,
   Config,
@@ -10,14 +8,9 @@ import {
   getLength,
   MiddleConfig,
   storeType,
-  StoreTypeConstructor
+  StoreTypeConstructor,
+  warnHandle
 } from '@dswda/shared';
-import { warn } from './log';
-
-export type ColumnMeta = {
-  name: string;
-  unique: boolean;
-};
 
 // 插件类型  DB:存储类型 OPERATION:操作方法
 export enum PluginType {
@@ -31,26 +24,15 @@ export type DatabasePlugin = {
   instance: () => any;
 };
 
-export interface extraReturn {
-  has(method: string): boolean;
-  [key: string]: any;
-}
-
-export interface ExtraObject extends extraReturn {
-  use: (api: AbstractDatabaseOptional) => boolean;
-  [key: string]: Function | any;
-}
 export type Constructor<T> = new (...args: any[]) => T;
-export type ExtraFunction = Constructor<extraReturn>;
-export type Extra = ExtraObject | ExtraFunction;
 
 export interface DatabaseContext {
   middles: Array<MiddleConfig>;
   plugins: Map<string, DatabasePlugin>;
-  middleware?: Compose;
+  middleware: Compose | undefined;
 }
 
-export interface APP<S = AbstractDatabaseOptional | undefined> {
+export interface APP {
   version: string;
   config: Config;
   model: UseModel;
@@ -61,25 +43,24 @@ export interface APP<S = AbstractDatabaseOptional | undefined> {
   addMiddle: (middle: MiddleConfig) => APP;
   setStore: (storeName: string) => boolean;
   storeKeys?: Array<string>;
-  start: () => S;
 }
 
 export function createContext(): DatabaseContext {
   return {
     middles: [],
-    plugins: new Map()
+    plugins: new Map(),
+    middleware: undefined
   };
 }
 
 export function createAPP() {
   const context = createContext();
   const app: APP = {
-    version,
+    version: __VERSION__,
     config: config,
     storeType: storeType,
-    start: () => undefined,
     get model(): UseModel {
-      return this.config.model!;
+      return this.config.model;
     },
 
     _context: context,
@@ -92,7 +73,7 @@ export function createAPP() {
     },
     useStore(store: AbstractDB) {
       if (!checkStore(store)) {
-        __DEV__ && warn('The store format is incorrect');
+        warnHandle('The store format is incorrect');
         return this;
       }
       this.storeType.set(store.name, store);
@@ -105,13 +86,13 @@ export function createAPP() {
         middle => middle.name === (normalMiddle as MiddleConfig)?.name
       );
       if (getLength(isExistMiddle))
-        __DEV__ && warn(`middle ${middle.name || ''} exist `);
+        warnHandle(`middle ${middle.name || ''} exist `);
       context.middles.push(normalMiddle as MiddleConfig);
       return this;
     },
     setStore(storeName: string) {
       if (!this.storeType.has(storeName)) {
-        warn(`No store found,store name: ${storeName}`);
+        warnHandle(`No store found,store name: ${storeName}`);
         return false;
       }
       this.storeType.setActive(storeName);

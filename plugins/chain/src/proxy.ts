@@ -2,7 +2,7 @@ import { APP, Constructor } from '@dswda/core';
 import {
   ExtractKey,
   ExtractValue,
-  collectionMethodNames,
+  collectionMethod,
   AbstractDatabaseOptional
 } from '@dswda/types';
 import { ChainMethod, DswdaChain, startMethod, updateStartMethods } from '.';
@@ -70,7 +70,7 @@ class Proxy {
         def(
           this.Control.prototype,
           memberName,
-          db[memberName as collectionMethodNames]
+          db[memberName as collectionMethod]
         );
       }
     }

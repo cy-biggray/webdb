@@ -2,9 +2,7 @@ import { isArray, isFunction } from './utils';
 import { promiseResolve } from './promise';
 import { Middle, Context } from './middle';
 
-function errHandler(str: string) {
-  return str;
-}
+import { errHandle } from './log';
 
 export type Compose = (
   context: Context,
@@ -13,12 +11,12 @@ export type Compose = (
 
 export const compose = (middleware: Array<Middle>): Compose => {
   if (!isArray(middleware)) {
-    throw errHandler('Middleware stack must be an array!');
+    throw errHandle('Middleware stack must be an array!');
   }
   if (!middleware.length) return (cb: any) => promiseResolve(cb);
   for (const fn of middleware) {
     if (!isFunction(fn))
-      throw errHandler('Middleware must be composed of functions!');
+      throw errHandle('Middleware must be composed of functions!');
   }
 
   type middleFn = Middle | undefined;
@@ -28,7 +26,7 @@ export const compose = (middleware: Array<Middle>): Compose => {
     return dispatch(0);
     function dispatch(i: number): Promise<any> {
       if (i < index) {
-        return Promise.reject(errHandler('next() called multiple times'));
+        return Promise.reject(errHandle('next() called multiple times'));
       }
 
       index = i;
@@ -41,7 +39,8 @@ export const compose = (middleware: Array<Middle>): Compose => {
         fn(context, dispatch.bind(null, i + 1));
         return Promise.resolve(context);
       } catch (error) {
-        return Promise.reject(errHandler);
+        errHandle('An error occurred during middle execution', error);
+        return Promise.reject(error);
       }
     }
   };

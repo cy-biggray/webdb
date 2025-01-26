@@ -1,8 +1,8 @@
-import { executeDb, activeStore, setCurrentActive, version } from '.';
+import { executeDb, activeStore, setCurrentActive } from '.';
 import {
   UseModel,
   SupportCapacity,
-  collectionMethodNames,
+  collectionMethod,
   AbstractDatabaseOptional,
   DataBase,
   UpdateType,
@@ -30,15 +30,15 @@ import { APP } from './constructor';
 export const createExecManager = (app: APP) => {
   const { config } = app;
   let executeFn: (
-    type: collectionMethodNames,
+    type: collectionMethod,
     data: Array<any>
   ) => Promise<ResultData>;
 
-  const execDB = (type: collectionMethodNames, data: Array<any>) => {
-    return executeDb.call(app._context, type, data, false);
+  const execDB = (type: collectionMethod, data: Array<any>) => {
+    return executeDb.call(app, type, data, false);
   };
-  const execWorker = (type: collectionMethodNames, data: Array<any>) => {
-    return executeDb.call(app._context, type, data, true);
+  const execWorker = (type: collectionMethod, data: Array<any>) => {
+    return executeDb.call(app, type, data, true);
   };
   switch (config.model) {
     case UseModel.WORKER:
@@ -50,12 +50,12 @@ export const createExecManager = (app: APP) => {
       executeFn = execDB;
       break;
   }
-  return function exec(type: collectionMethodNames, ...reset: Array<any>) {
+  return function exec(type: collectionMethod, ...reset: Array<any>) {
     return executeFn(type, reset);
   };
 };
 
-export const createQueryManager = (app: APP): AbstractDatabaseOptional => {
+export const createQueryManager = (app: APP): API => {
   const { storeType } = app;
   const exec = createExecManager(app);
   const api: API = {
@@ -152,11 +152,8 @@ export const createQueryManager = (app: APP): AbstractDatabaseOptional => {
       return activeStore!.name;
     },
 
-    version() {
-      return version;
-    },
     // 切换store源
-    switchOrigin(storeName: collectionMethodNames) {
+    switchOrigin(storeName: collectionMethod) {
       if (!storeName) return false;
       if (storeType.has(storeName)) {
         return false;
@@ -164,10 +161,10 @@ export const createQueryManager = (app: APP): AbstractDatabaseOptional => {
       setCurrentActive(storeType.get(storeName)!);
       return true;
     },
-    existMethod: function (name: collectionMethodNames): boolean {
+    existMethod: function (name: collectionMethod): boolean {
       return !!this[name];
     },
-    isSupportMethod: function (name: collectionMethodNames): boolean {
+    isSupportMethod: function (name: collectionMethod): boolean {
       return !!this[name];
     },
     suppoerMethods() {

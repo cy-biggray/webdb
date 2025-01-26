@@ -7,7 +7,7 @@ class Config {
   private warnHandlerList: Array<Function> = [];
   private errHandlerList: Array<Function> = [];
   builtInStore = true; // 内置store开关。 false时，不加载内置store
-  sql = false;
+  lock = false; // 是否加锁
 
   constructor() {
     Object.freeze(true);
@@ -23,7 +23,7 @@ class Config {
 
   set errHandler(fn: Function | undefined) {
     if (isFunction(fn)) {
-      this.errHandlerList.push(fn as Function);
+      this.errHandlerList.push(fn!);
     }
   }
 
@@ -33,7 +33,7 @@ class Config {
 
   set warnHandler(fn: Function | undefined) {
     if (isFunction(fn)) {
-      this.warnHandlerList.push(fn as Function);
+      this.warnHandlerList.push(fn!);
     }
   }
 
@@ -41,20 +41,24 @@ class Config {
     return undefined;
   }
 
-  execWarn(message: any, type?: any) {
+  /**
+   * @param reset [message,...resetParam] message:info resetParam:剩余参数
+   * @returns
+   */
+  execWarn(...reset: Array<any>) {
     // todo... 需要上层补充调用栈信息
     if (!this.warnHandlerList.length) return false;
-    this.warnHandlerList.forEach(handler => handler(message, type));
-
-    this.warnHandler!(message, type);
+    this.warnHandlerList.forEach(handler => handler.apply(undefined, reset));
   }
 
-  execError(message: any, type?: any) {
+  /**
+   * @param reset [message,...resetParam] message:info resetParam:剩余参数
+   * @returns
+   */
+  execError(...reset: Array<any>) {
     // todo... 需要上层补充调用栈信息
     if (!this.errHandlerList.length) return false;
-    this.errHandlerList.forEach(handler => handler(message, type));
-
-    this.errHandler!(message, type);
+    this.errHandlerList.forEach(handler => handler.apply(undefined, reset));
   }
 }
 

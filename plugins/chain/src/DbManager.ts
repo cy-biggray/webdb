@@ -1,5 +1,5 @@
 import { APP } from '@dswda/core';
-import { collectionMethodNames, AbstractDatabaseOptional } from '@dswda/types';
+import { collectionMethod, AbstractDatabaseOptional } from '@dswda/types';
 export class DbManager {
   private control: APP | undefined;
   private instance: AbstractDatabaseOptional | undefined;
@@ -24,7 +24,7 @@ export class DbManager {
     return this.instance;
   }
 
-  has(method: collectionMethodNames) {
+  has(method: collectionMethod) {
     if (!method || !this.db) return false;
     return !!this.db[method];
   }

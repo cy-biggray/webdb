@@ -1,6 +1,6 @@
 import { isObject } from '@dswda/shared';
 import { DbManager } from './DbManager';
-import { collectionMethodNames } from '@dswda/types';
+import { collectionMethod } from '@dswda/types';
 class chainStore {
   protected store: Map<unknown, any> = new Map();
   protected fullRangeOfParameters: Array<Record<string, any>> = [];
@@ -25,7 +25,7 @@ class chainStore {
     );
   }
 
-  exec<T extends number>(method: collectionMethodNames, options: T) {
+  exec<T extends number>(method: collectionMethod, options: T) {
     let db = null;
     if (!this.db || !(db = this.db.db)) return null;
     // todo... db.method和method不一定对的上。还没有映射关系

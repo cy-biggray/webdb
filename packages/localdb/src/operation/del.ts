@@ -20,7 +20,7 @@ export function del(core: Core, options?: DeleteType | string) {
       return;
     }
     const tempTable = new TempTable();
-    const callBack = (data: boolean) => {
+    const callBack = (data: boolean | undefined) => {
       // const result = collectionResult(data);
       callBackOptions.success(data);
     };

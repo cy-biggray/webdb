@@ -1,4 +1,4 @@
-import { collectionMethodNames } from '@dswda/types';
+import { collectionMethod } from '@dswda/types';
 import { get, hasOwn, isArray, isFunction, isObject } from './utils';
 
 export const warn = console.warn;
@@ -6,16 +6,18 @@ export enum MiddleContextType {
   REQUEST = 'request',
   RESPONSE = 'response'
 }
+
+export type MiddleContextResult = {
+  type: collectionMethod;
+  data: any;
+};
 export type MiddleContext = {
   type: MiddleContextType;
-  result: {
-    type: collectionMethodNames;
-    data: any;
-  };
+  result: MiddleContextResult;
 };
 
 export type Context = {
-  request: MiddleContext;
+  request: MiddleContext | undefined;
   response: MiddleContext | undefined;
 };
 

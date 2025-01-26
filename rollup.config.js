@@ -171,7 +171,6 @@ const config =
   formats.length &&
   formats.map(format => createConfig(format, outputConfig[format]));
 
-export default config;
 function createConfig(format, output) {
   const plugins = Array.from(commonPlugins.filter(Boolean));
   output.sourcemap = sourceMap || false;
@@ -267,3 +266,4 @@ function formmatEnter(formats) {
   }
   return enterKV;
 }
+export default config;

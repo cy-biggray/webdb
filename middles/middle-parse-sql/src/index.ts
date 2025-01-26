@@ -21,10 +21,13 @@ function processRequest(context: MiddleContext) {
 }
 
 function setup(context: Context, next: Function) {
-  if (!isRequestContext(context.request)) {
+  if (!context.request) {
     next();
   }
-  processRequest(context.request);
+  if (!isRequestContext(context.request!)) {
+    next();
+  }
+  processRequest(context.request!);
   next();
 }
 function parseSql() {
