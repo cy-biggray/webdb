@@ -8,6 +8,7 @@ class Config {
   private errHandlerList: Array<Function> = [];
   builtInStore = true; // 内置store开关。 false时，不加载内置store
   lock = false; // 是否加锁
+  sqlDataSource: any; // sql语句执行时的数据源
 
   constructor() {
     Object.freeze(true);

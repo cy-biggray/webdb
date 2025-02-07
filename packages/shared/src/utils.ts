@@ -227,7 +227,10 @@ export function objectIterator<M extends object>(
   obj: M,
   returnTypeFn?: (key: ExtractNormalKey<M>, value: any) => any
 ) {
-  if (isObject(obj)) return false;
+  if (!isObject(obj)) return false;
+  if (typeof (obj as any)[Symbol.iterator] === 'function') {
+    return false;
+  }
   def(obj, Symbol.iterator, createObjectSymbol<M>(returnTypeFn));
   return obj;
 }

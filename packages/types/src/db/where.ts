@@ -11,8 +11,20 @@ export enum WhereField {
   LIKE = 'like',
   IN = 'in'
 }
+
+export type Operator =
+  | '>'
+  | '>='
+  | '<'
+  | '<='
+  | '='
+  | 'between'
+  | '!='
+  | 'like'
+  | 'in';
+
 export type WhereUpleValue = {
-  attr: WhereField;
+  attr: Operator;
   value: any;
 };
 export type WhereUple = Record<string, WhereUpleValue>;

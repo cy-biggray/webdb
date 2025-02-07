@@ -1,10 +1,5 @@
-import { APP, Constructor } from '@dswda/core';
-import {
-  ExtractKey,
-  ExtractValue,
-  collectionMethod,
-  AbstractDatabaseOptional
-} from '@dswda/types';
+import { Constructor } from '@dswda/core';
+import { ExtractKey, ExtractValue, collectionMethod, API } from '@dswda/types';
 import { ChainMethod, DswdaChain, startMethod, updateStartMethods } from '.';
 import { def, hasOwn } from '@dswda/shared';
 
@@ -36,22 +31,22 @@ export type ChainMemberConfig = {
 };
 
 class Proxy {
-  private Control: Constructor<object> | null = null;
+  private Control: Constructor;
   private chain: DswdaChain | null = null;
   chainMember: Map<string, ChainMemberConfigValue> = new Map();
-  constructor(Control: Constructor<object>, public options = {}) {
+  constructor(Control: Constructor, public options = {}) {
     this.Control = Control;
   }
 
-  loadControl(db: AbstractDatabaseOptional, plugins: ChainMethod) {
-    if (!this.Control) return this;
+  loadControl(db: API, plugins: ChainMethod) {
+    // if (!this.Control) return this.chain;
     updateStartMethods(plugins);
     this.chain = new this.Control() as DswdaChain;
     this.chain.dbManager.setDB(db);
     return this.chain;
   }
 
-  mergeMember(db: AbstractDatabaseOptional) {
+  mergeMember(db: API) {
     if (!this.chainMember.size) return this;
     if (!this.Control) {
       console.warn(`Controller not found`);
@@ -84,7 +79,7 @@ class Proxy {
     return this;
   }
 
-  initNormalMember(Control: Constructor<object>) {
+  initNormalMember(Control: Constructor) {
     for (const memberName of Object.getOwnPropertyNames(Control.prototype)) {
       if (nativeAttributeMap.has(memberName)) continue;
       const desc = Object.getOwnPropertyDescriptor(
@@ -108,7 +103,7 @@ class Proxy {
     }
   }
 
-  initStaticMember(Control: Constructor<object>) {
+  initStaticMember(Control: Constructor) {
     for (const memberName of Object.getOwnPropertyNames(Control)) {
       if (nativeAttributeMap.has(memberName)) continue;
       const desc = Object.getOwnPropertyDescriptor(Control, memberName);
@@ -130,42 +125,25 @@ class Proxy {
   }
 }
 
-export type ProxyInstanceExtraUse = (
-  name: string,
-  plugin: Constructor<object>
-) => void;
-
-export type ProxyInstanceExtra = {
-  useChain: ProxyInstanceExtraUse;
-};
-
-export type ProxyInstance = ((
-  control: APP<AbstractDatabaseOptional>
-) => DswdaChain) &
-  ProxyInstanceExtra;
-
-export function createProxy(Chain: Constructor<object>) {
+export function createProxy(Chain: Constructor) {
   let plugins: ChainMethod = {};
-  function proxyInstanceUseHandler(name: string, plugin: Constructor<object>) {
-    plugins[name] = plugin;
-  }
 
-  const ProxyInstance: ProxyInstance = function (
-    control: APP<AbstractDatabaseOptional>
-  ): DswdaChain {
-    // if (!(this instanceof ProxyInstance)) {
-    //   throw new Error('chain must be new');
-    // }
-    const proxy = new Proxy(Chain);
-    const db = control.start();
-    const chain = proxy
-      .initChainMember()
-      .mergeMember(db)
-      .loadControl(db, plugins);
-    plugins = {};
-    return chain as DswdaChain;
-  } as ProxyInstance;
-  def(ProxyInstance, 'useChain', proxyInstanceUseHandler);
+  class ProxyInstance {
+    static useChain(name: string, plugin: Constructor) {
+      plugins[name] = plugin;
+      return ProxyInstance;
+    }
+
+    static start(api: API) {
+      const proxy = new Proxy(Chain);
+      const chain = proxy
+        .initChainMember()
+        .mergeMember(api)
+        .loadControl(api, plugins);
+      plugins = {};
+      return chain;
+    }
+  }
   return ProxyInstance;
 }
 export default Proxy;

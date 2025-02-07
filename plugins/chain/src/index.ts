@@ -1,25 +1,19 @@
-import { APP, Constructor } from '@dswda/core';
+import { Constructor } from '@dswda/core';
 
 import { createProxy } from './proxy';
 import ChainStore from './chain-store';
-import selectChain from './chain/select-chain';
+import SelectChain from './chain/select-chain';
 import InsertChain from './chain/insert-chain';
 import UpdateChain from './chain/update-chain';
 import DeleteChain from './chain/delete-chain';
 import { DbManager } from './DbManager';
-import { objectIterator } from '@dswda/shared';
+import { hasOwn, objectIterator } from '@dswda/shared';
+import { API } from '@dswda/types';
+import CreateChain from './chain/create-chain';
 
-export type SmallUple =
-  | 'field'
-  | 'fieldMeta'
-  | 'JoinMeta'
-  | 'whereUple'
-  | 'whereMeta'
-  | 'insertValue';
-
-export type ChainMethod = Record<string, Constructor<object>>;
+export type ChainMethod = Record<string, Constructor>;
 export const startMethod: ChainMethod = {
-  select: selectChain,
+  select: SelectChain,
   insert: InsertChain,
   update: UpdateChain,
   del: DeleteChain
@@ -35,16 +29,25 @@ export function updateStartMethods(plugins: ChainMethod) {
   }
   objectIterator<ChainMethod>(startMethod);
 }
-class DswdaChain extends ChainStore {
+
+type ConnectorMethods = 'select' | 'insert' | 'update' | 'del';
+interface DswdaChain extends Omit<API, ConnectorMethods> {
+  select(table: string): SelectChain;
+  insert(table: string): InsertChain;
+  update(table: string): UpdateChain;
+  del(table: string): DeleteChain;
+  create(table: string): CreateChain;
+}
+class DswdaChain {
   initialValue: any;
   public dbManager: DbManager = new DbManager();
   public plugins: ChainPlugin = [];
-  constructor(app?: APP) {
-    super();
-    if (app) {
-      this.dbManager.set(app).load();
+  api: API | null = null;
+  constructor(api?: API) {
+    if (api) {
+      // this.dbManager.set(api).load();
+      this.api = api;
     }
-    this.store = new Map();
     this.initChainMethod();
   }
 
@@ -54,14 +57,11 @@ class DswdaChain extends ChainStore {
     }
   }
 
-  setInitialValue(initialValue: any) {
-    this.initialValue = initialValue;
-  }
-
-  loadMethodChain(method: string, ChainApi: Constructor<object>) {
+  loadMethodChain(method: string, ChainApi: Constructor) {
     Object.defineProperty(this, method, {
-      get: () => {
-        return new ChainApi(this.dbManager, method);
+      // 重写方法的参数由 interface 中定义。根据组合的方法定义。
+      value: (...args: Array<any>) => {
+        return new ChainApi(this, ...args);
       },
       configurable: false,
       enumerable: true
@@ -69,11 +69,11 @@ class DswdaChain extends ChainStore {
   }
 
   has(method: string) {
-    return !!Object.prototype.hasOwnProperty.call(startMethod, method);
+    return !!hasOwn(startMethod, method);
   }
 
   static hasExtendMethod(methodName: string) {
-    return Object.prototype.hasOwnProperty.call(startMethod, methodName);
+    return hasOwn(startMethod, methodName);
   }
 }
 const proxy = createProxy(DswdaChain);

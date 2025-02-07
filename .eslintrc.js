@@ -37,6 +37,7 @@ module.exports = {
     // '@typescript-eslint/no-empty-function': 'warn'
     '@typescript-eslint/ban-types': 'off',
     'node/no-callback-literal': 'off',
-    'prefer-spread': 'off' // fn.apply
+    'prefer-spread': 'off', // fn.apply
+    'no-useless-call': 'off' // fn.apply
   }
 };

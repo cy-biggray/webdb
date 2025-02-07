@@ -1,8 +1,8 @@
 import { normalizeSelectOptions, returnAbnormalParameters } from '@dswda/core';
-import { ExtractAllKey, QueryOptions } from '@dswda/types';
+import { OrderType, QueryOptions } from '@dswda/types';
 
 import chainStore from '../chain-store';
-import { DswdaChain, SmallUple } from '..';
+import { DswdaChain } from '..';
 
 import {
   isArray,
@@ -12,54 +12,78 @@ import {
   objToArray
 } from '@dswda/shared';
 
-export type SelectChainMethod = ExtractAllKey<QueryOptions> | SmallUple;
+import { Node } from '../material/Node';
+import { selectRoot } from '../material';
 
-const selectMethods: Array<SelectChainMethod> = [
-  'from',
-  'field',
-  'fieldMeta',
-  'join',
-  'JoinMeta',
-  'where',
-  'whereUple',
-  'having',
-  'groupBy',
-  'order',
-  'limit'
+export const whereMethods = [
+  'eq',
+  'above',
+  'aboveOrEq',
+  'below',
+  'belowOrEq',
+  'like',
+  'between',
+  'and'
 ];
+const selectMethods = [
+  'field',
+  'fields',
+  'join',
+  'on',
+  'where',
+  'order',
+  'limit',
+  'min',
+  'max',
+  'count',
+  'sum',
+  'avg',
+  ...whereMethods
+];
+
+export interface WhereChain {
+  eq(field: string, value: any): this;
+  above(field: string, value: any): this;
+  aboveOrEq(field: string, value: any): this;
+  below(field: string, value: any): this;
+  belowOrEq(field: string, value: any): this;
+  like(field: string, value: any): this;
+  between(left: any, right: any): this;
+  and(field: string, value: any): this;
+}
+
+interface SelectChain extends WhereChain {
+  field(field: string, as?: any): this;
+  fields(...args: Array<string>): this;
+  join(table: string): this;
+  on(field: string): this;
+  where(table: string): this;
+  order(field: string, sequence: OrderType): this;
+  limit(limit: string): this;
+  min(field: string, as?: string): this;
+  max(field: string, as?: string): this;
+  count(field: string, as?: string): this;
+  sum(field: string, as?: string): this;
+  avg(field: string, as?: string): this;
+}
 
 class SelectChain extends chainStore {
   core: DswdaChain;
-  constructor(
-    core: DswdaChain,
-    private initialValue: any,
-    private valueParams: any
-  ) {
-    super();
+  rootNode: Node;
+  constructor(core: DswdaChain, table: string, as?: string) {
+    const rootNode = new Node(selectRoot(table, as));
+    super(rootNode);
+    this.rootNode = rootNode;
     this.core = core;
-    this.extend<SelectChainMethod>(selectMethods);
-  }
-
-  view() {
-    return this.mergeOptions(this.normalizeOptions());
+    this.extend(selectMethods);
   }
 
   normalizeOptions(): QueryOptions {
-    const options: QueryOptions = {
-      from: ''
-    };
-
-    if (!this.store.size) return options;
-
-    for (const [key, value] of this.store) {
-      options[key as keyof QueryOptions] = value;
-    }
-
-    const normalizeOption = normalizeSelectOptions(options);
+    const normalizeOption = normalizeSelectOptions(this.rootNode.source);
     if (returnAbnormalParameters(normalizeOption)) {
-      return options;
+      return this.rootNode.source;
     }
-    return normalizeOption.data ?? options;
+    return normalizeOption.data ?? this.rootNode.source;
   }
 
   async toArray() {
@@ -74,7 +98,7 @@ class SelectChain extends chainStore {
   }
 
   async end() {
-    const options: QueryOptions = this.mergeOptions(this.normalizeOptions());
+    const options: QueryOptions = this.assembleOptions().normalizeOptions();
     const result = await this.core.dbManager.db?.select(options);
     return result;
   }

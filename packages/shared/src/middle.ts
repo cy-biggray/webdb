@@ -1,5 +1,6 @@
 import { collectionMethod } from '@dswda/types';
 import { get, hasOwn, isArray, isFunction, isObject } from './utils';
+import { warnHandle } from './log';
 
 export const warn = console.warn;
 export enum MiddleContextType {
@@ -164,28 +165,26 @@ export function checkMiddle(
   }
 
   if (!isObject(middle)) {
-    __DEV__ && warn('invalid param!');
+    warnHandle('middle:invalid param!');
     return false;
   }
   if (!isFunction((middle as MiddleConfig).setup)) {
-    __DEV__ && warn('Middle setup does not exist or is not a function!');
+    warnHandle('Middle setup does not exist or is not a function!');
     return false;
   }
   const middleModel = (middle as MiddleConfig).model;
   if (!middleModel || !isMiddleModel(middleModel)) {
-    __DEV__ &&
-      warn(
-        `The middle model does not exist or has been set to the to the default 'pre'`
-      );
+    warnHandle(
+      `The middle model does not exist or has been set to the to the default 'pre'`
+    );
     (middle as MiddleConfig).model = 'pre';
   }
 
   const middleType = (middle as MiddleConfig).type;
   if (!middleType || !isMiddleType(middleType)) {
-    __DEV__ &&
-      warn(
-        `The middle model does not exist or has been set to the to the default 'MiddleContextType.REQUEST'`
-      );
+    warnHandle(
+      `The middle model does not exist or has been set to the to the default 'MiddleContextType.REQUEST'`
+    );
     (middle as MiddleConfig).type = MiddleContextType.REQUEST;
   }
   return middle as MiddleConfig;

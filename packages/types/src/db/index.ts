@@ -105,7 +105,7 @@ export type OpenDBSuccess<S = IDBDatabase> = {
 
 export abstract class API extends AbstractDatabaseOptional {
   // eslint-disable-next-line no-undef
-  [key: string]: any;
+  // [key: string]: any;
   abstract get(name: string): Promise<any>;
   abstract set(name: string, v: InsertTypeMeta): Promise<any>;
 }

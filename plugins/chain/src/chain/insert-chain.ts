@@ -1,8 +1,8 @@
 import { normalizeInsertOptions, returnAbnormalParameters } from '@dswda/core';
-import { ExtractAllKey, InsertType } from '@dswda/types';
+import { InsertType, RSA } from '@dswda/types';
 
 import chainStore from '../chain-store';
-import { DswdaChain, SmallUple } from '..';
+import { DswdaChain } from '..';
 import {
   isArray,
   isBaseType,
@@ -10,43 +10,33 @@ import {
   isUnf,
   objToArray
 } from '@dswda/shared';
+import { insertRoot } from '../material';
+import { Node } from '../material/Node';
 
-export type InsertChainMethod = ExtractAllKey<InsertType> | SmallUple;
+const insertMethods = ['add', 'adds'];
 
-const insertMethods: Array<InsertChainMethod> = [
-  'into',
-  'values',
-  'insertValue'
-];
+interface InsertChain {
+  add(value: RSA): this;
+  adds(values: Array<RSA>): this;
+}
 
 class InsertChain extends chainStore {
   core: DswdaChain;
-  constructor(core: DswdaChain) {
-    super();
+  rootNode: Node;
+  constructor(core: DswdaChain, table: string) {
+    const rootNode = new Node(insertRoot(table));
+    super(rootNode);
+    this.rootNode = rootNode;
     this.core = core;
-    this.extend<InsertChainMethod>(insertMethods);
-  }
-
-  view() {
-    return this.mergeOptions(this.normalizeOptions());
+    this.extend(insertMethods);
   }
 
   normalizeOptions(): InsertType {
-    const options: InsertType = {
-      into: ''
-    };
-
-    if (!this.store.size) return options;
-
-    for (const [key, value] of this.store) {
-      options[key as keyof InsertType] = value;
-    }
-
-    const normalizeOption = normalizeInsertOptions(options);
+    const normalizeOption = normalizeInsertOptions(this.rootNode.source);
     if (returnAbnormalParameters(normalizeOption)) {
-      return options;
+      return this.rootNode.source;
     }
-    return normalizeOption.data ?? options;
+    return normalizeOption.data ?? this.rootNode.source;
   }
 
   async toArray() {
@@ -61,7 +51,7 @@ class InsertChain extends chainStore {
   }
 
   async end() {
-    const options: InsertType = this.mergeOptions(this.normalizeOptions());
+    const options: InsertType = this.assembleOptions().normalizeOptions();
     const result = await this.core.dbManager.db!.insert(options);
     return result;
   }

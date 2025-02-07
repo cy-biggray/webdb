@@ -1,7 +1,7 @@
 import ChainStore from '../chain-store';
-import { DeleteType, ExtractAllKey } from '@dswda/types';
+import { DeleteType } from '@dswda/types';
 import { normalizeDeleteOptions, returnAbnormalParameters } from '@dswda/core';
-import { DswdaChain, SmallUple } from '..';
+import { DswdaChain } from '..';
 
 import {
   isArray,
@@ -10,37 +10,32 @@ import {
   isUnf,
   objToArray
 } from '@dswda/shared';
+import { deleteRoot } from '../material';
+import { Node } from '../material/Node';
 
-export type DeleteChainMethod = ExtractAllKey<DeleteType> | SmallUple;
-const deleteMethods: Array<DeleteChainMethod> = ['from', 'where', 'whereUple'];
+const deleteMethods = ['where'];
+
+interface DeleteChain {
+  where(table: string): this;
+}
 
 class DeleteChain extends ChainStore {
   core: DswdaChain;
-  constructor(core: DswdaChain) {
-    super();
+  rootNode: Node;
+  constructor(core: DswdaChain, table: string) {
+    const rootNode = new Node(deleteRoot(table));
+    super(rootNode);
+    this.rootNode = rootNode;
     this.core = core;
-    this.extend<DeleteChainMethod>(deleteMethods);
-  }
-
-  view() {
-    return this.mergeOptions(this.normalizeOptions());
+    this.extend(deleteMethods);
   }
 
   normalizeOptions(): DeleteType {
-    const options: DeleteType = {
-      from: ''
-    };
-
-    if (!this.store.size) return options;
-    for (const [key, value] of this.store) {
-      options[key as keyof DeleteType] = value;
-    }
-
-    const normalizeOption = normalizeDeleteOptions(options);
+    const normalizeOption = normalizeDeleteOptions(this.rootNode.source);
     if (returnAbnormalParameters(normalizeOption)) {
-      return options;
+      return this.rootNode.source;
     }
-    return normalizeOption.data ?? options;
+    return normalizeOption.data ?? this.rootNode.source;
   }
 
   async toArray() {
@@ -55,7 +50,7 @@ class DeleteChain extends ChainStore {
   }
 
   async end() {
-    const options: DeleteType = this.mergeOptions(this.normalizeOptions());
+    const options: DeleteType = this.assembleOptions().normalizeOptions();
     const result = await this.core.dbManager.db!.del(options);
     return result;
   }

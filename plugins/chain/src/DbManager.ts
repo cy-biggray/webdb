@@ -1,9 +1,8 @@
-import { APP } from '@dswda/core';
-import { collectionMethod, AbstractDatabaseOptional } from '@dswda/types';
+import { collectionMethod, AbstractDatabaseOptional, API } from '@dswda/types';
 export class DbManager {
-  private control: APP | undefined;
+  private control: API | undefined;
   private instance: AbstractDatabaseOptional | undefined;
-  set(app: APP) {
+  set(app: API) {
     if (!app) {
       throw new Error('Place enter the correct instance', app);
     }
@@ -17,7 +16,7 @@ export class DbManager {
 
   load() {
     if (!this.control) return this;
-    this.instance = this.control.start!();
+    this.instance = this.control;
   }
 
   get db() {

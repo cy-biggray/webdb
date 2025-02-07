@@ -1,8 +1,8 @@
 import { normalizeUpdateOptions, returnAbnormalParameters } from '@dswda/core';
-import { ExtractAllKey, UpdateType } from '@dswda/types';
+import { RSA, UpdateType } from '@dswda/types';
 
 import chainStore from '../chain-store';
-import { DswdaChain, SmallUple } from '..';
+import { DswdaChain } from '..';
 import {
   isArray,
   isBaseType,
@@ -11,44 +11,33 @@ import {
   objToArray
 } from '@dswda/shared';
 
-export type UpdateChainMethod = ExtractAllKey<UpdateType> | SmallUple;
+import { Node } from '../material/Node';
+import { updateRoot } from '../material';
 
-const updateMethods: Array<UpdateChainMethod> = [
-  'from',
-  'set',
-  'where',
-  'whereMeta'
-];
+const updateMethods = ['set', 'where'];
+
+interface UpdateChain {
+  where(table: string): this;
+  set(value: RSA): this;
+}
 
 class UpdateChain extends chainStore {
   core: DswdaChain;
-  constructor(core: DswdaChain) {
-    super();
+  rootNode: Node;
+  constructor(core: DswdaChain, table: string) {
+    const rootNode = new Node(updateRoot(table));
+    super(rootNode);
+    this.rootNode = rootNode;
     this.core = core;
-    this.extend<UpdateChainMethod>(updateMethods);
-  }
-
-  view() {
-    return this.mergeOptions(this.normalizeOptions());
+    this.extend(updateMethods);
   }
 
   normalizeOptions(): UpdateType {
-    const options: UpdateType = {
-      from: '',
-      set: {}
-    };
-
-    if (!this.store.size) return options;
-
-    for (const [key, value] of this.store) {
-      options[key as keyof UpdateType] = value;
-    }
-
-    const normalizeOption = normalizeUpdateOptions(options);
+    const normalizeOption = normalizeUpdateOptions(this.rootNode.source);
     if (returnAbnormalParameters(normalizeOption)) {
-      return options;
+      return this.rootNode.source;
     }
-    return normalizeOption.data ?? options;
+    return normalizeOption.data ?? this.rootNode.source;
   }
 
   async toArray() {
@@ -63,7 +52,7 @@ class UpdateChain extends chainStore {
   }
 
   async end() {
-    const options: UpdateType = this.mergeOptions(this.normalizeOptions());
+    const options: UpdateType = this.assembleOptions().normalizeOptions();
     const result = await this.core.dbManager.db!.update(options);
     return result;
   }

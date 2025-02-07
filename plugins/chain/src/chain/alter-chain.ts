@@ -1,6 +1,6 @@
 import ChainStore from '../chain-store';
 import { ExtractAllKey, AlterTable } from '@dswda/types';
-import { DswdaChain, SmallUple } from '..';
+import { DswdaChain } from '..';
 
 import {
   isArray,
@@ -9,34 +9,25 @@ import {
   isUnf,
   objToArray
 } from '@dswda/shared';
+import { alterRoot } from '../material';
+import { Node } from '../material/Node';
 
-export type AlterChainMethod = ExtractAllKey<AlterTable> | SmallUple;
+export type AlterChainMethod = ExtractAllKey<AlterTable>;
 const alterMethods: Array<AlterChainMethod> = ['name', 'actions'];
 
 class AlterChain extends ChainStore {
   core: DswdaChain;
-  constructor(core: DswdaChain) {
-    super();
+  rootNode: Node;
+  constructor(core: DswdaChain, tablename: string) {
+    const rootNode = new Node(alterRoot(tablename));
+    super(rootNode);
+    this.rootNode = rootNode;
     this.core = core;
-    this.extend<AlterChainMethod>(alterMethods);
-  }
-
-  view() {
-    return this.mergeOptions(this.normalizeOptions());
+    this.extend(alterMethods);
   }
 
   normalizeOptions(): AlterTable {
-    const options: AlterTable = {
-      name: '',
-      actions: []
-    };
-
-    if (!this.store.size) return options;
-    for (const [key, value] of this.store) {
-      options[key as keyof AlterTable] = value;
-    }
-
-    return options;
+    return this.rootNode.source;
   }
 
   async toArray() {
@@ -51,7 +42,7 @@ class AlterChain extends ChainStore {
   }
 
   async end() {
-    const options: AlterTable = this.mergeOptions(this.normalizeOptions());
+    const options: AlterTable = this.assembleOptions().normalizeOptions();
     const result = await this.core.dbManager.db!.alterTable(options);
     return result;
   }
