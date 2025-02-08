@@ -38,11 +38,10 @@ class Proxy {
     this.Control = Control;
   }
 
-  loadControl(db: API, plugins: ChainMethod) {
+  loadControl(api: API, plugins: ChainMethod) {
     // if (!this.Control) return this.chain;
     updateStartMethods(plugins);
-    this.chain = new this.Control() as DswdaChain;
-    this.chain.dbManager.setDB(db);
+    this.chain = new this.Control(api) as DswdaChain;
     return this.chain;
   }
 

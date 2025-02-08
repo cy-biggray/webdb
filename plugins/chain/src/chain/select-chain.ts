@@ -1,16 +1,7 @@
 import { normalizeSelectOptions, returnAbnormalParameters } from '@dswda/core';
-import { OrderType, QueryOptions } from '@dswda/types';
+import { API, OrderType, QueryOptions } from '@dswda/types';
 
 import chainStore from '../chain-store';
-import { DswdaChain } from '..';
-
-import {
-  isArray,
-  isBaseType,
-  isObject,
-  isUnf,
-  objToArray
-} from '@dswda/shared';
 
 import { Node } from '../material/Node';
 import { selectRoot } from '../material';
@@ -68,13 +59,11 @@ interface SelectChain extends WhereChain {
 }
 
 class SelectChain extends chainStore {
-  core: DswdaChain;
   rootNode: Node;
-  constructor(core: DswdaChain, table: string, as?: string) {
+  constructor(public api: API, table: string, as?: string) {
     const rootNode = new Node(selectRoot(table, as));
     super(rootNode);
     this.rootNode = rootNode;
-    this.core = core;
     this.extend(selectMethods);
   }
 
@@ -86,20 +75,9 @@ class SelectChain extends chainStore {
     return normalizeOption.data ?? this.rootNode.source;
   }
 
-  async toArray() {
-    const result = await this.end();
-    if (isArray(result)) return result;
-    if (isUnf(result)) return [];
-    if (isBaseType(result)) {
-      return [result];
-    }
-    if (isObject(result)) return objToArray(result?.result);
-    return [];
-  }
-
   async end() {
     const options: QueryOptions = this.assembleOptions().normalizeOptions();
-    const result = await this.core.dbManager.db?.select(options);
+    const result = await this.api.select(options);
     return result;
   }
 }

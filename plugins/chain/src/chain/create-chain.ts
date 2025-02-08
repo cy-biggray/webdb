@@ -1,28 +1,33 @@
 import ChainStore from '../chain-store';
-import { ExtractAllKey, AlterTable, DataBase } from '@dswda/types';
-import { DswdaChain } from '..';
 
-import {
-  isArray,
-  isBaseType,
-  isObject,
-  isUnf,
-  objToArray
-} from '@dswda/shared';
+import { DataBase, API, RSA } from '@dswda/types';
 import { createRoot } from '../material';
 import { Node } from '../material/Node';
 
-export type AlterChainMethod = ExtractAllKey<AlterTable>;
-const createMethods: Array<AlterChainMethod> = ['name', 'actions'];
+const createMethods = [
+  'version',
+  'table',
+  'store',
+  'auto',
+  'primary',
+  'tableField'
+];
+
+interface CreateChain {
+  version(v: number): this;
+  store(info: RSA): this;
+  table(name: string, define?: string): this;
+  tableField(fieldName: string, unique?: boolean): this;
+  auto(): this;
+  primary(field: string): this;
+}
 
 class CreateChain extends ChainStore {
-  core: DswdaChain;
   rootNode: Node;
-  constructor(core: DswdaChain, databaseName: string) {
+  constructor(public api: API, databaseName: string) {
     const rootNode = new Node(createRoot(databaseName));
     super(rootNode);
     this.rootNode = rootNode;
-    this.core = core;
     this.extend(createMethods);
   }
 
@@ -30,20 +35,9 @@ class CreateChain extends ChainStore {
     return this.rootNode.source;
   }
 
-  async toArray() {
-    const result = await this.end();
-    if (isArray(result)) return result;
-    if (isUnf(result)) return [];
-    if (isBaseType(result)) {
-      return [result];
-    }
-    if (isObject(result)) return objToArray(result);
-    return [];
-  }
-
   async end() {
     const options: DataBase = this.assembleOptions().normalizeOptions();
-    const result = await this.core.dbManager.db!.createDB(options);
+    const result = await this.api.createDB(options);
     return result;
   }
 }

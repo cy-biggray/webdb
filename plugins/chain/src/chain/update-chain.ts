@@ -1,15 +1,7 @@
 import { normalizeUpdateOptions, returnAbnormalParameters } from '@dswda/core';
-import { RSA, UpdateType } from '@dswda/types';
+import { API, RSA, UpdateType } from '@dswda/types';
 
 import chainStore from '../chain-store';
-import { DswdaChain } from '..';
-import {
-  isArray,
-  isBaseType,
-  isObject,
-  isUnf,
-  objToArray
-} from '@dswda/shared';
 
 import { Node } from '../material/Node';
 import { updateRoot } from '../material';
@@ -22,13 +14,11 @@ interface UpdateChain {
 }
 
 class UpdateChain extends chainStore {
-  core: DswdaChain;
   rootNode: Node;
-  constructor(core: DswdaChain, table: string) {
+  constructor(public api: API, table: string) {
     const rootNode = new Node(updateRoot(table));
     super(rootNode);
     this.rootNode = rootNode;
-    this.core = core;
     this.extend(updateMethods);
   }
 
@@ -40,20 +30,9 @@ class UpdateChain extends chainStore {
     return normalizeOption.data ?? this.rootNode.source;
   }
 
-  async toArray() {
-    const result = await this.end();
-    if (isArray(result)) return result;
-    if (isUnf(result)) return [];
-    if (isBaseType(result)) {
-      return [result];
-    }
-    if (isObject(result)) return objToArray(result);
-    return [];
-  }
-
   async end() {
     const options: UpdateType = this.assembleOptions().normalizeOptions();
-    const result = await this.core.dbManager.db!.update(options);
+    const result = await this.api.update(options);
     return result;
   }
 }

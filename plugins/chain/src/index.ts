@@ -6,17 +6,19 @@ import SelectChain from './chain/select-chain';
 import InsertChain from './chain/insert-chain';
 import UpdateChain from './chain/update-chain';
 import DeleteChain from './chain/delete-chain';
-import { DbManager } from './DbManager';
 import { hasOwn, objectIterator } from '@dswda/shared';
-import { API } from '@dswda/types';
+import { API, DataBase } from '@dswda/types';
 import CreateChain from './chain/create-chain';
+import AlterChain from './chain/alter-chain';
 
 export type ChainMethod = Record<string, Constructor>;
 export const startMethod: ChainMethod = {
   select: SelectChain,
   insert: InsertChain,
   update: UpdateChain,
-  del: DeleteChain
+  del: DeleteChain,
+  create: CreateChain,
+  alter: AlterChain
 };
 
 export type ChainPlugin = Array<ChainMethod>;
@@ -30,7 +32,7 @@ export function updateStartMethods(plugins: ChainMethod) {
   objectIterator<ChainMethod>(startMethod);
 }
 
-type ConnectorMethods = 'select' | 'insert' | 'update' | 'del';
+export type ConnectorMethods = 'select' | 'insert' | 'update' | 'del';
 interface DswdaChain extends Omit<API, ConnectorMethods> {
   select(table: string): SelectChain;
   insert(table: string): InsertChain;
@@ -40,14 +42,10 @@ interface DswdaChain extends Omit<API, ConnectorMethods> {
 }
 class DswdaChain {
   initialValue: any;
-  public dbManager: DbManager = new DbManager();
   public plugins: ChainPlugin = [];
-  api: API | null = null;
-  constructor(api?: API) {
-    if (api) {
-      // this.dbManager.set(api).load();
-      this.api = api;
-    }
+  api: API;
+  constructor(api: API) {
+    this.api = api;
     this.initChainMethod();
   }
 
@@ -61,7 +59,7 @@ class DswdaChain {
     Object.defineProperty(this, method, {
       // 重写方法的参数由 interface 中定义。根据组合的方法定义。
       value: (...args: Array<any>) => {
-        return new ChainApi(this, ...args);
+        return new ChainApi(this.api, ...args);
       },
       configurable: false,
       enumerable: true
@@ -74,6 +72,13 @@ class DswdaChain {
 
   static hasExtendMethod(methodName: string) {
     return hasOwn(startMethod, methodName);
+  }
+
+  open(dbName: string) {
+    const options: DataBase = {
+      dname: dbName
+    };
+    return this.api.initDB(options);
   }
 }
 const proxy = createProxy(DswdaChain);

@@ -1,28 +1,33 @@
 import ChainStore from '../chain-store';
-import { ExtractAllKey, AlterTable } from '@dswda/types';
-import { DswdaChain } from '..';
+import { AlterTable, AlterTableField, AlterTableType, API } from '@dswda/types';
 
-import {
-  isArray,
-  isBaseType,
-  isObject,
-  isUnf,
-  objToArray
-} from '@dswda/shared';
 import { alterRoot } from '../material';
 import { Node } from '../material/Node';
 
-export type AlterChainMethod = ExtractAllKey<AlterTable>;
-const alterMethods: Array<AlterChainMethod> = ['name', 'actions'];
+const alterMethods = [
+  'action',
+  'actions',
+  'table',
+  'auto',
+  'primary',
+  'tableField'
+];
+
+interface AlterChain {
+  action(action: AlterTableType): this;
+  actions(actions: Array<AlterTableField>): this;
+  table(name: string, define?: string): this;
+  tableField(fieldName: string, unique?: boolean): this;
+  auto(): this;
+  primary(field: string): this;
+}
 
 class AlterChain extends ChainStore {
-  core: DswdaChain;
   rootNode: Node;
-  constructor(core: DswdaChain, tablename: string) {
+  constructor(public api: API, tablename: string) {
     const rootNode = new Node(alterRoot(tablename));
     super(rootNode);
     this.rootNode = rootNode;
-    this.core = core;
     this.extend(alterMethods);
   }
 
@@ -30,20 +35,9 @@ class AlterChain extends ChainStore {
     return this.rootNode.source;
   }
 
-  async toArray() {
-    const result = await this.end();
-    if (isArray(result)) return result;
-    if (isUnf(result)) return [];
-    if (isBaseType(result)) {
-      return [result];
-    }
-    if (isObject(result)) return objToArray(result);
-    return [];
-  }
-
   async end() {
     const options: AlterTable = this.assembleOptions().normalizeOptions();
-    const result = await this.core.dbManager.db!.alterTable(options);
+    const result = await this.api.alterTable(options);
     return result;
   }
 }

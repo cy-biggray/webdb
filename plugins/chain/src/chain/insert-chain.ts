@@ -1,15 +1,7 @@
 import { normalizeInsertOptions, returnAbnormalParameters } from '@dswda/core';
-import { InsertType, RSA } from '@dswda/types';
+import { API, InsertType, RSA } from '@dswda/types';
 
 import chainStore from '../chain-store';
-import { DswdaChain } from '..';
-import {
-  isArray,
-  isBaseType,
-  isObject,
-  isUnf,
-  objToArray
-} from '@dswda/shared';
 import { insertRoot } from '../material';
 import { Node } from '../material/Node';
 
@@ -21,13 +13,11 @@ interface InsertChain {
 }
 
 class InsertChain extends chainStore {
-  core: DswdaChain;
   rootNode: Node;
-  constructor(core: DswdaChain, table: string) {
+  constructor(public api: API, table: string) {
     const rootNode = new Node(insertRoot(table));
     super(rootNode);
     this.rootNode = rootNode;
-    this.core = core;
     this.extend(insertMethods);
   }
 
@@ -39,20 +29,9 @@ class InsertChain extends chainStore {
     return normalizeOption.data ?? this.rootNode.source;
   }
 
-  async toArray() {
-    const result = await this.end();
-    if (isArray(result)) return result;
-    if (isUnf(result)) return [];
-    if (isBaseType(result)) {
-      return [result];
-    }
-    if (isObject(result)) return objToArray(result);
-    return [];
-  }
-
   async end() {
     const options: InsertType = this.assembleOptions().normalizeOptions();
-    const result = await this.core.dbManager.db!.insert(options);
+    const result = await this.api.insert(options);
     return result;
   }
 }

@@ -6,18 +6,11 @@ import {
 
 export interface TableFieldMeta {
   name: string;
-  primaryKey?: boolean;
-  autoIncrement?: boolean;
-  auto?: boolean; // 和autoIncrement一样
   unique?: boolean;
   type?: TableFieldType;
-
-  notNull?: boolean;
-  dataType?: string;
   default?: any;
-  multiEntry?: boolean;
-  enableSearch?: boolean;
-  keyPath?: string[];
+
+  // notNull?: boolean;
 }
 
 export interface Table {
@@ -67,6 +60,8 @@ export enum AlterTableType {
   // CHANGE = 'change'  // 目前不支持
   // RENAME = 'rename'
 }
+
+export type AlterTableTypeLiteralQuantity = 'and' | 'drop';
 
 export type AlterTableField = {
   action: AlterTableType;

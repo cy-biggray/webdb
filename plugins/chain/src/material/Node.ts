@@ -1,4 +1,4 @@
-import { MaterialContainerData, MaterialReturn } from '@dswda/types';
+import { MaterialReturn } from '@dswda/types';
 
 export class Node {
   child: Set<string> = new Set([]);
@@ -82,13 +82,6 @@ class NodeQueue {
   clean() {
     this.nodeQueue = [];
     return this;
-  }
-
-  initValue(type: MaterialContainerData) {
-    if (type === MaterialContainerData.ARRAY) {
-      return [];
-    }
-    return {};
   }
 
   push(nodeOptions: MaterialReturn) {
