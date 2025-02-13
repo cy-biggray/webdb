@@ -1,17 +1,18 @@
 import ChainStore from '../chain-store';
 
 import { DataBase, API, RSA } from '@dswda/types';
-import { createRoot } from '../material';
+import {
+  AUTO,
+  createRoot,
+  PRIMARY,
+  STORE,
+  TABLE,
+  TABLE_FIELD,
+  VERSION
+} from '../material';
 import { Node } from '../material/Node';
 
-const createMethods = [
-  'version',
-  'table',
-  'store',
-  'auto',
-  'primary',
-  'tableField'
-];
+const createMethods = [VERSION, TABLE, STORE, AUTO, PRIMARY, TABLE_FIELD];
 
 interface CreateChain {
   version(v: number): this;

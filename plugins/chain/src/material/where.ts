@@ -1,5 +1,16 @@
 import { MaterialReturn, Operator, RSA, WhereUple } from '@dswda/types';
-import { WHERE } from './constants';
+import {
+  ABOVE,
+  ABOVE_OR_EQ,
+  AND,
+  BELOW,
+  BELOW_OR_EQ,
+  BETWEEN,
+  EQ,
+  LIKE,
+  OR,
+  WHERE
+} from './constants';
 import { normalizeConditionOptions } from './utils';
 import { assign } from '@dswda/shared';
 import { Node } from './Node';
@@ -22,16 +33,7 @@ export function where(...args: Array<any>): MaterialReturn {
   return {
     push,
     independent: true,
-    child: [
-      'and',
-      'eq',
-      'above',
-      'aboveOrEq',
-      'below',
-      'belowOrEq',
-      'like',
-      'between'
-    ],
+    child: [AND, EQ, ABOVE, ABOVE_OR_EQ, BELOW, BELOW_OR_EQ, LIKE, BETWEEN],
     node: WHERE,
     source: options
   };
@@ -40,7 +42,7 @@ export function where(...args: Array<any>): MaterialReturn {
 // 等于
 export function eq(field: string, value: any): MaterialReturn {
   return {
-    node: 'eq',
+    node: EQ,
     source: {
       [field]: {
         attr: '=',
@@ -53,7 +55,7 @@ export function eq(field: string, value: any): MaterialReturn {
 // 大于
 export function above(field: string, value: any): MaterialReturn {
   return {
-    node: 'above',
+    node: ABOVE,
     source: {
       [field]: {
         attr: '>',
@@ -66,7 +68,7 @@ export function above(field: string, value: any): MaterialReturn {
 // 大于等于
 export function aboveOrEq(field: string, value: any): MaterialReturn {
   return {
-    node: 'aboveOrEq',
+    node: ABOVE_OR_EQ,
     source: {
       [field]: {
         attr: '>=',
@@ -79,7 +81,7 @@ export function aboveOrEq(field: string, value: any): MaterialReturn {
 // 小于
 export function below(field: string, value: any): MaterialReturn {
   return {
-    node: 'below',
+    node: BELOW,
     source: {
       [field]: {
         attr: '<',
@@ -92,7 +94,7 @@ export function below(field: string, value: any): MaterialReturn {
 // 小于等于
 export function belowOrEq(field: string, value: any): MaterialReturn {
   return {
-    node: 'belowOrEq',
+    node: BELOW_OR_EQ,
     source: {
       [field]: {
         attr: '<',
@@ -104,7 +106,7 @@ export function belowOrEq(field: string, value: any): MaterialReturn {
 
 export function like(field: string, value: any): MaterialReturn {
   return {
-    node: 'like',
+    node: LIKE,
     source: {
       [field]: {
         attr: 'like',
@@ -116,7 +118,7 @@ export function like(field: string, value: any): MaterialReturn {
 
 export function between(left: any, right: any): MaterialReturn {
   return {
-    node: 'between',
+    node: BETWEEN,
     source: {
       left,
       right
@@ -137,7 +139,7 @@ export function or(condition: {
 export function or(...args: Array<any>): MaterialReturn {
   const options = normalizeConditionOptions(...args);
   return {
-    node: 'or',
+    node: OR,
     independent: true,
     source: options
   };
@@ -156,7 +158,7 @@ export function and(condition: {
 export function and(...args: Array<any>): MaterialReturn {
   const options = normalizeConditionOptions(...args);
   return {
-    node: 'and',
+    node: AND,
     source: options
   };
 }

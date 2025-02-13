@@ -9,7 +9,32 @@ import {
   RSA,
   WhereUple
 } from '@dswda/types';
-import { FIELD, JOIN } from './constants';
+import {
+  ABOVE,
+  ABOVE_OR_EQ,
+  AND,
+  AVG,
+  BELOW,
+  BELOW_OR_EQ,
+  BETWEEN,
+  COUNT,
+  EQ,
+  FIELD,
+  FIELDS,
+  GROUP_BY,
+  HAVING,
+  JOIN,
+  LIKE,
+  LIMIT,
+  MAX,
+  MIN,
+  ON,
+  ORDER,
+  SELECT_ROOT,
+  SUM,
+  TYPE,
+  WHERE
+} from './constants';
 import { normalizeConditionOptions } from './utils';
 import { assign } from '@dswda/shared';
 import { Node } from './Node';
@@ -38,14 +63,14 @@ export function join(
     on: [],
     type: JoinType.INNER_JOIN
   };
-  const child: Array<JoinChildType> = ['on', 'type'];
+  const child: Array<JoinChildType> = [ON, TYPE];
   function push(this: Join, node: Node) {
     const { name } = node;
     switch (name) {
-      case 'type':
+      case TYPE:
         this.type = node.source;
         break;
-      case 'on':
+      case ON:
         addOn(node);
         break;
     }
@@ -91,14 +116,14 @@ export function on(...args: Array<any>): MaterialReturn {
   function push(this: RSA, node: Node) {
     const { name } = node;
     switch (name) {
-      case 'and':
-      case 'eq':
-      case 'above':
-      case 'aboveOrEq':
-      case 'below':
-      case 'belowOrEq':
-      case 'like':
-      case 'between':
+      case AND:
+      case EQ:
+      case ABOVE:
+      case ABOVE_OR_EQ:
+      case BELOW:
+      case BELOW_OR_EQ:
+      case LIKE:
+      case BETWEEN:
         assign(this, node.source);
         break;
     }
@@ -106,17 +131,8 @@ export function on(...args: Array<any>): MaterialReturn {
   return {
     push,
     independent: true,
-    child: [
-      'and',
-      'eq',
-      'above',
-      'aboveOrEq',
-      'below',
-      'belowOrEq',
-      'like',
-      'between'
-    ],
-    node: 'on',
+    child: [AND, EQ, ABOVE, ABOVE_OR_EQ, BELOW, BELOW_OR_EQ, LIKE, BETWEEN],
+    node: ON,
     source: options
   };
 }
@@ -154,32 +170,32 @@ export function selectRoot(from: string, as?: string): MaterialReturn {
   function push(this: RSA, node: Node) {
     const { name, source } = node;
     switch (name) {
-      case 'field':
+      case FIELD:
         addField(source);
         break;
-      case 'join':
+      case JOIN:
         addJoin(source);
         break;
-      case 'where':
+      case WHERE:
         addWhere(source);
         break;
-      case 'having':
+      case HAVING:
         options.having = source;
         break;
-      case 'groupBy':
+      case GROUP_BY:
         options.groupBy = source;
         break;
-      case 'order':
+      case ORDER:
         options.order = source;
         break;
-      case 'limit':
+      case LIMIT:
         options.limit = source;
         break;
-      case 'min':
-      case 'max':
-      case 'count':
-      case 'sum':
-      case 'avg':
+      case MIN:
+      case MAX:
+      case COUNT:
+      case SUM:
+      case AVG:
         addStatistic(node);
         break;
     }
@@ -188,28 +204,28 @@ export function selectRoot(from: string, as?: string): MaterialReturn {
     push,
     independent: true,
     child: [
-      'field',
-      'fields',
-      'join',
-      'where',
-      'having',
-      'groupBy',
-      'order',
-      'limit',
-      'min',
-      'max',
-      'count',
-      'sum',
-      'avg'
+      FIELD,
+      FIELDS,
+      JOIN,
+      WHERE,
+      HAVING,
+      GROUP_BY,
+      ORDER,
+      LIMIT,
+      MIN,
+      MAX,
+      COUNT,
+      SUM,
+      AVG
     ],
-    node: 'selectRoot',
+    node: SELECT_ROOT,
     source: options
   };
 }
 
 export function order(field: string, sequence: OrderType): MaterialReturn {
   return {
-    node: 'order',
+    node: ORDER,
     source: {
       field,
       sequence
@@ -219,7 +235,7 @@ export function order(field: string, sequence: OrderType): MaterialReturn {
 
 export function limit(limit: string): MaterialReturn {
   return {
-    node: 'limit',
+    node: LIMIT,
     source: limit
   };
 }

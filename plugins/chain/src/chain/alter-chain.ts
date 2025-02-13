@@ -1,17 +1,18 @@
 import ChainStore from '../chain-store';
 import { AlterTable, AlterTableField, AlterTableType, API } from '@dswda/types';
 
-import { alterRoot } from '../material';
+import {
+  ACTION,
+  ACTIONS,
+  alterRoot,
+  AUTO,
+  PRIMARY,
+  TABLE,
+  TABLE_FIELD
+} from '../material';
 import { Node } from '../material/Node';
 
-const alterMethods = [
-  'action',
-  'actions',
-  'table',
-  'auto',
-  'primary',
-  'tableField'
-];
+const alterMethods = [ACTION, ACTIONS, TABLE, AUTO, PRIMARY, TABLE_FIELD];
 
 interface AlterChain {
   action(action: AlterTableType): this;

@@ -9,11 +9,23 @@ import {
 } from '@dswda/types';
 import { Node } from './Node';
 import { normalizeStoreOptions, normalizeTableOptions } from './utils';
+import {
+  ACTION,
+  ACTIONS,
+  ALTER,
+  AUTO,
+  CREATE_ROOT,
+  PRIMARY,
+  STORE,
+  TABLE,
+  TABLE_FIELD,
+  VERSION
+} from './constants';
 
 // 版本号
 export function version(v: number): MaterialReturn {
   return {
-    node: 'version',
+    node: VERSION,
     independent: true,
     source: v
   };
@@ -25,7 +37,7 @@ export function tableField(
   unique?: boolean
 ): MaterialReturn {
   return {
-    node: 'tableField',
+    node: TABLE_FIELD,
     source: {
       name: fieldName,
       unique
@@ -35,14 +47,14 @@ export function tableField(
 
 export function auto(): MaterialReturn {
   return {
-    node: 'auto',
+    node: AUTO,
     source: true
   };
 }
 
 export function primary(field: string): MaterialReturn {
   return {
-    node: 'primary',
+    node: PRIMARY,
     source: field
   };
 }
@@ -62,22 +74,22 @@ export function table(name: string, define?: string): MaterialReturn {
   function push(this: RSA, node: Node) {
     const { name } = node;
     switch (name) {
-      case 'auto':
+      case AUTO:
         options.auto = node.source;
         break;
-      case 'primary':
+      case PRIMARY:
         options.primaryKey = node.source;
         break;
-      case 'tableField':
+      case TABLE_FIELD:
         addTableField(node);
         break;
     }
   }
   return {
     push,
-    node: 'table',
+    node: TABLE,
     independent: true,
-    child: ['auto', 'primary', 'tableField'],
+    child: [AUTO, PRIMARY, TABLE_FIELD],
     source: options
   };
 }
@@ -85,7 +97,7 @@ export function table(name: string, define?: string): MaterialReturn {
 export function store(info: RSA): MaterialReturn {
   const optinos = normalizeStoreOptions(info);
   return {
-    node: 'store',
+    node: STORE,
     independent: true,
     source: optinos
   };
@@ -110,13 +122,13 @@ export function createRoot(dbName: string): MaterialReturn {
   function push(this: RSA, node: Node) {
     const { name } = node;
     switch (name) {
-      case 'version':
+      case VERSION:
         this.version = node.source;
         break;
-      case 'table':
+      case TABLE:
         addTable(node);
         break;
-      case 'store':
+      case STORE:
         addStore(node);
         break;
     }
@@ -124,8 +136,8 @@ export function createRoot(dbName: string): MaterialReturn {
   return {
     push,
     independent: true,
-    child: ['version', 'table', 'store'],
-    node: 'createRoot',
+    child: [VERSION, TABLE, STORE],
+    node: CREATE_ROOT,
     source: options
   };
 }
@@ -140,16 +152,16 @@ export function action(action: AlterTableType): MaterialReturn {
   }
   return {
     push,
-    node: 'action',
+    node: ACTION,
     independent: true,
-    child: ['table'],
+    child: [TABLE],
     source: optinos
   };
 }
 
 export function actions(actions: Array<AlterTableField>): MaterialReturn {
   return {
-    node: 'actions',
+    node: ACTIONS,
     independent: true,
     source: actions
   };
@@ -169,10 +181,10 @@ export function alterRoot(tableName: string): MaterialReturn {
   function push(this: RSA, node: Node) {
     const { name } = node;
     switch (name) {
-      case 'actions':
+      case ACTIONS:
         options.actions = node.source;
         break;
-      case 'action':
+      case ACTION:
         addAction(node);
         break;
     }
@@ -180,8 +192,8 @@ export function alterRoot(tableName: string): MaterialReturn {
   return {
     push,
     independent: true,
-    child: ['action', 'actions'],
-    node: 'alter',
+    child: [ACTIONS, ACTION],
+    node: ALTER,
     source: options
   };
 }

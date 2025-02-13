@@ -7,11 +7,21 @@ import {
 } from '@dswda/types';
 import { Node } from './Node';
 import { assign } from '@dswda/shared';
+import {
+  ADD,
+  ADDS,
+  DELETE_ROOT,
+  INSERT_ROOT,
+  SET,
+  SETS,
+  UPDATE_ROOT,
+  WHERE
+} from './constants';
 
 // insert values
 export function add(value: RSA): MaterialReturn {
   return {
-    node: 'add',
+    node: ADD,
     independent: false,
     source: value
   };
@@ -20,7 +30,7 @@ export function add(value: RSA): MaterialReturn {
 // insert values
 export function adds(value: Array<RSA>): MaterialReturn {
   return {
-    node: 'adds',
+    node: ADDS,
     independent: false,
     source: value
   };
@@ -29,7 +39,7 @@ export function adds(value: Array<RSA>): MaterialReturn {
 // update set
 export function set(value: RSA): MaterialReturn {
   return {
-    node: 'set',
+    node: SET,
     independent: false,
     source: value
   };
@@ -38,7 +48,7 @@ export function set(value: RSA): MaterialReturn {
 // update sets
 export function sets(value: Array<RSA>): MaterialReturn {
   return {
-    node: 'sets',
+    node: SETS,
     independent: false,
     source: value
   };
@@ -64,10 +74,10 @@ export function insertRoot(table: string): MaterialReturn {
   function push(this: RSA, node: Node) {
     const { name } = node;
     switch (name) {
-      case 'add':
+      case ADD:
         addValue(node);
         break;
-      case 'adds':
+      case ADDS:
         addValues(node);
         break;
     }
@@ -75,8 +85,8 @@ export function insertRoot(table: string): MaterialReturn {
   return {
     push,
     independent: true,
-    child: ['add', 'adds'],
-    node: 'insertRoot',
+    child: [ADD, ADDS],
+    node: INSERT_ROOT,
     source: options
   };
 }
@@ -95,8 +105,8 @@ export function deleteRoot(table: string): MaterialReturn {
   return {
     push,
     independent: true,
-    child: ['where'],
-    node: 'insertRoot',
+    child: [WHERE],
+    node: DELETE_ROOT,
     source: options
   };
 }
@@ -116,10 +126,10 @@ export function updateRoot(table: string): MaterialReturn {
   function push(this: RSA, node: Node) {
     const { name } = node;
     switch (name) {
-      case 'set':
+      case SET:
         addValue(node);
         break;
-      case 'where':
+      case WHERE:
         options.where = node.source;
         break;
     }
@@ -127,8 +137,8 @@ export function updateRoot(table: string): MaterialReturn {
   return {
     push,
     independent: true,
-    child: ['where', 'set'],
-    node: 'updateRoot',
+    child: [WHERE, SET],
+    node: UPDATE_ROOT,
     source: options
   };
 }

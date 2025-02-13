@@ -2,10 +2,10 @@ import { normalizeInsertOptions, returnAbnormalParameters } from '@dswda/core';
 import { API, InsertType, RSA } from '@dswda/types';
 
 import chainStore from '../chain-store';
-import { insertRoot } from '../material';
+import { ADD, ADDS, insertRoot } from '../material';
 import { Node } from '../material/Node';
 
-const insertMethods = ['add', 'adds'];
+const insertMethods = [ADD, ADDS];
 
 interface InsertChain {
   add(value: RSA): this;

@@ -4,31 +4,54 @@ import { API, OrderType, QueryOptions } from '@dswda/types';
 import chainStore from '../chain-store';
 
 import { Node } from '../material/Node';
-import { selectRoot } from '../material';
+import {
+  ABOVE,
+  ABOVE_OR_EQ,
+  AND,
+  AVG,
+  BELOW,
+  BELOW_OR_EQ,
+  BETWEEN,
+  COUNT,
+  EQ,
+  FIELD,
+  FIELDS,
+  JOIN,
+  LIKE,
+  LIMIT,
+  MAX,
+  MIN,
+  ON,
+  ORDER,
+  selectRoot,
+  SUM,
+  WHERE
+} from '../material';
 
 export const whereMethods = [
-  'eq',
-  'above',
-  'aboveOrEq',
-  'below',
-  'belowOrEq',
-  'like',
-  'between',
-  'and'
+  EQ,
+  ABOVE,
+  ABOVE_OR_EQ,
+  BELOW,
+  BELOW_OR_EQ,
+  LIKE,
+  BETWEEN,
+  AND
 ];
 const selectMethods = [
-  'field',
-  'fields',
-  'join',
-  'on',
-  'where',
-  'order',
-  'limit',
-  'min',
-  'max',
-  'count',
-  'sum',
-  'avg',
+  FIELD,
+  FIELDS,
+  JOIN,
+  ON,
+  WHERE,
+  ORDER,
+  LIMIT,
+  MIN,
+  MAX,
+  COUNT,
+  SUM,
+  AVG,
+
   ...whereMethods
 ];
 

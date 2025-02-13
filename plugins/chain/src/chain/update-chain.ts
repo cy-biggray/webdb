@@ -4,13 +4,22 @@ import { API, RSA, UpdateType } from '@dswda/types';
 import chainStore from '../chain-store';
 
 import { Node } from '../material/Node';
-import { updateRoot } from '../material';
+import { SET, updateRoot, WHERE } from '../material';
+import { whereMethods } from './select-chain';
 
-const updateMethods = ['set', 'where'];
+const updateMethods = [SET, WHERE, ...whereMethods];
 
 interface UpdateChain {
   where(table: string): this;
   set(value: RSA): this;
+  eq(field: string, value: any): this;
+  above(field: string, value: any): this;
+  aboveOrEq(field: string, value: any): this;
+  below(field: string, value: any): this;
+  belowOrEq(field: string, value: any): this;
+  like(field: string, value: any): this;
+  between(left: any, right: any): this;
+  and(field: string, value: any): this;
 }
 
 class UpdateChain extends chainStore {

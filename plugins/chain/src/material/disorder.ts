@@ -1,8 +1,9 @@
 import { MaterialReturn } from '@dswda/types';
+import { AVG, COUNT, MAX, MIN, SUM, SVG } from './constants';
 
 export function min(field: string, as?: string): MaterialReturn {
   return {
-    node: 'min',
+    node: MIN,
     independent: true,
     source: {
       as,
@@ -13,7 +14,7 @@ export function min(field: string, as?: string): MaterialReturn {
 
 export function max(field: string, as?: string): MaterialReturn {
   return {
-    node: 'max',
+    node: MAX,
     independent: true,
     source: {
       as,
@@ -24,7 +25,7 @@ export function max(field: string, as?: string): MaterialReturn {
 
 export function count(field: string, as?: string): MaterialReturn {
   return {
-    node: 'count',
+    node: COUNT,
     independent: true,
     source: {
       as,
@@ -35,7 +36,7 @@ export function count(field: string, as?: string): MaterialReturn {
 
 export function sum(field: string, as?: string): MaterialReturn {
   return {
-    node: 'sum',
+    node: SUM,
     independent: true,
     source: {
       as,
@@ -46,7 +47,7 @@ export function sum(field: string, as?: string): MaterialReturn {
 
 export function avg(field: string, as?: string): MaterialReturn {
   return {
-    node: 'avg',
+    node: AVG,
     independent: true,
     source: {
       as,
