@@ -265,7 +265,7 @@ class LocalStore implements AbstractDB {
       done: false
     };
     return resultCB(ResultType.DDL, async callBackOptions => {
-      const idbOpenRequest = this.core.open(name, version);
+      const idbOpenRequest = await this.core.open(name, version);
       function done() {
         callBackOptions.success({
           upgrade: !!(doneOptions.WaitUpgrade & WaitUpgrade.DONE),

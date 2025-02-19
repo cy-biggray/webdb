@@ -1,7 +1,18 @@
-import { formatUnits, promiseReject } from '@dswda/shared';
+import { formatUnits, promiseReject, promiseResolve } from '@dswda/shared';
 import { UseSize } from '.';
 
-export interface StorageFactoryInterface extends Storage {
+export interface AsyncStorage {
+  readonly length: number;
+  clear(): Promise<void>;
+  getItem(key: string): Promise<string | null | undefined>;
+  key(index: number): Promise<string | null | undefined>;
+  removeItem(key: string): Promise<void>;
+  setItem(key: string, value: string): Promise<void>;
+  [name: string]: any | Promise<any>;
+}
+
+// export interface StorageFactoryInterface extends Storage {
+export interface StorageFactoryInterface extends AsyncStorage {
   useSize(): Promise<UseSize>;
   residueSize(): Promise<UseSize>;
 }
@@ -26,24 +37,24 @@ export class StorageFactory implements StorageFactoryInterface {
     return this.storage.length;
   }
 
-  getItem(key: string): string | null {
-    return this.storage.getItem(key);
+  getItem(key: string): Promise<string | null | undefined> {
+    return promiseResolve(this.storage.getItem(key));
   }
 
-  key(index: number): string | null {
-    return this.storage.key(index);
+  key(index: number): Promise<string | null | undefined> {
+    return promiseResolve(this.storage.key(index));
   }
 
-  clear(): void {
-    return this.storage.clear();
+  clear() {
+    return promiseResolve(this.storage.clear());
   }
 
-  removeItem(key: string): void {
-    return this.storage.removeItem(key);
+  removeItem(key: string) {
+    return promiseResolve(this.storage.removeItem(key));
   }
 
-  setItem(key: string, value: string): void {
-    return this.storage.setItem(key, value);
+  setItem(key: string, value: string) {
+    return promiseResolve(this.storage.setItem(key, value));
   }
 
   // @override

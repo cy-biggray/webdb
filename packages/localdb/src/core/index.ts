@@ -5,7 +5,8 @@ import {
   isArray,
   isObject,
   isString,
-  promise
+  promise,
+  promiseResolve
 } from '@dswda/shared';
 import DatabaseFactory, { CursorCallBackValue } from './DatabaseFactory';
 import { InsertTypeMeta, JoinType, Table, TableFieldMeta } from '@dswda/types';
@@ -83,7 +84,7 @@ export type UseSize = {
 };
 
 export interface CoreDefine {
-  open(name: string, version: number | undefined): CoreOpen<this>;
+  open(name: string, version: number | undefined): Promise<CoreOpen<this>>;
 }
 
 /**
@@ -124,13 +125,16 @@ class Core implements CoreDefine {
     return this;
   }
 
-  databases(): Array<string> {
+  async databases(): Promise<Array<string>> {
     const keys = [];
     for (let index = 0; index < this.storage.length; index++) {
-      const key = this.storage.key(index);
-      const valid = this.validInnerDatabaseKey(key!);
+      const key = await this.storage.key(index);
+      if (!key) {
+        continue;
+      }
+      const valid = this.validInnerDatabaseKey(key);
       if (!valid) continue;
-      keys.push(this.decryptDatabaseName(key!)!);
+      keys.push(this.decryptDatabaseName(key));
     }
     return keys;
   }
@@ -188,9 +192,9 @@ class Core implements CoreDefine {
     return JSON.stringify(result);
   }
 
-  get(databaseName: string): CoreData | null {
+  get(databaseName: string): Promise<CoreData | null | undefined> {
     if (!this.storage) {
-      return null;
+      return promiseResolve(null);
     }
     return this.getItem(databaseName);
   }
@@ -199,7 +203,10 @@ class Core implements CoreDefine {
     return !!this.get(this.db.databaseName);
   }
 
-  open(name: string, version: number | undefined): CoreOpen<this> {
+  async open(
+    name: string,
+    version: number | undefined
+  ): Promise<CoreOpen<this>> {
     const returnData: CoreOpen<this> = {};
 
     const callError = (message?: any) => {
@@ -213,7 +220,7 @@ class Core implements CoreDefine {
           result: null
         });
     };
-    const callSuccess = (result: CoreData | null) => {
+    const callSuccess = (result: CoreData | null | undefined) => {
       returnData.databaseName = name;
       returnData.version = version;
 
@@ -228,7 +235,7 @@ class Core implements CoreDefine {
     };
 
     const callUpgradeNeeded = (
-      result: CoreData | null,
+      result: CoreData | null | undefined,
       oldVersion: number | null,
       newVersion: number
     ) => {
@@ -240,18 +247,18 @@ class Core implements CoreDefine {
           newVersion
         });
     };
-    setTimeout(() => {
+    setTimeout(async () => {
       try {
         // non existent database
         if (!this.hasDatabase(name)) {
           this.checkDBConsistency(name, null);
-          this.initializesDatabaseData(name, 1);
+          await this.initializesDatabaseData(name, 1);
           callUpgradeNeeded(this.db.value, 0, 1);
           callSuccess(this.db.value);
           return returnData;
         }
 
-        const databaseData: CoreData = this.getItem(name);
+        const databaseData: CoreData = await this.getItem(name);
         this.checkDBConsistency(name, databaseData);
         const getVersion = () => {
           const version = this.getDatabaseVersionForData(databaseData);
@@ -263,7 +270,7 @@ class Core implements CoreDefine {
         }
         if (!this.hasVersion(name)) {
           // 新打开的(如果认为的修改version，这时候打开的database数据会被重置)
-          this.initializesDatabaseData(name, version);
+          await this.initializesDatabaseData(name, version);
           callSuccess(this.db.value);
           return returnData;
         }
@@ -273,14 +280,14 @@ class Core implements CoreDefine {
           );
           return returnData;
         }
-        let result = this.get(name);
+        let result = await this.get(name);
         if (Number(version) > getVersion()!) {
           callUpgradeNeeded(result, getVersion(), version);
         }
-        result = this.get(name);
+        result = await this.get(name);
         callSuccess(result);
         this.db.setValue(Object.assign(result!, { version }));
-        this.flush();
+        await this.flush();
       } catch (error) {
         callError(error);
       }
@@ -288,16 +295,16 @@ class Core implements CoreDefine {
     return returnData;
   }
 
-  initializesDatabaseData(
+  async initializesDatabaseData(
     name: string,
     version: number,
     flush = true,
     resetLoad = true
-  ): CoreData {
+  ): Promise<CoreData> {
     const result = { version, tables: null };
     this.db.initData(name, result, resetLoad);
     if (flush) {
-      this.flush();
+      await this.flush();
     }
     return result;
   }
@@ -307,15 +314,15 @@ class Core implements CoreDefine {
     return VALID_KEY_REG.test(key);
   }
 
-  private setItem(key: string, value: string) {
+  private async setItem(key: string, value: string) {
     const encipherkey = this.encipherDatabaseName(key);
-    this.storage.setItem(encipherkey, value);
+    await this.storage.setItem(encipherkey, value);
     return this;
   }
 
-  private getItem(key: string) {
+  private async getItem(key: string) {
     const encipherKey = this.encipherDatabaseName(key);
-    const result = this.storage.getItem(encipherKey);
+    const result = await this.storage.getItem(encipherKey);
     try {
       return JSON.parse(result || 'null');
     } catch (err) {
@@ -323,8 +330,8 @@ class Core implements CoreDefine {
     }
   }
 
-  private flush() {
-    this.setItem(this.db.databaseName, this.packagedData(this.db.value));
+  private async flush() {
+    await this.setItem(this.db.databaseName, this.packagedData(this.db.value));
   }
 
   private hasDatabase(databaseName: string) {
@@ -351,8 +358,8 @@ class Core implements CoreDefine {
     return false;
   }
 
-  getDatabaseVersion(databaseName: string) {
-    const result = this.getItem(databaseName);
+  async getDatabaseVersion(databaseName: string) {
+    const result = await this.getItem(databaseName);
     if (!result || !isObject(result)) return undefined;
     return result.version;
   }
@@ -363,15 +370,15 @@ class Core implements CoreDefine {
     return version || null;
   }
 
-  createStore(tables: Array<Table> | Table) {
+  async createStore(tables: Array<Table> | Table) {
     if (!isArray(tables)) {
       tables = [tables as Table];
     }
     this.db.createStore(tables as Array<Table>);
-    this.flush();
+    await this.flush();
   }
 
-  insert(tableName: string, values: InsertTypeMeta) {
+  async insert(tableName: string, values: InsertTypeMeta) {
     if (!tableName || !values) {
       error('table name cannot be empty');
       return false;
@@ -390,7 +397,7 @@ class Core implements CoreDefine {
       return false;
     }
     const result = this.db.insert(tableName, insertData);
-    this.flush();
+    await this.flush();
     return result;
   }
 
@@ -398,38 +405,38 @@ class Core implements CoreDefine {
     return this.db.select(tableName);
   }
 
-  deleteAll(tableName: string) {
+  async deleteAll(tableName: string) {
     const result = this.db.clear(tableName);
-    this.flush();
+    await this.flush();
     return result;
   }
 
-  dropTable(tableNames: Array<string> | string) {
+  async dropTable(tableNames: Array<string> | string) {
     if (!isArray(tableNames)) {
       tableNames = [tableNames as string];
     }
     this.db.dropTables(tableNames as Array<string>);
-    this.flush();
+    await this.flush();
   }
 
-  addFields(tableName: string, fields: Array<TableFieldMeta>) {
+  async addFields(tableName: string, fields: Array<TableFieldMeta>) {
     this.db.addFields(tableName, fields);
-    this.flush();
+    await this.flush();
   }
 
-  addField(tableName: string, field: TableFieldMeta) {
+  async addField(tableName: string, field: TableFieldMeta) {
     this.db.addFields(tableName, [field]);
-    this.flush();
+    await this.flush();
   }
 
-  deleteFields(tableName: string, fieldNames: Array<string>) {
+  async deleteFields(tableName: string, fieldNames: Array<string>) {
     this.db.deleteFields(tableName, fieldNames);
-    this.flush();
+    await this.flush();
   }
 
-  deleteField(tableName: string, fieldName: string) {
+  async deleteField(tableName: string, fieldName: string) {
     this.db.deleteFields(tableName, [fieldName]);
-    this.flush();
+    await this.flush();
   }
 
   openCursor(
@@ -441,9 +448,9 @@ class Core implements CoreDefine {
       let result: Array<any> = [];
       const tempTable = new TempTable();
 
-      this.db.cursor(tableName, openCursor.bind(this)).then(() => {
+      this.db.cursor(tableName, openCursor.bind(this)).then(async () => {
         // todo...需要判断有没有更新数据。更细数据后在flush
-        this.flush();
+        await this.flush();
         res(result);
       });
       async function openCursor(this: Core, cursor: CursorCallBackValue) {

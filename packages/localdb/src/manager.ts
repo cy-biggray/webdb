@@ -84,7 +84,7 @@ async function innerDatabase(
   core: Core,
   tables: Array<Table> | undefined
 ): Promise<InnerDatabase | undefined> {
-  const databases = core.databases();
+  const databases = await core.databases();
   if (hasInnerDataBase(databases)) {
     return undefined;
   }
