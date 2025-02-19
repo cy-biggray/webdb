@@ -30,15 +30,13 @@ export class WhereManager {
     public store: IDBObjectStore,
     public joinType: JoinType = JoinType.INNER_JOIN,
     public tempTable: TempTable | undefined,
-    scheduler?: (
+    scheduler: (
       cursor: CustomCursorValue,
       whereRaw: Array<WhereRaw>,
       joinType: JoinType
     ) => Promise<Array<object>>
   ) {
-    if (scheduler) {
-      this.scheduler = scheduler.bind(this);
-    }
+    this.scheduler = scheduler.bind(this);
   }
 
   execute() {
@@ -53,11 +51,11 @@ export class WhereManager {
       if (isArray(tableData) && getLength(tableData)) {
         if (tableData.length === 1) {
           // 没有where or
-          return tableData[0] as Array<any>;
+          return tableData[0];
         }
 
         const data: Array<any> = tableData.reduce(
-          (pre: Array<any>, current: Array<any>) => pre.concat(current),
+          (pre, current) => pre.concat(current),
           []
         );
         return data;
@@ -126,13 +124,7 @@ export class WhereManager {
         const result = await this.validateCursonData(whereRawList, cursor);
         return result;
       };
-      if (
-        simpleRaw &&
-        simpleRaw.k &&
-        simpleRaw.originValue &&
-        this.tempTable &&
-        this.tempTable!.tableSize() < 2
-      ) {
+      if (simpleRaw && this.tempTable && this.tempTable.tableSize() < 2) {
         range = createRange({
           attr: simpleRaw.attr,
           value: simpleRaw.originValue

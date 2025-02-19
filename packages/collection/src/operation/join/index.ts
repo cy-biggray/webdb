@@ -170,7 +170,6 @@ function getCurValue(
     return findTemporaryTableData(whereRaw);
   }
   return { find: false, search: false };
-  // return curValue;
 }
 
 export function processRightJoin(
