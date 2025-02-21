@@ -12,17 +12,15 @@
 <body>
   <script>
 
-let { createDB } = dswda
+let { createDB,appStart } = dswda
 debugger
-  let app = createDB()
  
-// console.log('lxh---middleware',webdbMiddleParseSql,webdbMiddleParseSql.default)
-
 // app.addMiddle(webdbMiddleParseSql.default())
-let db = app.start();
+let db = appStart();
+window.db = db;
+
 db.initDB(structure).then(res=>{
   console.log('lxh---res',res);
-  window.db = res;
   // res.sql('select * from tb1').then(data=>{
   //   console.log('lxh---select',data)
   // })
@@ -31,7 +29,7 @@ db.initDB(structure).then(res=>{
   console.log('lxh---top err::::',err)
 })
 
-console.log('this is dswda manager',app)
+console.log('this is dswda manager',db)
 
   </script>
 
