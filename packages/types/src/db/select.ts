@@ -30,9 +30,8 @@ export type Statistic = {
 };
 
 export interface QueryOptions {
-  // from: string | Array<string | Field>;
   from: string;
-  as?: string;
+  // as?: string;
   fields?: Array<Field | string>;
   join?: Array<Join>;
   where?: Where;

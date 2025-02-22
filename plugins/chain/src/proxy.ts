@@ -1,5 +1,5 @@
 import { Constructor } from '@dswda/core';
-import { ExtractKey, ExtractValue, collectionMethod, API } from '@dswda/types';
+import { ExtractValue, collectionMethod, API } from '@dswda/types';
 import { ChainMethod, DswdaChain, startMethod, updateStartMethods } from '.';
 import { def, hasOwn } from '@dswda/shared';
 
@@ -7,15 +7,11 @@ export const nativeAttribute = ['name', 'length', 'constructor', 'prototype'];
 export const nativeAttributeMap = new Map();
 nativeAttribute.forEach(name => nativeAttributeMap.set(name, name));
 
-export type ProxyOptions = {
-  handler?: () => void;
-};
-
 enum ChainMemberConfigType {
   NORMAL = 'normal',
   STATIC = 'static'
 }
-enum ChainMemberConfigMemberType {
+enum ChainMemberConfigMember {
   FUNCTION = 'function',
   MEMBER = 'member',
   OTHER = 'other'
@@ -24,10 +20,7 @@ enum ChainMemberConfigMemberType {
 type ChainMemberConfigValue = {
   type: ChainMemberConfigType;
   value: ExtractValue<DswdaChain>;
-  memberType: ChainMemberConfigMemberType;
-};
-export type ChainMemberConfig = {
-  [key in ExtractKey<DswdaChain>]: ChainMemberConfigValue;
+  memberType: ChainMemberConfigMember;
 };
 
 class Proxy {
@@ -90,13 +83,13 @@ class Proxy {
         this.chainMember.set(memberName, {
           type: ChainMemberConfigType.NORMAL,
           value: desc.value,
-          memberType: ChainMemberConfigMemberType.FUNCTION
+          memberType: ChainMemberConfigMember.FUNCTION
         });
       } else {
         this.chainMember.set(memberName, {
           type: ChainMemberConfigType.NORMAL,
           value: desc.value,
-          memberType: ChainMemberConfigMemberType.MEMBER
+          memberType: ChainMemberConfigMember.MEMBER
         });
       }
     }
@@ -111,13 +104,13 @@ class Proxy {
         this.chainMember.set(memberName, {
           type: ChainMemberConfigType.NORMAL,
           value: desc.value,
-          memberType: ChainMemberConfigMemberType.FUNCTION
+          memberType: ChainMemberConfigMember.FUNCTION
         });
       } else {
         this.chainMember.set(memberName, {
           type: ChainMemberConfigType.NORMAL,
           value: desc.value,
-          memberType: ChainMemberConfigMemberType.MEMBER
+          memberType: ChainMemberConfigMember.MEMBER
         });
       }
     }

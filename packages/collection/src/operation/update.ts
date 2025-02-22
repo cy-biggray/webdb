@@ -1,11 +1,11 @@
 import { promise, hasOwn } from '@dswda/shared';
 import { WhereManager } from './where';
 import { UpdateType, JoinType } from '@dswda/types';
-import { CustomCursorValue, updateCursor } from '../defination/store';
+import { CustomCursor, updateCursor } from '../defination/store';
 import { WhereRaw } from './where/help';
 
 export function processUpdateLogic(store: IDBObjectStore, option: UpdateType) {
-  function updateData(cursor: CustomCursorValue) {
+  function updateData(cursor: CustomCursor) {
     return promise(async res => {
       const set = option.set;
       if (!hasOwn(cursor, 'cursorValue')) {
@@ -25,7 +25,7 @@ export function processUpdateLogic(store: IDBObjectStore, option: UpdateType) {
     });
   }
   async function updateScheduler(
-    cursor: CustomCursorValue,
+    cursor: CustomCursor,
     WhereRaw: WhereRaw[]
   ): Promise<Array<object>> {
     if (!cursor) return [];

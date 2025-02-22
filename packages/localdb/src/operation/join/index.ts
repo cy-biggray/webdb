@@ -12,10 +12,10 @@ import {
 } from '@dswda/shared';
 import TempTable from '../TempTable';
 import { WhereRaw } from '../where/help';
-import { CustomCursorValue } from '../where';
+import { CustomCursor } from '../where';
 
 function checkForFieldRepeatability(
-  cursor: CustomCursorValue,
+  cursor: CustomCursor,
   hasField: Function,
   field?: string
 ) {
@@ -37,7 +37,7 @@ function checkForFieldRepeatability(
 }
 
 export function processJoin(
-  cursor: CustomCursorValue,
+  cursor: CustomCursor,
   temporaryTableData: Array<object>,
   tempTable: TempTable,
   whereRawList: Array<WhereRaw>,
@@ -174,7 +174,7 @@ function getCurValue(
 }
 
 export function processRightJoin(
-  cursor: CustomCursorValue,
+  cursor: CustomCursor,
   temporaryTableData: Array<object>,
   tempTable: TempTable,
   whereRawList: Array<WhereRaw>,
@@ -291,7 +291,7 @@ export function processRightJoin(
 }
 
 export function processLeftJoin(
-  cursor: CustomCursorValue,
+  cursor: CustomCursor,
   temporaryTableData: Array<object>,
   tempTable: TempTable,
   whereRawList: Array<WhereRaw>
@@ -347,7 +347,7 @@ export function processLeftJoin(
 }
 
 function mergeTableDataByLeftJoin(
-  cursor: CustomCursorValue,
+  cursor: CustomCursor,
   temporaryTableData: Array<object>,
   tempTable: TempTable,
   whereRawList: Array<WhereRaw>
@@ -438,7 +438,7 @@ function mergeTableDataByLeftJoin(
 }
 
 export function processCrossJoin(
-  cursor: CustomCursorValue,
+  cursor: CustomCursor,
   temporaryTableData: Array<object>,
   tempTable: TempTable,
   whereRawList: Array<WhereRaw>,
@@ -507,7 +507,7 @@ export function processCrossJoin(
 }
 
 export function diffTypesOfJoin(
-  cursor: CustomCursorValue,
+  cursor: CustomCursor,
   temporaryTableData: Array<any>,
   tempTable: TempTable,
   whereRawList: Array<WhereRaw>,

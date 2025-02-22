@@ -234,7 +234,7 @@ export const registerMiddleware = (app: APP): Compose | undefined => {
   return _context.middleware;
 };
 
-export function createDB(): APP {
+function createDB(): APP {
   const app = createAPP();
   registerBuiltInStore(app);
   return app;

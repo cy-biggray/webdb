@@ -8,7 +8,7 @@ import {
   Table
 } from '@dswda/types';
 import { Node } from './Node';
-import { normalizeStoreOptions, normalizeTableOptions } from './utils';
+import { normalizeStoreOptions, normalizeTableOptions } from '@dswda/shared';
 import {
   ACTION,
   ACTIONS,

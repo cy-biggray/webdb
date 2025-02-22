@@ -1,5 +1,5 @@
 import { MaterialReturn } from '@dswda/types';
-import { AVG, COUNT, MAX, MIN, SUM, SVG } from './constants';
+import { AVG, COUNT, MAX, MIN, SUM } from './constants';
 
 export function min(field: string, as?: string): MaterialReturn {
   return {

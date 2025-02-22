@@ -10,7 +10,7 @@ import {
 } from '@dswda/shared';
 import DatabaseFactory, { CursorCallBackValue } from './DatabaseFactory';
 import { InsertTypeMeta, JoinType, Table, TableFieldMeta } from '@dswda/types';
-import { CustomCursorValue } from '../operation/where';
+import { CustomCursor } from '../operation/where';
 import TempTable from '../operation/TempTable';
 import { isLeftJoin } from '../common/utils';
 import { StorageFactory, StorageFactoryInterface } from './storage';
@@ -442,7 +442,7 @@ class Core implements CoreDefine {
   openCursor(
     tableName: string,
     joinType: JoinType,
-    validateCursonData: (cursor: CustomCursorValue) => Promise<Array<object>>
+    validateCursonData: (cursor: CustomCursor) => Promise<Array<object>>
   ) {
     return promise(res => {
       let result: Array<any> = [];
@@ -454,7 +454,7 @@ class Core implements CoreDefine {
         res(result);
       });
       async function openCursor(this: Core, cursor: CursorCallBackValue) {
-        const customCursor: CustomCursorValue = {
+        const customCursor: CustomCursor = {
           tableName,
           tempTable,
           cursor

@@ -6,7 +6,7 @@ import {
   promiseAll
 } from '@dswda/shared';
 import {
-  CustomCursorValue,
+  CustomCursor,
   IDBCursorDirection,
   IDBCursorDirectionType,
   openCurson,
@@ -20,7 +20,7 @@ import { isRightType } from '../../common/utils';
 
 export class WhereManager {
   scheduler: (
-    cursor: CustomCursorValue,
+    cursor: CustomCursor,
     whereRaw: Array<WhereRaw>,
     JoinType: JoinType
   ) => Promise<Array<object>> = async (...args: any[]) => [];
@@ -31,7 +31,7 @@ export class WhereManager {
     public joinType: JoinType = JoinType.INNER_JOIN,
     public tempTable: TempTable | undefined,
     scheduler: (
-      cursor: CustomCursorValue,
+      cursor: CustomCursor,
       whereRaw: Array<WhereRaw>,
       joinType: JoinType
     ) => Promise<Array<object>>
@@ -116,11 +116,13 @@ export class WhereManager {
     return promise<Array<object>>((res, rej) => {
       let range: IDBKeyRange | null = null;
 
-      const whereRawList = WhereUpleToRaw(where, this.store.name);
-      whereRawList.map(whereRaw => this.checkTheOrderOfTheTable(whereRaw));
+      let whereRawList = WhereUpleToRaw(where, this.store.name);
+      whereRawList = whereRawList.map(whereRaw =>
+        this.checkTheOrderOfTheTable(whereRaw)
+      );
       const simpleRaw: WhereRaw | undefined = this.findSimpleRaw(whereRawList);
 
-      const validateCursonData = async (cursor: CustomCursorValue) => {
+      const validateCursonData = async (cursor: CustomCursor) => {
         const result = await this.validateCursonData(whereRawList, cursor);
         return result;
       };
@@ -162,7 +164,7 @@ export class WhereManager {
    */
   private async validateCursonData(
     whereRawList: Array<WhereRaw>,
-    cursor: CustomCursorValue
+    cursor: CustomCursor
   ): Promise<Array<object>> {
     let status = true;
     const value = cursor.cursorValue;

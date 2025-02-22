@@ -8,7 +8,7 @@ import {
 } from '@dswda/types';
 import { checkUpdateOption } from '../help';
 import TempTable from './TempTable';
-import { CustomCursorValue, WhereManager } from './where';
+import { CustomCursor, WhereManager } from './where';
 import { WhereRaw } from './where/help';
 import Core from '../core';
 import { CursorCallBackValue } from '../core/DatabaseFactory';
@@ -48,7 +48,7 @@ export function update(core: Core, options: UpdateType) {
 }
 
 export function processUpdateLogic(core: Core, option: UpdateType) {
-  function updateData(cursor: CustomCursorValue) {
+  function updateData(cursor: CustomCursor) {
     return promise(async res => {
       const set = option.set;
       if (!hasOwn(cursor, 'cursorValue')) {
@@ -76,7 +76,7 @@ export function processUpdateLogic(core: Core, option: UpdateType) {
   }
 
   async function updateScheduler(
-    cursor: CustomCursorValue,
+    cursor: CustomCursor,
     WhereRaw: WhereRaw[]
   ): Promise<Array<object>> {
     if (!cursor) return [];

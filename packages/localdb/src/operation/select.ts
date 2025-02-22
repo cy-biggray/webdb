@@ -21,7 +21,7 @@ import TempTable from './TempTable';
 import Core from '../core';
 import { CursorCallBackValue } from '../core/DatabaseFactory';
 import { WhereRaw } from './where/help';
-import { CustomCursorValue, WhereManager } from './where';
+import { CustomCursor, WhereManager } from './where';
 import { diffTypesOfJoin } from './join';
 import { processFields } from './datascraps';
 
@@ -52,7 +52,7 @@ export async function select(core: Core, options: QueryOptions) {
     tempTable.setResult(result).setOptions<SelectOption>(queryOptions);
 
     function detectingTableRowData(
-      cursor: CustomCursorValue,
+      cursor: CustomCursor,
       whereRawList: Array<WhereRaw>,
       JoinType: JoinType.CROSS_JOIN
     ): Array<object> {
@@ -164,7 +164,7 @@ export async function select(core: Core, options: QueryOptions) {
       callBackOptions.success(queryData);
       return true;
     }
-    function checkWhere(cursor: CustomCursorValue) {
+    function checkWhere(cursor: CustomCursor) {
       return [cursor.cursorValue];
     }
     function searchTableData(tableName: string) {
@@ -220,7 +220,7 @@ export function processSelect(
     return processSelectAll(core, tableName);
   }
   const schedulerFn = async function (
-    cursor: CustomCursorValue,
+    cursor: CustomCursor,
     whereRaw: Array<WhereRaw>,
     type: JoinType
   ): Promise<Array<object>> {

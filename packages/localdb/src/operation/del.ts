@@ -9,7 +9,7 @@ import {
 import { checkDeleteOption } from '../help';
 import TempTable from './TempTable';
 import Core from '../core';
-import { CustomCursorValue, WhereManager } from './where';
+import { CustomCursor, WhereManager } from './where';
 import { WhereRaw } from './where/help';
 
 export function del(core: Core, options?: DeleteType | string) {
@@ -59,7 +59,7 @@ function processDeleteAll(core: Core, tableName: string) {
 
 export function processDeleteLogic(core: Core, option?: DeleteType) {
   const deleteScheduler = async function (
-    cursor: CustomCursorValue,
+    cursor: CustomCursor,
     WhereRaw: WhereRaw[]
   ): Promise<Array<object>> {
     const innerCursor = cursor.cursor!;

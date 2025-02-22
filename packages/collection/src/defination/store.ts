@@ -8,7 +8,7 @@ import {
   PromiseReject
 } from '@dswda/shared';
 import TempTable from '../operation/TempTable';
-import { JoinType, IDBTransactionMode } from '@dswda/types';
+import { JoinType, IDBTransactionMode, RSA } from '@dswda/types';
 import { isLeftJoin } from '../common/utils';
 
 export type BufferSource = ArrayBufferView | ArrayBuffer;
@@ -22,7 +22,7 @@ export enum IDBCursorDirectionType {
   PREV_UNIQUE = 'prevunique'
 }
 
-export type CustomCursorValue = {
+export type CustomCursor = {
   tableName: string;
   cursorValue?: any;
   tempTable?: TempTable;
@@ -74,20 +74,20 @@ export function onlyOpenStore(
 export function openCurson(
   this: IDBObjectStore | IDBIndex,
   joinType: JoinType,
-  validateCursonData: (cursor: CustomCursorValue) => Promise<Array<object>>
+  validateCursonData: (cursor: CustomCursor) => Promise<Array<object>>
 ): Promise<Array<object>>;
 
 export function openCurson(
   this: IDBObjectStore | IDBIndex,
   joinType: JoinType,
-  validateCursonData: (cursor: CustomCursorValue) => Promise<Array<object>>,
+  validateCursonData: (cursor: CustomCursor) => Promise<Array<object>>,
   range?: IDBValidKey | IDBKeyRange | null
 ): Promise<Array<object>>;
 
 export function openCurson(
   this: IDBObjectStore | IDBIndex,
   joinType: JoinType,
-  validateCursonData: (cursor: CustomCursorValue) => Promise<Array<object>>,
+  validateCursonData: (cursor: CustomCursor) => Promise<Array<object>>,
   range?: IDBValidKey | IDBKeyRange | null,
   direction?: IDBCursorDirection
 ): Promise<Array<object>>;
@@ -102,7 +102,7 @@ export function openCurson(
 export function openCurson(
   this: IDBObjectStore | IDBIndex,
   joinType: JoinType,
-  validateCursonData: (cursor: CustomCursorValue) => Promise<Array<object>>,
+  validateCursonData: (cursor: CustomCursor) => Promise<Array<RSA>>,
   range?: IDBValidKey | IDBKeyRange | null,
   direction?: IDBCursorDirection
 ): Promise<Array<object>> {
@@ -114,7 +114,7 @@ export function openCurson(
     );
 
     const tempTable = new TempTable();
-    const customCursor: CustomCursorValue = {
+    const customCursor: CustomCursor = {
       tableName: ''
     };
 
@@ -123,34 +123,7 @@ export function openCurson(
     };
     cursonResult.onsuccess = async function onSuccess(event: Event) {
       const cursor: IDBCursorWithValue = (event?.target as IDBRequest)?.result;
-      if (cursor) {
-        if (!tempTable.size()) {
-          const store = getStoreByCursor(cursor);
-
-          customCursor.cursor = cursor;
-          customCursor.tableName = (store as IDBObjectStore).name;
-          tempTable.add({
-            name: (store as IDBObjectStore).name,
-            fields: domStringListToArray((store as IDBObjectStore).indexNames)
-          });
-        }
-
-        customCursor.tempTable = tempTable;
-
-        if (isLeftJoin(joinType)) {
-          result.push(cursor.value);
-          cursor.continue();
-          return;
-        }
-
-        customCursor.cursorValue = cursor.value;
-
-        const data = await validateCursonData(customCursor);
-        if (getLength(data)) {
-          result = result.concat(data);
-        }
-        cursor.continue();
-      } else {
+      if (!cursor) {
         customCursor.tempTable = tempTable;
 
         customCursor.cursorValue = result;
@@ -160,7 +133,36 @@ export function openCurson(
         }
 
         res(result);
+        return;
       }
+      if (!tempTable.size()) {
+        const store = getStoreByCursor(cursor);
+
+        customCursor.cursor = cursor;
+        if (store) {
+          customCursor.tableName = store.name;
+          tempTable.add({
+            name: store.name,
+            fields: domStringListToArray(store.indexNames)
+          });
+        }
+      }
+
+      customCursor.tempTable = tempTable;
+
+      if (isLeftJoin(joinType)) {
+        result.push(cursor.value);
+        cursor.continue();
+        return;
+      }
+
+      customCursor.cursorValue = cursor.value;
+
+      const data = await validateCursonData(customCursor);
+      if (getLength(data)) {
+        result = result.concat(data);
+      }
+      cursor.continue();
     };
   };
   return promise(cb);

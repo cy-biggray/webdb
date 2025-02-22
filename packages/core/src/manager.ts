@@ -4,7 +4,6 @@ import {
   SupportCapacity,
   collectionMethod,
   AbstractDatabaseOptional,
-  DataBase,
   UpdateType,
   InsertType,
   QueryOptions,
@@ -15,7 +14,9 @@ import {
   Table,
   AlterTable,
   ReturnType,
-  ResultData
+  ResultData,
+  DataBaseInfo,
+  TableDefine
 } from '@dswda/types';
 
 import { def, initWorker, objectIterator, promiseReject } from '@dswda/shared';
@@ -23,7 +24,8 @@ import {
   normalizeUpdateOptions,
   normalizeDeleteOptions,
   normalizeInsertOptions,
-  normalizeSelectOptions
+  normalizeSelectOptions,
+  normalizeDatabaseOptions
 } from './help';
 import { APP } from './constructor';
 
@@ -58,10 +60,45 @@ export const createExecManager = (app: APP) => {
 export const createQueryManager = (app: APP): API => {
   const { storeType } = app;
   const exec = createExecManager(app);
-  const api: API = {
-    name: 'execManager',
-    accept: AcceptType.STORE,
+  async function createDB(options: DataBaseInfo): Promise<ResultData>;
+  async function createDB(
+    db: string,
+    fieldInfo: TableDefine
+  ): Promise<ResultData>;
+  async function createDB(
+    db: string,
+    fieldInfo: TableDefine,
+    version: number
+  ): Promise<ResultData>;
+  async function createDB(...args: Array<any>): Promise<ResultData> {
+    const options = normalizeDatabaseOptions(args);
+    if (!options) {
+      return promiseReject('pInvalid parameters or non-existent from');
+    }
+    const result = await exec(SupportCapacity.CREATE_DB, options);
+    return result;
+  }
 
+  async function initDB(options: DataBaseInfo): Promise<ResultData>;
+  async function initDB(
+    db: string,
+    fieldInfo: TableDefine
+  ): Promise<ResultData>;
+  async function initDB(
+    db: string,
+    fieldInfo: TableDefine,
+    version: number
+  ): Promise<ResultData>;
+  async function initDB(...args: Array<any>): Promise<ResultData> {
+    const options = normalizeDatabaseOptions(args);
+    if (!options) {
+      return promiseReject('pInvalid parameters or non-existent from');
+    }
+    const result = await exec(SupportCapacity.INIT_DB, options);
+    return result;
+  }
+
+  const api: API = {
     /**
      *新增store(增加store。 必须升级版本。 如果不传version，则从现在的version++)
      * @param table
@@ -92,16 +129,8 @@ export const createQueryManager = (app: APP): API => {
     async delDB(name: string) {
       return exec(SupportCapacity.DEL_DB, name);
     },
-    async createDB(options: DataBase) {
-      const result = await exec(SupportCapacity.CREATE_DB, options);
-      return result;
-    },
-
-    async initDB(options: DataBase) {
-      const result = await exec(SupportCapacity.INIT_DB, options);
-      return result;
-    },
-
+    createDB,
+    initDB,
     async select(options: QueryOptions | string) {
       const normalizeOptions = normalizeSelectOptions(options);
       if (normalizeOptions.type === ReturnType.ERROR) {
@@ -169,7 +198,9 @@ export const createQueryManager = (app: APP): API => {
     },
     suppoerMethods() {
       return Object.keys(this);
-    }
+    },
+    name: 'execManager',
+    accept: AcceptType.STORE
   };
   def(api, '__root', app);
   objectIterator<AbstractDatabaseOptional>(api);

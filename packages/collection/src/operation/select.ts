@@ -3,7 +3,7 @@ import { JoinType, GroupBy, Having, OrderType, Where } from '@dswda/types';
 import { isString, promise } from '@dswda/shared';
 import { WhereManager } from './where';
 import TempTable from './TempTable';
-import { CustomCursorValue } from '../defination/store';
+import { CustomCursor } from '../defination/store';
 import { WhereRaw } from './where/help';
 
 export function isHavingType(having: Having) {
@@ -29,7 +29,7 @@ export function processSelect(
     return processSelectAll(store);
   }
   const schedulerFn = async function (
-    cursor: CustomCursorValue,
+    cursor: CustomCursor,
     whereRaw: Array<WhereRaw>,
     type: JoinType
   ): Promise<Array<object>> {

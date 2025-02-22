@@ -27,3 +27,4 @@ export type ResolveType = typeof Promise.resolve;
 export type RejectType = typeof Promise.reject;
 
 export type RSA = Record<string, any>;
+export type RSS = Record<string, String>;

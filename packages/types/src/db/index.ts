@@ -1,6 +1,7 @@
 import {
   AbstractDatabaseOptional,
   InsertTypeMeta,
+  ResultData,
   TableFieldType
 } from '@dswda/types';
 
@@ -23,6 +24,14 @@ export interface Table {
 export interface DataBase {
   dname: string; // db name
   tables?: Array<Table>;
+  version?: number;
+}
+
+export type TableDefine = Record<string, string>;
+// tables:Array<Table> | {storeName:fieldInfo} eg: {tb1:'++id,name,age'}...
+export interface DataBaseInfo {
+  dname: string; // db name
+  tables?: Array<Table> | TableDefine;
   version?: number;
 }
 
@@ -99,10 +108,24 @@ export type OpenDBSuccess<S = IDBDatabase> = {
 };
 
 export abstract class API extends AbstractDatabaseOptional {
-  // eslint-disable-next-line no-undef
   // [key: string]: any;
   abstract get(name: string): Promise<any>;
   abstract set(name: string, v: InsertTypeMeta): Promise<any>;
+  abstract createDB(options: DataBaseInfo): Promise<ResultData>;
+  abstract createDB(db: string, fieldInfo: TableDefine): Promise<ResultData>;
+  abstract createDB(
+    db: string,
+    fieldInfo: TableDefine,
+    version: number
+  ): Promise<ResultData>;
+
+  abstract initDB(options: DataBaseInfo): Promise<ResultData>;
+  abstract initDB(db: string, fieldInfo: TableDefine): Promise<ResultData>;
+  abstract initDB(
+    db: string,
+    fieldInfo: TableDefine,
+    version: number
+  ): Promise<ResultData>;
 }
 
 export enum ReturnType {

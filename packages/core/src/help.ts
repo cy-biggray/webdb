@@ -5,7 +5,8 @@ import {
   isString,
   isArray,
   hasOwn,
-  warnHandle
+  warnHandle,
+  normalizeStoreOptions
 } from '@dswda/shared';
 import {
   isOrderType,
@@ -33,7 +34,10 @@ import {
   AbstractDB,
   JoinType,
   ReturnType,
-  ReturnResult
+  ReturnResult,
+  DataBase,
+  DataBaseInfo,
+  TableDefine
 } from '@dswda/types';
 import { isJoinType, isWhereFieldType } from './common/enum';
 export function checkStore(store: AbstractDB) {
@@ -346,4 +350,56 @@ export function normalizeInsertOptions(
   }
   returnOption.data = { into, values: valueList };
   return returnOption;
+}
+
+export function normalizeDatabaseOptions(...args: Array<any>) {
+  if (arguments.length === 1) {
+    const firstP = args[0];
+    if (isString(firstP)) {
+      return normalizeDatabaseOptionsForInfo(args[0], {});
+    }
+    return normalizeDatabaseOptionsForOne(firstP);
+  }
+  if (arguments.length === 2) {
+    return normalizeDatabaseOptionsForInfo(args[0], args[1]);
+  }
+  if (arguments.length === 3) {
+    return normalizeDatabaseOptionsForInfo(args[0], args[1], args[2]);
+  }
+}
+
+function normalizeDatabaseOptionsForOne(
+  options: DataBaseInfo
+): DataBase | undefined {
+  const { tables } = options;
+  if (tables && isObject(tables)) {
+    const tableOptinos = normalizeStoreOptions(tables as TableDefine);
+    if (!tableOptinos) {
+      return undefined;
+    }
+    options.tables = tableOptinos;
+  }
+  return options as DataBase;
+}
+
+function normalizeDatabaseOptionsForInfo(
+  db: string,
+  fieldInfo: TableDefine,
+  version?: number
+): DataBase | undefined {
+  const options: DataBase = {
+    dname: db
+  };
+  if (version) {
+    options.version = version;
+  }
+  if (!fieldInfo) {
+    return options;
+  }
+  const storeOptions = normalizeStoreOptions(fieldInfo);
+  if (!storeOptions) {
+    return undefined;
+  }
+  options.tables = storeOptions;
+  return options;
 }

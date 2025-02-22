@@ -94,7 +94,7 @@ class DatabaseFactory implements DatabaseFactoryInterface {
   tables(): CoreDataTables | null {
     if (!this.databaseName) return null;
     if (!this.value) return null;
-    return this.value?.tables;
+    return this.value.tables;
   }
 
   getTable(tableName: string) {

@@ -13,7 +13,7 @@ export enum JoinType {
 
 export type Join = {
   name: string;
-  as?: string;
+  // as?: string;
   on?: Where;
   type: JoinType;
 };

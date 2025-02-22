@@ -5,7 +5,7 @@ import {
   checkUpdateOption
 } from '../help';
 import { deleteAll, processDeleteLogic } from './delete';
-import { CustomCursorValue, openStore } from '../defination/store';
+import { CustomCursor, openStore } from '../defination/store';
 import {
   SetMeta,
   UpdateType,
@@ -21,7 +21,8 @@ import {
   ReturnType,
   ResultCollect,
   ResultDML,
-  ResultDQL
+  ResultDQL,
+  RSA
 } from '@dswda/types';
 import { processSelectAll, processSelect } from './select';
 import { processUpdateLogic } from './update';
@@ -99,18 +100,22 @@ function processDeleteAll(store: IDBObjectStore, cbData: ResultCollect) {
 
 export async function select(options: QueryOptions) {
   return resultCB<ResultDQL>(ResultType.DQL, callBackOptions => {
-    const queryOptions = checkSelectOptions(options)!;
-    let result: Array<any> = [];
+    const queryOptions = checkSelectOptions(options);
+    if (!queryOptions) {
+      callBackOptions.error('Parameter error');
+      return;
+    }
+    let result: Array<RSA> = [];
     let tableIndex: MultiValueQueryIndex;
     const tempTable = new TempTable();
 
     tempTable.setResult(result).setOptions<SelectOption>(queryOptions);
 
     function detectingTableRowData(
-      cursor: CustomCursorValue,
+      cursor: CustomCursor,
       whereRawList: Array<WhereRaw>,
       JoinType: JoinType.CROSS_JOIN
-    ): Array<object> {
+    ): Array<RSA> {
       if (!getLength(result)) {
         return diffTypesOfJoin(
           cursor,
@@ -205,7 +210,8 @@ export async function select(options: QueryOptions) {
       }
     }
 
-    function searchTableData(tableName: string) {
+    function searchTableData(queryOptions: QueryOptions) {
+      const { from: tableName } = queryOptions;
       return openStore(tableName, IDBTransactionMode.READONLY).then(
         async store => {
           tempTable.add({
@@ -242,11 +248,11 @@ export async function select(options: QueryOptions) {
       callBackOptions.success(queryData);
       return true;
     }
-    function checkWhere(cursor: CustomCursorValue) {
+    function checkWhere(cursor: CustomCursor) {
       return [cursor.cursorValue];
     }
 
-    searchTableData(queryOptions.from)
+    searchTableData(queryOptions)
       // .then(collectionResult)
       .then(processDataScraps)
       .catch(callBackOptions.error);
