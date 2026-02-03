@@ -46,7 +46,12 @@ value_clause
 
 value_list
   = head:value_item tail:(__ COMMA __ value_item)* {
-      return head;
+      // 修复：返回所有值，而不仅仅是 head
+      const list = [head];
+      if (tail && tail.length) {
+        tail.forEach(item => list.push(item[3])); // item[3] 是 value_item
+      }
+      return list;
     }
 
 // LPAREN,RPAREN

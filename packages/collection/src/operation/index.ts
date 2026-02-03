@@ -1,11 +1,11 @@
-import { getStore, createTra, addStoreList } from '../defination';
+import { getStore, createTra, addStoreList } from '../definition';
 import {
   checkSelectOptions,
   checkDeleteOption,
   checkUpdateOption
 } from '../help';
 import { deleteAll, processDeleteLogic } from './delete';
-import { CustomCursor, openStore } from '../defination/store';
+import { CustomCursor, openStore } from '../definition/store';
 import {
   SetMeta,
   UpdateType,
@@ -267,7 +267,7 @@ export function del(options?: DeleteType | string) {
       return;
     }
     const tempTable = new TempTable();
-    const callBack = (data: boolean) => {
+    const callBack = (data?: boolean) => {
       callBackOptions.success(data);
     };
 
@@ -295,12 +295,13 @@ export function del(options?: DeleteType | string) {
   });
 }
 
-// 当前仅智齿单表更新
+// 当前仅支持单表更新
 export function update(options: UpdateType) {
   return resultCB<ResultDML>(ResultType.DML, callBackOptions => {
     const { type, data, message } = checkUpdateOption(options);
     if (type === ReturnType.ERROR) {
       callBackOptions.error(message);
+      return;
     }
     const tempTable = new TempTable();
     tempTable.setOptions<UpdateType>(data as UpdateType);

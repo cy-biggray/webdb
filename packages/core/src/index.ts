@@ -1,6 +1,14 @@
+/**
+ * dswda 核心模块
+ *
+ * 提供数据库操作的核心功能：
+ * - 应用创建和启动
+ * - 中间件管理
+ * - 数据源切换
+ * - 操作执行和锁管理
+ */
+
 import {
-  promise,
-  noop,
   compose,
   promiseReject,
   MiddleContext,
@@ -32,225 +40,342 @@ import { registerBuiltInStore } from './builtInStore';
 import { createQueryManager } from './manager';
 import ReadWriteLock from './lock';
 
-const lock = ReadWriteLock.init();
+// ============================================================================
+// 版本和类型导出
+// ============================================================================
 
 export { TableFieldMeta, Table } from '@dswda/types';
 export const version = __VERSION__;
-export let activeStore: AbstractDB | null = null;
 
-const selectSource = createSource();
+// ============================================================================
+// 状态管理
+// ============================================================================
 
-export function createWorkerResultFactory() {
-  return function workResultCollect(name: SupportCapacity) {
-    return {
-      name,
-      qry: {},
-      onSuccess: noop,
-      onError: noop
-    };
-  };
-}
+/**
+ * 存储上下文管理器
+ * 封装全局状态，提供统一的访问接口
+ */
+class StoreContext {
+  private _activeStore: AbstractDB | null = null;
+  private _lock: ReadWriteLock = ReadWriteLock.init();
 
-function createSource() {
-  let source: WorkerPool | AbstractDB | null;
-  return function selectSource(
-    useWorker: boolean
-  ): WorkerPool | AbstractDB | null {
-    if (source) return source;
-    return (source = useWorker ? workerPool || activeStore : activeStore)!;
-  };
-}
+  /** 获取当前激活的存储实例 */
+  get activeStore(): AbstractDB | null {
+    return this._activeStore;
+  }
 
-function createRequestMiddleContext(
-  type: collectionMethod,
-  data: Array<any>
-): Context {
-  const context = {
-    type: MiddleContextType.REQUEST,
-    result: {
-      type,
-      data
+  /** 设置当前激活的存储实例 */
+  setActiveStore(store: AbstractDB): void {
+    this._activeStore = store;
+  }
+
+  /** 清除当前激活的存储实例 */
+  clearActiveStore(): void {
+    this._activeStore = null;
+  }
+
+  /** 获取锁实例 */
+  get lock(): ReadWriteLock {
+    return this._lock;
+  }
+
+  /**
+   * 获取数据源
+   * @param useWorker 是否使用 Worker
+   */
+  getSource(useWorker: boolean): WorkerPool | AbstractDB | null {
+    if (useWorker && workerPool) {
+      return workerPool;
     }
-  };
+    return this._activeStore;
+  }
+}
+
+// 全局上下文实例
+const storeContext = new StoreContext();
+
+// 兼容性导出（保持向后兼容）
+export const setCurrentActive = (db: AbstractDB) => {
+  storeContext.setActiveStore(db);
+};
+
+export const cleanActiveDb = () => {
+  storeContext.clearActiveStore();
+};
+
+// 用于外部访问的 getter
+export const getActiveStore = (): AbstractDB | null => {
+  return storeContext.activeStore;
+};
+
+// 为了向后兼容，保留 activeStore 变量（但通过 getter 访问）
+export { storeContext };
+
+// ============================================================================
+// 中间件上下文创建
+// ============================================================================
+
+/**
+ * 创建请求阶段的中间件上下文
+ */
+function createRequestContext(
+  type: collectionMethod,
+  data: unknown[]
+): Context {
   return {
-    request: context,
+    request: {
+      type: MiddleContextType.REQUEST,
+      result: { type, data }
+    },
     response: undefined
   };
 }
 
-function middleResponseContext(
+/**
+ * 创建响应阶段的中间件上下文
+ */
+function createResponseContext(
   type: collectionMethod,
   result: ResolveType,
   requestContext?: MiddleContext
 ): Context {
-  const context: MiddleContext = {
-    type: MiddleContextType.RESPONSE,
-    result: {
-      type,
-      data: result
-    }
-  };
   return {
     request: requestContext,
-    response: context
+    response: {
+      type: MiddleContextType.RESPONSE,
+      result: { type, data: result }
+    }
   };
 }
 
-export const registerStore = (app: APP): AbstractDB => {
-  const { storeType } = app;
-  // 加载顺序要保证内置store优先进入，防止注册的store重名
-  const store = storeType.get();
-  if (!store) {
-    errHandle('No store found');
-    throw new Error('No store found');
-  }
-  return store;
-};
+// ============================================================================
+// 数据发送
+// ============================================================================
 
+/**
+ * 向数据源发送操作请求
+ */
 async function sendData(
   source: AbstractDB | WorkerPool,
   type: collectionMethod,
-  args: Array<any> // reset param
-) {
+  args: unknown[]
+): Promise<unknown> {
   if (source instanceof WorkerPool) {
-    const result = await source.send({ args, type });
-    return result;
+    return source.send({ args, type });
   }
-  const method = (source as AbstractDB)[type].bind(source);
-  // @ts-ignore
-  const result = await method(...args);
-  return result;
+
+  const store = source as AbstractDB;
+  const method = store[type];
+
+  if (typeof method !== 'function') {
+    throw new Error(`Method "${type}" not found on store`);
+  }
+
+  return (method as Function).apply(store, args);
 }
-export async function createLock(
+
+// ============================================================================
+// 锁和执行管理
+// ============================================================================
+
+/**
+ * 带锁的操作执行
+ */
+async function executeWithLock(
   app: APP,
   result: MiddleContextResult,
   useWorker: boolean
-) {
+): Promise<unknown> {
   const { type, data } = result;
+  const { activeStore } = storeContext;
 
-  if (!activeStore!.isSupportMethod(type)) {
-    errHandle('current store db no exist method!');
-    return promiseReject(`no existent method!,type:${type}`);
+  if (!activeStore) {
+    errHandle('No active store found');
+    return promiseReject('No active store found');
   }
-  if (app.config.lock) {
-    await lock.lock(type);
+
+  if (!activeStore.isSupportMethod(type)) {
+    errHandle(`Method "${type}" not supported by current store`);
+    return promiseReject(`Method "${type}" not supported`);
   }
+
+  const useLock = app.config.lock;
+
+  // 获取锁
+  if (useLock) {
+    await storeContext.lock.lock(type);
+  }
+
   try {
-    const source = selectSource(useWorker);
+    const source = storeContext.getSource(useWorker);
     if (!source) {
-      errHandle('send data fail', type);
-      return promiseReject('Data source loading failure');
+      errHandle('Failed to get data source');
+      return promiseReject('Data source not available');
     }
+
     const result = await sendData(source, type, data);
-    if (app.config.lock) {
-      lock.unLock(type);
-    }
     return result;
   } catch (error) {
-    errHandle(`send data fail,type: ${type}`, error);
-    if (app.config.lock) {
-      lock.unLock(type);
-    }
+    errHandle(`Operation failed: ${type}`, error);
     throw error;
+  } finally {
+    // 确保释放锁
+    if (useLock) {
+      storeContext.lock.unLock(type);
+    }
   }
 }
 
+/**
+ * 执行数据库操作
+ * 这是核心执行函数，处理中间件和锁
+ */
 export function executeDb(
   this: APP,
   type: collectionMethod,
-  data: Array<any>,
+  data: unknown[],
   useWorker = false
 ): Promise<ResultData> {
-  let requestContext: Context = {
-    request: undefined,
-    response: undefined
-  };
+  const { activeStore } = storeContext;
+
   if (!activeStore) {
-    errHandle('not find activeStore');
-    return promise(noop);
+    errHandle('No active store found');
+    return promiseReject('No active store found');
   }
-  let responseContext: Context;
-  const responseCallBack = (response: ResolveType) => {
-    responseContext = middleResponseContext(
+
+  // 创建请求上下文
+  const requestContext = createRequestContext(type, data);
+
+  // 处理响应的回调
+  const handleResponse = (response: unknown): Promise<ResultData> => {
+    const responseContext = createResponseContext(
       type,
-      response,
+      response as ResolveType,
       requestContext.request
     );
+
     if (!this._context.middleware) {
-      const data = get(responseContext, 'response.result.data', '');
-      return promiseResolve(data);
+      return promiseResolve(get(responseContext, 'response.result.data', ''));
     }
+
     return this._context
       .middleware(responseContext)
-      .then((context: MiddleContext) =>
-        get(context, 'response.result.data', '')
-      );
+      .then((ctx: MiddleContext) => get(ctx, 'response.result.data', ''));
   };
-  const lock = (context: Context) => {
+
+  // 执行操作的回调
+  const executeOperation = (context: Context): Promise<ResultData> => {
     if (!context.request) {
-      return promiseReject('Request parameter execption');
+      return promiseReject('Invalid request context');
     }
-    return createLock(this, context.request.result, useWorker).then(
-      responseCallBack
+    return executeWithLock(this, context.request.result, useWorker).then(
+      handleResponse
     );
   };
 
   try {
-    requestContext = createRequestMiddleContext(type, data);
-    if (!this._context.middleware) {
-      return Promise.resolve(requestContext).then(lock);
+    // 如果有中间件，先执行请求中间件
+    if (this._context.middleware) {
+      return this._context
+        .middleware(requestContext)
+        .then(executeOperation) as Promise<ResultData>;
     }
-    return this._context.middleware(requestContext).then(lock);
+
+    // 没有中间件，直接执行
+    return Promise.resolve(requestContext).then(executeOperation);
   } catch (error) {
     errHandle('Execution error', error);
     throw error;
   }
 }
 
-export const setCurrentActive = (db: AbstractDB) => {
-  activeStore = db;
-};
+// ============================================================================
+// 注册和初始化
+// ============================================================================
 
-export const cleanActiveDb = () => {
-  activeStore = null;
-};
+/**
+ * 注册存储实例
+ */
+export function registerStore(app: APP): AbstractDB {
+  const { storeType } = app;
+  const store = storeType.get();
 
+  if (!store) {
+    const error = new Error('No store registered');
+    errHandle(error.message);
+    throw error;
+  }
+
+  return store;
+}
+
+/**
+ * 注册中间件
+ */
+export function registerMiddleware(app: APP): Compose | undefined {
+  const { _context } = app;
+
+  if (!_context || !_context.middles.length) {
+    return undefined;
+  }
+
+  const sortedMiddles = sortMiddle(_context.middles);
+  const pickedMiddles = pickMiddle(sortedMiddles);
+  const composedMiddleware = compose(pickedMiddles);
+
+  _context.middleware = composedMiddleware;
+  return composedMiddleware;
+}
+
+/**
+ * 创建执行管理器
+ */
 function createExecuteManager(app: APP): API {
   const activeInstance = registerStore(app);
   const api = createQueryManager(app);
-  setCurrentActive(activeInstance);
+  storeContext.setActiveStore(activeInstance);
   return api;
 }
 
-export const registerMiddleware = (app: APP): Compose | undefined => {
-  const { _context } = app;
-  if (!_context) return undefined;
-  const { middles } = _context;
-  if (!middles.length) {
-    return undefined;
-  }
-  const loadCompose = compose(pickMiddle(sortMiddle(middles)));
-  _context.middleware = loadCompose;
-  return _context.middleware;
-};
+// ============================================================================
+// 公开 API
+// ============================================================================
 
-function createDB(): APP {
+/**
+ * 创建数据库应用实例
+ * @returns APP 实例
+ */
+export function createDB(): APP {
   const app = createAPP();
   registerBuiltInStore(app);
   return app;
 }
 
-export function appStart(app?: APP) {
+/**
+ * 启动应用并返回 API
+ * @param app 可选的 APP 实例，如果不传则创建新实例
+ * @returns API 实例
+ */
+export function appStart(app?: APP): API {
   if (!app) {
-    // 简化模式
     app = createDB();
   }
+
   registerMiddleware(app);
-  const api = createExecuteManager(app);
-  return api;
+  return createExecuteManager(app);
 }
+
+// ============================================================================
+// 导出
+// ============================================================================
 
 export * from './common';
 export * from './help';
 export * from './constructor';
 export { registerErrhandle, registerWarnhandle };
+
+// 为了向后兼容，导出 activeStore getter
+Object.defineProperty(module.exports, 'activeStore', {
+  get: () => storeContext.activeStore,
+  enumerable: true
+});

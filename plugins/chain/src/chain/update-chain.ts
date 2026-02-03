@@ -1,7 +1,7 @@
 import { normalizeUpdateOptions, returnAbnormalParameters } from '@dswda/core';
 import { API, RSA, UpdateType } from '@dswda/types';
 
-import chainStore from '../chain-store';
+import ChainStore from '../chain-store';
 
 import { Node } from '../material/Node';
 import { SET, updateRoot, WHERE } from '../material';
@@ -22,7 +22,7 @@ interface UpdateChain {
   and(field: string, value: any): this;
 }
 
-class UpdateChain extends chainStore {
+class UpdateChain extends ChainStore {
   rootNode: Node;
   constructor(public api: API, table: string) {
     const rootNode = new Node(updateRoot(table));

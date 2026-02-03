@@ -5,7 +5,7 @@ import Chain, { DswdaChain, ProxyInstanceExtraUse } from '@dswda/chain';
 import { AbstractDatabaseOptional } from '@dswda/types';
 
 export type Create = (() => DswdaChain) & {
-  app: APP<AbstractDatabaseOptional>;
+  app: APP;
 };
 
 export type ChainCreate = (() => Create) & {

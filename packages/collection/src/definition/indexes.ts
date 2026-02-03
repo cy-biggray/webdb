@@ -35,20 +35,20 @@ export function indexGetAll(this: IDBIndex) {
   return promise(cb);
 }
 
-export function indexOpenCurson(
+export function indexOpenCursor(
   this: IDBIndex,
-  validateCursonData: (value: unknown) => boolean
+  validateCursorData: (value: unknown) => boolean
 ): Promise<any>;
 
-export function indexOpenCurson(
+export function indexOpenCursor(
   this: IDBIndex,
-  validateCursonData: (value: unknown) => boolean,
+  validateCursorData: (value: unknown) => boolean,
   range: IDBValidKey | IDBKeyRange | null
 ): Promise<any>;
 
-export function indexOpenCurson(
+export function indexOpenCursor(
   this: IDBIndex,
-  validateCursonData: (value: unknown) => boolean,
+  validateCursorData: (value: unknown) => boolean,
   range: IDBValidKey | IDBKeyRange | null,
   direction: IDBCursorDirection
 ): Promise<any>;
@@ -59,28 +59,28 @@ export function indexOpenCurson(
  * @param direction
  * @returns
  */
-export function indexOpenCurson(
+export function indexOpenCursor(
   this: IDBIndex,
-  validateCursonData: (value: unknown) => boolean,
+  validateCursorData: (value: unknown) => boolean,
   range?: IDBValidKey | IDBKeyRange | null,
   direction?: IDBCursorDirection
 ) {
   const cb = (res: PromiseResolve, rej: PromiseReject) => {
     const result: Array<unknown> = [];
-    const cursonResult = this.openCursor(range, direction);
-    cursonResult.onerror = function (event) {
+    const cursorResult = this.openCursor(range, direction);
+    cursorResult.onerror = function (event) {
       rej(event);
     };
-    cursonResult.onsuccess = function () {
-      const curson: any = cursonResult.result?.value;
-      if (curson) {
-        if (validateCursonData(curson)) {
-          result.push(curson);
+    cursorResult.onsuccess = function () {
+      const cursor: any = cursorResult.result?.value;
+      if (cursor) {
+        if (validateCursorData(cursor)) {
+          result.push(cursor);
         }
       } else {
         res(result);
       }
-      res(cursonResult.result);
+      res(cursorResult.result);
     };
   };
   return promise(cb);

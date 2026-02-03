@@ -100,7 +100,8 @@ export function deleteRoot(table: string): MaterialReturn {
     if (!options.where) {
       options.where = [];
     }
-    options.where = node.source;
+    // 修复：将 where 条件添加到数组，而不是覆盖
+    options.where.push(node.source);
   }
   return {
     push,

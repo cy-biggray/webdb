@@ -1,7 +1,7 @@
 import { normalizeSelectOptions, returnAbnormalParameters } from '@dswda/core';
 import { API, OrderType, QueryOptions } from '@dswda/types';
 
-import chainStore from '../chain-store';
+import ChainStore from '../chain-store';
 
 import { Node } from '../material/Node';
 import {
@@ -81,7 +81,7 @@ interface SelectChain extends WhereChain {
   avg(field: string, as?: string): this;
 }
 
-class SelectChain extends chainStore {
+class SelectChain extends ChainStore {
   rootNode: Node;
   constructor(public api: API, table: string, as?: string) {
     const rootNode = new Node(selectRoot(table, as));

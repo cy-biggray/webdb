@@ -41,7 +41,6 @@ export type SQLResponse = {
 export function transformSQL(data: TransformSQLOption): SQLResponse {
   if (!isObject(data) || !data.type) return { type: -1 };
   const { type, parm = {} } = data;
-  // debugger;
   switch (type) {
     case 'initDB':
       return processTransformInitDb(parm);
@@ -69,7 +68,6 @@ function getFieldType(type: string) {
     return FieldType.text;
   if (String(type).toLocaleLowerCase() === FieldType.number.toLocaleLowerCase())
     return FieldType.int;
-  // todo... 没有做深层次校验。 eg: varchar(30)
   return type;
 }
 
@@ -83,7 +81,6 @@ function addStr(str: any) {
 }
 
 function joinField(field: TableFieldMeta): string {
-  // debugger;
   let str = `${field.name} ${getFieldType(field.type as string)}`;
 
   if (field.auto || field.autoIncrement) {
@@ -125,7 +122,6 @@ function addPrimary(sql: string, primaryKey: string) {
 
 function processCreateTable(table: Table) {
   const tableName = table.name;
-  // debugger;
   const fieldStr = createField(table.fields!);
   if (!fieldStr.trim()) return '';
   // 一定要过滤双引号，而不是单引号 具体查看 jointSql

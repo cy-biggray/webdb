@@ -9,7 +9,6 @@ import { isString } from './utils';
  * @returns
  */
 export function setFieldAs(name: string, converField = '', identifier = ',') {
-  // debugger;
   if (!isString(name)) return '';
   // const reg = new RegExp(
   //   `${identifier}?(?<name>(${converField || '\\w'})+?)(\\.\\((?<i>\\d+)\\))?`,

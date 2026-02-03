@@ -21,11 +21,11 @@ export function createTra(
       storeList as Array<string>,
       model
     );
-    transaction.oncomplete = function (event) {
-      // console.log('transaction finish!!!!!', event);
+    transaction.oncomplete = function () {
+      // 事务完成
     };
     transaction.onerror = function (event) {
-      // todo... transaction报错，这儿方法居然抓不到。eg: 给一个不存在的storename
+      // 注意：事务错误可能无法被捕获，例如给一个不存在的 storeName
       transaction.abort();
       errHandle('An error occurred executing a transaction', event);
       rej(event);

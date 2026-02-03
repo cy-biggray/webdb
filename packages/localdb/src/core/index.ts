@@ -6,7 +6,8 @@ import {
   isObject,
   isString,
   promise,
-  promiseResolve
+  promiseResolve,
+  warnHandle
 } from '@dswda/shared';
 import DatabaseFactory, { CursorCallBackValue } from './DatabaseFactory';
 import { InsertTypeMeta, JoinType, Table, TableFieldMeta } from '@dswda/types';
@@ -26,7 +27,7 @@ export interface CoreDataTablesStore {
   primaryKey?: string;
   fields: Record<string, any>;
   autoIncrement: boolean;
-  data: Record<string | number, Record<string, any>>; // todoo...没有推导出fields.name的集合
+  data: Record<string | number, Record<string, any>>;
 }
 
 export type CoreDataTables = Record<string, CoreDataTablesStore>;
@@ -119,9 +120,10 @@ class Core implements CoreDefine {
       this.storage = new StorageFactory(STORAGE.LOCAL);
     } else if (engine === Engine.SESSION) {
       this.storage = new StorageFactory(STORAGE.SESSION);
+    } else {
+      // 自定义存储引擎
+      this.storage = engine as StorageFactoryInterface;
     }
-    this.storage = engine as StorageFactoryInterface;
-
     return this;
   }
 
@@ -157,8 +159,8 @@ class Core implements CoreDefine {
     // 异常数据 ｜ 被人为修改版本号为非number类型。 result： 重置版本号
 
     if (!Number(version)) {
-      console.warn(
-        `The version number has been changed to an invalid value and has been reset`
+      warnHandle(
+        'The version number has been changed to an invalid value and has been reset'
       );
       return false;
     }
@@ -442,18 +444,18 @@ class Core implements CoreDefine {
   openCursor(
     tableName: string,
     joinType: JoinType,
-    validateCursonData: (cursor: CustomCursor) => Promise<Array<object>>
+    validateCursorData: (cursor: CustomCursor) => Promise<Array<object>>
   ) {
     return promise(res => {
       let result: Array<any> = [];
       const tempTable = new TempTable();
 
-      this.db.cursor(tableName, openCursor.bind(this)).then(async () => {
-        // todo...需要判断有没有更新数据。更细数据后在flush
+      this.db.cursor(tableName, handleCursor.bind(this)).then(async () => {
+        // 判断是否有数据更新，更新后再 flush
         await this.flush();
         res(result);
       });
-      async function openCursor(this: Core, cursor: CursorCallBackValue) {
+      async function handleCursor(this: Core, cursor: CursorCallBackValue) {
         const customCursor: CustomCursor = {
           tableName,
           tempTable,
@@ -473,14 +475,14 @@ class Core implements CoreDefine {
           }
           customCursor.cursorValue = cursor.result;
 
-          const data = await validateCursonData(customCursor);
+          const data = await validateCursorData(customCursor);
           if (getLength(data)) {
             result = result.concat(data);
           }
         } else {
           customCursor.cursorValue = result;
           if (isLeftJoin(joinType)) {
-            result = await validateCursonData(customCursor);
+            result = await validateCursorData(customCursor);
           }
         }
         return true;

@@ -9,7 +9,7 @@ import {
 import { WhereRaw, WhereUpleToRaw } from './help';
 import { WhereField, WhereUple, Where, JoinType } from '@dswda/types';
 import TempTable from '../TempTable';
-import { isRightType } from '../../common/utils';
+import { isRightJoin } from '../../common/utils';
 import { CursorCallBackValue } from '../../core/DatabaseFactory';
 import Core from '../../core';
 
@@ -116,12 +116,12 @@ export class WhereManager {
       const whereRawList = WhereUpleToRaw(where, this.tableName);
       whereRawList.map(whereRaw => this.checkTheOrderOfTheTable(whereRaw));
       // const simpleRaw: WhereRaw | undefined = this.findSimpleRaw(whereRawList);
-      const validateCursonData = async (cursor: CustomCursor) => {
-        const result = await this.validateCursonData(whereRawList, cursor);
+      const validateCursorData = async (cursor: CustomCursor) => {
+        const result = await this.validateCursorData(whereRawList, cursor);
         return result;
       };
       this.core
-        .openCursor(this.tableName, this.joinType, validateCursonData)
+        .openCursor(this.tableName, this.joinType, validateCursorData)
         .then(res)
         .catch(rej);
     });
@@ -133,7 +133,7 @@ export class WhereManager {
    * 2. 验证and的where条件
    * @param value
    */
-  private async validateCursonData(
+  private async validateCursorData(
     whereRawList: Array<WhereRaw>,
     cursor: CustomCursor
   ): Promise<Array<object>> {
@@ -161,11 +161,11 @@ export class WhereManager {
       for (const key in normalWhere) {
         const whereRaw = normalWhere[key];
         if (isArray(value)) {
-          for (let index = value.length - 1; index > 0; index--) {
+          // 修复：index >= 0 确保处理第一个元素
+          for (let index = value.length - 1; index >= 0; index--) {
             const meta = value[index];
             status = this.compareConditionValues(whereRaw, meta);
             if (!status) {
-              // break;
               value.splice(index, 1);
             }
           }
@@ -184,7 +184,7 @@ export class WhereManager {
     }
 
     if (!status) {
-      if (isRightType(this.joinType)) {
+      if (isRightJoin(this.joinType)) {
         cursor.violatingValue = cursor.cursorValue;
       }
 
@@ -214,21 +214,22 @@ export class WhereManager {
     }
     const cursorData = cursorMetaData[key];
     const { attr, originValue: value } = meta;
+    // 修复：比较方向应该是 cursorData 与 value 比较
     switch (attr) {
       case WhereField.GREATER_THAN: // >
-        return value > cursorData;
+        return cursorData > value;
       case WhereField.GREATER_THAN_EQUAL_TO: // >=
-        return value >= cursorData;
+        return cursorData >= value;
       case WhereField.LESS_THAN: // <
-        return value < cursorData;
+        return cursorData < value;
       case WhereField.LESS_THAN_EQUAL_TO: // <=
-        return value <= cursorData;
+        return cursorData <= value;
       case WhereField.EQUAL: // =
-        return value === cursorData;
+        return cursorData === value;
       case WhereField.BETWEEN: // between
         break;
       case WhereField.NOT_EQUAL_TO: // !=
-        return value !== cursorData;
+        return cursorData !== value;
       case WhereField.LIKE: // like
         return this.processCursorDataLike(value, cursorData);
       case WhereField.IN: // in

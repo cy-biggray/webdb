@@ -1,9 +1,7 @@
-import {
-  AbstractDatabaseOptional,
-  InsertTypeMeta,
-  ResultData,
-  TableFieldType
-} from '@dswda/types';
+import { AbstractDatabaseOptional } from '../implement';
+import { TableFieldType } from '../common';
+import { InsertTypeMeta } from './insert';
+import { ResultData } from './storeDefine';
 
 export interface TableFieldMeta {
   name: string;
@@ -70,7 +68,7 @@ export enum AlterTableType {
   // RENAME = 'rename'
 }
 
-export type AlterTableTypeLiteralQuantity = 'and' | 'drop';
+export type AlterTableTypeLiteralQuantity = 'add' | 'drop';
 
 export type AlterTableField = {
   action: AlterTableType;

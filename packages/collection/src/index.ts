@@ -40,7 +40,7 @@ import {
   createStore,
   delIndex,
   openStoreForTransaction
-} from './defination/index';
+} from './definition/index';
 import { select, insert, del, update } from './operation';
 
 export let dbReq: IDBOpenDBRequest;
@@ -172,7 +172,7 @@ function oprationAction(
       addFields(store, [field]);
       break;
     case AlterTableType.DROP:
-      // todo...判断column是否存在
+      // 检查 column 是否存在（待完善）
       delIndex(store, field.name);
   }
 }
@@ -207,7 +207,7 @@ class Collection extends AbstractDB {
 
   existMethod(name: string): boolean {
     if (!name) return false;
-    return this.suppoerMethods().indexOf(name) > -1;
+    return this.supportMethods().indexOf(name) > -1;
   }
 
   sql(sql: string): Promise<ResultData> {
@@ -263,14 +263,7 @@ class Collection extends AbstractDB {
           )
         });
       }
-      idbOpenRequest.onsuccess = function () {
-        if (!source) return false;
-        if (!isInnerType(source.type)) {
-          DataManager.setDB(idbOpenRequest.result);
-        } else {
-          setInnerDB(idbOpenRequest.result);
-        }
-      };
+
       idbOpenRequest.onupgradeneeded = function (event: IDBVersionChangeEvent) {
         doneOptions.WaitUpgrade |= WaitUpgrade.WAIT;
         if (isInnerType(source?.type)) {
@@ -283,20 +276,34 @@ class Collection extends AbstractDB {
 
         return true;
       };
+
       idbOpenRequest.onerror = function (event: Event) {
         const message =
           (event.target as IDBOpenDBRequest)?.error?.message ||
           'An error occurred opening the database. Procedure';
         callBackOptions.error({ event, message });
       };
-      idbOpenRequest.onblocked = function (event: IDBVersionChangeEvent) {
+
+      idbOpenRequest.onblocked = function (event: Event) {
         errHandle('An error occurred opening db', event);
         const message =
           (event.target as IDBOpenDBRequest)?.error?.message ||
           'The request has not finished.';
         callBackOptions.error({ event, message });
       };
+
+      // 合并两个 onsuccess 处理程序的逻辑
       idbOpenRequest.onsuccess = function () {
+        // 1. 根据 source 类型设置正确的数据库实例
+        if (source) {
+          if (!isInnerType(source.type)) {
+            DataManager.setDB(idbOpenRequest.result);
+          } else {
+            setInnerDB(idbOpenRequest.result);
+          }
+        }
+
+        // 2. 设置结果并标记完成
         callBackOptions.data.result = DataManager.setDB(dbReq.result);
         doneOptions.done = true;
         done();
@@ -521,10 +528,10 @@ class Collection extends AbstractDB {
 
   isSupportMethod(methodName: string): boolean {
     if (!methodName || !isString(methodName)) return false;
-    return this.suppoerMethods().indexOf(methodName) > -1;
+    return this.supportMethods().indexOf(methodName) > -1;
   }
 
-  suppoerMethods(): Array<string> {
+  supportMethods(): Array<string> {
     return [
       'select',
       'insert',
@@ -559,6 +566,6 @@ function Create(): AbstractDB {
 }
 export default Create();
 
-export * from './defination';
+export * from './definition';
 export { CommonConfig };
 export * from './operation';

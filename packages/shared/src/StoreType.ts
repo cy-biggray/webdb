@@ -18,7 +18,8 @@ class StoreType {
   }
 
   del(name: string) {
-    if (this.type.has(name)) return false;
+    // 修复：如果不存在则返回 false
+    if (!this.type.has(name)) return false;
     this.type.delete(name);
     return true;
   }

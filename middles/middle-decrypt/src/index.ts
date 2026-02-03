@@ -6,7 +6,8 @@ function processRequest(context: MiddleContext) {
 
 function setup(context: MiddleContext, next: Function) {
   if (!isRequestContext(context)) {
-    next();
+    // 修复：添加 return 防止继续执行
+    return next();
   }
   processRequest(context);
   next();

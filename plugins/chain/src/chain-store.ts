@@ -7,7 +7,7 @@ function checkFunction(methodName: string): boolean {
   return typeof method === 'function';
 }
 
-class chainStore {
+class ChainStore {
   protected shorthands: Array<string> = [];
   sourceStack: NodeQueue;
 
@@ -17,7 +17,7 @@ class chainStore {
     this.sourceStack = new NodeQueue();
   }
 
-  //  finaly param
+  //  finally param
   view() {
     // cover
     return this.rootNode.source;
@@ -102,4 +102,4 @@ class chainStore {
   }
 }
 
-export default chainStore;
+export default ChainStore;

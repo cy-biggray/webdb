@@ -6,25 +6,17 @@ export enum WhereField {
   LESS_THAN_EQUAL_TO = '<=',
   EQUAL = '=',
   BETWEEN = 'between',
-  //  特殊匹配符,idb curson不支持;放到调度函数中单独处理
+  //  特殊匹配符,idb cursor不支持;放到调度函数中单独处理
   NOT_EQUAL_TO = '!=',
   LIKE = 'like',
   IN = 'in'
 }
 
-export type Operator =
-  | '>'
-  | '>='
-  | '<'
-  | '<='
-  | '='
-  | 'between'
-  | '!='
-  | 'like'
-  | 'in';
+// Operator 使用 WhereField 的值类型，确保类型兼容
+export type Operator = `${WhereField}`;
 
 export type WhereUpleValue = {
-  attr: Operator;
+  attr: WhereField;
   value: any;
 };
 export type WhereUple = Record<string, WhereUpleValue>;

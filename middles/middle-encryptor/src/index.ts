@@ -6,7 +6,7 @@ function processRequest(context: MiddleContext) {
 
 function setup(context: MiddleContext, next: Function) {
   if (!isRequestContext(context)) {
-    next();
+    return next();
   }
   processRequest(context);
   next();

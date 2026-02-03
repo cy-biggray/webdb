@@ -1,6 +1,6 @@
 import MethodWorker from 'webworker::@dswda/collection';
 import { PromiseResolve, PromiseReject, promise } from './promise';
-import { suppoerWorkers } from './utils';
+import { supportWorkers } from './utils';
 
 export const DEFAULT_MAX_SIZE = 1;
 
@@ -17,7 +17,7 @@ type Task = [any, PromiseResolve, PromiseReject];
 export class WorkerPool {
   private workers: Array<Worker> = [];
   private idleWorkers: Array<Worker> = [];
-  private ongoingTasking: Map<Worker, any> = new Map();
+  private ongoingTasks: Map<Worker, any> = new Map();
   private taskQueue: Array<Task> = [];
   workerUrl: string | undefined;
 
@@ -73,21 +73,21 @@ export class WorkerPool {
       const worker = this.workers[index];
       const recycling = (task: any) => {
         this.recycleWorker(worker);
-        this.ongoingTasking.delete(task);
+        this.ongoingTasks.delete(task);
         this.processTaskQueue();
       };
 
       worker.onmessage = e => {
-        const { resolve, task } = this.ongoingTasking.get(worker);
+        const { resolve, task } = this.ongoingTasks.get(worker);
         resolve && resolve(e.data);
         recycling(task);
       };
       worker.onerror = error => {
-        if (!this.ongoingTasking.size) {
+        if (!this.ongoingTasks.size) {
           // 代码内部错误引起的。 eg: 打包后的代码依赖顺序错误导致的代码运行时报错
           return;
         }
-        const { reject, task } = this.ongoingTasking.get(worker);
+        const { reject, task } = this.ongoingTasks.get(worker);
         reject(error);
         recycling(task);
       };
@@ -96,9 +96,10 @@ export class WorkerPool {
 
   processTaskQueue() {
     while (this.taskQueue.length > 0 && this.idleWorkers.length > 0) {
-      const [task, resolve] = this.taskQueue.shift()!;
+      // 修复：解构时包含 reject
+      const [task, resolve, reject] = this.taskQueue.shift()!;
       const worker = this.idleWorkers.shift()!;
-      this.ongoingTasking.set(worker!, { task, resolve });
+      this.ongoingTasks.set(worker!, { task, resolve, reject });
       worker.postMessage(task);
     }
   }
@@ -113,7 +114,7 @@ export class WorkerPool {
 
 export let workerPool: WorkerPool | undefined;
 export function initWorker(pool = DEFAULT_MAX_SIZE, url?: string) {
-  if (!suppoerWorkers()) return;
+  if (!supportWorkers()) return;
   if (workerPool) return workerPool;
   return (workerPool = new WorkerPool(pool, url));
 }

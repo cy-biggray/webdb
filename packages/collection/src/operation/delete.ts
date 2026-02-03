@@ -1,7 +1,7 @@
 import { hasOwn, promise, promiseResolve } from '@dswda/shared';
 import { WhereManager } from './where';
 import { JoinType, DeleteType } from '@dswda/types';
-import { CustomCursor } from '../defination/store';
+import { CustomCursor } from '../definition/store';
 import { WhereRaw } from './where/help';
 
 export function deleteAll(store: IDBObjectStore) {
@@ -15,39 +15,44 @@ export function deleteAll(store: IDBObjectStore) {
     };
   });
 }
-export function processDeleteLogic(store: IDBObjectStore, option?: DeleteType) {
+export async function processDeleteLogic(
+  store: IDBObjectStore,
+  option?: DeleteType
+) {
   const deleteScheduler = async function (
     cursor: CustomCursor,
-    WhereRaw: WhereRaw[]
+    whereRawList: WhereRaw[]
   ): Promise<Array<object>> {
     const innerCursor = cursor.cursor;
     if (!(innerCursor instanceof IDBCursorWithValue)) {
       return [];
     }
-    if (!WhereRaw.length) {
+    if (!whereRawList.length) {
       hasOwn(cursor, 'cursorValue') && innerCursor.delete();
       return [];
     }
-    WhereRaw.forEach(raw => {
+    // 检查是否满足 WHERE 条件
+    for (const raw of whereRawList) {
       if (
-        hasOwn(raw, 'cursorValue') &&
+        hasOwn(cursor, 'cursorValue') &&
         cursor.cursorValue === raw.originValue
       ) {
         innerCursor.delete();
+        break;
       }
-    });
+    }
     return [];
   };
   if (option?.where) {
     const whereInstance = new WhereManager(
-      option?.where,
+      option.where,
       store,
       JoinType.INNER_JOIN,
       undefined,
       deleteScheduler
     );
-    whereInstance.execute();
-    return promiseResolve(true);
+    await whereInstance.execute();
+    return true;
   } else {
     return deleteAll(store);
   }

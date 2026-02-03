@@ -11,7 +11,8 @@ import {
   getLength,
   isArray,
   isObject,
-  isString
+  isString,
+  warnHandle
 } from '@dswda/shared';
 import { JoinType, SupportCapacity, joinMeta } from '@dswda/types';
 // @ts-ignore
@@ -30,10 +31,9 @@ export type ParserMeta = {
 interface Ast {
   type: string;
   variant: string;
-  statement: Array<any>; // todo... 应该是一个opration的meta
+  statement: Array<any>;
 }
 
-// todo... 需要拆分单独单元
 interface WhereMeta {
   type: string;
   variant: string;
@@ -64,7 +64,6 @@ interface UpdateSetMeta {
 
 export default class Sql {
   parse<T>(sql: T) {
-    // debugger;
     const obj: ParserMeta = {
       ast: {},
       sql: '',
@@ -81,8 +80,7 @@ export default class Sql {
       obj.type = type;
       return obj;
     } catch (error) {
-      console.warn('parse sql err::', error);
-      // todo... 加入全局err方法
+      warnHandle('parse sql error', error);
       return {};
     }
   }
@@ -101,9 +99,7 @@ export default class Sql {
       type: SupportCapacity.SELECT,
       data: {}
     };
-    // todo... ast的类型应该是一个opration的meta
     const ast: any = value.statement[0];
-    // debugger;
     switch ((ast.variant as string).toLowerCase()) {
       case 'select':
         obj.data = this.processSelect(ast);
@@ -143,7 +139,8 @@ export default class Sql {
     if (isArray(ast.where) && ast.where.length) {
       obj.where = this.processWhere(ast.where[0]);
     }
-    if (isArray(ast.set) && !ast.length) {
+    // 修复：应该检查 ast.set.length 而不是 ast.length
+    if (isArray(ast.set) && ast.set.length) {
       obj.set = this.processUpdateSet(ast.set);
     } else {
       // 不设置任何数据，不操作;尽管这样sql检测都不会成功
@@ -175,8 +172,8 @@ export default class Sql {
     ) => {
       if (!valueMeta || !isObject(valueMeta)) return false;
       const { value, variant } = valueMeta;
+      // 解析字符串和数字类型
       switch (variant) {
-        // todo... 直解析字符串和数字，其他类型，函数等暂时不解析。
         case 'decimal':
           // @ts-ignore
           item[k] = Number(value);
@@ -213,7 +210,6 @@ export default class Sql {
   }
 
   processSelect(ast: any) {
-    // todo... group_by having
     const obj: any = {};
     // 优先处理from，如果from不存在，则不处理
     if (ast.from) {
@@ -243,9 +239,6 @@ export default class Sql {
   }
 
   processWhere(where: WhereMeta) {
-    // todo... v1.x不处理in
-
-    // debugger;
     let whereList: Array<any> = [];
     const toField = (str: string) => {
       if (!str) return '';
@@ -261,8 +254,8 @@ export default class Sql {
     const setValue = (valueMeta: WhereMeta) => {
       if (!valueMeta || !isObject(valueMeta)) return false;
       const { value, variant, name } = valueMeta;
+      // 解析字符串和数字类型
       switch (variant) {
-        // todo... 直解析字符串和数字，其他类型，函数等暂时不解析。
         case 'decimal':
           return Number(value);
         case 'text':
@@ -352,7 +345,6 @@ export default class Sql {
       // 单表
       obj.from = from!.name || '';
     } else if (from.variant === 'join') {
-      // todo... 暂不处理join,和多表
       obj.from = source?.name || '';
       map.forEach(mapMeta => {
         obj.join = [...obj.join, ...this.processFromJoinMeta(mapMeta)];

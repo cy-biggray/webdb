@@ -26,11 +26,11 @@ const DEFAULT_VISITOR_NONE = {
 };
 
 function createVisitor(
-  grammer: ast.Grammar,
+  grammar: ast.Grammar,
   options: Record<string, Function> = DEFAULT_VISITOR_NONE,
   args: Record<string, any> = {}
 ) {
   const consumes = compiler.visitor.build(options);
-  return consumes(grammer, { ...args, visitor: consumes });
+  return consumes(grammar, { ...args, visitor: consumes });
 }
 export { createVisitor };

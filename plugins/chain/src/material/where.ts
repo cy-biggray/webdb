@@ -97,7 +97,8 @@ export function belowOrEq(field: string, value: any): MaterialReturn {
     node: BELOW_OR_EQ,
     source: {
       [field]: {
-        attr: '<',
+        // 修复：应该是 '<=' 而不是 '<'
+        attr: '<=',
         value
       }
     }

@@ -71,23 +71,23 @@ export function onlyOpenStore(
   return db.createObjectStore(name, options);
 }
 
-export function openCurson(
+export function openCursor(
   this: IDBObjectStore | IDBIndex,
   joinType: JoinType,
-  validateCursonData: (cursor: CustomCursor) => Promise<Array<object>>
+  validateCursorData: (cursor: CustomCursor) => Promise<Array<object>>
 ): Promise<Array<object>>;
 
-export function openCurson(
+export function openCursor(
   this: IDBObjectStore | IDBIndex,
   joinType: JoinType,
-  validateCursonData: (cursor: CustomCursor) => Promise<Array<object>>,
+  validateCursorData: (cursor: CustomCursor) => Promise<Array<object>>,
   range?: IDBValidKey | IDBKeyRange | null
 ): Promise<Array<object>>;
 
-export function openCurson(
+export function openCursor(
   this: IDBObjectStore | IDBIndex,
   joinType: JoinType,
-  validateCursonData: (cursor: CustomCursor) => Promise<Array<object>>,
+  validateCursorData: (cursor: CustomCursor) => Promise<Array<object>>,
   range?: IDBValidKey | IDBKeyRange | null,
   direction?: IDBCursorDirection
 ): Promise<Array<object>>;
@@ -99,16 +99,16 @@ export function openCurson(
  * @param direction
  * @returns
  */
-export function openCurson(
+export function openCursor(
   this: IDBObjectStore | IDBIndex,
   joinType: JoinType,
-  validateCursonData: (cursor: CustomCursor) => Promise<Array<RSA>>,
+  validateCursorData: (cursor: CustomCursor) => Promise<Array<RSA>>,
   range?: IDBValidKey | IDBKeyRange | null,
   direction?: IDBCursorDirection
 ): Promise<Array<object>> {
   const cb = (res: PromiseResolve, rej: PromiseReject) => {
     let result: Array<any> = [];
-    const cursonResult: IDBRequest<IDBCursorWithValue | null> = this.openCursor(
+    const cursorResult: IDBRequest<IDBCursorWithValue | null> = this.openCursor(
       range,
       direction
     );
@@ -118,10 +118,10 @@ export function openCurson(
       tableName: ''
     };
 
-    cursonResult.onerror = function (event) {
+    cursorResult.onerror = function (event) {
       rej(event);
     };
-    cursonResult.onsuccess = async function onSuccess(event: Event) {
+    cursorResult.onsuccess = async function onSuccess(event: Event) {
       const cursor: IDBCursorWithValue = (event?.target as IDBRequest)?.result;
       if (!cursor) {
         customCursor.tempTable = tempTable;
@@ -129,7 +129,7 @@ export function openCurson(
         customCursor.cursorValue = result;
 
         if (isLeftJoin(joinType)) {
-          result = await validateCursonData(customCursor);
+          result = await validateCursorData(customCursor);
         }
 
         res(result);
@@ -158,7 +158,7 @@ export function openCurson(
 
       customCursor.cursorValue = cursor.value;
 
-      const data = await validateCursonData(customCursor);
+      const data = await validateCursorData(customCursor);
       if (getLength(data)) {
         result = result.concat(data);
       }

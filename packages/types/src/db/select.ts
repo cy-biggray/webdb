@@ -2,9 +2,8 @@ import { Field } from './field';
 import { Join } from './join';
 import { Where } from './where';
 
-export type Having = {
-  // todo...
-};
+// Having 条件类型（预留，暂未实现）
+export type Having = Record<string, unknown>;
 export type GroupBy = string; // table1 | table1,table2...table<n>
 
 export enum OrderType {
@@ -31,7 +30,7 @@ export type Statistic = {
 
 export interface QueryOptions {
   from: string;
-  // as?: string;
+  as?: string;
   fields?: Array<Field | string>;
   join?: Array<Join>;
   where?: Where;

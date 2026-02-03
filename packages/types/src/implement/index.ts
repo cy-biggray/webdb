@@ -19,15 +19,17 @@ export interface KVDB {
 }
 
 export interface Common {
-  suppoerMethods(): Array<string>; // 支持的方法列表
-  isSupportMethod(name: string): boolean; // 判断方法是否可用
+  /** 支持的方法列表 */
+  supportMethods(): Array<string>;
+  /** 判断方法是否可用 */
+  isSupportMethod(name: string): boolean;
 }
 
 export abstract class AbstractKVDB implements Common {
   abstract name: string;
   abstract get(name: string): Promise<ResultData>;
   abstract set(k: string, v: any): Promise<ResultData>;
-  abstract suppoerMethods(): Array<string>;
+  abstract supportMethods(): Array<string>;
   abstract isSupportMethod(name: string): boolean;
   abstract clear(): void;
 }
@@ -46,7 +48,7 @@ export interface DB extends Common, BaseDatabaseProper {
   insert(options: InsertType): Promise<ResultData>;
   update(options: UpdateType): Promise<ResultData>;
   del(options: DeleteType): Promise<ResultData>;
-  suppoerMethods(): Array<string>;
+  supportMethods(): Array<string>;
   existMethod(name: string): boolean;
   isSupportMethod(name: string): boolean;
 }
@@ -74,7 +76,7 @@ export abstract class AbstractDB implements DB {
   abstract alterTable(table: AlterTable, version?: number): Promise<ResultData>;
   abstract dropTable(tableName: string, version?: number): Promise<ResultData>;
 
-  abstract suppoerMethods(): Array<string>;
+  abstract supportMethods(): Array<string>;
   abstract existMethod(name: string): boolean;
   abstract isSupportMethod(name: string): boolean;
   abstract sql(sql: string): Promise<ResultData>;

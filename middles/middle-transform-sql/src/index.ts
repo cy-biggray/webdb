@@ -11,7 +11,7 @@ export type TransformSQLOption = {
 
 function setup(context: Context, next: Function) {
   if (!isRequestContext(context.request)) {
-    next();
+    return next();
   }
   processRequest(context.request);
   next();

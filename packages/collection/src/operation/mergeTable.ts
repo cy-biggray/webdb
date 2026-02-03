@@ -3,7 +3,6 @@ export class MergeTableOptions {
   tableName = new Map<string, boolean>();
 
   add(name: string, table: Array<any>) {
-    // debugger;
     if (!name || !Array.isArray(table) || !table.length) return;
     const tableMeta = table[0];
     const keys: typeof tableMeta = {};

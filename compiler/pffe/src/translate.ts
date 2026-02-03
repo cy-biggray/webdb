@@ -91,9 +91,6 @@ function fetchParentDependenceCode(assert: Assert, graph: Graph) {
         importDepNeedCodeMap.set(pIm.binding, needCodeMap);
       }
     }
-    // if (assert.dependencies) {
-    //   // todo...
-    // }
     return { needCode, importDepNeedCodeMap };
   }
 }
@@ -104,7 +101,7 @@ function parseRuleDependence(
   ruleName: string,
   needCodeMap: AssertNeedCodeMap
 ) {
-  const rules = assert.grammer.rules;
+  const rules = assert.grammar.rules;
   if (!rules || !rules.length) return '';
   const ruleInfo = rules.filter(rule => rule.name === ruleName).pop();
   if (!ruleInfo) return '';

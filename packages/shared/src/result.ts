@@ -7,15 +7,9 @@ import {
   ResultData,
   ResultDML
 } from '@dswda/types';
-import {
-  clone,
-  hasOwn,
-  isFunction,
-  isObject,
-  noop,
-  promise,
-  promiseNoop
-} from '.';
+import { clone, hasOwn, isFunction, isObject } from './utils';
+import { promise, promiseNoop } from './promise';
+import { noop } from './noop';
 
 const resultDDL: ResultDDL = {
   data: {

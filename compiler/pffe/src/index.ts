@@ -28,8 +28,8 @@ let ID = 0;
 
 export type Code = string;
 
-export type Grammer = {
-  grammer: ast.Grammar;
+export type Grammar = {
+  grammar: ast.Grammar;
   code: Code;
 };
 
@@ -85,7 +85,7 @@ export type Assert = {
   dependencies: Array<Dependence>;
   dependenciesMap: Map<string, number>;
   code: string;
-  grammer: ast.Grammar;
+  grammar: ast.Grammar;
   filePath: string; // 原始路径的绝对路径
   path: string; // 原始路径
   parent: Array<DependenceParent> | null;
@@ -118,13 +118,13 @@ function createModuleAbsolutePath(modulePath: string, filePath: string) {
   return getAbsolutePath(path.resolve(dirname, modulePath));
 }
 
-function createGrammer(code: string, filePath: string): ast.Grammar {
+function createGrammar(code: string, filePath: string): ast.Grammar {
   try {
-    const grammer = parser.parse(code, {
+    const grammar = parser.parse(code, {
       grammarSource: filePath,
       reservedWords: RESERVED_WORDS.slice()
     });
-    return grammer;
+    return grammar;
   } catch (error) {
     throw new Error(`parse file fail: path: ${filePath}, error:${error}`);
   }
@@ -136,9 +136,9 @@ export function traverse(
   options: Record<string, Function>,
   args?: Record<string, any>
 ): ast.Grammar {
-  const grammer = createGrammer(code, filePath);
-  createVisitor(grammer, options, args);
-  return grammer;
+  const grammar = createGrammar(code, filePath);
+  createVisitor(grammar, options, args);
+  return grammar;
 }
 
 function updateDependenceWhat(
@@ -221,24 +221,16 @@ function createAssert(
     ...args,
     content: code
   };
-  const grammer = traverse(absolutepath, code, ruleVisitor, params);
+  const grammar = traverse(absolutepath, code, ruleVisitor, params);
   type Initializer = ast.Initializer & {
     codeGraph?: CodeGraph;
   };
   function initializer(source: Initializer, args: Record<string, any>) {
-    const { code } = source;
-    // const codeGraph = parserJsCode(code);
-    // source.codeGraph = codeGraph;
-    // todo... 解析全局js. 创建函数graph
     return source;
   }
 
   function action(source: ast.Action, args: Record<string, any>) {
     const { visitor } = args;
-    const { code } = source;
-    const extraCode = extraSopeCode(code);
-    // parserJsCode(extraCode);
-    // todo... 解析root rule的js代码。找到依赖的js方法
     visitor(source.expression, args);
     return source;
   }
@@ -326,7 +318,7 @@ function createAssert(
     dependencies: deps,
     dependenciesMap: depMap,
     code,
-    grammer, // grammer中的imports没有tree shake. 请使用dependencies
+    grammar, // grammar中的imports没有tree shake. 请使用dependencies
     parent: parent ? [parent] : null,
     filePath: absolutepath,
     path: enterFile,
@@ -430,7 +422,8 @@ function updateParentInfo(
     const parentInfo = parents[index];
     const parentAssert = graphQueue[parentInfo.index];
     if (!parentAssert) {
-      console.warn(`The parent node was not found,curPath:${assert.filePath}`);
+      // 父节点未找到，跳过
+      continue;
     }
     const parentDep = parentAssert.dependencies;
     for (let index = 0; index < parentDep.length; index++) {
@@ -448,7 +441,7 @@ function pffe(enterOptions: Options) {
   const graph = createGraph(inputFile);
   const bundle = translate(sortGraph(graph));
   seal(bundle, options);
-  console.log('executed successfully!!');
+  // 构建完成
 }
 
 // export default pffe;

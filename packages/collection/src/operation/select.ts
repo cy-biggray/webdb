@@ -3,7 +3,7 @@ import { JoinType, GroupBy, Having, OrderType, Where } from '@dswda/types';
 import { isString, promise } from '@dswda/shared';
 import { WhereManager } from './where';
 import TempTable from './TempTable';
-import { CustomCursor } from '../defination/store';
+import { CustomCursor } from '../definition/store';
 import { WhereRaw } from './where/help';
 
 export function isHavingType(having: Having) {
@@ -51,13 +51,13 @@ export function processSelectAll(store: IDBObjectStore) {
     const request = store.openCursor();
     const result: Array<object> = [];
     request.onsuccess = function () {
-      const curson = request.result;
-      if (curson?.value) {
-        result.push(curson.value);
+      const cursor = request.result;
+      if (cursor?.value) {
+        result.push(cursor.value);
+        cursor.continue();
       } else {
         res(result);
       }
-      curson?.continue();
     };
     request.onerror = function (event) {
       rej(event);

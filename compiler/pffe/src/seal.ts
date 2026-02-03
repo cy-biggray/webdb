@@ -17,8 +17,8 @@ function seal(graph: Graph, options: Options) {
 
 function deleteImport(assert: Assert) {
   // const dependence = assert.dependencies;
-  // tip: 使用原始的grammer.imports. 因为dependencies可能被tree shake.
-  const imports = assert.grammer.imports;
+  // tip: 使用原始的grammar.imports. 因为dependencies可能被tree shake.
+  const imports = assert.grammar.imports;
   const code = assert.code;
   if (!imports || !imports.length) return true;
   // tip: 理论上，所有的import都在最顶层

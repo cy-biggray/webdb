@@ -43,12 +43,13 @@ function mergeWhat(
   return fromWhat;
 }
 
-function printCallStack() {
+function printCallStack(): string {
   try {
     throw new Error();
   } catch (e: any) {
-    console.log(e.stack());
+    return e.stack || '';
   }
+  return '';
 }
 
 function cleanResource(filePath: string, recursive = true) {
@@ -183,11 +184,10 @@ function sortDependence(asserts: Graph) {
     const deps = parentAssert.dependencies;
     const depsMap = parentAssert.dependenciesMap;
     if (!deps.length) {
-      // todo... add log
+      return;
     }
     const depIndex = depsMap.get(childAssertFilePath);
     if (depIndex === undefined) {
-      // todo... add log
       return;
     }
 

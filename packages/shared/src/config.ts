@@ -1,8 +1,9 @@
-import { isFunction, storeType } from '@dswda/shared';
+import { isFunction } from './utils';
+import storeType from './StoreType';
 import { UseModel } from '@dswda/types';
 
 class Config {
-  catchCount = 5; // 缓存store数量
+  cacheCount = 5; // 缓存store数量
   model = UseModel.NORMAL; // 默认process使用模式
   private warnHandlerList: Array<Function> = [];
   private errHandlerList: Array<Function> = [];
@@ -47,7 +48,7 @@ class Config {
    * @returns
    */
   execWarn(...reset: Array<any>) {
-    // todo... 需要上层补充调用栈信息
+    // 需要上层补充调用栈信息
     if (!this.warnHandlerList.length) return false;
     this.warnHandlerList.forEach(handler => handler.apply(undefined, reset));
   }
@@ -57,7 +58,7 @@ class Config {
    * @returns
    */
   execError(...reset: Array<any>) {
-    // todo... 需要上层补充调用栈信息
+    // 需要上层补充调用栈信息
     if (!this.errHandlerList.length) return false;
     this.errHandlerList.forEach(handler => handler.apply(undefined, reset));
   }

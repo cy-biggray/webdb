@@ -6,7 +6,7 @@ import {
   backticks_quoted_ident,
   DOT,
   KW_DEFAULT,
-  KW_ASSIGIN_EQUAL,
+  KW_ASSIGN_EQUAL,
   quoted_ident_type,
   create_option_character_set_kw,
   KW_TABLE,
@@ -68,7 +68,7 @@ create_db_definition
 
 
 create_option_character_set
-  = kw:KW_DEFAULT? __ t:(create_option_character_set_kw / 'CHARSET'i / 'COLLATE'i) __ s:(KW_ASSIGIN_EQUAL)? __ v:ident_without_kw_type {
+  = kw:KW_DEFAULT? __ t:(create_option_character_set_kw / 'CHARSET'i / 'COLLATE'i) __ s:(KW_ASSIGN_EQUAL)? __ v:ident_without_kw_type {
     let keyword = kw && `${kw[0].toLowerCase()} ${t.toLowerCase()}` || t.toLowerCase();
     let defaultKeyword = false;
     if(keyword.startsWith('default ')) {

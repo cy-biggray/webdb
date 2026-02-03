@@ -50,7 +50,7 @@ export function isRequestMiddle(middleType: string | undefined) {
   if (!middleType) return false;
   return middleType === MiddleContextType.REQUEST;
 }
-export function isReponseMiddle(middleType: string | undefined) {
+export function isResponseMiddle(middleType: string | undefined) {
   if (!middleType) return false;
   return middleType === MiddleContextType.RESPONSE;
 }

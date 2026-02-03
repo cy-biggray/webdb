@@ -9,7 +9,7 @@ type optType = {
 const DEFAULT_MAX_SIZE = 5;
 export class LRU {
   private keys: Array<string> = [];
-  private stage: Map<string, object> = new Map();
+  private stage: Map<string, AbstractDatabaseOptional> = new Map();
   private options: optType = { maxSize: DEFAULT_MAX_SIZE };
 
   constructor(opt: number | object) {
@@ -21,24 +21,30 @@ export class LRU {
   }
 
   put(key: string, value: AbstractDatabaseOptional): this {
-    if (this.size >= this.maxSize) {
-      this.keys.shift();
-      this.stage.delete(key);
-    }
-
-    if (!this.isExist(this.keys, key)) {
-      this.keys.push(key);
-      this.stage.set(key, value);
-    } else {
+    // 如果 key 已存在，先移除旧的位置
+    if (this.isExist(this.keys, key)) {
       this.remove(this.keys, key);
-      this.keys.push(key);
+    } else if (this.size >= this.maxSize) {
+      // 缓存满了，移除最旧的（第一个）
+      const oldestKey = this.keys.shift();
+      if (oldestKey) {
+        this.stage.delete(oldestKey);
+      }
     }
+    // 添加到末尾（最新）
+    this.keys.push(key);
+    this.stage.set(key, value);
     return this;
   }
 
-  get(key: string): this {
-    this.stage.get(key);
-    return this;
+  get(key: string): AbstractDatabaseOptional | undefined {
+    const value = this.stage.get(key);
+    if (value !== undefined) {
+      // LRU: 访问后移到末尾
+      this.remove(this.keys, key);
+      this.keys.push(key);
+    }
+    return value;
   }
 
   del(key: string): this {
@@ -72,7 +78,8 @@ export class LRU {
   private remove(arr: Array<string>, key: string): void {
     const index = arr.indexOf(key);
     if (index > -1) {
-      arr.slice(index, 1);
+      // 修复：使用 splice 而不是 slice
+      arr.splice(index, 1);
     }
   }
 }

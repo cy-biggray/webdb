@@ -21,7 +21,6 @@ export const compose = (middleware: Array<Middle>): Compose => {
 
   type middleFn = Middle | undefined;
   return function (context: Context, next?: () => any | undefined) {
-    // debugger;
     let index = -1;
     return dispatch(0);
     function dispatch(i: number): Promise<any> {

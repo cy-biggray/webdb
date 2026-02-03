@@ -85,7 +85,8 @@ export function normalizeOptionWhere(wheres: Where | undefined) {
   for (let index = 0; index < wheres.length; index++) {
     const where = wheres[index];
     const result = normalizeOptionWhereMeta(where);
-    result && whereList.push(where);
+    // 修复：应该 push 规范化后的 result，而不是原始的 where
+    result && whereList.push(result);
   }
   return whereList;
 }
@@ -112,7 +113,8 @@ export function normalizeOptionOrder(order: Order | string): Order | undefined {
     field,
     sequence: OrderType.ASC
   };
-  if (!sequence || !isOrderType(sequence)) {
+  // 修复：只有当 sequence 有效时才赋值，否则保持默认 ASC
+  if (sequence && isOrderType(sequence)) {
     o.sequence = sequence;
   }
   return o;
@@ -211,34 +213,34 @@ export function normalizeSelectOptions(
     };
     return returnOption;
   }
-  const enterOptinos = options as QueryOptions;
-  if (!isObject(options) || !enterOptinos.from) {
+  const enterOptions = options as QueryOptions;
+  if (!isObject(options) || !enterOptions.from) {
     returnOption.type = ReturnType.ERROR;
     returnOption.message = 'Invalid parameters or non-existent from!';
     return returnOption;
   }
-  if (hasOwn(enterOptinos, 'fields')) {
-    enterOptinos.fields = normalizeOptionFields(enterOptinos.fields);
+  if (hasOwn(enterOptions, 'fields')) {
+    enterOptions.fields = normalizeOptionFields(enterOptions.fields);
   }
-  if (hasOwn(enterOptinos, 'join')) {
-    enterOptinos.join = normalizeOptionJoin(enterOptinos.join);
+  if (hasOwn(enterOptions, 'join')) {
+    enterOptions.join = normalizeOptionJoin(enterOptions.join);
   }
-  if (hasOwn(enterOptinos, 'where')) {
-    enterOptinos.where = normalizeOptionWhere(enterOptinos.where);
+  if (hasOwn(enterOptions, 'where')) {
+    enterOptions.where = normalizeOptionWhere(enterOptions.where);
   }
-  if (hasOwn(enterOptinos, 'having')) {
-    enterOptinos.having = normalizeOptionHaving(enterOptinos.having);
+  if (hasOwn(enterOptions, 'having')) {
+    enterOptions.having = normalizeOptionHaving(enterOptions.having);
   }
-  if (hasOwn(enterOptinos, 'groupBy')) {
-    enterOptinos.groupBy = normalizeOptionGroupBy(enterOptinos.groupBy);
+  if (hasOwn(enterOptions, 'groupBy')) {
+    enterOptions.groupBy = normalizeOptionGroupBy(enterOptions.groupBy);
   }
-  if (hasOwn(enterOptinos, 'order')) {
-    enterOptinos.order = normalizeOptionOrder(enterOptinos.order!);
+  if (hasOwn(enterOptions, 'order')) {
+    enterOptions.order = normalizeOptionOrder(enterOptions.order!);
   }
-  if (hasOwn(enterOptinos, 'limit')) {
-    enterOptinos.limit = normalizeOptionLimit(enterOptinos.limit);
+  if (hasOwn(enterOptions, 'limit')) {
+    enterOptions.limit = normalizeOptionLimit(enterOptions.limit);
   }
-  returnOption.data = enterOptinos;
+  returnOption.data = enterOptions;
   return returnOption;
 }
 
@@ -255,7 +257,7 @@ export function normalizeUpdateOptions(
   };
   if (!options || !isObject(options)) {
     returnOption.type = ReturnType.ERROR;
-    returnOption.message = 'pInvalid parameters or non-existent from!';
+    returnOption.message = 'Invalid parameters or non-existent from!';
     return returnOption;
   }
 
@@ -288,7 +290,7 @@ export function normalizeDeleteOptions(
   };
   if (!options || !isObject(options)) {
     returnOption.type = ReturnType.ERROR;
-    returnOption.message = 'pInvalid parameters or non-existent from!';
+    returnOption.message = 'Invalid parameters or non-existent from!';
     return returnOption;
   }
 
@@ -323,7 +325,7 @@ export function normalizeInsertOptions(
   };
   if (!options || !isObject(options)) {
     returnOption.type = ReturnType.ERROR;
-    returnOption.message = 'pInvalid parameters or non-existent from!';
+    returnOption.message = 'Invalid parameters or non-existent from!';
     return returnOption;
   }
   const { into, values } = options;
@@ -353,19 +355,21 @@ export function normalizeInsertOptions(
 }
 
 export function normalizeDatabaseOptions(...args: Array<any>) {
-  if (arguments.length === 1) {
+  // 修复：使用 args.length 而非 arguments.length
+  if (args.length === 1) {
     const firstP = args[0];
     if (isString(firstP)) {
       return normalizeDatabaseOptionsForInfo(args[0], {});
     }
     return normalizeDatabaseOptionsForOne(firstP);
   }
-  if (arguments.length === 2) {
+  if (args.length === 2) {
     return normalizeDatabaseOptionsForInfo(args[0], args[1]);
   }
-  if (arguments.length === 3) {
+  if (args.length === 3) {
     return normalizeDatabaseOptionsForInfo(args[0], args[1], args[2]);
   }
+  return undefined;
 }
 
 function normalizeDatabaseOptionsForOne(

@@ -95,11 +95,11 @@ export function table(name: string, define?: string): MaterialReturn {
 }
 
 export function store(info: RSA): MaterialReturn {
-  const optinos = normalizeStoreOptions(info);
+  const options = normalizeStoreOptions(info);
   return {
     node: STORE,
     independent: true,
-    source: optinos
+    source: options
   };
 }
 
@@ -142,9 +142,9 @@ export function createRoot(dbName: string): MaterialReturn {
   };
 }
 
-export function action(action: AlterTableType): MaterialReturn {
-  const optinos: AlterTableField = {
-    action,
+export function action(actionType: AlterTableType): MaterialReturn {
+  const options: AlterTableField = {
+    action: actionType,
     field: { name: '' }
   };
   function push(this: RSA, node: Node) {
@@ -155,7 +155,7 @@ export function action(action: AlterTableType): MaterialReturn {
     node: ACTION,
     independent: true,
     child: [TABLE],
-    source: optinos
+    source: options
   };
 }
 

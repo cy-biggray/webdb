@@ -1,7 +1,7 @@
 import { normalizeInsertOptions, returnAbnormalParameters } from '@dswda/core';
 import { API, InsertType, RSA } from '@dswda/types';
 
-import chainStore from '../chain-store';
+import ChainStore from '../chain-store';
 import { ADD, ADDS, insertRoot } from '../material';
 import { Node } from '../material/Node';
 
@@ -12,7 +12,7 @@ interface InsertChain {
   adds(values: Array<RSA>): this;
 }
 
-class InsertChain extends chainStore {
+class InsertChain extends ChainStore {
   rootNode: Node;
   constructor(public api: API, table: string) {
     const rootNode = new Node(insertRoot(table));

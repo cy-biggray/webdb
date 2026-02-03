@@ -164,7 +164,7 @@ KW_WHEN     = "WHEN"i       !ident_start
 
 KW_RETURN = 'return'i
 KW_ASSIGN = ':='
-KW_ASSIGIN_EQUAL = '='
+KW_ASSIGN_EQUAL = '='
 
 
 
@@ -309,8 +309,8 @@ STAR      = '*'
 LPAREN    = '('
 RPAREN    = ')'
 
-LBRAKE    = '['
-RBRAKE    = ']'
+LBRACK    = '['
+RBRACK    = ']'
 
 SEMICOLON = ';'
 

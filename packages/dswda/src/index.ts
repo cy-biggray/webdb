@@ -1,8 +1,8 @@
-import { createDB } from '@dswda/core';
+import { createDB, appStart } from '@dswda/core';
 
 function simpleCreateDB() {
   const app = createDB();
-  return app.start();
+  return appStart(app);
 }
 
 export { simpleCreateDB };

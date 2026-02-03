@@ -119,7 +119,7 @@ function oprationAction(
       core.addField(tableName, field);
       break;
     case AlterTableType.DROP:
-      // todo... 判断column是否存在
+      // 检查 column 是否存在（待完善）
       core.deleteField(tableName, field.name);
       break;
   }
@@ -309,7 +309,7 @@ class LocalStore implements AbstractDB {
       await this.openDb(__internalDatabase);
       dbManager.switchDB();
     } catch (error) {
-      // todo...
+      // 空实现
     }
   }
 
@@ -400,7 +400,7 @@ class LocalStore implements AbstractDB {
 
   isSupportMethod(methodName: string): boolean {
     if (!methodName || !isString(methodName)) return false;
-    return this.suppoerMethods().indexOf(methodName) > -1;
+    return this.supportMethods().indexOf(methodName) > -1;
   }
 
   readonly name = 'localdb';
@@ -416,7 +416,6 @@ class LocalStore implements AbstractDB {
   }
 
   set(k: string, v: any) {
-    // debugger;
     try {
       localStorage.setItem(k, v);
       return promiseResolve(true);
@@ -453,7 +452,7 @@ class LocalStore implements AbstractDB {
     });
   }
 
-  suppoerMethods(): Array<string> {
+  supportMethods(): Array<string> {
     return [
       'select',
       'insert',
@@ -473,7 +472,7 @@ class LocalStore implements AbstractDB {
 
   existMethod(name: string): boolean {
     if (!name) return false;
-    return this.suppoerMethods().indexOf(name) > -1;
+    return this.supportMethods().indexOf(name) > -1;
   }
 
   async openDbs(list: Array<Array<any>>) {

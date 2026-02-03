@@ -37,11 +37,15 @@ export const isNull = <T>(value: T): boolean =>
 export const isUnf = <T>(value: T): boolean =>
   Object.prototype.toString.call(value) === '[object Undefined]';
 
-export const isNaN = <T>(value: T): boolean =>
-  Object.prototype.toString.call(value) === '[object Number]';
+/**
+ * 检查值是否为 NaN
+ */
+export const isNaNValue = <T>(value: T): boolean =>
+  typeof value === 'number' && Number.isNaN(value);
 
 export const isSimpleType = <T>(value: T): boolean => {
-  if (isUnf(value) || isNaN(value)) return false;
+  // 排除 undefined 和 NaN
+  if (isUnf(value) || isNaNValue(value)) return false;
   return isBaseType(value);
 };
 
@@ -152,8 +156,11 @@ export function customObject(
   return returnObject;
 }
 
-export function suppoerWorkers() {
-  return window.Worker;
+/**
+ * 检查是否支持 Web Workers
+ */
+export function supportWorkers(): boolean {
+  return typeof Worker !== 'undefined';
 }
 
 /**

@@ -1,7 +1,7 @@
 import traverse from '@babel/traverse';
 import { parseCode } from '../utils/utils';
 import { get } from 'lodash';
-import { Set } from 'typescript';
+// 使用 JavaScript 原生 Set，不需要从 typescript 导入
 
 export enum ModuleType {
   MODULE = 'module',
@@ -187,7 +187,6 @@ function createJsGraph(ast: any) {
     // 变量引用
     Identifier(path: any) {
       const funcName = currentScopeStack[currentScopeStack.length - 1];
-      // todo... 全局声明的变量，在函数内调用会被忽略掉。 解决： 需要先全局拿到变量的名称，然后对比下
       if (funcName && !path.scope.hasBinding(path.node.name)) {
         // 系统方法不考虑
         if (GLOBAL_FUNCTION_MAP.has(path.node.name)) return false;

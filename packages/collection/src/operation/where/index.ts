@@ -9,14 +9,14 @@ import {
   CustomCursor,
   IDBCursorDirection,
   IDBCursorDirectionType,
-  openCurson,
+  openCursor,
   openIndex
-} from '../../defination/store';
+} from '../../definition/store';
 import { WhereRaw, WhereUpleToRaw } from './help';
 import { WhereField, WhereUple, Where, JoinType } from '@dswda/types';
-import { createRange } from '../../defination/range';
+import { createRange } from '../../definition/range';
 import TempTable from '../TempTable';
-import { isRightType } from '../../common/utils';
+import { isRightJoin } from '../../common/utils';
 
 export class WhereManager {
   scheduler: (
@@ -122,8 +122,8 @@ export class WhereManager {
       );
       const simpleRaw: WhereRaw | undefined = this.findSimpleRaw(whereRawList);
 
-      const validateCursonData = async (cursor: CustomCursor) => {
-        const result = await this.validateCursonData(whereRawList, cursor);
+      const validateCursorData = async (cursor: CustomCursor) => {
+        const result = await this.validateCursorData(whereRawList, cursor);
         return result;
       };
       if (simpleRaw && this.tempTable && this.tempTable.tableSize() < 2) {
@@ -132,15 +132,15 @@ export class WhereManager {
           value: simpleRaw.originValue
         });
         if (!range || simpleRaw.vStore) {
-          // 如果fist的attr为特殊操作符，则无法创建range，那么就要再加进来,在validateCursonData中继续判断
+          // 如果fist的attr为特殊操作符，则无法创建range，那么就要再加进来,在validateCursorData中继续判断
           whereRawList.unshift(simpleRaw);
           range = null;
         }
-        openCurson
+        openCursor
           .call(
             openIndex(this.store, simpleRaw.k),
             this.joinType,
-            validateCursonData,
+            validateCursorData,
             range,
             direction
           )
@@ -148,8 +148,8 @@ export class WhereManager {
           .catch(rej);
       } else {
         simpleRaw && whereRawList.unshift(simpleRaw);
-        openCurson
-          .call(this.store, this.joinType, validateCursonData, null, direction)
+        openCursor
+          .call(this.store, this.joinType, validateCursorData, null, direction)
           .then(res)
           .catch(rej);
       }
@@ -162,7 +162,7 @@ export class WhereManager {
    * 2. 验证and的where条件
    * @param value
    */
-  private async validateCursonData(
+  private async validateCursorData(
     whereRawList: Array<WhereRaw>,
     cursor: CustomCursor
   ): Promise<Array<object>> {
@@ -190,11 +190,11 @@ export class WhereManager {
       for (const key in normalWhere) {
         const whereRaw = normalWhere[key];
         if (isArray(value)) {
-          for (let index = value.length - 1; index > 0; index--) {
+          // 从后往前遍历，包含第一个元素 (index >= 0)
+          for (let index = value.length - 1; index >= 0; index--) {
             const meta = value[index];
             status = this.compareConditionValues(whereRaw, meta);
             if (!status) {
-              // break;
               value.splice(index, 1);
             }
           }
@@ -213,7 +213,7 @@ export class WhereManager {
     }
 
     if (!status) {
-      if (isRightType(this.joinType)) {
+      if (isRightJoin(this.joinType)) {
         cursor.violatingValue = cursor.cursorValue;
       }
 
@@ -243,21 +243,26 @@ export class WhereManager {
     }
     const cursorData = cursorMetaData[key];
     const { attr, originValue: value } = meta;
+    // 修复：比较逻辑应该是 cursorData 与 value 比较，而不是反过来
+    // 例如：WHERE age > 18 应该是 cursorData(数据库中的age) > value(18)
     switch (attr) {
       case WhereField.GREATER_THAN: // >
-        return value > cursorData;
+        return cursorData > value;
       case WhereField.GREATER_THAN_EQUAL_TO: // >=
-        return value >= cursorData;
+        return cursorData >= value;
       case WhereField.LESS_THAN: // <
-        return value < cursorData;
+        return cursorData < value;
       case WhereField.LESS_THAN_EQUAL_TO: // <=
-        return value <= cursorData;
+        return cursorData <= value;
       case WhereField.EQUAL: // =
-        return value === cursorData;
+        return cursorData === value;
       case WhereField.BETWEEN: // between
-        break;
+        if (isArray(value) && value.length === 2) {
+          return cursorData >= value[0] && cursorData <= value[1];
+        }
+        return false;
       case WhereField.NOT_EQUAL_TO: // !=
-        return value !== cursorData;
+        return cursorData !== value;
       case WhereField.LIKE: // like
         return this.processCursorDataLike(value, cursorData);
       case WhereField.IN: // in
@@ -265,7 +270,6 @@ export class WhereManager {
       default:
         return false;
     }
-    return false;
   }
 
   private processCursorDataLike(value: any, cursorData: any) {

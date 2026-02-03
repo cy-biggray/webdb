@@ -2,11 +2,11 @@ import { ast } from 'peggy';
 import { has } from 'lodash';
 import { baseTypeMap } from '../utils/constants';
 import { Assert, AssertNeedCodeMap, AssertyRuleCode, VisitorRule } from '..';
-const parseFiledList = ['expression', 'alternatives', 'elements'];
+const parseFieldList = ['expression', 'alternatives', 'elements'];
 
-const parseFiledMap = new Map();
+const parseFieldMap = new Map();
 
-parseFiledList.forEach(field => parseFiledMap.set(field, field));
+parseFieldList.forEach(field => parseFieldMap.set(field, field));
 
 class ParseRuleTree {
   dependenceMap: Map<string, string> = new Map();
@@ -137,11 +137,8 @@ class ParseRuleTree {
         if (!ruleMap.size) return false;
         for (const [ruleName, value] of ruleMap) {
           if (this.needCodeMap.has(ruleName)) {
-            // import的文件的方法和当前文件的方法冲突 ｜ dependence下引入重复的rule
-            // todo... 后期加上路径提示
-            console.warn(
-              `The method of the imported file conflicts with the current file,rule name:${ruleName}`
-            );
+            // import的文件的方法和当前文件的方法冲突 | dependence下引入重复的rule
+            // 跳过冲突的规则
             continue;
           }
           this.needCodeMap.set(ruleName, value);
@@ -152,7 +149,7 @@ class ParseRuleTree {
           this.needCodeMap.set(ruleInfo.ruleName, ruleInfo);
           return false;
         }
-        const rules = this.assert.grammer.rules;
+        const rules = this.assert.grammar.rules;
         const rule = rules
           .filter(rule => rule.name === ruleInfo.ruleName)
           .pop();

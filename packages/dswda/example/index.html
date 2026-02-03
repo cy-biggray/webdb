@@ -36,7 +36,7 @@
     app.config.warnHandle = function(err){
       console.log('全局警告回调',err)
     }
-    app.config.catchCount = 10
+    app.config.cacheCount = 10
     let manager = app.exec()
     window.manager  = manager;
     console.log('manager::::',manager);

@@ -22,10 +22,10 @@ function processRequest(context: MiddleContext) {
 
 function setup(context: Context, next: Function) {
   if (!context.request) {
-    next();
+    return next();
   }
   if (!isRequestContext(context.request!)) {
-    next();
+    return next();
   }
   processRequest(context.request!);
   next();

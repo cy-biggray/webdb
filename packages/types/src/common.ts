@@ -5,7 +5,7 @@ export enum TableFieldType {
   BLOB = 'blob',
   FILE = 'file',
   ARRAY_BUFFER = 'arraybuffer',
-  TYPEDA_ARRAY = 'typedaarray',
+  TYPED_ARRAY = 'typedarray',
   MAP = 'map',
   SET = 'set',
   NUMBER = 'number',

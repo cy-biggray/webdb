@@ -1,7 +1,7 @@
 import { Constructor } from '@dswda/core';
 import { ExtractValue, collectionMethod, API } from '@dswda/types';
 import { ChainMethod, DswdaChain, startMethod, updateStartMethods } from '.';
-import { def, hasOwn } from '@dswda/shared';
+import { def, hasOwn, warnHandle } from '@dswda/shared';
 
 export const nativeAttribute = ['name', 'length', 'constructor', 'prototype'];
 export const nativeAttributeMap = new Map();
@@ -41,16 +41,17 @@ class Proxy {
   mergeMember(db: API) {
     if (!this.chainMember.size) return this;
     if (!this.Control) {
-      console.warn(`Controller not found`);
+      warnHandle('Controller not found');
       return this;
     }
     // @ts-ignore : def iterator
     for (const memberName of db) {
       if (this.chainMember.has(memberName)) {
-        console.warn(`
-          The member of chain conflicts with the member of db. Procedure,member:${memberName},member type:${
-          this.chainMember.get(memberName)!.type
-        }`);
+        warnHandle(
+          `The member of chain conflicts with the member of db. member:${memberName}, type:${
+            this.chainMember.get(memberName)!.type
+          }`
+        );
         continue;
       }
       if (!hasOwn(startMethod, memberName)) {

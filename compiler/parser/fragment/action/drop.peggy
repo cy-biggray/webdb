@@ -21,7 +21,7 @@ drop_table_stmt
 
 drop_db_stmt
   = a:KW_DROP __
-    r:KW_TABLE __
+    r:KW_DATABASE __
     t:table_ref_list {
       let froms = t.froms || [];
       if(froms.length) {

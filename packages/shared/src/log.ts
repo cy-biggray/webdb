@@ -1,4 +1,5 @@
-import { isFunction, config } from '.';
+import { isFunction } from './utils';
+import config from './config';
 
 /**
  * @param reset [message,...resetParam] message:info resetParam:剩余参数

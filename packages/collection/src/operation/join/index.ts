@@ -10,7 +10,7 @@ import {
   objectClean,
   isObject
 } from '@dswda/shared';
-import { CustomCursor } from '../../defination/store';
+import { CustomCursor } from '../../definition/store';
 import TempTable from '../TempTable';
 import { WhereRaw } from '../where/help';
 
@@ -72,7 +72,7 @@ export function processJoin(
     } = getCurValue(cursorValue, raw, temporaryTableData, tableIndex);
 
     if (searchValue) {
-      // todo... 先统一clone一下。后面会根据情况在取数据的地方clone
+      // 克隆数据避免引用问题
       findValue && (findResult = findResult.concat(clone(value)));
       continue;
     }
@@ -94,7 +94,7 @@ export function processJoin(
     if (!resultRawIndexData) return [];
     const find = resultRawIndexData[curValue];
     if (!find) return [];
-    // todo... 先统一clone一下。后面会根据情况在取数据的地方clone
+    // 克隆数据避免引用问题
     findResult = findResult.concat(clone(find));
     isSearch = true;
   }
@@ -110,14 +110,14 @@ type FindValue = {
 };
 function findKStore(cursorValue: Record<string, any>, whereRaw: WhereRaw) {
   if (!cursorValue) return undefined;
-  // todo... 没有精确匹配
+  // 优先使用短字段名，fallback 到带表名前缀的字段
   return (
     cursorValue[whereRaw.k] || cursorValue[whereRaw.kStore + '.' + whereRaw.k]
   );
 }
 function findVStore(cursorValue: Record<string, any>, whereRaw: WhereRaw) {
   if (!cursorValue) return undefined;
-  // todo... 没有精确匹配
+  // 优先使用短字段名，fallback 到带表名前缀的字段
   return (
     cursorValue[whereRaw.v] || cursorValue[whereRaw.vStore + '.' + whereRaw.v]
   );
@@ -273,7 +273,7 @@ export function processRightJoin(
           )
         ];
       }
-      // todo... 先统一clone一下。后面会根据情况在取数据的地方clone
+      // 克隆数据避免引用问题
       findResult = findResult.concat(clone(find));
       isSearch = true;
     }
@@ -473,7 +473,7 @@ export function processCrossJoin(
     } = getCurValue(cursorValue, raw, temporaryTableData, tableIndex);
 
     if (searchValue) {
-      // todo... 先统一clone一下。后面会根据情况在取数据的地方clone
+      // 克隆数据避免引用问题
       findValue && (findResult = findResult.concat(clone(value)));
       continue;
     }
@@ -495,7 +495,7 @@ export function processCrossJoin(
     if (!resultRawIndexData) return [];
     const find = resultRawIndexData[curValue];
     if (!find) return [];
-    // todo... 先统一clone一下。后面会根据情况在取数据的地方clone
+    // 克隆数据避免引用问题
     findResult = findResult.concat(clone(find));
     isSearch = true;
   }
