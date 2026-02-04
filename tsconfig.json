@@ -9,7 +9,16 @@
     "compiler-plugin/**/*.ts",
     "compiler-plugin/service-utils/*",
     "parser/*"
-   ],
+  ],
+  "exclude": [
+    "node_modules",
+    "**/dist/**",
+    "**/build/**",
+    "**/tsbuild/**",
+    "temp",
+    "visualizer",
+    "rollup.config.compile.js"
+  ],
   "compilerOptions": {
     "outDir": "dist",
     "emitDeclarationOnly": false,
@@ -35,6 +44,18 @@
       ],
       "@dswda/*": [
         "packages/*/src"
+      ],
+      "@dswda/chain": [
+        "plugins/chain/src"
+      ],
+      "@dswda/middle-*": [
+        "middles/middle-*/src"
+      ],
+      "@dswda/parser": [
+        "compiler/parser/src"
+      ],
+      "@dswda/pffe": [
+        "compiler/pffe/src"
       ],
       "tslib": [
         "node_modules/tslib/tslib.d.ts"
