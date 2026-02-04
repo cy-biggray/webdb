@@ -10,10 +10,11 @@ export type TransformSQLOption = {
 };
 
 function setup(context: Context, next: Function) {
-  if (!isRequestContext(context.request)) {
+  const { request } = context;
+  if (!request || !isRequestContext(request)) {
     return next();
   }
-  processRequest(context.request);
+  processRequest(request);
   next();
 }
 function parseSql() {

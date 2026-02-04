@@ -8,8 +8,9 @@ export interface TableFieldMeta {
   unique?: boolean;
   type?: TableFieldType;
   default?: any;
-
-  // notNull?: boolean;
+  auto?: boolean;
+  autoIncrement?: boolean;
+  notNull?: boolean;
 }
 
 export interface Table {

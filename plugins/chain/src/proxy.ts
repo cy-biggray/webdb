@@ -139,4 +139,7 @@ export function createProxy(Chain: Constructor) {
   }
   return ProxyInstance;
 }
+
+export type ProxyInstanceExtraUse = ReturnType<typeof createProxy>['useChain'];
+
 export default Proxy;

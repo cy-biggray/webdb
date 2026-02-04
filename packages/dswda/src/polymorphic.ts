@@ -1,8 +1,7 @@
 import { def } from '@dswda/shared';
-import { APP, createDB } from '@dswda/core';
+import { APP, appStart, createDB } from '@dswda/core';
 
 import Chain, { DswdaChain, ProxyInstanceExtraUse } from '@dswda/chain';
-import { AbstractDatabaseOptional } from '@dswda/types';
 
 export type Create = (() => DswdaChain) & {
   app: APP;
@@ -15,7 +14,7 @@ export type ChainCreate = (() => Create) & {
 const chainCreate: ChainCreate = function () {
   const app = createDB();
   const create: Create = function () {
-    const chainApp = Chain(app);
+    const chainApp = Chain.start(appStart(app));
     return chainApp as DswdaChain;
   } as Create;
   def(create, 'app', app);

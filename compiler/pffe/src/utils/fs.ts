@@ -1,1 +1,1 @@
-export * from 'node:fs/promise';
+export * from 'node:fs/promises';

@@ -32,7 +32,7 @@ function normalizeConditionOptionsForOne(arg: any) {
     }
     const value = arg[key];
     if (isString(value)) {
-      meta[key].attr = '=';
+      meta[key].attr = WhereField.EQUAL;
       meta[key].value = value;
       assign(result, meta);
       continue;
