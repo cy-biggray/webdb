@@ -37,3 +37,6 @@ middles/*/api-extractor.json
 temp/*
 
 visualizer/
+
+# Local optimization notes
+优化文档/
