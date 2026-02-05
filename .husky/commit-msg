@@ -6,6 +6,6 @@ export COMMIT_MSG=$(cat "$1")
 
 npm run verify-commit
 
-if [ $? -ne 0]; then
+if [ $? -ne 0 ]; then
    exit 1
 fi

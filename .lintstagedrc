@@ -1,9 +1,9 @@
 {
-  "*.js": [
-    "npm run lint",
-    "prettier --write  \"packages/**/*.ts?(x)\" \"scripts/*.js\" \"middles/**/*.ts\""
+  "*.{ts,js}": [
+    "eslint --fix",
+    "prettier --write"
   ],
-  "*.ts": [
-    "npm run format"
+  "*.{json,md,yml,yaml}": [
+    "prettier --write"
   ]
 }
