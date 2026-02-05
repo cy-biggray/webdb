@@ -7,56 +7,52 @@ class StoreType {
   active = DEFAULT_STORE;
 
   // 加载内置的store
-  loadBuiltInStore(store: Record<string, AbstractDB>) {
+  loadBuiltInStore(store: Record<string, AbstractDB>): void {
     for (const name in store) {
       this.type.set(name, store[name]);
     }
   }
 
-  has(name: string) {
+  has(name: string): boolean {
     return this.type.has(name);
   }
 
-  del(name: string) {
+  del(name: string): boolean {
     // 修复：如果不存在则返回 false
     if (!this.type.has(name)) return false;
     this.type.delete(name);
     return true;
   }
 
-  set(key: string, store: AbstractDB) {
+  set(key: string, store: AbstractDB): void {
     this.type.set(key, store);
   }
 
-  setActive(name: string) {
+  setActive(name: string): boolean {
     if (!this.has(name)) {
       return false;
     }
     this.active = name;
+    return true;
   }
 
-  toArray() {
-    const arr: Array<string> = [];
-    if (!this.type.size) return arr;
-    for (const [key] of this.type) {
-      arr.push(key);
-    }
-    return arr;
+  toArray(): string[] {
+    return Array.from(this.type.keys());
   }
 
-  get(name: string = this.active) {
+  get(name: string = this.active): AbstractDB | undefined | null {
     if (!name) return null;
     return this.type.get(name);
   }
 
-  list() {
+  list(): string[] {
     return this.toArray();
   }
 }
 
 let active: StoreType | null;
 
-function Create() {
+function Create(): StoreType {
   if (active) {
     return active;
   }

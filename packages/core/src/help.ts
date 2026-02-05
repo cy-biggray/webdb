@@ -63,8 +63,11 @@ export function normalizeOptionWhereMeta(
 ): WhereUple | undefined {
   if (!whereMeta || !isObject(whereMeta)) return undefined;
   const whereMetaObj: WhereUple = {};
-  function checkMetaValue(metaValue: WhereUpleValue) {
-    const { attr, value } = metaValue;
+  function checkMetaValue(
+    metaValue: WhereUpleValue
+  ): WhereUpleValue | undefined {
+    const attr = metaValue.attr;
+    const value = metaValue.value;
     if (!attr || !value) return undefined;
     if (!isWhereFieldType(attr)) return undefined;
     return { attr, value };
@@ -107,7 +110,9 @@ export function normalizeOptionOrder(order: Order | string): Order | undefined {
     };
   }
   if (!isObject(order)) return undefined;
-  const { field, sequence } = order as Order;
+  const orderMeta = order as Order;
+  const field = orderMeta.field;
+  const sequence = orderMeta.sequence;
   if (!field || !isString(field)) return undefined;
   const o: Order = {
     field,
@@ -136,7 +141,9 @@ export function normalizeOptionHaving(
 
 export function normalizeOptionJoinMeta(join: Join): Join | undefined {
   if (!join || !isObject(join)) return undefined;
-  let { name, on, type } = join;
+  const name = join.name;
+  const on = join.on;
+  let type = join.type;
   if (!name) return undefined;
   if (!type) {
     type = JoinType.INNER_JOIN;
@@ -164,7 +171,9 @@ export function normalizeOptionField(field: Field | string): Field | undefined {
   if (!field) return undefined;
   if (isString(field)) return { name: field as string, as: '' };
   if (!isObject(field)) return undefined;
-  const { name, as } = field as Field;
+  const fieldMeta = field as Field;
+  const name = fieldMeta.name;
+  const as = fieldMeta.as;
   if (!name) return undefined;
   return { name, as };
 }
@@ -328,7 +337,8 @@ export function normalizeInsertOptions(
     returnOption.message = 'Invalid parameters or non-existent from!';
     return returnOption;
   }
-  const { into, values } = options;
+  const into = options.into;
+  const values = options.values;
   if (!into) {
     returnOption.type = ReturnType.ERROR;
     returnOption.message = 'Invalid parameters into!';
@@ -375,7 +385,7 @@ export function normalizeDatabaseOptions(...args: Array<any>) {
 function normalizeDatabaseOptionsForOne(
   options: DataBaseInfo
 ): DataBase | undefined {
-  const { tables } = options;
+  const tables = options.tables;
   if (tables && isObject(tables)) {
     const tableOptinos = normalizeStoreOptions(tables as TableDefine);
     if (!tableOptinos) {

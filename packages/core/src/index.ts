@@ -186,8 +186,9 @@ async function executeWithLock(
   result: MiddleContextResult,
   useWorker: boolean
 ): Promise<unknown> {
-  const { type, data } = result;
-  const { activeStore } = storeContext;
+  const type = result.type;
+  const data = result.data;
+  const activeStore = storeContext.activeStore;
 
   if (!activeStore) {
     errHandle('No active store found');
@@ -236,7 +237,7 @@ export function executeDb(
   data: unknown[],
   useWorker = false
 ): Promise<ResultData> {
-  const { activeStore } = storeContext;
+  const activeStore = storeContext.activeStore;
 
   if (!activeStore) {
     errHandle('No active store found');
@@ -297,8 +298,7 @@ export function executeDb(
  * 注册存储实例
  */
 export function registerStore(app: APP): AbstractDB {
-  const { storeType } = app;
-  const store = storeType.get();
+  const store = app.storeType.get();
 
   if (!store) {
     const error = new Error('No store registered');
@@ -313,17 +313,15 @@ export function registerStore(app: APP): AbstractDB {
  * 注册中间件
  */
 export function registerMiddleware(app: APP): Compose | undefined {
-  const { _context } = app;
-
-  if (!_context || !_context.middles.length) {
+  if (!app._context || !app._context.middles.length) {
     return undefined;
   }
 
-  const sortedMiddles = sortMiddle(_context.middles);
+  const sortedMiddles = sortMiddle(app._context.middles);
   const pickedMiddles = pickMiddle(sortedMiddles);
   const composedMiddleware = compose(pickedMiddles);
 
-  _context.middleware = composedMiddleware;
+  app._context.middleware = composedMiddleware;
   return composedMiddleware;
 }
 
