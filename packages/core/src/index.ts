@@ -44,7 +44,7 @@ import ReadWriteLock from './lock';
 // 版本和类型导出
 // ============================================================================
 
-export { TableFieldMeta, Table } from '@dswda/types';
+export type { TableFieldMeta, Table } from '@dswda/types';
 export const version = __VERSION__;
 
 // ============================================================================

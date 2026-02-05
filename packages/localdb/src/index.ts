@@ -38,9 +38,9 @@ import Core, {
 } from './core';
 import { del, insert, select, update } from './operation';
 import { __internalDatabase } from './common/config';
-import { StorageFactoryInterface } from './core/storage';
+import type { StorageFactoryInterface } from './core/storage';
 
-export { StorageFactoryInterface };
+export type { StorageFactoryInterface };
 export const supportEstimate = !!(
   navigator.storage && navigator.storage.estimate
 );
