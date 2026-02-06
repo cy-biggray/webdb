@@ -93,13 +93,26 @@ function setInnerDB(db: IDBDatabase) {
   innerDB = db;
 }
 
+type IDBDatabaseMeta = {
+  name?: string;
+  version?: number;
+};
+
+type IDBFactoryWithDatabases = IDBFactory & {
+  databases?: () => Promise<IDBDatabaseMeta[]>;
+};
+
 async function databases(): Promise<Array<{ name: string; version: number }>> {
   if (!indexedDB) {
     return [];
   }
 
-  // eslint-disable-next-line no-undef
-  const result: Array<IDBDatabaseInfo> = await indexedDB.databases();
+  const dbFactory = indexedDB as IDBFactoryWithDatabases;
+  if (!dbFactory.databases) {
+    return [];
+  }
+
+  const result = await dbFactory.databases();
   return result.map(info => {
     return {
       name: info.name!,
