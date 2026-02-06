@@ -155,11 +155,15 @@ async function updateStructure<T = Array<Table>>(
       await insertDataForInnerDatabase(
         core,
         databaseName,
-        tables as Array<Table>
+        tables as unknown as Array<Table>
       );
       break;
     case UpdateStructureAction.DELETE:
-      await deleteDataForInnerDatabase(core, databaseName, tables as string);
+      await deleteDataForInnerDatabase(
+        core,
+        databaseName,
+        tables as unknown as string
+      );
       break;
   }
   dm.switchDB();

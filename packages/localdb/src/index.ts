@@ -66,20 +66,20 @@ function changeStructure<S = Array<Table>>(
   const { type, source } = structure;
   switch (type) {
     case ChangeStructureType.INIT:
-      changeStructureForInit(core, storeMap, source as Array<Table>);
+      changeStructureForInit(core, storeMap, source as unknown as Array<Table>);
       break;
     case ChangeStructureType.ALTER_TABLE:
-      changeStructureForAlter(core, storeMap, source as AlterTable);
+      changeStructureForAlter(core, storeMap, source as unknown as AlterTable);
       break;
     case ChangeStructureType.DROP_TABLE:
-      changeStructureForDropTable(core, source as string);
+      changeStructureForDropTable(core, source as unknown as string);
       break;
     case ChangeStructureType.CREATE_TABLE:
-      changeStructureForCreateTable(core, source as Table);
+      changeStructureForCreateTable(core, source as unknown as Table);
       break;
     case ChangeStructureType.INNER:
       // Inner 理论上只有第一次add，不会 alter | drop | modify
-      changeStructureForInit(core, storeMap, source as Array<Table>);
+      changeStructureForInit(core, storeMap, source as unknown as Array<Table>);
       break;
   }
 }

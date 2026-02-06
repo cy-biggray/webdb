@@ -139,21 +139,25 @@ function changeStructure<S = Array<Table>>(
   const { type, source } = structure;
   switch (type) {
     case ChangeStructureType.INIT:
-      changeStructureForInit(tables, source as Array<Table>);
+      changeStructureForInit(tables, source as unknown as Array<Table>);
       break;
     case ChangeStructureType.ALTER_TABLE:
-      changeStructureForAlter(transaction, tables, source as AlterTable);
+      changeStructureForAlter(
+        transaction,
+        tables,
+        source as unknown as AlterTable
+      );
       break;
     case ChangeStructureType.DROP_TABLE:
-      changeStructureForDropTable(source as string);
+      changeStructureForDropTable(source as unknown as string);
       break;
     case ChangeStructureType.CREATE_TABLE:
-      changeStructureForCreateTable(source as Table);
+      changeStructureForCreateTable(source as unknown as Table);
       break;
 
     case ChangeStructureType.INNER:
       // Inner 理论上只有第一次add， 不会 alter | drop | modify
-      changeStructureForInit(tables, source as Array<Table>);
+      changeStructureForInit(tables, source as unknown as Array<Table>);
       break;
     default:
       break;
