@@ -8,84 +8,13 @@ import {
 } from '@dswda/types';
 import { __internalDatabase, __internalDatabaseTable } from './common/config';
 import { del, insert } from './operation';
+import DataManager, {
+  DataManager as DataManagerConstructor
+} from './dataManager';
 
-class DataManager {
-  db: IDBDatabase | null = null;
-  transaction: IDBTransaction | null = null;
-  dbs: Array<IDBDatabase> = [];
+export default DataManager;
 
-  setDB(db: IDBDatabase) {
-    this.db = db;
-    return db;
-  }
-
-  activeDB() {
-    return this.db;
-  }
-
-  dbVersion() {
-    // -1 没有active db
-    return this.db?.version || -1;
-  }
-
-  pushDB(db: IDBDatabase) {
-    return this.dbs.push(db);
-  }
-
-  putDB(): IDBDatabase | undefined {
-    return this.dbs.pop();
-  }
-
-  switchDB(db?: IDBDatabase) {
-    if (!db) {
-      this.dbs.length && (this.db = this.putDB()!);
-      return this.db;
-    }
-    this.pushDB(this.db!);
-    this.db = db;
-    return db;
-  }
-
-  setTransaction(transaction: IDBTransaction) {
-    this.transaction = transaction;
-  }
-
-  hasDB() {
-    return !!this.db;
-  }
-
-  closeDB() {
-    if (!this.db) {
-      return false;
-    }
-    return this.db.close();
-  }
-
-  delStore(dbName: string) {
-    if (!this.db) {
-      return false;
-    }
-    return this.db.deleteObjectStore(dbName);
-  }
-
-  dbName() {
-    if (!this.db) {
-      return '';
-    }
-    return this.db.name;
-  }
-}
-
-let active: DataManager | null = null;
-function create() {
-  if (!active) {
-    active = new DataManager();
-  }
-  return active;
-}
-export default create();
-
-export { DataManager };
+export { DataManagerConstructor as DataManager };
 
 let innerDB: IDBDatabase;
 
@@ -172,7 +101,7 @@ async function updateStructure<T = Array<Table>>(
   tables: T,
   action: UpdateStructureAction
 ) {
-  const dm = create();
+  const dm = DataManager;
   dm.switchDB(innerDB);
   switch (action) {
     case UpdateStructureAction.INSERT:

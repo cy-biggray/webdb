@@ -1,6 +1,6 @@
 import { Table, TableFieldMeta } from '@dswda/types';
 
-import DataManager from '../manager';
+import DataManager from '../dataManager';
 /**
  * 删除索引(在版本升级期间使用,那么就是删除索引必须升级版本)
  * @param store  store的实例

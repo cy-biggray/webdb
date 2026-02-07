@@ -1,5 +1,5 @@
 import { promise, promiseAll } from '@dswda/shared';
-import DataManager from '../manager';
+import DataManager from '../dataManager';
 
 export function storeList(): Array<string> {
   const list: Array<string> = [];

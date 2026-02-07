@@ -1,6 +1,6 @@
 import { isArray, promise, errHandle } from '@dswda/shared';
 import { IDBTransactionMode } from '@dswda/types';
-import DataManager from '../manager';
+import DataManager from '../dataManager';
 
 /**
  * 创建事务
