@@ -7,11 +7,11 @@
  * - 工具方法（storeNames, switchOrigin 等）
  */
 
-import { executeDb, setCurrentActive, getActiveStore } from '.';
 import {
   UseModel,
   SupportCapacity,
   collectionMethod,
+  AbstractDB,
   AbstractDatabaseOptional,
   UpdateType,
   InsertType,
@@ -38,11 +38,21 @@ import {
 } from './help';
 import { APP } from './constructor';
 
+type ExecuteDb = (
+  this: APP,
+  type: collectionMethod,
+  data: unknown[],
+  useWorker?: boolean
+) => Promise<ResultData>;
+
+type GetActiveStore = () => AbstractDB | null;
+type SetCurrentActive = (store: AbstractDB) => void;
+
 /**
  * 创建执行管理器
  * 根据配置决定使用普通模式还是 Worker 模式
  */
-export function createExecManager(app: APP) {
+export function createExecManager(app: APP, executeDb: ExecuteDb) {
   const { config } = app;
 
   // 执行函数
@@ -76,9 +86,14 @@ export function createExecManager(app: APP) {
 /**
  * 创建查询管理器 API
  */
-export function createQueryManager(app: APP): API {
+export function createQueryManager(
+  app: APP,
+  executeDb: ExecuteDb,
+  getActiveStore: GetActiveStore,
+  setCurrentActive: SetCurrentActive
+): API {
   const { storeType } = app;
-  const exec = createExecManager(app);
+  const exec = createExecManager(app, executeDb);
 
   // ========================================
   // 数据库操作函数

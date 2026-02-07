@@ -330,7 +330,12 @@ export function registerMiddleware(app: APP): Compose | undefined {
  */
 function createExecuteManager(app: APP): API {
   const activeInstance = registerStore(app);
-  const api = createQueryManager(app);
+  const api = createQueryManager(
+    app,
+    executeDb,
+    getActiveStore,
+    setCurrentActive
+  );
   storeContext.setActiveStore(activeInstance);
   return api;
 }
