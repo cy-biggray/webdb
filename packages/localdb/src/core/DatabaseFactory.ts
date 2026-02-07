@@ -7,7 +7,7 @@ import {
   promise
 } from '@dswda/shared';
 import { TableFieldMeta } from '@dswda/types';
-import { CoreData, CoreDataTables, CoreDataTablesStore, Engine } from '.';
+import { CoreData, CoreDataTables, CoreDataTablesStore, Engine } from './types';
 import { createStore } from './store';
 import DatabaseFactoryInterface from './DatabaseFactoryInterface';
 

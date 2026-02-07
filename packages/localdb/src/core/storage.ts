@@ -1,5 +1,5 @@
 import { formatUnits, promiseReject, promiseResolve } from '@dswda/shared';
-import { UseSize } from '.';
+import { UseSize } from './types';
 
 export interface AsyncStorage {
   readonly length: number;

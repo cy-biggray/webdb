@@ -1,4 +1,4 @@
-import { CoreData, CoreDataTables, CoreDataTablesStore, Engine } from '.';
+import { CoreData, CoreDataTables, CoreDataTablesStore, Engine } from './types';
 
 export default interface DatabaseFactoryInterface {
   storeNameMap: Map<string, CoreDataTablesStore>;
