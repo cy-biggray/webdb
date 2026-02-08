@@ -3,7 +3,7 @@
   "version": "1.0.55",
   "main": "index.js",
   "module": "dist/localdb.esm-bundler.js",
-  "types": "localdb.d.ts",
+  "types": "dist/localdb.d.ts",
   "unpkg": "dist/localdb.global-prod.js",
   "author": "lvxiaohui",
   "exports": {

@@ -2,7 +2,7 @@
   "name": "@dswda/middle-log",
   "version": "1.0.0",
   "description": "dswda middleware",
-  "main": "middle-log.js",
+  "main": "index.js",
   "types": "dist/middle-log.d.ts",
   "module": "dist/middle-log.esm-bundler.js",
   "unpkg": "dist/middle-log.global.js",
@@ -27,7 +27,7 @@
       "cjs",
       "global"
     ],
-    "independent":true
+    "independent": true
   },
   "publishConfig": {
     "access": "public"
@@ -42,6 +42,6 @@
   "author": "lvxiaohui",
   "license": "MIT",
   "dependencies": {
-    "@dswda/shared":"workspace:^"
+    "@dswda/shared": "workspace:^"
   }
 }
