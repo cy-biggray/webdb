@@ -23,8 +23,8 @@ export type Listener = {
   get?: (value: any) => any;
 };
 
-export type ResolveType = typeof Promise.resolve;
-export type RejectType = typeof Promise.reject;
+export type ResolveType = unknown;
+export type RejectType = unknown;
 
 export type RSA = Record<string, any>;
 export type RSS = Record<string, String>;
