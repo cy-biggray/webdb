@@ -11,6 +11,9 @@ function setup(context: MiddleContext, next: Function) {
   processRequest(context);
   next();
 }
+/**
+ * @public
+ */
 function log() {
   return {
     name: '@dswda/middle-log',
