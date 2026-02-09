@@ -2,8 +2,29 @@
   "name": "@dswda/types",
   "version": "1.0.0",
   "description": "common types",
-  "main": "src/index.ts",
+  "main": "index.js",
+  "module": "dist/types.esm-bundler-prod.js",
+  "types": "dist/types.d.ts",
+  "unpkg": "dist/types.global-prod.js",
   "private": true,
+  "exports": {
+    ".": {
+      "require": {
+        "types": "./dist/types.d.ts",
+        "node": "./index.js",
+        "default": "./index.js"
+      },
+      "import": {
+        "default": "./dist/types.esm-bundler-prod.js",
+        "types": "./dist/types.d.ts",
+        "node": "./index.js"
+      },
+      "browser": "./dist/types.global-prod.js"
+    },
+    "./m": "./dist/types.esm-bundler.js",
+    "./dist": "./dist",
+    "./p": "./package.json"
+  },
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
   },
@@ -13,6 +34,10 @@
   ],
   "author": "lvxiaohui",
   "license": "ISC",
+  "files": [
+    "index.js",
+    "dist"
+  ],
   "buildOptions": {
     "name": "dswdatypes",
     "types": true,
