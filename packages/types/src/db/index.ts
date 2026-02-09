@@ -3,6 +3,7 @@ import { TableFieldType } from '../common';
 import { InsertTypeMeta } from './insert';
 import { ResultData } from './storeDefine';
 
+/** @public */
 export interface TableFieldMeta {
   name: string;
   unique?: boolean;
@@ -13,6 +14,7 @@ export interface TableFieldMeta {
   notNull?: boolean;
 }
 
+/** @public */
 export interface Table {
   name: string;
   fields?: Array<TableFieldMeta>;
@@ -20,14 +22,17 @@ export interface Table {
   auto?: boolean; // 主键是否自动递增
 }
 
+/** @public */
 export interface DataBase {
   dname: string; // db name
   tables?: Array<Table>;
   version?: number;
 }
 
+/** @public */
 export type TableDefine = Record<string, string>;
 // tables:Array<Table> | {storeName:fieldInfo} eg: {tb1:'++id,name,age'}...
+/** @public */
 export interface DataBaseInfo {
   dname: string; // db name
   tables?: Array<Table> | TableDefine;
@@ -35,32 +40,38 @@ export interface DataBaseInfo {
 }
 
 // 内置数据表格
+/** @public */
 export interface InnerTable {
   name: string; // database name
   // fieldType: Record<string, TableFieldType>;
   fields?: Array<TableFieldMeta>;
 }
 
+/** @public */
 export interface InnerDatabase extends DataBase {
   // tables: Array<InnerTable>;
   tables: Array<Table>;
 }
 
+/** @public */
 export enum AcceptType {
   SQL = 'sql',
   STORE = 'normal'
 }
 
+/** @public */
 export enum UseModel {
   WORKER = 'worker',
   NORMAL = 'normal'
 }
 
+/** @public */
 export enum BuiltInStore {
   INDEXED_DB = 'indexeddb',
   LOCAL_DB = 'localdb'
 }
 
+/** @public */
 export enum AlterTableType {
   ADD = 'add',
   DROP = 'drop'
@@ -69,22 +80,27 @@ export enum AlterTableType {
   // RENAME = 'rename'
 }
 
+/** @public */
 export type AlterTableTypeLiteralQuantity = 'add' | 'drop';
 
+/** @public */
 export type AlterTableField = {
   action: AlterTableType;
   field: TableFieldMeta;
 };
+/** @public */
 export type AlterTable = {
   name: string;
   actions: Array<AlterTableField>;
 };
 
+/** @public */
 export type RenameTable = {
   oldName: string;
   name: string;
 };
 
+/** @public */
 export enum ChangeStructureType {
   'INNER' = 'inner', // 内置database
   'ALTER_TABLE' = 'alterTable', // 改变数据结构
@@ -93,11 +109,13 @@ export enum ChangeStructureType {
   'CREATE_TABLE' = 'createTable' // create table
 }
 
+/** @public */
 export type OpenDBSource<T> = {
   type: ChangeStructureType;
   source: T;
 };
 
+/** @public */
 export type OpenDBSuccess<S = IDBDatabase> = {
   upgrade: Boolean;
   // result?: IDBDatabase;
@@ -106,6 +124,7 @@ export type OpenDBSuccess<S = IDBDatabase> = {
   version: number;
 };
 
+/** @public */
 export abstract class API extends AbstractDatabaseOptional {
   // [key: string]: any;
   abstract get(name: string): Promise<any>;
@@ -127,6 +146,7 @@ export abstract class API extends AbstractDatabaseOptional {
   ): Promise<ResultData>;
 }
 
+/** @public */
 export enum ReturnType {
   NONE = 0, // 无参数
   PARAM = 1, // 存在参数
@@ -134,6 +154,7 @@ export enum ReturnType {
 }
 
 // 返回结构
+/** @public */
 export type ReturnResult<T> = {
   type: ReturnType;
   data?: T;

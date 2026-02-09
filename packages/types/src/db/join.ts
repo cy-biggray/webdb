@@ -1,6 +1,7 @@
 import { Where, WhereMeta } from './where';
 
 // join类型
+/** @public */
 export enum JoinType {
   JOIN = 'join',
   CROSS_JOIN = 'cross join',
@@ -11,6 +12,7 @@ export enum JoinType {
   RIGHT_OUT_JOIN = 'right out join'
 }
 
+/** @public */
 export type Join = {
   name: string;
   as?: string;
@@ -18,6 +20,7 @@ export type Join = {
   type: JoinType;
 };
 
+/** @public */
 export type joinMeta = {
   name?: string;
   on?: Array<Record<string, WhereMeta>>;

@@ -3,23 +3,30 @@ import { Join } from './join';
 import { Where } from './where';
 
 // Having 条件类型（预留，暂未实现）
+/** @public */
 export type Having = Record<string, unknown>;
+/** @public */
 export type GroupBy = string; // table1 | table1,table2...table<n>
 
+/** @public */
 export enum OrderType {
   DESC = 'desc',
   ASC = 'asc'
 }
 
+/** @public */
 export type Order = {
   field: string;
   sequence: OrderType;
 };
 
+/** @public */
 export type Limit = string; // '6' | '6,7'
 
+/** @public */
 export type From = Field;
 
+/** @public */
 export type Statistic = {
   min: string;
   max: string;
@@ -28,6 +35,7 @@ export type Statistic = {
   avg: string;
 };
 
+/** @public */
 export interface QueryOptions {
   from: string;
   as?: string;
@@ -62,6 +70,7 @@ export interface QueryOptions {
   };
 }
 
+/** @public */
 export interface SelectOption extends QueryOptions {
   from: string;
   _tables?: Array<Field>;

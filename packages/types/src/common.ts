@@ -1,3 +1,4 @@
+/** @public */
 export enum TableFieldType {
   OBJECT = 'object',
   ARRAY = 'array',
@@ -18,13 +19,18 @@ export enum TableFieldType {
   ANY = 'any' // default
 }
 
+/** @public */
 export type Listener = {
   set?: (value: any) => any;
   get?: (value: any) => any;
 };
 
+/** @public */
 export type ResolveType = unknown;
+/** @public */
 export type RejectType = unknown;
 
+/** @public */
 export type RSA = Record<string, any>;
+/** @public */
 export type RSS = Record<string, String>;

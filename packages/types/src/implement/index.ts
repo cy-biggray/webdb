@@ -11,6 +11,7 @@ import {
 } from '../db';
 
 // kv结构的
+/** @public */
 export interface KVDB {
   name: string;
   get(name: string): Promise<ResultData>;
@@ -18,6 +19,7 @@ export interface KVDB {
   clear(): void;
 }
 
+/** @public */
 export interface Common {
   /** 支持的方法列表 */
   supportMethods(): Array<string>;
@@ -25,6 +27,7 @@ export interface Common {
   isSupportMethod(name: string): boolean;
 }
 
+/** @public */
 export abstract class AbstractKVDB implements Common {
   abstract name: string;
   abstract get(name: string): Promise<ResultData>;
@@ -34,12 +37,14 @@ export abstract class AbstractKVDB implements Common {
   abstract clear(): void;
 }
 
+/** @public */
 export interface BaseDatabaseProper {
   name: string;
   accept: AcceptType;
 }
 
 // 必须实现
+/** @public */
 export interface DB extends Common, BaseDatabaseProper {
   delDB(name: string): Promise<ResultData>;
   createDB(options: DataBase): Promise<ResultData>;
@@ -54,6 +59,7 @@ export interface DB extends Common, BaseDatabaseProper {
 }
 
 // 可选的
+/** @public */
 export interface DbOptional {
   sql(sql: string): Promise<ResultData>;
   useSize(): Promise<ResultData>;
@@ -61,6 +67,7 @@ export interface DbOptional {
 }
 
 // 必须要实现的抽象类
+/** @public */
 export abstract class AbstractDB implements DB {
   abstract name: string;
   abstract accept: AcceptType;
@@ -84,6 +91,7 @@ export abstract class AbstractDB implements DB {
   abstract residueSize(): Promise<ResultData>;
 }
 
+/** @public */
 export abstract class AbstractDatabaseOptional
   extends AbstractDB
   implements DB

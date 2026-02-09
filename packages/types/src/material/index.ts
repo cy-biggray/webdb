@@ -1,8 +1,10 @@
+/** @public */
 export enum MaterialContainerData {
   OBJECT,
   ARRAY
 }
 
+/** @public */
 export type MaterialReturn<P = Function> = {
   node: string; // 节点名称
   independent?: boolean; // 是否是一个独立单元
