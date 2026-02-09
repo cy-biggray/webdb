@@ -72,7 +72,10 @@ function formatTarget(targets, path) {
   if (list.length) {
     return list;
   }
-  return getDefaultTargets(path);
+  return targets.filter(target => {
+    const targetPath = resolve(path, target, 'package.json');
+    return fs.existsSync(targetPath);
+  });
 }
 
 function existPath(filePath) {
