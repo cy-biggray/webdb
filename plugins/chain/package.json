@@ -7,6 +7,24 @@
   "unpkg": "dist/chain.global-prod.js",
   "author": "lvxiaohui",
   "types": "dist/chain.d.ts",
+  "exports": {
+    ".": {
+      "require": {
+        "types": "./dist/chain.d.ts",
+        "node": "./index.js",
+        "default": "./index.js"
+      },
+      "import": {
+        "default": "./dist/chain.esm-bundler-prod.js",
+        "types": "./dist/chain.d.ts",
+        "node": "./index.js"
+      },
+      "browser": "./dist/chain.global-prod.js"
+    },
+    "./m": "./dist/chain.esm-bundler.js",
+    "./dist": "./dist",
+    "./p": "./package.json"
+  },
   "buildOptions": {
     "name": "webdbchain",
     "types": true,

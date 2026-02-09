@@ -3,6 +3,27 @@
   "version": "1.0.1",
   "description": "dswda sql prase engine. peg fragment file engine",
   "main": "index.js",
+  "module": "dist/parser.esm-bundler.js",
+  "types": "dist/parser.d.ts",
+  "unpkg": "dist/parser.global-prod.js",
+  "exports": {
+    ".": {
+      "require": {
+        "types": "./dist/parser.d.ts",
+        "node": "./index.js",
+        "default": "./index.js"
+      },
+      "import": {
+        "default": "./dist/parser.esm-bundler-prod.js",
+        "types": "./dist/parser.d.ts",
+        "node": "./index.js"
+      },
+      "browser": "./dist/parser.global-prod.js"
+    },
+    "./m": "./dist/parser.esm-bundler.js",
+    "./dist": "./dist",
+    "./p": "./package.json"
+  },
   "scripts": {
     "pffe-test": "node ./test/release.js",
     "compiler-file": "node ./scripts/compiler.js",
@@ -17,6 +38,7 @@
     "sql"
   ],
   "files": [
+    "index.js",
     "bin",
     "build",
     "fragment",
