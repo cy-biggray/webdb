@@ -7,6 +7,7 @@ function checkFunction(methodName: string): boolean {
   return typeof method === 'function';
 }
 
+/** @public */
 class ChainStore {
   protected shorthands: Array<string> = [];
   sourceStack: NodeQueue;

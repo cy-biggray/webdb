@@ -11,7 +11,10 @@ import { API, DataBase } from '@dswda/types';
 import CreateChain from './chain/create-chain';
 import { ChainPlugin, startMethod } from './registry';
 
+/** @public */
 export type ConnectorMethods = 'select' | 'insert' | 'update' | 'del';
+
+/** @public */
 interface DswdaChain extends Omit<API, ConnectorMethods> {
   select(table: string): SelectChain;
   insert(table: string): InsertChain;
@@ -19,6 +22,8 @@ interface DswdaChain extends Omit<API, ConnectorMethods> {
   del(table: string): DeleteChain;
   create(table: string): CreateChain;
 }
+
+/** @public */
 class DswdaChain {
   initialValue: any;
   public plugins: ChainPlugin = [];
@@ -60,6 +65,7 @@ class DswdaChain {
     return this.api.initDB(options);
   }
 }
+/** @public */
 const proxy = createProxy(DswdaChain);
 export default proxy;
 

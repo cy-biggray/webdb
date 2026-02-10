@@ -4,7 +4,10 @@ import type { DswdaChain } from '.';
 import { ChainMethod, startMethod, updateStartMethods } from './registry';
 import { def, hasOwn, warnHandle } from '@dswda/shared';
 
+/** @internal */
 export const nativeAttribute = ['name', 'length', 'constructor', 'prototype'];
+
+/** @internal */
 export const nativeAttributeMap = new Map();
 nativeAttribute.forEach(name => nativeAttributeMap.set(name, name));
 
@@ -119,6 +122,7 @@ class Proxy {
   }
 }
 
+/** @public */
 export function createProxy(Chain: Constructor) {
   let plugins: ChainMethod = {};
 
@@ -141,6 +145,7 @@ export function createProxy(Chain: Constructor) {
   return ProxyInstance;
 }
 
+/** @public */
 export type ProxyInstanceExtraUse = ReturnType<typeof createProxy>['useChain'];
 
 export default Proxy;

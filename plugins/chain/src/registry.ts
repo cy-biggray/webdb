@@ -7,8 +7,10 @@ import DeleteChain from './chain/delete-chain';
 import CreateChain from './chain/create-chain';
 import AlterChain from './chain/alter-chain';
 
+/** @public */
 export type ChainMethod = Record<string, Constructor>;
 
+/** @internal */
 export const startMethod: ChainMethod = {
   select: SelectChain,
   insert: InsertChain,
@@ -18,10 +20,12 @@ export const startMethod: ChainMethod = {
   alter: AlterChain
 };
 
+/** @public */
 export type ChainPlugin = Array<ChainMethod>;
 
 objectIterator<ChainMethod>(startMethod);
 
+/** @internal */
 export function updateStartMethods(plugins: ChainMethod) {
   for (const name in plugins) {
     const method = plugins[name];
