@@ -1,6 +1,7 @@
 import { Constructor } from '@dswda/core';
 import { ExtractValue, collectionMethod, API } from '@dswda/types';
-import { ChainMethod, DswdaChain, startMethod, updateStartMethods } from '.';
+import type { DswdaChain } from '.';
+import { ChainMethod, startMethod, updateStartMethods } from './registry';
 import { def, hasOwn, warnHandle } from '@dswda/shared';
 
 export const nativeAttribute = ['name', 'length', 'constructor', 'prototype'];
