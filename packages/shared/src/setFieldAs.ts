@@ -1,7 +1,7 @@
 import { isString } from './utils';
 
 /**
- * eg: setFieldAs('a') : a
+ * eg: setFieldAs('a') : a(1)
  *     setFieldAs('a,a(1)') : a(2)
  *     setFieldAs('a,a(1),a(4),a(2)') : a(5)
  * 设置重复名称的名称
@@ -15,7 +15,7 @@ export function setFieldAs(name: string, converField = '', identifier = ',') {
   //   'g'
   // );
   const reg = new RegExp(
-    `${identifier}?(?<name>(${converField || '\\w'})+?)(\\((?<i>\\d+)\\))?`,
+    `${identifier}?(?<name>(${converField || '\\w'})+)(\\((?<i>\\d+)\\))?`,
     'g'
   );
   let result: RegExpExecArray | null;
