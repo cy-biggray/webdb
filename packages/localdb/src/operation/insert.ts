@@ -3,9 +3,9 @@ import { InsertType, ResultDML, ResultType } from '@dswda/types';
 import Core from '../core';
 
 export const insert = (core: Core, insertOption: InsertType) => {
-  return resultCB<ResultDML>(ResultType.DML, callBackOptions => {
+  return resultCB<ResultDML>(ResultType.DML, async callBackOptions => {
     try {
-      const result = core.insert(insertOption.into, insertOption.values!);
+      const result = await core.insert(insertOption.into, insertOption.values!);
       callBackOptions.success(result);
     } catch (error) {
       callBackOptions.error(error);

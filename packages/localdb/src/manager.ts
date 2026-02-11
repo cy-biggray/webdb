@@ -56,6 +56,7 @@ class DBManager {
     }
     this.pushDB(this.db!);
     this.db = db;
+    this.core && this.core.setDB(db);
     return db;
   }
 
@@ -149,6 +150,10 @@ async function updateStructure<T = Array<Table>>(
   action: UpdateStructureAction
 ) {
   const dm = create();
+  if (!innerDB) {
+    throw new Error('Internal database has not been initialized');
+  }
+  innerDB.loadDatabaseSource();
   dm.switchDB(innerDB);
   switch (action) {
     case UpdateStructureAction.INSERT:

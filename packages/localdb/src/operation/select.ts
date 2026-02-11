@@ -2,6 +2,7 @@ import {
   customObject,
   getLength,
   hasOwn,
+  isArray,
   mergeObject,
   MultiValueQueryIndex,
   promise,
@@ -34,7 +35,11 @@ export function collectionResult(result: Array<any>) {
   // process select
   for (let i = 0; i < result.length; i++) {
     const item = result[i];
-    queryData.push(...item);
+    if (isArray(item)) {
+      queryData.push(...item);
+      continue;
+    }
+    queryData.push(item);
   }
   return queryData;
 }
