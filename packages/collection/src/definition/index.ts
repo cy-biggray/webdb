@@ -41,18 +41,13 @@ export const addField = (store: IDBObjectStore, field: TableFieldMeta) => {
  */
 export const createBaseStore = (table: Table) => {
   const { name, fields, primaryKey, auto = false } = table;
-  const key: object | undefined = primaryKey
-    ? { keyPath: primaryKey }
-    : undefined;
   if (!DataManager.db) {
     return false;
   }
-  const store = key
-    ? DataManager.db.createObjectStore(name, { autoIncrement: !!auto })
-    : DataManager.db.createObjectStore(name, {
-        keyPath: key,
-        autoIncrement: !!auto
-      });
+  const options = primaryKey
+    ? { keyPath: primaryKey, autoIncrement: !!auto }
+    : { autoIncrement: !!auto };
+  const store = DataManager.db.createObjectStore(name, options);
   addFields(store, fields as Array<TableFieldMeta>);
 };
 
