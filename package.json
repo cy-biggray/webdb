@@ -78,6 +78,7 @@
     "eslint-config-prettier": "^8.5.0",
     "eslint-plugin-lx": "^0.0.0",
     "eslint-plugin-prettier": "3.1.4",
+    "fake-indexeddb": "^6.2.5",
     "husky": "^9.1.5",
     "js-yaml": "^4.1.0",
     "lint-staged": "^15.2.0",
