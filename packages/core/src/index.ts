@@ -15,7 +15,6 @@ import {
   MiddleContextType,
   WorkerPool,
   workerPool,
-  pickMiddle,
   sortMiddle,
   Context,
   get,
@@ -24,7 +23,9 @@ import {
   MiddleContextResult,
   errHandle,
   registerErrhandle,
-  registerWarnhandle
+  registerWarnhandle,
+  MiddleConfig,
+  Middle
 } from '@dswda/shared';
 import { APP, createAPP } from './constructor';
 import {
@@ -318,11 +319,36 @@ export function registerMiddleware(app: APP): Compose | undefined {
   }
 
   const sortedMiddles = sortMiddle(app._context.middles);
-  const pickedMiddles = pickMiddle(sortedMiddles);
+  const pickedMiddles = pickMiddleByContext(sortedMiddles);
   const composedMiddleware = compose(pickedMiddles);
 
   app._context.middleware = composedMiddleware;
   return composedMiddleware;
+}
+
+function pickMiddleByContext(middles: Array<MiddleConfig>): Array<Middle> {
+  return middles.map(middle => {
+    return (context: Context, next: Function): MiddleContext => {
+      if (
+        middle.type === MiddleContextType.REQUEST &&
+        (context.response ||
+          context.request?.type !== MiddleContextType.REQUEST)
+      ) {
+        next();
+        return context.request!;
+      }
+
+      if (
+        middle.type === MiddleContextType.RESPONSE &&
+        context.response?.type !== MiddleContextType.RESPONSE
+      ) {
+        next();
+        return context.response!;
+      }
+
+      return middle.setup(context, next);
+    };
+  });
 }
 
 /**
