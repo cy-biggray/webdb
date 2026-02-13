@@ -1,5 +1,6 @@
 import {
   getLength,
+  hasOwn,
   isArray,
   isObject,
   promise,
@@ -209,7 +210,7 @@ export class WhereManager {
 
   private compareConditionValues(meta: WhereRaw, cursorMetaData: any): boolean {
     const key = meta.k;
-    if (!isObject(cursorMetaData) || !cursorMetaData[key]) {
+    if (!isObject(cursorMetaData) || !hasOwn(cursorMetaData, key)) {
       return false;
     }
     const cursorData = cursorMetaData[key];
@@ -227,7 +228,10 @@ export class WhereManager {
       case WhereField.EQUAL: // =
         return cursorData === value;
       case WhereField.BETWEEN: // between
-        break;
+        if (isArray(value) && value.length === 2) {
+          return cursorData >= value[0] && cursorData <= value[1];
+        }
+        return false;
       case WhereField.NOT_EQUAL_TO: // !=
         return cursorData !== value;
       case WhereField.LIKE: // like
@@ -237,7 +241,6 @@ export class WhereManager {
       default:
         return false;
     }
-    return false;
   }
 
   private processCursorDataLike(value: any, cursorData: any) {

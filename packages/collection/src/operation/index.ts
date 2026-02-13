@@ -254,6 +254,9 @@ export async function select(options: QueryOptions) {
       return true;
     }
     function checkWhere(cursor: CustomCursor) {
+      if (!hasOwn(cursor, 'cursorValue')) {
+        return [];
+      }
       return [cursor.cursorValue];
     }
 

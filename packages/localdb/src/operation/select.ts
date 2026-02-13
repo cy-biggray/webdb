@@ -170,6 +170,9 @@ export async function select(core: Core, options: QueryOptions) {
       return true;
     }
     function checkWhere(cursor: CustomCursor) {
+      if (!hasOwn(cursor, 'cursorValue')) {
+        return [];
+      }
       return [cursor.cursorValue];
     }
     function searchTableData(tableName: string) {

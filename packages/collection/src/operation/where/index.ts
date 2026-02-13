@@ -1,5 +1,6 @@
 import {
   getLength,
+  hasOwn,
   isArray,
   isObject,
   promise,
@@ -238,7 +239,7 @@ export class WhereManager {
 
   private compareConditionValues(meta: WhereRaw, cursorMetaData: any): boolean {
     const key = meta.k;
-    if (!isObject(cursorMetaData) || !cursorMetaData[key]) {
+    if (!isObject(cursorMetaData) || !hasOwn(cursorMetaData, key)) {
       return false;
     }
     const cursorData = cursorMetaData[key];
