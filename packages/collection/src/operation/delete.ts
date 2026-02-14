@@ -1,4 +1,4 @@
-import { hasOwn, promise, promiseResolve } from '@dswda/shared';
+import { hasOwn, promise } from '@dswda/shared';
 import { WhereManager } from './where';
 import { JoinType, DeleteType } from '@dswda/types';
 import { CustomCursor, CursorResult } from '../definition/store';

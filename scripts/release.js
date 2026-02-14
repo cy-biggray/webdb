@@ -188,8 +188,6 @@ async function updateModulePackage(selectVersion) {
 }
 
 async function start() {
-  // eslint-disable-next-line no-debugger
-  debugger;
   moduleInfo = await getModuleTree();
   if (independent) {
     let version = await getIndependentVersion();
@@ -393,26 +391,6 @@ async function getIndependentVersion() {
   }
   return packageInfo.version;
 }
-function getPackageInfo(depName) {
-  const map = moduleInfo.map || {};
-  const depInfo = map[map];
-  if (!depInfo) {
-    message(
-      `The dependency was not found when updating the version of dependency ${depName}`,
-      STATUS.ERROR
-    );
-    process.exit(1);
-  }
-  if (!depInfo.packageInfo) {
-    message(
-      `package ${depName} does not have a package.json file`,
-      STATUS.ERROR
-    );
-    process.exit(1);
-  }
-  return depInfo.packageInfo;
-}
-
 async function switchRootPath() {
   const curRoot = __dirname;
   const rootPath = process.cwd();
@@ -429,14 +407,5 @@ async function switchRootPath() {
     );
     process.exit(1);
   }
-  changeDirectory(curRoot);
-}
-function switchRootPathSync() {
-  const curRoot = __dirname;
-  const rootPath = process.cwd();
-  const param = Array.from(arguments);
-  const exec = param.shift();
-  changeDirectory(rootPath);
-  exec(...param);
   changeDirectory(curRoot);
 }

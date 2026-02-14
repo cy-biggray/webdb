@@ -39,7 +39,7 @@ export function assignJoin(
     const item = sourceList[index];
     if (item === null || isBaseType(item)) continue;
     const sourceItem = item as AssignJoinValue;
-    for (const key in item) {
+    for (const key in sourceItem) {
       if (isArray(res) && isArray(sourceItem)) {
         res.push(sourceItem[key]);
       } else if (hasOwn(res, key)) {

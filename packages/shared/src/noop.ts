@@ -1,1 +1,3 @@
-export const noop = () => {};
+export function noop() {
+  return undefined;
+}

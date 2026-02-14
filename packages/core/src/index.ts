@@ -18,7 +18,6 @@ import {
   sortMiddle,
   Context,
   get,
-  promiseResolve,
   Compose,
   MiddleContextResult,
   errHandle,
@@ -30,7 +29,6 @@ import {
 } from '@dswda/shared';
 import { APP, createAPP } from './constructor';
 import {
-  SupportCapacity,
   AbstractDB,
   ResolveType,
   ResultData,

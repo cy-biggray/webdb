@@ -9,8 +9,6 @@ const {
   existPath,
   resolve,
   generateTemplateFile,
-  copyFile,
-  setFileAuthority,
   initModuleConfig,
   hasOwn,
   findModuleSource
@@ -26,8 +24,7 @@ const {
   DEFAULT_BUILD_MODULE,
   BUILD_SOURCE,
   API_TEMPLATE_NAME,
-  ENTER_FILE,
-  SOURCE_CONFIG_NAME
+  ENTER_FILE
 } = require('./constants');
 const { readJsonFile } = require('@dswda/service-utils');
 initModuleConfig();
@@ -56,8 +53,6 @@ const rollupConfigCompilePath = resolve(
   '../rollup.config.compile.js'
 );
 
-let moduleSource = {};
-
 function getModulePackages(moduleName) {
   const modulePath = resolve(__dirname, `../${moduleName}`);
   const modulePackage = args[moduleName];
@@ -65,14 +60,6 @@ function getModulePackages(moduleName) {
     return findModuleSource(moduleName);
   }
   return { source: modulePackage.split(','), path: modulePath };
-}
-
-async function copyWorkerDTS(path) {
-  if (!path) return false;
-  const inputFile = resolve(process.cwd(), 'workers.d.ts');
-  await setFileAuthority(inputFile);
-  await setFileAuthority(path);
-  await copyFile(inputFile, path);
 }
 
 async function createApiFile(rootPath, pkgName) {
@@ -141,11 +128,8 @@ async function apiExtractorGenerate(name) {
 }
 
 async function start() {
-  // eslint-disable-next-line no-debugger
-  debugger;
   await cleanResource(rollupConfigCompilePath);
   await compileFile(rollupConfigPath, rollupConfigCompilePath);
-  await readModuleSource();
   await buildPackage(formatTarget(modulePackages, rootDir));
   await cleanResource(rollupConfigCompilePath);
   console.log('build success!!!');
@@ -249,11 +233,6 @@ async function build(target, sourceMap) {
     await generateEnterFile(target);
   }
 }
-async function readModuleSource() {
-  if (!rootDir) return null;
-  moduleSource = require(resolve(rootDir, BUILD_SOURCE, SOURCE_CONFIG_NAME));
-}
-
 // compilerOptions: package.json -> buildOptions
 function canCompiler(compilerOptions) {
   if (!compilerOptions) return true;

@@ -5,7 +5,6 @@ import {
   ResultDQL,
   ResultCollect,
   ResultData,
-  ResultDML,
   ResultInsert
 } from '@dswda/types';
 import { clone, hasOwn, isFunction, isObject } from './utils';
@@ -48,11 +47,11 @@ const resultDML: ResultInsert = {
   promise: promise(noop)
 };
 
-const resultMap = {
+const resultMap: Record<ResultType, ResultCollect> = {
   [ResultType.DDL]: resultDDL,
   [ResultType.DQL]: resultDQL,
   [ResultType.DML]: resultDML
-} as const satisfies Record<ResultType, ResultCollect>;
+};
 
 export function resultFactory(type: ResultType.DDL): ResultDDL;
 export function resultFactory(type: ResultType.DQL): ResultDQL;

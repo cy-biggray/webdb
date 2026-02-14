@@ -45,8 +45,7 @@ import {
   promiseResolve,
   noop,
   isObject,
-  resultCB,
-  isArray
+  resultCB
 } from '@dswda/shared';
 import TempTable from './TempTable';
 import { WhereRaw } from './where/help';

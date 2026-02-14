@@ -1,26 +1,10 @@
 // git bash here:  winpty npm.cmd run release-package
-const {
-  message,
-  resolve,
-  existPath,
-  readJsonFile
-} = require('@dswda/service-utils');
+const { message } = require('@dswda/service-utils');
 const { choose } = require('@dswda/service-utils/choose');
 const { STATUS } = require('@dswda/service-utils/constants');
 const { exec } = require('@dswda/service-utils/fs');
 
 (async () => {
-  async function packageInfo(path = '') {
-    if (!path) return '';
-    if (!existPath(path)) return '';
-    try {
-      const result = await readJsonFile(path);
-      return result;
-    } catch (error) {
-      message('Failed to read the configuration file ' + error, STATUS.ERROR);
-      process.exit(1);
-    }
-  }
   try {
     const { moduleName, packageName, independent } = await choose([
       'module',

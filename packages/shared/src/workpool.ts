@@ -1,5 +1,5 @@
 import MethodWorker from 'webworker::@dswda/collection';
-import { PromiseResolve, PromiseReject, promise } from './promise';
+import { PromiseReject, promise } from './promise';
 import { supportWorkers } from './utils';
 
 export const DEFAULT_MAX_SIZE = 1;
@@ -92,7 +92,7 @@ export class WorkerPool {
       };
       worker.onerror = error => {
         if (!this.ongoingTasks.size) {
-          // 代码内部错误引起的。 eg: 打包后的代码依赖顺序错误导致的代码运行时报错
+          // 代码内部错误引起的�?eg: 打包后的代码依赖顺序错误导致的代码运行时报错
           return;
         }
         const ongoingTask = this.ongoingTasks.get(worker);
