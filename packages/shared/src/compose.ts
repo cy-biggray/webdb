@@ -1,36 +1,32 @@
 import { isArray, isFunction } from './utils';
-import { promiseResolve } from './promise';
-import { Middle, Context } from './middle';
+import { Middle, Context, Next } from './middle';
 
 import { errHandle } from './log';
 
-export type Compose = (
-  context: Context,
-  next?: () => any | undefined
-) => Promise<any>;
+export type Compose = (context: Context, next?: Next) => Promise<Context>;
 
 export const compose = (middleware: Array<Middle>): Compose => {
   if (!isArray(middleware)) {
     throw errHandle('Middleware stack must be an array!');
   }
-  if (!middleware.length) return (cb: any) => promiseResolve(cb);
+  if (!middleware.length) return (context: Context) => Promise.resolve(context);
   for (const fn of middleware) {
     if (!isFunction(fn))
       throw errHandle('Middleware must be composed of functions!');
   }
-
-  type middleFn = Middle | undefined;
-  return function (context: Context, next?: () => any | undefined) {
+  return function (context: Context, next?: Next) {
     let index = -1;
     return dispatch(0);
-    function dispatch(i: number): Promise<any> {
+    function dispatch(i: number): Promise<Context> {
       if (i < index) {
         return Promise.reject(errHandle('next() called multiple times'));
       }
 
       index = i;
-      let fn: Middle = middleware[i];
-      if (i === middleware.length) (fn as middleFn) = next;
+      const fn = middleware[i];
+      if (i === middleware.length) {
+        return next ? next() : Promise.resolve(context);
+      }
       if (!fn) {
         return Promise.resolve(context);
       }

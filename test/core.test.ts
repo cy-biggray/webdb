@@ -16,7 +16,8 @@ import {
 import {
   MiddleContextType,
   type Context,
-  type Middle
+  type Middle,
+  type Next
 } from '../packages/shared/src';
 
 class MemoryCoreStore extends AbstractDB {
@@ -172,7 +173,7 @@ describe('core app', () => {
     const store = new MemoryCoreStore();
     const events: string[] = [];
 
-    const requestMiddle: Middle = (context: Context, next: Function) => {
+    const requestMiddle: Middle = (context: Context, next: Next) => {
       events.push(`request:${context.request?.result.type}`);
       const payload = context.request?.result.data[0] as QueryOptions;
       payload.fields = ['id'];
@@ -180,7 +181,7 @@ describe('core app', () => {
       return context.request!;
     };
 
-    const responseMiddle: Middle = (context: Context, next: Function) => {
+    const responseMiddle: Middle = (context: Context, next: Next) => {
       events.push(`response:${context.response?.result.type}`);
       context.response!.result.data = {
         type: ResultCode.SUCCESS,

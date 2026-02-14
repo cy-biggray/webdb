@@ -8,21 +8,23 @@ export enum MiddleContextType {
   RESPONSE = 'response'
 }
 
-export type MiddleContextResult = {
+export type MiddleContextResult<TData = unknown> = {
   type: collectionMethod;
-  data: any;
+  data: TData;
 };
-export type MiddleContext = {
+export type MiddleContext<TData = unknown> = {
   type: MiddleContextType;
-  result: MiddleContextResult;
+  result: MiddleContextResult<TData>;
 };
 
 export type Context = {
-  request: MiddleContext | undefined;
+  request: MiddleContext<unknown[]> | undefined;
   response: MiddleContext | undefined;
 };
 
-export type Middle = (context: Context, next: Function) => MiddleContext;
+export type Next = () => Promise<Context>;
+
+export type Middle = (context: Context, next: Next) => MiddleContext | void;
 
 export type MiddleModel = 'pre' | 'normal' | 'last';
 

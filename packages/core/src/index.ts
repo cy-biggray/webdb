@@ -25,7 +25,8 @@ import {
   registerErrhandle,
   registerWarnhandle,
   MiddleConfig,
-  Middle
+  Middle,
+  Next
 } from '@dswda/shared';
 import { APP, createAPP } from './constructor';
 import {
@@ -138,7 +139,7 @@ function createRequestContext(
 function createResponseContext(
   type: collectionMethod,
   result: ResolveType,
-  requestContext?: MiddleContext
+  requestContext?: MiddleContext<unknown[]>
 ): Context {
   return {
     request: requestContext,
@@ -172,7 +173,7 @@ async function sendData(
     throw new Error(`Method "${type}" not found on store`);
   }
 
-  return (method as Function).apply(store, args);
+  return (method as (...params: unknown[]) => unknown).apply(store, args);
 }
 
 // ============================================================================
@@ -184,7 +185,7 @@ async function sendData(
  */
 async function executeWithLock(
   app: APP,
-  result: MiddleContextResult,
+  result: MiddleContextResult<unknown[]>,
   useWorker: boolean
 ): Promise<unknown> {
   const type = result.type;
@@ -262,7 +263,7 @@ export function executeDb(
 
     return this._context
       .middleware(responseContext)
-      .then((ctx: MiddleContext) => get(ctx, 'response.result.data', ''));
+      .then((ctx: Context) => get(ctx, 'response.result.data', ''));
   };
 
   // 执行操作的回调
@@ -328,7 +329,7 @@ export function registerMiddleware(app: APP): Compose | undefined {
 
 function pickMiddleByContext(middles: Array<MiddleConfig>): Array<Middle> {
   return middles.map(middle => {
-    return (context: Context, next: Function): MiddleContext => {
+    return (context: Context, next: Next): MiddleContext | void => {
       if (
         middle.type === MiddleContextType.REQUEST &&
         (context.response ||
