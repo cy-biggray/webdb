@@ -1,13 +1,18 @@
 import {
   InsertType,
   QueryOptions,
+  QueryResult,
   UpdateType,
   DeleteType,
   AcceptType,
   DataBase,
   Table,
   AlterTable,
-  ResultData
+  ResultData,
+  InsertResult,
+  UpdateResult,
+  DeleteResult,
+  OpenDBSuccess
 } from '../db';
 
 // kv结构的
@@ -47,12 +52,12 @@ export interface BaseDatabaseProper {
 /** @public */
 export interface DB extends Common, BaseDatabaseProper {
   delDB(name: string): Promise<ResultData>;
-  createDB(options: DataBase): Promise<ResultData>;
-  initDB(options: DataBase): Promise<ResultData>;
-  select(options: QueryOptions): Promise<ResultData>;
-  insert(options: InsertType): Promise<ResultData>;
-  update(options: UpdateType): Promise<ResultData>;
-  del(options: DeleteType): Promise<ResultData>;
+  createDB(options: DataBase): Promise<ResultData<OpenDBSuccess>>;
+  initDB(options: DataBase): Promise<ResultData<OpenDBSuccess>>;
+  select(options: QueryOptions): Promise<ResultData<QueryResult>>;
+  insert(options: InsertType): Promise<ResultData<InsertResult>>;
+  update(options: UpdateType): Promise<ResultData<UpdateResult>>;
+  del(options: DeleteType): Promise<ResultData<DeleteResult>>;
   supportMethods(): Array<string>;
   existMethod(name: string): boolean;
   isSupportMethod(name: string): boolean;
@@ -72,12 +77,12 @@ export abstract class AbstractDB implements DB {
   abstract name: string;
   abstract accept: AcceptType;
   abstract delDB(name: string): Promise<ResultData>;
-  abstract createDB(options: DataBase): Promise<ResultData>;
-  abstract initDB(options: DataBase): Promise<ResultData>;
-  abstract select(options: QueryOptions): Promise<ResultData>;
-  abstract insert(options: InsertType): Promise<ResultData>;
-  abstract update(options: UpdateType): Promise<ResultData>;
-  abstract del(options: DeleteType): Promise<ResultData>;
+  abstract createDB(options: DataBase): Promise<ResultData<OpenDBSuccess>>;
+  abstract initDB(options: DataBase): Promise<ResultData<OpenDBSuccess>>;
+  abstract select(options: QueryOptions): Promise<ResultData<QueryResult>>;
+  abstract insert(options: InsertType): Promise<ResultData<InsertResult>>;
+  abstract update(options: UpdateType): Promise<ResultData<UpdateResult>>;
+  abstract del(options: DeleteType): Promise<ResultData<DeleteResult>>;
 
   abstract createTable(table: Table, version?: number): Promise<ResultData>;
   abstract alterTable(table: AlterTable, version?: number): Promise<ResultData>;

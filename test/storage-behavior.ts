@@ -3,19 +3,24 @@ import {
   ResultCode,
   WhereField,
   type DataBaseInfo,
+  type DeleteResult,
   type DeleteType,
+  type InsertResult,
   type InsertType,
+  type OpenDBSuccess,
+  type QueryResult,
   type QueryOptions,
   type ResultData,
+  type UpdateResult,
   type UpdateType
 } from '../packages/types/src';
 
 type StorageUnderTest = {
-  initDB(options: DataBaseInfo): Promise<ResultData>;
-  insert(options: InsertType): Promise<ResultData>;
-  select(options: QueryOptions): Promise<ResultData>;
-  update(options: UpdateType): Promise<ResultData>;
-  del(options: DeleteType): Promise<ResultData>;
+  initDB(options: DataBaseInfo): Promise<ResultData<OpenDBSuccess>>;
+  insert(options: InsertType): Promise<ResultData<InsertResult>>;
+  select(options: QueryOptions): Promise<ResultData<QueryResult>>;
+  update(options: UpdateType): Promise<ResultData<UpdateResult>>;
+  del(options: DeleteType): Promise<ResultData<DeleteResult>>;
 };
 
 type CreateStore = () => Promise<StorageUnderTest>;
@@ -47,7 +52,7 @@ export async function expectBasicCrudBehavior(
         { id: 2, name: 'Bob', age: 20 }
       ]
     })
-  ).resolves.toMatchObject({ type: ResultCode.SUCCESS });
+  ).resolves.toMatchObject({ type: ResultCode.SUCCESS, result: true });
 
   await expect(db.select({ from: 'users' })).resolves.toMatchObject({
     type: ResultCode.SUCCESS,

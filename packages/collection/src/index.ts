@@ -10,13 +10,17 @@ import {
   OpenDBSource,
   OpenDBSuccess,
   QueryOptions,
+  QueryResult,
   Table,
   TableFieldMeta,
   UpdateType,
   ResultType,
   WaitUpgrade,
   ResultData,
-  ResultDDL
+  ResultDDL,
+  InsertResult,
+  UpdateResult,
+  DeleteResult
 } from '@dswda/types';
 import {
   resultCB,
@@ -197,19 +201,19 @@ function validAction(action: AlterTableType) {
 
 class Collection extends AbstractDB {
   name = name;
-  select(options: QueryOptions) {
+  select(options: QueryOptions): Promise<ResultData<QueryResult>> {
     return select(options as QueryOptions);
   }
 
-  insert(options: InsertType) {
+  insert(options: InsertType): Promise<ResultData<InsertResult>> {
     return insert(options);
   }
 
-  update(options: UpdateType) {
+  update(options: UpdateType): Promise<ResultData<UpdateResult>> {
     return update(options);
   }
 
-  del(options: DeleteType) {
+  del(options: DeleteType): Promise<ResultData<DeleteResult>> {
     return del(options);
   }
 
@@ -370,70 +374,73 @@ class Collection extends AbstractDB {
    * @param options
    * @returns
    */
-  initDB(options: DataBase) {
-    return resultCB(ResultType.DDL, async callBackOptions => {
-      // 如果当前有连接，则强制关闭
-      if (this.isConn()) {
-        DataManager.closeDB();
-      }
-      if (!options) return false;
-      const { dname, tables, version } = options;
-      if (!tables) {
-        this.openDb(dname, version)
-          .then(res => callBackOptions.success(res.result))
-          .catch(result => {
-            callBackOptions.error(result?.result);
-          });
-        return;
-      }
-      const stru = await innerDatabase([]).catch(err => {
-        callBackOptions.error(err);
-      });
-      if (!stru) {
-        this.openDb(dname, version, {
-          type: ChangeStructureType.INIT,
-          source: tables || []
-        })
-          .then(res => {
-            callBackOptions.success(res.result);
-          })
-          .catch(result => {
-            callBackOptions.error(result?.result);
-          });
-        return;
-      }
-      this.openDbs([
-        [
-          stru.dname,
-          stru.version,
-          {
-            type: ChangeStructureType.INNER,
-            source: stru.tables || []
-          }
-        ],
-        [
-          dname,
-          version,
-          {
-            type: ChangeStructureType.INIT,
-            source: tables || []
-          }
-        ]
-      ])
-        .then(async results => {
-          await updateStructure(dname, tables, UpdateStructureAction.INSERT);
-          return results[1];
-        })
-        .then(result => {
-          callBackOptions.success(result.result);
-        })
-        .catch(err => {
+  initDB(options: DataBase): Promise<ResultData<OpenDBSuccess>> {
+    return resultCB<ResultDDL<OpenDBSuccess>>(
+      ResultType.DDL,
+      async callBackOptions => {
+        // 如果当前有连接，则强制关闭
+        if (this.isConn()) {
+          DataManager.closeDB();
+        }
+        if (!options) return false;
+        const { dname, tables, version } = options;
+        if (!tables) {
+          this.openDb(dname, version)
+            .then(res => callBackOptions.success(res.result))
+            .catch(result => {
+              callBackOptions.error(result?.result);
+            });
+          return;
+        }
+        const stru = await innerDatabase([]).catch(err => {
           callBackOptions.error(err);
         });
-    });
+        if (!stru) {
+          this.openDb(dname, version, {
+            type: ChangeStructureType.INIT,
+            source: tables || []
+          })
+            .then(res => {
+              callBackOptions.success(res.result);
+            })
+            .catch(result => {
+              callBackOptions.error(result?.result);
+            });
+          return;
+        }
+        this.openDbs([
+          [
+            stru.dname,
+            stru.version,
+            {
+              type: ChangeStructureType.INNER,
+              source: stru.tables || []
+            }
+          ],
+          [
+            dname,
+            version,
+            {
+              type: ChangeStructureType.INIT,
+              source: tables || []
+            }
+          ]
+        ])
+          .then(async results => {
+            await updateStructure(dname, tables, UpdateStructureAction.INSERT);
+            return results[1];
+          })
+          .then(result => {
+            callBackOptions.success(result.result);
+          })
+          .catch(err => {
+            callBackOptions.error(err);
+          });
+      }
+    );
   }
 
-  createDB(options: DataBase) {
+  createDB(options: DataBase): Promise<ResultData<OpenDBSuccess>> {
     return this.initDB(options);
   }
 

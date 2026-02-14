@@ -25,7 +25,12 @@ import {
   ReturnType,
   ResultData,
   DataBaseInfo,
-  TableDefine
+  TableDefine,
+  OpenDBSuccess,
+  QueryResult,
+  InsertResult,
+  UpdateResult,
+  DeleteResult
 } from '@dswda/types';
 
 import { def, initWorker, objectIterator, promiseReject } from '@dswda/shared';
@@ -38,12 +43,12 @@ import {
 } from './help';
 import { APP } from './constructor';
 
-type ExecuteDb = (
+type ExecuteDb = <R = unknown>(
   this: APP,
   type: collectionMethod,
   data: unknown[],
   useWorker?: boolean
-) => Promise<ResultData>;
+) => Promise<ResultData<R>>;
 
 type GetActiveStore = () => AbstractDB | null;
 type SetCurrentActive = (store: AbstractDB) => void;
@@ -56,19 +61,19 @@ export function createExecManager(app: APP, executeDb: ExecuteDb) {
   const { config } = app;
 
   // 执行函数
-  const execDB = (type: collectionMethod, data: unknown[]) => {
-    return executeDb.call(app, type, data, false);
+  const execDB = <R = unknown>(type: collectionMethod, data: unknown[]) => {
+    return executeDb.call(app, type, data, false) as Promise<ResultData<R>>;
   };
 
-  const execWorker = (type: collectionMethod, data: unknown[]) => {
-    return executeDb.call(app, type, data, true);
+  const execWorker = <R = unknown>(type: collectionMethod, data: unknown[]) => {
+    return executeDb.call(app, type, data, true) as Promise<ResultData<R>>;
   };
 
   // 根据模式选择执行函数
-  let executeFn: (
+  let executeFn: <R = unknown>(
     type: collectionMethod,
     data: unknown[]
-  ) => Promise<ResultData>;
+  ) => Promise<ResultData<R>>;
 
   if (config.model === UseModel.WORKER) {
     initWorker();
@@ -78,8 +83,11 @@ export function createExecManager(app: APP, executeDb: ExecuteDb) {
   }
 
   // 返回执行函数
-  return function exec(type: collectionMethod, ...args: unknown[]) {
-    return executeFn(type, args);
+  return function exec<R = unknown>(
+    type: collectionMethod,
+    ...args: unknown[]
+  ): Promise<ResultData<R>> {
+    return executeFn<R>(type, args);
   };
 }
 
@@ -102,43 +110,51 @@ export function createQueryManager(
   /**
    * 创建数据库（多签名重载）
    */
-  async function createDB(options: DataBaseInfo): Promise<ResultData>;
+  async function createDB(
+    options: DataBaseInfo
+  ): Promise<ResultData<OpenDBSuccess>>;
   async function createDB(
     db: string,
     fieldInfo: TableDefine
-  ): Promise<ResultData>;
+  ): Promise<ResultData<OpenDBSuccess>>;
   async function createDB(
     db: string,
     fieldInfo: TableDefine,
     version: number
-  ): Promise<ResultData>;
-  async function createDB(...args: unknown[]): Promise<ResultData> {
+  ): Promise<ResultData<OpenDBSuccess>>;
+  async function createDB(
+    ...args: unknown[]
+  ): Promise<ResultData<OpenDBSuccess>> {
     const options = normalizeDatabaseOptions(args);
     if (!options) {
       return promiseReject('Invalid parameters: database options required');
     }
-    return exec(SupportCapacity.CREATE_DB, options);
+    return exec<OpenDBSuccess>(SupportCapacity.CREATE_DB, options);
   }
 
   /**
    * 初始化数据库（多签名重载）
    */
-  async function initDB(options: DataBaseInfo): Promise<ResultData>;
+  async function initDB(
+    options: DataBaseInfo
+  ): Promise<ResultData<OpenDBSuccess>>;
   async function initDB(
     db: string,
     fieldInfo: TableDefine
-  ): Promise<ResultData>;
+  ): Promise<ResultData<OpenDBSuccess>>;
   async function initDB(
     db: string,
     fieldInfo: TableDefine,
     version: number
-  ): Promise<ResultData>;
-  async function initDB(...args: unknown[]): Promise<ResultData> {
+  ): Promise<ResultData<OpenDBSuccess>>;
+  async function initDB(
+    ...args: unknown[]
+  ): Promise<ResultData<OpenDBSuccess>> {
     const options = normalizeDatabaseOptions(args);
     if (!options) {
       return promiseReject('Invalid parameters: database options required');
     }
-    return exec(SupportCapacity.INIT_DB, options);
+    return exec<OpenDBSuccess>(SupportCapacity.INIT_DB, options);
   }
 
   // ========================================
@@ -181,53 +197,55 @@ export function createQueryManager(
     /**
      * 查询数据
      */
-    async select(options: QueryOptions | string) {
+    async select(
+      options: QueryOptions | string
+    ): Promise<ResultData<QueryResult>> {
       const normalizedOptions = normalizeSelectOptions(options);
       if (normalizedOptions.type === ReturnType.ERROR) {
         return promiseReject(
           normalizedOptions.message || normalizedOptions.data
         );
       }
-      return exec(SupportCapacity.SELECT, normalizedOptions.data);
+      return exec<QueryResult>(SupportCapacity.SELECT, normalizedOptions.data);
     },
 
     /**
      * 插入数据
      */
-    async insert(options: InsertType) {
+    async insert(options: InsertType): Promise<ResultData<InsertResult>> {
       const normalizedOptions = normalizeInsertOptions(options);
       if (normalizedOptions.type === ReturnType.ERROR) {
         return promiseReject(
           normalizedOptions.message || normalizedOptions.data
         );
       }
-      return exec(SupportCapacity.INSERT, normalizedOptions.data);
+      return exec<InsertResult>(SupportCapacity.INSERT, normalizedOptions.data);
     },
 
     /**
      * 更新数据
      */
-    async update(options: UpdateType) {
+    async update(options: UpdateType): Promise<ResultData<UpdateResult>> {
       const normalizedOptions = normalizeUpdateOptions(options);
       if (normalizedOptions.type === ReturnType.ERROR) {
         return promiseReject(
           normalizedOptions.message || normalizedOptions.data
         );
       }
-      return exec(SupportCapacity.UPDATE, normalizedOptions.data);
+      return exec<UpdateResult>(SupportCapacity.UPDATE, normalizedOptions.data);
     },
 
     /**
      * 删除数据
      */
-    async del(options: DeleteType) {
+    async del(options: DeleteType): Promise<ResultData<DeleteResult>> {
       const normalizedOptions = normalizeDeleteOptions(options);
       if (normalizedOptions.type === ReturnType.ERROR) {
         return promiseReject(
           normalizedOptions.message || normalizedOptions.data
         );
       }
-      return exec(SupportCapacity.DELETE, normalizedOptions.data);
+      return exec<DeleteResult>(SupportCapacity.DELETE, normalizedOptions.data);
     },
 
     // 便捷方法

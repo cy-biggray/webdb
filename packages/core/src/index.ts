@@ -157,13 +157,13 @@ function createResponseContext(
 /**
  * 向数据源发送操作请求
  */
-async function sendData(
+async function sendData<R = unknown>(
   source: AbstractDB | WorkerPool,
   type: collectionMethod,
   args: unknown[]
-): Promise<unknown> {
+): Promise<R> {
   if (source instanceof WorkerPool) {
-    return source.send({ args, type });
+    return source.send({ args, type }) as Promise<R>;
   }
 
   const store = source as AbstractDB;
@@ -173,7 +173,7 @@ async function sendData(
     throw new Error(`Method "${type}" not found on store`);
   }
 
-  return (method as (...params: unknown[]) => unknown).apply(store, args);
+  return (method as unknown as (...params: unknown[]) => R).apply(store, args);
 }
 
 // ============================================================================
@@ -183,11 +183,11 @@ async function sendData(
 /**
  * 带锁的操作执行
  */
-async function executeWithLock(
+async function executeWithLock<R = unknown>(
   app: APP,
   result: MiddleContextResult<unknown[]>,
   useWorker: boolean
-): Promise<unknown> {
+): Promise<R> {
   const type = result.type;
   const data = result.data;
   const activeStore = storeContext.activeStore;
@@ -216,7 +216,7 @@ async function executeWithLock(
       return promiseReject('Data source not available');
     }
 
-    const result = await sendData(source, type, data);
+    const result = await sendData<R>(source, type, data);
     return result;
   } catch (error) {
     errHandle(`Operation failed: ${type}`, error);
@@ -233,12 +233,12 @@ async function executeWithLock(
  * 执行数据库操作
  * 这是核心执行函数，处理中间件和锁
  */
-export function executeDb(
+export function executeDb<R = unknown>(
   this: APP,
   type: collectionMethod,
   data: unknown[],
   useWorker = false
-): Promise<ResultData> {
+): Promise<ResultData<R>> {
   const activeStore = storeContext.activeStore;
 
   if (!activeStore) {
@@ -250,7 +250,7 @@ export function executeDb(
   const requestContext = createRequestContext(type, data);
 
   // 处理响应的回调
-  const handleResponse = (response: unknown): Promise<ResultData> => {
+  const handleResponse = (response: ResultData<R>): Promise<ResultData<R>> => {
     const responseContext = createResponseContext(
       type,
       response as ResolveType,
@@ -258,22 +258,28 @@ export function executeDb(
     );
 
     if (!this._context.middleware) {
-      return promiseResolve(get(responseContext, 'response.result.data', ''));
+      return promiseResolve(
+        get(responseContext, 'response.result.data', '')
+      ) as Promise<ResultData<R>>;
     }
 
     return this._context
       .middleware(responseContext)
-      .then((ctx: Context) => get(ctx, 'response.result.data', ''));
+      .then(
+        (ctx: Context) => get(ctx, 'response.result.data', '') as ResultData<R>
+      );
   };
 
   // 执行操作的回调
-  const executeOperation = (context: Context): Promise<ResultData> => {
+  const executeOperation = (context: Context): Promise<ResultData<R>> => {
     if (!context.request) {
       return promiseReject('Invalid request context');
     }
-    return executeWithLock(this, context.request.result, useWorker).then(
-      handleResponse
-    );
+    return executeWithLock<ResultData<R>>(
+      this,
+      context.request.result,
+      useWorker
+    ).then(handleResponse);
   };
 
   try {
@@ -281,7 +287,7 @@ export function executeDb(
     if (this._context.middleware) {
       return this._context
         .middleware(requestContext)
-        .then(executeOperation) as Promise<ResultData>;
+        .then(executeOperation) as Promise<ResultData<R>>;
     }
 
     // 没有中间件，直接执行

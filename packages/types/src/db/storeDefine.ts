@@ -50,22 +50,45 @@ export interface ResultDDL<R = unknown> extends BaseResult<R> {
 }
 
 /** @public */
-export type DMLResult = boolean | Array<unknown>;
+export type QueryResult<R = unknown> = Array<R>;
 
 /** @public */
-export interface ResultDML extends BaseResult<DMLResult> {
-  data: ResultData<DMLResult>;
-  success: (options?: DMLResult) => void;
+export type InsertResult = boolean;
+
+/** @public */
+export type UpdateResult<R = unknown> = Array<R>;
+
+/** @public */
+export type DeleteResult = boolean;
+
+/** @public */
+export interface ResultDML<R = unknown> extends BaseResult<R> {
+  data: ResultData<R>;
+  success: (options?: R) => void;
 }
 
 /** @public */
-export interface ResultDQL extends BaseResult<Array<unknown>> {
-  data: ResultData<Array<unknown>>;
-  success: (options?: Array<unknown>) => void;
+export type ResultInsert = ResultDML<InsertResult>;
+
+/** @public */
+export type ResultUpdate<R = unknown> = ResultDML<UpdateResult<R>>;
+
+/** @public */
+export type ResultDelete = ResultDML<DeleteResult>;
+
+/** @public */
+export interface ResultDQL<R = unknown> extends BaseResult<QueryResult<R>> {
+  data: ResultData<QueryResult<R>>;
+  success: (options?: QueryResult<R>) => void;
 }
 
 /** @public */
-export type ResultCollect = ResultDDL | ResultDML | ResultDQL;
+export type ResultCollect =
+  | ResultDDL
+  | ResultInsert
+  | ResultUpdate
+  | ResultDelete
+  | ResultDQL;
 
 /** @public */
 export enum WaitUpgrade {

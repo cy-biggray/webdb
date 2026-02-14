@@ -5,7 +5,8 @@ import {
   ResultDQL,
   ResultCollect,
   ResultData,
-  ResultDML
+  ResultDML,
+  ResultInsert
 } from '@dswda/types';
 import { clone, hasOwn, isFunction, isObject } from './utils';
 import { promise, promiseNoop } from './promise';
@@ -37,7 +38,7 @@ const resultDQL: ResultDQL = {
   promise: promise(noop)
 };
 
-const resultDML: ResultDML = {
+const resultDML: ResultInsert = {
   data: {
     type: ResultCode.SUCCESS,
     result: true

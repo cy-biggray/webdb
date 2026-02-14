@@ -4,7 +4,8 @@ import {
   JoinType,
   ReturnType,
   ResultType,
-  ResultDML
+  ResultDelete,
+  DeleteResult
 } from '@dswda/types';
 import { checkDeleteOption } from '../help';
 import TempTable from './TempTable';
@@ -13,14 +14,14 @@ import { CustomCursor, WhereManager } from './where';
 import { WhereRaw } from './where/help';
 
 export function del(core: Core, options?: DeleteType | string) {
-  return resultCB<ResultDML>(ResultType.DML, callBackOptions => {
+  return resultCB<ResultDelete>(ResultType.DML, callBackOptions => {
     const { type, data, message } = checkDeleteOption(options);
     if (type === ReturnType.ERROR) {
       callBackOptions.error(message);
       return;
     }
     const tempTable = new TempTable();
-    const callBack = (data: boolean | undefined) => {
+    const callBack = (data: DeleteResult | undefined) => {
       // const result = collectionResult(data);
       callBackOptions.success(data);
     };

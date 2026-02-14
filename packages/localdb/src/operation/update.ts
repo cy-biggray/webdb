@@ -4,7 +4,8 @@ import {
   ReturnType,
   ResultType,
   UpdateType,
-  ResultDML
+  ResultUpdate,
+  UpdateResult
 } from '@dswda/types';
 import { checkUpdateOption } from '../help';
 import TempTable from './TempTable';
@@ -16,15 +17,15 @@ import { collectionResult } from './select';
 
 // 仅支持单表更新
 export function update(core: Core, options: UpdateType) {
-  return resultCB<ResultDML>(ResultType.DML, callBackOptions => {
+  return resultCB<ResultUpdate>(ResultType.DML, callBackOptions => {
     const { type, data, message } = checkUpdateOption(options);
     if (type === ReturnType.ERROR) {
       callBackOptions.error(message);
     }
     const tempTable = new TempTable();
     tempTable.setOptions<UpdateType>(data as UpdateType);
-    const callBack = (data: Array<any>) => {
-      const result = collectionResult(data);
+    const callBack = (data: UpdateResult) => {
+      const result = collectionResult(data) as UpdateResult;
       callBackOptions.success(result);
     };
 
@@ -35,7 +36,7 @@ export function update(core: Core, options: UpdateType) {
           processUpdateLogic(core, data!).then(callBack);
           break;
         default:
-          callBackOptions.success(true);
+          callBackOptions.success([]);
           break;
       }
     };

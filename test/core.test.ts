@@ -6,11 +6,16 @@ import {
   SupportCapacity,
   type AlterTable,
   type DataBase,
+  type DeleteResult,
   type DeleteType,
+  type InsertResult,
   type InsertType,
+  type OpenDBSuccess,
+  type QueryResult,
   type QueryOptions,
   type ResultData,
   type Table,
+  type UpdateResult,
   type UpdateType
 } from '../packages/types/src';
 import {
@@ -33,39 +38,42 @@ class MemoryCoreStore extends AbstractDB {
     SupportCapacity.USE_SIZE
   ]);
 
-  private resolve(type: string, args: unknown[]): Promise<ResultData> {
+  private resolve<R = unknown>(
+    type: string,
+    args: unknown[]
+  ): Promise<ResultData<R>> {
     this.calls.push({ type, args });
     return Promise.resolve({
       type: ResultCode.SUCCESS,
       result: { type, args }
-    });
+    } as ResultData<R>);
   }
 
   delDB(name: string) {
     return this.resolve(SupportCapacity.DEL_DB, [name]);
   }
 
-  createDB(options: DataBase) {
+  createDB(options: DataBase): Promise<ResultData<OpenDBSuccess>> {
     return this.resolve(SupportCapacity.CREATE_DB, [options]);
   }
 
-  initDB(options: DataBase) {
+  initDB(options: DataBase): Promise<ResultData<OpenDBSuccess>> {
     return this.resolve(SupportCapacity.INIT_DB, [options]);
   }
 
-  select(options: QueryOptions) {
+  select(options: QueryOptions): Promise<ResultData<QueryResult>> {
     return this.resolve(SupportCapacity.SELECT, [options]);
   }
 
-  insert(options: InsertType) {
+  insert(options: InsertType): Promise<ResultData<InsertResult>> {
     return this.resolve(SupportCapacity.INSERT, [options]);
   }
 
-  update(options: UpdateType) {
+  update(options: UpdateType): Promise<ResultData<UpdateResult>> {
     return this.resolve(SupportCapacity.UPDATE, [options]);
   }
 
-  del(options: DeleteType) {
+  del(options: DeleteType): Promise<ResultData<DeleteResult>> {
     return this.resolve(SupportCapacity.DELETE, [options]);
   }
 

@@ -129,21 +129,29 @@ export abstract class API extends AbstractDatabaseOptional {
   // [key: string]: any;
   abstract get(name: string): Promise<any>;
   abstract set(name: string, v: InsertTypeMeta): Promise<any>;
-  abstract createDB(options: DataBaseInfo): Promise<ResultData>;
-  abstract createDB(db: string, fieldInfo: TableDefine): Promise<ResultData>;
+  abstract createDB(options: DataBaseInfo): Promise<ResultData<OpenDBSuccess>>;
+  abstract createDB(
+    db: string,
+    fieldInfo: TableDefine
+  ): Promise<ResultData<OpenDBSuccess>>;
+
   abstract createDB(
     db: string,
     fieldInfo: TableDefine,
     version: number
-  ): Promise<ResultData>;
+  ): Promise<ResultData<OpenDBSuccess>>;
 
-  abstract initDB(options: DataBaseInfo): Promise<ResultData>;
-  abstract initDB(db: string, fieldInfo: TableDefine): Promise<ResultData>;
+  abstract initDB(options: DataBaseInfo): Promise<ResultData<OpenDBSuccess>>;
+  abstract initDB(
+    db: string,
+    fieldInfo: TableDefine
+  ): Promise<ResultData<OpenDBSuccess>>;
+
   abstract initDB(
     db: string,
     fieldInfo: TableDefine,
     version: number
-  ): Promise<ResultData>;
+  ): Promise<ResultData<OpenDBSuccess>>;
 }
 
 /** @public */

@@ -19,7 +19,12 @@ import {
   ResultType,
   IDBTransactionMode,
   ReturnType,
-  ResultDML,
+  ResultInsert,
+  ResultDelete,
+  ResultUpdate,
+  InsertResult,
+  DeleteResult,
+  UpdateResult,
   ResultDQL,
   RSA
 } from '@dswda/types';
@@ -76,13 +81,13 @@ export function addTableData(options: InsertType): Promise<boolean> {
   return createTra(into, IDBTransactionMode.READWRITE).then(
     (res: IDBTransaction) => {
       const objectStore: IDBObjectStore = res.objectStore(into);
-      return addStoreList(objectStore, values!);
+      return addStoreList(objectStore, values!).then(() => true);
     }
   );
 }
 
 export const insert = (insertOption: InsertType) => {
-  return resultCB<ResultDML>(ResultType.DML, callBackOptions => {
+  return resultCB<ResultInsert>(ResultType.DML, callBackOptions => {
     if (!getStore(insertOption.into)) {
       callBackOptions.error();
       return;
@@ -94,7 +99,7 @@ export const insert = (insertOption: InsertType) => {
   });
 };
 
-function processDeleteAll(store: IDBObjectStore, cbData: ResultDML) {
+function processDeleteAll(store: IDBObjectStore, cbData: ResultDelete) {
   deleteAll(store)
     .then(res => {
       cbData?.success(res);
@@ -267,14 +272,14 @@ export async function select(options: QueryOptions) {
 }
 
 export function del(options?: DeleteType | string) {
-  return resultCB<ResultDML>(ResultType.DML, callBackOptions => {
+  return resultCB<ResultDelete>(ResultType.DML, callBackOptions => {
     const { type, data, message } = checkDeleteOption(options);
     if (type === ReturnType.ERROR) {
       callBackOptions.error(message);
       return;
     }
     const tempTable = new TempTable();
-    const callBack = (data?: boolean) => {
+    const callBack = (data?: DeleteResult) => {
       callBackOptions.success(data);
     };
 
@@ -304,7 +309,7 @@ export function del(options?: DeleteType | string) {
 
 // 当前仅支持单表更新
 export function update(options: UpdateType) {
-  return resultCB<ResultDML>(ResultType.DML, callBackOptions => {
+  return resultCB<ResultUpdate>(ResultType.DML, callBackOptions => {
     const { type, data, message } = checkUpdateOption(options);
     if (type === ReturnType.ERROR) {
       callBackOptions.error(message);
@@ -312,8 +317,8 @@ export function update(options: UpdateType) {
     }
     const tempTable = new TempTable();
     tempTable.setOptions<UpdateType>(data as UpdateType);
-    const callBack = (data: Array<any>) => {
-      const result = collectionResult(data);
+    const callBack = (data: UpdateResult) => {
+      const result = collectionResult(data) as UpdateResult;
       callBackOptions.success(result);
     };
 

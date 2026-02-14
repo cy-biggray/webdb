@@ -10,12 +10,16 @@ import {
   OpenDBSource,
   OpenDBSuccess,
   QueryOptions,
+  QueryResult,
   ResultData,
   ResultDDL,
   ResultType,
   Table,
   TableFieldMeta,
   UpdateType,
+  InsertResult,
+  UpdateResult,
+  DeleteResult,
   WaitUpgrade
 } from '@dswda/types';
 import { isString, promise, promiseResolve, resultCB } from '@dswda/shared';
@@ -164,7 +168,7 @@ class LocalStore implements AbstractDB {
     });
   }
 
-  createDB(options: DataBase) {
+  createDB(options: DataBase): Promise<ResultData<OpenDBSuccess>> {
     return this.initDB(options);
   }
 
@@ -325,84 +329,87 @@ class LocalStore implements AbstractDB {
    * @param options
    * @returns
    */
-  initDB(options: DataBase) {
-    return resultCB(ResultType.DDL, async callBackOptions => {
-      if (!options) return false;
-      const { dname, tables, version } = options;
-      if (!tables) {
-        // create rmpty database
-        this.openDb(dname, version)
-          .then(res => callBackOptions.success(res.result))
-          .catch(result => {
-            callBackOptions.error(result?.result);
-          });
-        return;
-      }
-      const stru = await innerDatabase(this.core, []).catch(err => {
-        callBackOptions.error(err);
-      });
-      if (!stru) {
-        this.openDb(dname, version, {
-          type: ChangeStructureType.INIT,
-          source: tables || []
-        })
-          .then(res => {
-            callBackOptions.success(res.result);
-          })
-          .catch(result => {
-            callBackOptions.error(result?.result);
-          });
-        return;
-      }
-      this.openDbs([
-        [
-          stru.dname,
-          stru.version,
-          {
-            type: ChangeStructureType.INNER,
-            source: stru.tables || []
-          }
-        ],
-        [
-          dname,
-          version,
-          {
-            type: ChangeStructureType.INIT,
-            source: tables || []
-          }
-        ]
-      ])
-        .then(async results => {
-          await updateStructure(
-            this.core,
-            dname,
-            tables,
-            UpdateStructureAction.INSERT
-          );
-          return results[1];
-        })
-        .then(result => {
-          callBackOptions.success(result.result);
-        })
-        .catch(err => {
+  initDB(options: DataBase): Promise<ResultData<OpenDBSuccess>> {
+    return resultCB<ResultDDL<OpenDBSuccess>>(
+      ResultType.DDL,
+      async callBackOptions => {
+        if (!options) return false;
+        const { dname, tables, version } = options;
+        if (!tables) {
+          // create rmpty database
+          this.openDb(dname, version)
+            .then(res => callBackOptions.success(res.result))
+            .catch(result => {
+              callBackOptions.error(result?.result);
+            });
+          return;
+        }
+        const stru = await innerDatabase(this.core, []).catch(err => {
           callBackOptions.error(err);
         });
-    });
+        if (!stru) {
+          this.openDb(dname, version, {
+            type: ChangeStructureType.INIT,
+            source: tables || []
+          })
+            .then(res => {
+              callBackOptions.success(res.result);
+            })
+            .catch(result => {
+              callBackOptions.error(result?.result);
+            });
+          return;
+        }
+        this.openDbs([
+          [
+            stru.dname,
+            stru.version,
+            {
+              type: ChangeStructureType.INNER,
+              source: stru.tables || []
+            }
+          ],
+          [
+            dname,
+            version,
+            {
+              type: ChangeStructureType.INIT,
+              source: tables || []
+            }
+          ]
+        ])
+          .then(async results => {
+            await updateStructure(
+              this.core,
+              dname,
+              tables,
+              UpdateStructureAction.INSERT
+            );
+            return results[1];
+          })
+          .then(result => {
+            callBackOptions.success(result.result);
+          })
+          .catch(err => {
+            callBackOptions.error(err);
+          });
+      }
+    );
   }
 
-  select(options: QueryOptions) {
+  select(options: QueryOptions): Promise<ResultData<QueryResult>> {
     return select(this.core, options as QueryOptions);
   }
 
-  insert(options: InsertType) {
+  insert(options: InsertType): Promise<ResultData<InsertResult>> {
     return insert(this.core, options);
   }
 
-  del(options: DeleteType) {
+  del(options: DeleteType): Promise<ResultData<DeleteResult>> {
     return del(this.core, options);
   }
 
-  update(options: UpdateType) {
+  update(options: UpdateType): Promise<ResultData<UpdateResult>> {
     return update(this.core, options);
   }
 
