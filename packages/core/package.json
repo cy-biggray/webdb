@@ -26,6 +26,8 @@
   "buildOptions": {
     "name": "webdbcore",
     "types": true,
+    "worker": true,
+    "workerFile": "core.global.js",
     "formats": [
       "esm-bundler",
       "esm-bundler-prod",

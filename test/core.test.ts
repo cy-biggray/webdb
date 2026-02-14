@@ -164,6 +164,22 @@ function installStorageMocks() {
   });
 }
 
+function installWorkerMock() {
+  class MockWorker {
+    onmessage: ((event: { data: unknown }) => void) | null = null;
+    onerror: ((error: unknown) => void) | null = null;
+
+    postMessage(_data: unknown) {}
+
+    terminate() {}
+  }
+
+  Object.defineProperty(globalThis, 'Worker', {
+    configurable: true,
+    value: MockWorker
+  });
+}
+
 describe('core app', () => {
   beforeEach(async () => {
     vi.restoreAllMocks();
@@ -192,6 +208,40 @@ describe('core app', () => {
     expect(db.switchOrigin(secondStore.name)).toBe(true);
     expect(db.currentStoreName).toBe(secondStore.name);
     expect(db.switchOrigin('missing-store')).toBe(false);
+  });
+
+  it('keeps active stores isolated across app instances', async () => {
+    const { appStart, createAPP } = await import('../packages/core/src');
+    const appA = createAPP();
+    const appB = createAPP();
+    const appAStore = new MemoryCoreStore();
+    const appASecondStore = new MemoryCoreStore();
+    const appBStore = new MemoryCoreStore();
+    const appBSecondStore = new MemoryCoreStore();
+
+    appAStore.name = 'app-a-primary';
+    appASecondStore.name = 'app-a-second';
+    appBStore.name = 'app-b-primary';
+    appBSecondStore.name = 'app-b-second';
+
+    appA.useStore(appAStore).useStore(appASecondStore);
+    appB.useStore(appBStore).useStore(appBSecondStore);
+    appA.setStore(appAStore.name);
+    appB.setStore(appBStore.name);
+
+    const dbA = appStart(appA);
+    const dbB = appStart(appB);
+
+    expect(dbA.currentStoreName).toBe(appAStore.name);
+    expect(dbB.currentStoreName).toBe(appBStore.name);
+
+    expect(dbA.switchOrigin(appASecondStore.name)).toBe(true);
+    expect(dbA.currentStoreName).toBe(appASecondStore.name);
+    expect(dbB.currentStoreName).toBe(appBStore.name);
+
+    expect(dbB.switchOrigin(appBSecondStore.name)).toBe(true);
+    expect(dbA.currentStoreName).toBe(appASecondStore.name);
+    expect(dbB.currentStoreName).toBe(appBSecondStore.name);
   });
 
   it('runs request and response middleware around store execution', async () => {
@@ -266,6 +316,23 @@ describe('core app', () => {
       'Method "select" not supported'
     );
     expect(store.calls).toEqual([]);
+  });
+
+  it('initializes worker pool on app runtime instead of global singleton', async () => {
+    installWorkerMock();
+    const { appStart, createAPP } = await import('../packages/core/src');
+    const { workerPool } = await import('../packages/shared/src');
+    const app = createAPP();
+    const store = new MemoryCoreStore();
+
+    app.config.model = 'worker';
+    app.useStore(store);
+    app.setStore(store.name);
+
+    appStart(app);
+
+    expect(app._runtime.workerPool).toBeTruthy();
+    expect(workerPool).toBeUndefined();
   });
 
   it('exposes get/set/delDB convenience methods with normalized payloads', async () => {

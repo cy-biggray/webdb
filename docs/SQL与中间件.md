@@ -1,4 +1,4 @@
-﻿# SQL 与中间件
+# SQL 与中间件
 
 `db.sql()` 本身只是一个统一入口。要让 SQL 真正被解析成对象式查询参数，需要注册 `@dswda/middle-parse-sql`。
 

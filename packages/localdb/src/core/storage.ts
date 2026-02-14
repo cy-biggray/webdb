@@ -16,8 +16,12 @@ export interface StorageFactoryInterface extends AsyncStorage {
   residueSize(): Promise<StorageSize>;
 }
 
+const globalNavigator =
+  typeof globalThis !== 'undefined' ? globalThis.navigator : undefined;
 export const supportEstimate = !!(
-  navigator.storage && navigator.storage.estimate
+  globalNavigator &&
+  globalNavigator.storage &&
+  globalNavigator.storage.estimate
 );
 
 /**
@@ -26,34 +30,41 @@ export const supportEstimate = !!(
  */
 
 export class StorageFactory implements StorageFactoryInterface {
-  storage: Storage = localStorage;
+  storage?: Storage;
 
-  constructor(storage: Storage) {
+  constructor(storage?: Storage) {
     this.storage = storage;
   }
 
+  private getStorage() {
+    if (!this.storage) {
+      throw new Error('The current runtime does not support Web Storage');
+    }
+    return this.storage;
+  }
+
   get length() {
-    return this.storage.length;
+    return this.storage ? this.storage.length : 0;
   }
 
   getItem(key: string): Promise<string | null | undefined> {
-    return promiseResolve(this.storage.getItem(key));
+    return promiseResolve(this.getStorage().getItem(key));
   }
 
   key(index: number): Promise<string | null | undefined> {
-    return promiseResolve(this.storage.key(index));
+    return promiseResolve(this.getStorage().key(index));
   }
 
   clear() {
-    return promiseResolve(this.storage.clear());
+    return promiseResolve(this.getStorage().clear());
   }
 
   removeItem(key: string) {
-    return promiseResolve(this.storage.removeItem(key));
+    return promiseResolve(this.getStorage().removeItem(key));
   }
 
   setItem(key: string, value: string) {
-    return promiseResolve(this.storage.setItem(key, value));
+    return promiseResolve(this.getStorage().setItem(key, value));
   }
 
   // @override

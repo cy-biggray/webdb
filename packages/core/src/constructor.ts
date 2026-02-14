@@ -1,17 +1,16 @@
 import { checkPlugin, checkStore } from './help';
 import { AbstractDB, UseModel } from '@dswda/types';
 import {
-  config,
   Config,
   checkMiddle,
   Compose,
   getLength,
   Middle,
   MiddleConfig,
-  storeType,
   StoreTypeConstructor,
   warnHandle
 } from '@dswda/shared';
+import { AppRuntime, createRuntime } from './runtime';
 
 // 插件类型  DB:存储类型 OPERATION:操作方法
 export enum PluginType {
@@ -41,6 +40,7 @@ export interface APP {
   config: Config;
   model: UseModel;
   storeType: StoreTypeConstructor;
+  _runtime: AppRuntime;
   _context: DatabaseContext;
   use: (plugin: DatabasePlugin) => APP;
   useStore: (store: AbstractDB) => APP;
@@ -59,10 +59,13 @@ export function createContext(): DatabaseContext {
 
 export function createAPP() {
   const context = createContext();
+  const appStoreType = new StoreTypeConstructor();
+  const appConfig = new Config().bindStoreType(appStoreType);
   const app: APP = {
     version: __VERSION__,
-    config: config,
-    storeType: storeType,
+    config: appConfig,
+    storeType: appStoreType,
+    _runtime: createRuntime(),
     get model(): UseModel {
       return this.config.model;
     },

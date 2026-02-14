@@ -2420,9 +2420,6 @@
       }
 
       async function runWorkerMode() {
-        var dbName = 'browser_worker_' + Date.now();
-        track('worker:dbName:ready', { dbName: dbName });
-
         var runtime = getRuntime('dswda');
         assert(runtime && runtime.createDB, 'dswda global bundle missing');
         track('worker:runtime:ready');
@@ -2430,47 +2427,56 @@
         app.config.model = 'worker';
         var db = runtime.appStart(app);
         track('worker:appStart:done');
+        var stores = ['indexeddb', 'localdb'];
+        var results = {};
 
-        track('worker:initDB:start');
-        var initResult = await db.initDB({
-          dname: dbName,
-          version: 1,
-          tables: [
-            {
-              name: 'users',
-              primaryKey: 'id',
-              fields: [
-                { name: 'id' },
-                { name: 'name' }
-              ]
-            }
-          ]
-        });
-        track('worker:initDB:done', initResult);
-        assert(matchesStatus(initResult), 'worker initDB failed');
+        for (var i = 0; i < stores.length; i++) {
+          var storeName = stores[i];
+          var dbName = 'browser_worker_' + storeName + '_' + Date.now();
+          track('worker:dbName:ready', { dbName: dbName, storeName: storeName });
+          assert(db.switchOrigin(storeName), 'worker switchOrigin failed: ' + storeName);
 
-        track('worker:insert:start');
-        var insertResult = await db.insert({
-          into: 'users',
-          values: [{ id: 1, name: 'WorkerUser' }]
-        });
-        track('worker:insert:done', insertResult);
-        assert(matchesStatus(insertResult), 'worker insert failed');
+          track('worker:initDB:start', { storeName: storeName });
+          var initResult = await db.initDB({
+            dname: dbName,
+            version: 1,
+            tables: [
+              {
+                name: 'users',
+                primaryKey: 'id',
+                fields: [
+                  { name: 'id' },
+                  { name: 'name' }
+                ]
+              }
+            ]
+          });
+          track('worker:initDB:done', { storeName: storeName, result: initResult });
+          assert(matchesStatus(initResult), 'worker initDB failed: ' + storeName);
 
-        track('worker:select:start');
-        var selectResult = await db.select({ from: 'users' });
-        track('worker:select:done', selectResult);
-        assert(matchesStatus(selectResult), 'worker select failed');
-        assert(selectResult.result.length === 1, 'worker result mismatch');
+          track('worker:insert:start', { storeName: storeName });
+          var insertResult = await db.insert({
+            into: 'users',
+            values: [{ id: i + 1, name: 'WorkerUser-' + storeName }]
+          });
+          track('worker:insert:done', { storeName: storeName, result: insertResult });
+          assert(matchesStatus(insertResult), 'worker insert failed: ' + storeName);
+
+          track('worker:select:start', { storeName: storeName });
+          var selectResult = await db.select({ from: 'users' });
+          track('worker:select:done', { storeName: storeName, result: selectResult });
+          assert(matchesStatus(selectResult), 'worker select failed: ' + storeName);
+          assert(selectResult.result.length === 1, 'worker result mismatch: ' + storeName);
+
+          results[storeName] = selectResult.result;
+          track('worker:delDB:start', { storeName: storeName });
+          await db.delDB(dbName);
+          track('worker:delDB:done', { storeName: storeName });
+        }
 
         app.config.model = 'normal';
         track('worker:model:reset');
-        track('worker:delDB:start');
-        await db.delDB(dbName);
-        track('worker:delDB:done');
-        return {
-          selected: selectResult.result
-        };
+        return results;
       }
 
       async function runBundleProbe() {

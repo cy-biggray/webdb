@@ -32,7 +32,7 @@ export type CustomCursor = {
   cursorValue?: CursorValue;
   tempTable?: TempTable;
   cursor?: IDBCursorWithValue;
-  violatingValue?: CursorValue; // 不合法的数据�?rg: right join判断条件时，虽然简单查询条件不满足，但是仍然要返回当前行的合并数据
+  violatingValue?: CursorValue; // 不合法的数据。例如 right join 判断条件不满足时，仍需返回当前行的合并数据
 };
 
 export type CursorValidator = (cursor: CustomCursor) => Promise<CursorResult>;
@@ -154,7 +154,7 @@ export function openCursor(
         if (!cursor) {
           customCursor.tempTable = tempTable;
 
-          // left join 结束时这里仍然保存的是逐行累积的原始记录数组，可安全回收到 cursorValue�?
+          // left join 结束时这里仍然保存的是逐行累积的原始记录数组，可安全回收到 cursorValue 中。
           customCursor.cursorValue = result as CursorRecordList;
 
           if (isLeftJoin(joinType)) {

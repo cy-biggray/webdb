@@ -1,9 +1,9 @@
 var dswdaRolluppluginWorker = (function (
   exports,
+  require$$1,
   require$$0,
   require$$0$1,
-  require$$0$2,
-  require$$1
+  require$$1$1
 ) {
   'use strict';
 
@@ -11,10 +11,10 @@ var dswdaRolluppluginWorker = (function (
     return e && typeof e === 'object' && 'default' in e ? e : { default: e };
   }
 
+  var require$$1__default = /*#__PURE__*/ _interopDefaultLegacy(require$$1);
   var require$$0__default = /*#__PURE__*/ _interopDefaultLegacy(require$$0);
   var require$$0__default$1 = /*#__PURE__*/ _interopDefaultLegacy(require$$0$1);
-  var require$$0__default$2 = /*#__PURE__*/ _interopDefaultLegacy(require$$0$2);
-  var require$$1__default = /*#__PURE__*/ _interopDefaultLegacy(require$$1);
+  var require$$1__default$1 = /*#__PURE__*/ _interopDefaultLegacy(require$$1$1);
 
   function asyncGeneratorStep(n, t, e, r, o, a, c) {
     try {
@@ -63,6 +63,336 @@ var dswdaRolluppluginWorker = (function (
 
   var regeneratorRuntime$1 = { exports: {} };
 
+  var OverloadYield = { exports: {} };
+
+  (function (module) {
+    function _OverloadYield(e, d) {
+      (this.v = e), (this.k = d);
+    }
+    (module.exports = _OverloadYield),
+      (module.exports.__esModule = true),
+      (module.exports['default'] = module.exports);
+  })(OverloadYield);
+  getDefaultExportFromCjs(OverloadYield.exports);
+
+  var regenerator$1 = { exports: {} };
+
+  var regeneratorDefine = { exports: {} };
+
+  (function (module) {
+    function _regeneratorDefine(e, r, n, t) {
+      var i = Object.defineProperty;
+      try {
+        i({}, '', {});
+      } catch (e) {
+        i = 0;
+      }
+      (module.exports = _regeneratorDefine =
+        function regeneratorDefine(e, r, n, t) {
+          function o(r, n) {
+            _regeneratorDefine(e, r, function (e) {
+              return this._invoke(r, n, e);
+            });
+          }
+          r
+            ? i
+              ? i(e, r, {
+                  value: n,
+                  enumerable: !t,
+                  configurable: !t,
+                  writable: !t
+                })
+              : (e[r] = n)
+            : (o('next', 0), o('throw', 1), o('return', 2));
+        }),
+        (module.exports.__esModule = true),
+        (module.exports['default'] = module.exports),
+        _regeneratorDefine(e, r, n, t);
+    }
+    (module.exports = _regeneratorDefine),
+      (module.exports.__esModule = true),
+      (module.exports['default'] = module.exports);
+  })(regeneratorDefine);
+  getDefaultExportFromCjs(regeneratorDefine.exports);
+
+  (function (module) {
+    var regeneratorDefine$1 = regeneratorDefine.exports;
+    function _regenerator() {
+      /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE */
+      var e,
+        t,
+        r = 'function' == typeof Symbol ? Symbol : {},
+        n = r.iterator || '@@iterator',
+        o = r.toStringTag || '@@toStringTag';
+      function i(r, n, o, i) {
+        var c = n && n.prototype instanceof Generator ? n : Generator,
+          u = Object.create(c.prototype);
+        return (
+          regeneratorDefine$1(
+            u,
+            '_invoke',
+            (function (r, n, o) {
+              var i,
+                c,
+                u,
+                f = 0,
+                p = o || [],
+                y = !1,
+                G = {
+                  p: 0,
+                  n: 0,
+                  v: e,
+                  a: d,
+                  f: d.bind(e, 4),
+                  d: function d(t, r) {
+                    return (i = t), (c = 0), (u = e), (G.n = r), a;
+                  }
+                };
+              function d(r, n) {
+                for (c = r, u = n, t = 0; !y && f && !o && t < p.length; t++) {
+                  var o,
+                    i = p[t],
+                    d = G.p,
+                    l = i[2];
+                  r > 3
+                    ? (o = l === n) &&
+                      ((u = i[(c = i[4]) ? 5 : ((c = 3), 3)]),
+                      (i[4] = i[5] = e))
+                    : i[0] <= d &&
+                      ((o = r < 2 && d < i[1])
+                        ? ((c = 0), (G.v = n), (G.n = i[1]))
+                        : d < l &&
+                          (o = r < 3 || i[0] > n || n > l) &&
+                          ((i[4] = r), (i[5] = n), (G.n = l), (c = 0)));
+                }
+                if (o || r > 1) return a;
+                throw ((y = !0), n);
+              }
+              return function (o, p, l) {
+                if (f > 1) throw TypeError('Generator is already running');
+                for (
+                  y && 1 === p && d(p, l), c = p, u = l;
+                  (t = c < 2 ? e : u) || !y;
+
+                ) {
+                  i ||
+                    (c
+                      ? c < 3
+                        ? (c > 1 && (G.n = -1), d(c, u))
+                        : (G.n = u)
+                      : (G.v = u));
+                  try {
+                    if (((f = 2), i)) {
+                      if ((c || (o = 'next'), (t = i[o]))) {
+                        if (!(t = t.call(i, u)))
+                          throw TypeError('iterator result is not an object');
+                        if (!t.done) return t;
+                        (u = t.value), c < 2 && (c = 0);
+                      } else
+                        1 === c && (t = i['return']) && t.call(i),
+                          c < 2 &&
+                            ((u = TypeError(
+                              "The iterator does not provide a '" +
+                                o +
+                                "' method"
+                            )),
+                            (c = 1));
+                      i = e;
+                    } else if ((t = (y = G.n < 0) ? u : r.call(n, G)) !== a)
+                      break;
+                  } catch (t) {
+                    (i = e), (c = 1), (u = t);
+                  } finally {
+                    f = 1;
+                  }
+                }
+                return {
+                  value: t,
+                  done: y
+                };
+              };
+            })(r, o, i),
+            !0
+          ),
+          u
+        );
+      }
+      var a = {};
+      function Generator() {}
+      function GeneratorFunction() {}
+      function GeneratorFunctionPrototype() {}
+      t = Object.getPrototypeOf;
+      var c = [][n]
+          ? t(t([][n]()))
+          : (regeneratorDefine$1((t = {}), n, function () {
+              return this;
+            }),
+            t),
+        u =
+          (GeneratorFunctionPrototype.prototype =
+          Generator.prototype =
+            Object.create(c));
+      function f(e) {
+        return (
+          Object.setPrototypeOf
+            ? Object.setPrototypeOf(e, GeneratorFunctionPrototype)
+            : ((e.__proto__ = GeneratorFunctionPrototype),
+              regeneratorDefine$1(e, o, 'GeneratorFunction')),
+          (e.prototype = Object.create(u)),
+          e
+        );
+      }
+      return (
+        (GeneratorFunction.prototype = GeneratorFunctionPrototype),
+        regeneratorDefine$1(u, 'constructor', GeneratorFunctionPrototype),
+        regeneratorDefine$1(
+          GeneratorFunctionPrototype,
+          'constructor',
+          GeneratorFunction
+        ),
+        (GeneratorFunction.displayName = 'GeneratorFunction'),
+        regeneratorDefine$1(GeneratorFunctionPrototype, o, 'GeneratorFunction'),
+        regeneratorDefine$1(u),
+        regeneratorDefine$1(u, o, 'Generator'),
+        regeneratorDefine$1(u, n, function () {
+          return this;
+        }),
+        regeneratorDefine$1(u, 'toString', function () {
+          return '[object Generator]';
+        }),
+        ((module.exports = _regenerator =
+          function _regenerator() {
+            return {
+              w: i,
+              m: f
+            };
+          }),
+        (module.exports.__esModule = true),
+        (module.exports['default'] = module.exports))()
+      );
+    }
+    (module.exports = _regenerator),
+      (module.exports.__esModule = true),
+      (module.exports['default'] = module.exports);
+  })(regenerator$1);
+  getDefaultExportFromCjs(regenerator$1.exports);
+
+  var regeneratorAsync = { exports: {} };
+
+  var regeneratorAsyncGen = { exports: {} };
+
+  var regeneratorAsyncIterator = { exports: {} };
+
+  (function (module) {
+    var OverloadYield$1 = OverloadYield.exports;
+    var regeneratorDefine$1 = regeneratorDefine.exports;
+    function AsyncIterator(t, e) {
+      function n(r, o, i, f) {
+        try {
+          var c = t[r](o),
+            u = c.value;
+          return u instanceof OverloadYield$1
+            ? e.resolve(u.v).then(
+                function (t) {
+                  n('next', t, i, f);
+                },
+                function (t) {
+                  n('throw', t, i, f);
+                }
+              )
+            : e.resolve(u).then(
+                function (t) {
+                  (c.value = t), i(c);
+                },
+                function (t) {
+                  return n('throw', t, i, f);
+                }
+              );
+        } catch (t) {
+          f(t);
+        }
+      }
+      var r;
+      this.next ||
+        (regeneratorDefine$1(AsyncIterator.prototype),
+        regeneratorDefine$1(
+          AsyncIterator.prototype,
+          ('function' == typeof Symbol && Symbol.asyncIterator) ||
+            '@asyncIterator',
+          function () {
+            return this;
+          }
+        )),
+        regeneratorDefine$1(
+          this,
+          '_invoke',
+          function (t, o, i) {
+            function f() {
+              return new e(function (e, r) {
+                n(t, i, e, r);
+              });
+            }
+            return (r = r ? r.then(f, f) : f());
+          },
+          !0
+        );
+    }
+    (module.exports = AsyncIterator),
+      (module.exports.__esModule = true),
+      (module.exports['default'] = module.exports);
+  })(regeneratorAsyncIterator);
+  getDefaultExportFromCjs(regeneratorAsyncIterator.exports);
+
+  (function (module) {
+    var regenerator = regenerator$1.exports;
+    var regeneratorAsyncIterator$1 = regeneratorAsyncIterator.exports;
+    function _regeneratorAsyncGen(r, e, t, o, n) {
+      return new regeneratorAsyncIterator$1(
+        regenerator().w(r, e, t, o),
+        n || Promise
+      );
+    }
+    (module.exports = _regeneratorAsyncGen),
+      (module.exports.__esModule = true),
+      (module.exports['default'] = module.exports);
+  })(regeneratorAsyncGen);
+  getDefaultExportFromCjs(regeneratorAsyncGen.exports);
+
+  (function (module) {
+    var regeneratorAsyncGen$1 = regeneratorAsyncGen.exports;
+    function _regeneratorAsync(n, e, r, t, o) {
+      var a = regeneratorAsyncGen$1(n, e, r, t, o);
+      return a.next().then(function (n) {
+        return n.done ? n.value : a.next();
+      });
+    }
+    (module.exports = _regeneratorAsync),
+      (module.exports.__esModule = true),
+      (module.exports['default'] = module.exports);
+  })(regeneratorAsync);
+  getDefaultExportFromCjs(regeneratorAsync.exports);
+
+  var regeneratorKeys = { exports: {} };
+
+  (function (module) {
+    function _regeneratorKeys(e) {
+      var n = Object(e),
+        r = [];
+      for (var t in n) r.unshift(t);
+      return function e() {
+        for (; r.length; )
+          if ((t = r.pop()) in n) return (e.value = t), (e.done = !1), e;
+        return (e.done = !0), e;
+      };
+    }
+    (module.exports = _regeneratorKeys),
+      (module.exports.__esModule = true),
+      (module.exports['default'] = module.exports);
+  })(regeneratorKeys);
+  getDefaultExportFromCjs(regeneratorKeys.exports);
+
+  var regeneratorValues = { exports: {} };
+
   var _typeof$1 = { exports: {} };
 
   (function (module) {
@@ -95,458 +425,125 @@ var dswdaRolluppluginWorker = (function (
 
   (function (module) {
     var _typeof = _typeof$1.exports['default'];
-    function _regeneratorRuntime() {
-      (module.exports = _regeneratorRuntime =
-        function _regeneratorRuntime() {
-          return e;
-        }),
-        (module.exports.__esModule = true),
-        (module.exports['default'] = module.exports);
-      var t,
-        e = {},
-        r = Object.prototype,
-        n = r.hasOwnProperty,
-        o =
-          Object.defineProperty ||
-          function (t, e, r) {
-            t[e] = r.value;
-          },
-        i = 'function' == typeof Symbol ? Symbol : {},
-        a = i.iterator || '@@iterator',
-        c = i.asyncIterator || '@@asyncIterator',
-        u = i.toStringTag || '@@toStringTag';
-      function define(t, e, r) {
-        return (
-          Object.defineProperty(t, e, {
-            value: r,
-            enumerable: !0,
-            configurable: !0,
-            writable: !0
-          }),
-          t[e]
-        );
-      }
-      try {
-        define({}, '');
-      } catch (t) {
-        define = function define(t, e, r) {
-          return (t[e] = r);
-        };
-      }
-      function wrap(t, e, r, n) {
-        var i = e && e.prototype instanceof Generator ? e : Generator,
-          a = Object.create(i.prototype),
-          c = new Context(n || []);
-        return (
-          o(a, '_invoke', {
-            value: makeInvokeMethod(t, r, c)
-          }),
-          a
-        );
-      }
-      function tryCatch(t, e, r) {
-        try {
+    function _regeneratorValues(e) {
+      if (null != e) {
+        var t =
+            e[('function' == typeof Symbol && Symbol.iterator) || '@@iterator'],
+          r = 0;
+        if (t) return t.call(e);
+        if ('function' == typeof e.next) return e;
+        if (!isNaN(e.length))
           return {
-            type: 'normal',
-            arg: t.call(e, r)
-          };
-        } catch (t) {
-          return {
-            type: 'throw',
-            arg: t
-          };
-        }
-      }
-      e.wrap = wrap;
-      var h = 'suspendedStart',
-        l = 'suspendedYield',
-        f = 'executing',
-        s = 'completed',
-        y = {};
-      function Generator() {}
-      function GeneratorFunction() {}
-      function GeneratorFunctionPrototype() {}
-      var p = {};
-      define(p, a, function () {
-        return this;
-      });
-      var d = Object.getPrototypeOf,
-        v = d && d(d(values([])));
-      v && v !== r && n.call(v, a) && (p = v);
-      var g =
-        (GeneratorFunctionPrototype.prototype =
-        Generator.prototype =
-          Object.create(p));
-      function defineIteratorMethods(t) {
-        ['next', 'throw', 'return'].forEach(function (e) {
-          define(t, e, function (t) {
-            return this._invoke(e, t);
-          });
-        });
-      }
-      function AsyncIterator(t, e) {
-        function invoke(r, o, i, a) {
-          var c = tryCatch(t[r], t, o);
-          if ('throw' !== c.type) {
-            var u = c.arg,
-              h = u.value;
-            return h && 'object' == _typeof(h) && n.call(h, '__await')
-              ? e.resolve(h.__await).then(
-                  function (t) {
-                    invoke('next', t, i, a);
-                  },
-                  function (t) {
-                    invoke('throw', t, i, a);
-                  }
-                )
-              : e.resolve(h).then(
-                  function (t) {
-                    (u.value = t), i(u);
-                  },
-                  function (t) {
-                    return invoke('throw', t, i, a);
-                  }
-                );
-          }
-          a(c.arg);
-        }
-        var r;
-        o(this, '_invoke', {
-          value: function value(t, n) {
-            function callInvokeWithMethodAndArg() {
-              return new e(function (e, r) {
-                invoke(t, n, e, r);
-              });
-            }
-            return (r = r
-              ? r.then(callInvokeWithMethodAndArg, callInvokeWithMethodAndArg)
-              : callInvokeWithMethodAndArg());
-          }
-        });
-      }
-      function makeInvokeMethod(e, r, n) {
-        var o = h;
-        return function (i, a) {
-          if (o === f) throw Error('Generator is already running');
-          if (o === s) {
-            if ('throw' === i) throw a;
-            return {
-              value: t,
-              done: !0
-            };
-          }
-          for (n.method = i, n.arg = a; ; ) {
-            var c = n.delegate;
-            if (c) {
-              var u = maybeInvokeDelegate(c, n);
-              if (u) {
-                if (u === y) continue;
-                return u;
-              }
-            }
-            if ('next' === n.method) n.sent = n._sent = n.arg;
-            else if ('throw' === n.method) {
-              if (o === h) throw ((o = s), n.arg);
-              n.dispatchException(n.arg);
-            } else 'return' === n.method && n.abrupt('return', n.arg);
-            o = f;
-            var p = tryCatch(e, r, n);
-            if ('normal' === p.type) {
-              if (((o = n.done ? s : l), p.arg === y)) continue;
-              return {
-                value: p.arg,
-                done: n.done
-              };
-            }
-            'throw' === p.type &&
-              ((o = s), (n.method = 'throw'), (n.arg = p.arg));
-          }
-        };
-      }
-      function maybeInvokeDelegate(e, r) {
-        var n = r.method,
-          o = e.iterator[n];
-        if (o === t)
-          return (
-            (r.delegate = null),
-            ('throw' === n &&
-              e.iterator['return'] &&
-              ((r.method = 'return'),
-              (r.arg = t),
-              maybeInvokeDelegate(e, r),
-              'throw' === r.method)) ||
-              ('return' !== n &&
-                ((r.method = 'throw'),
-                (r.arg = new TypeError(
-                  "The iterator does not provide a '" + n + "' method"
-                )))),
-            y
-          );
-        var i = tryCatch(o, e.iterator, r.arg);
-        if ('throw' === i.type)
-          return (r.method = 'throw'), (r.arg = i.arg), (r.delegate = null), y;
-        var a = i.arg;
-        return a
-          ? a.done
-            ? ((r[e.resultName] = a.value),
-              (r.next = e.nextLoc),
-              'return' !== r.method && ((r.method = 'next'), (r.arg = t)),
-              (r.delegate = null),
-              y)
-            : a
-          : ((r.method = 'throw'),
-            (r.arg = new TypeError('iterator result is not an object')),
-            (r.delegate = null),
-            y);
-      }
-      function pushTryEntry(t) {
-        var e = {
-          tryLoc: t[0]
-        };
-        1 in t && (e.catchLoc = t[1]),
-          2 in t && ((e.finallyLoc = t[2]), (e.afterLoc = t[3])),
-          this.tryEntries.push(e);
-      }
-      function resetTryEntry(t) {
-        var e = t.completion || {};
-        (e.type = 'normal'), delete e.arg, (t.completion = e);
-      }
-      function Context(t) {
-        (this.tryEntries = [
-          {
-            tryLoc: 'root'
-          }
-        ]),
-          t.forEach(pushTryEntry, this),
-          this.reset(!0);
-      }
-      function values(e) {
-        if (e || '' === e) {
-          var r = e[a];
-          if (r) return r.call(e);
-          if ('function' == typeof e.next) return e;
-          if (!isNaN(e.length)) {
-            var o = -1,
-              i = function next() {
-                for (; ++o < e.length; )
-                  if (n.call(e, o))
-                    return (next.value = e[o]), (next.done = !1), next;
-                return (next.value = t), (next.done = !0), next;
-              };
-            return (i.next = i);
-          }
-        }
-        throw new TypeError(_typeof(e) + ' is not iterable');
-      }
-      return (
-        (GeneratorFunction.prototype = GeneratorFunctionPrototype),
-        o(g, 'constructor', {
-          value: GeneratorFunctionPrototype,
-          configurable: !0
-        }),
-        o(GeneratorFunctionPrototype, 'constructor', {
-          value: GeneratorFunction,
-          configurable: !0
-        }),
-        (GeneratorFunction.displayName = define(
-          GeneratorFunctionPrototype,
-          u,
-          'GeneratorFunction'
-        )),
-        (e.isGeneratorFunction = function (t) {
-          var e = 'function' == typeof t && t.constructor;
-          return (
-            !!e &&
-            (e === GeneratorFunction ||
-              'GeneratorFunction' === (e.displayName || e.name))
-          );
-        }),
-        (e.mark = function (t) {
-          return (
-            Object.setPrototypeOf
-              ? Object.setPrototypeOf(t, GeneratorFunctionPrototype)
-              : ((t.__proto__ = GeneratorFunctionPrototype),
-                define(t, u, 'GeneratorFunction')),
-            (t.prototype = Object.create(g)),
-            t
-          );
-        }),
-        (e.awrap = function (t) {
-          return {
-            __await: t
-          };
-        }),
-        defineIteratorMethods(AsyncIterator.prototype),
-        define(AsyncIterator.prototype, c, function () {
-          return this;
-        }),
-        (e.AsyncIterator = AsyncIterator),
-        (e.async = function (t, r, n, o, i) {
-          void 0 === i && (i = Promise);
-          var a = new AsyncIterator(wrap(t, r, n, o), i);
-          return e.isGeneratorFunction(r)
-            ? a
-            : a.next().then(function (t) {
-                return t.done ? t.value : a.next();
-              });
-        }),
-        defineIteratorMethods(g),
-        define(g, u, 'Generator'),
-        define(g, a, function () {
-          return this;
-        }),
-        define(g, 'toString', function () {
-          return '[object Generator]';
-        }),
-        (e.keys = function (t) {
-          var e = Object(t),
-            r = [];
-          for (var n in e) r.push(n);
-          return (
-            r.reverse(),
-            function next() {
-              for (; r.length; ) {
-                var t = r.pop();
-                if (t in e) return (next.value = t), (next.done = !1), next;
-              }
-              return (next.done = !0), next;
-            }
-          );
-        }),
-        (e.values = values),
-        (Context.prototype = {
-          constructor: Context,
-          reset: function reset(e) {
-            if (
-              ((this.prev = 0),
-              (this.next = 0),
-              (this.sent = this._sent = t),
-              (this.done = !1),
-              (this.delegate = null),
-              (this.method = 'next'),
-              (this.arg = t),
-              this.tryEntries.forEach(resetTryEntry),
-              !e)
-            )
-              for (var r in this)
-                't' === r.charAt(0) &&
-                  n.call(this, r) &&
-                  !isNaN(+r.slice(1)) &&
-                  (this[r] = t);
-          },
-          stop: function stop() {
-            this.done = !0;
-            var t = this.tryEntries[0].completion;
-            if ('throw' === t.type) throw t.arg;
-            return this.rval;
-          },
-          dispatchException: function dispatchException(e) {
-            if (this.done) throw e;
-            var r = this;
-            function handle(n, o) {
+            next: function next() {
               return (
-                (a.type = 'throw'),
-                (a.arg = e),
-                (r.next = n),
-                o && ((r.method = 'next'), (r.arg = t)),
-                !!o
+                e && r >= e.length && (e = void 0),
+                {
+                  value: e && e[r++],
+                  done: !e
+                }
               );
             }
-            for (var o = this.tryEntries.length - 1; o >= 0; --o) {
-              var i = this.tryEntries[o],
-                a = i.completion;
-              if ('root' === i.tryLoc) return handle('end');
-              if (i.tryLoc <= this.prev) {
-                var c = n.call(i, 'catchLoc'),
-                  u = n.call(i, 'finallyLoc');
-                if (c && u) {
-                  if (this.prev < i.catchLoc) return handle(i.catchLoc, !0);
-                  if (this.prev < i.finallyLoc) return handle(i.finallyLoc);
-                } else if (c) {
-                  if (this.prev < i.catchLoc) return handle(i.catchLoc, !0);
-                } else {
-                  if (!u) throw Error('try statement without catch or finally');
-                  if (this.prev < i.finallyLoc) return handle(i.finallyLoc);
-                }
+          };
+      }
+      throw new TypeError(_typeof(e) + ' is not iterable');
+    }
+    (module.exports = _regeneratorValues),
+      (module.exports.__esModule = true),
+      (module.exports['default'] = module.exports);
+  })(regeneratorValues);
+  getDefaultExportFromCjs(regeneratorValues.exports);
+
+  (function (module) {
+    var OverloadYield$1 = OverloadYield.exports;
+    var regenerator = regenerator$1.exports;
+    var regeneratorAsync$1 = regeneratorAsync.exports;
+    var regeneratorAsyncGen$1 = regeneratorAsyncGen.exports;
+    var regeneratorAsyncIterator$1 = regeneratorAsyncIterator.exports;
+    var regeneratorKeys$1 = regeneratorKeys.exports;
+    var regeneratorValues$1 = regeneratorValues.exports;
+    function _regeneratorRuntime() {
+      var r = regenerator(),
+        e = r.m(_regeneratorRuntime),
+        t = (Object.getPrototypeOf ? Object.getPrototypeOf(e) : e.__proto__)
+          .constructor;
+      function n(r) {
+        var e = 'function' == typeof r && r.constructor;
+        return (
+          !!e && (e === t || 'GeneratorFunction' === (e.displayName || e.name))
+        );
+      }
+      var o = {
+        throw: 1,
+        return: 2,
+        break: 3,
+        continue: 3
+      };
+      function a(r) {
+        var e, t;
+        return function (n) {
+          e ||
+            ((e = {
+              stop: function stop() {
+                return t(n.a, 2);
+              },
+              catch: function _catch() {
+                return n.v;
+              },
+              abrupt: function abrupt(r, e) {
+                return t(n.a, o[r], e);
+              },
+              delegateYield: function delegateYield(r, o, a) {
+                return (e.resultName = o), t(n.d, regeneratorValues$1(r), a);
+              },
+              finish: function finish(r) {
+                return t(n.f, r);
               }
-            }
-          },
-          abrupt: function abrupt(t, e) {
-            for (var r = this.tryEntries.length - 1; r >= 0; --r) {
-              var o = this.tryEntries[r];
-              if (
-                o.tryLoc <= this.prev &&
-                n.call(o, 'finallyLoc') &&
-                this.prev < o.finallyLoc
-              ) {
-                var i = o;
-                break;
+            }),
+            (t = function t(r, _t, o) {
+              (n.p = e.prev), (n.n = e.next);
+              try {
+                return r(_t, o);
+              } finally {
+                e.next = n.n;
               }
-            }
-            i &&
-              ('break' === t || 'continue' === t) &&
-              i.tryLoc <= e &&
-              e <= i.finallyLoc &&
-              (i = null);
-            var a = i ? i.completion : {};
-            return (
-              (a.type = t),
-              (a.arg = e),
-              i
-                ? ((this.method = 'next'), (this.next = i.finallyLoc), y)
-                : this.complete(a)
-            );
-          },
-          complete: function complete(t, e) {
-            if ('throw' === t.type) throw t.arg;
-            return (
-              'break' === t.type || 'continue' === t.type
-                ? (this.next = t.arg)
-                : 'return' === t.type
-                ? ((this.rval = this.arg = t.arg),
-                  (this.method = 'return'),
-                  (this.next = 'end'))
-                : 'normal' === t.type && e && (this.next = e),
-              y
-            );
-          },
-          finish: function finish(t) {
-            for (var e = this.tryEntries.length - 1; e >= 0; --e) {
-              var r = this.tryEntries[e];
-              if (r.finallyLoc === t)
-                return (
-                  this.complete(r.completion, r.afterLoc), resetTryEntry(r), y
-                );
-            }
-          },
-          catch: function _catch(t) {
-            for (var e = this.tryEntries.length - 1; e >= 0; --e) {
-              var r = this.tryEntries[e];
-              if (r.tryLoc === t) {
-                var n = r.completion;
-                if ('throw' === n.type) {
-                  var o = n.arg;
-                  resetTryEntry(r);
-                }
-                return o;
-              }
-            }
-            throw Error('illegal catch attempt');
-          },
-          delegateYield: function delegateYield(e, r, n) {
-            return (
-              (this.delegate = {
-                iterator: values(e),
-                resultName: r,
-                nextLoc: n
-              }),
-              'next' === this.method && (this.arg = t),
-              y
-            );
+            })),
+            e.resultName && ((e[e.resultName] = n.v), (e.resultName = void 0)),
+            (e.sent = n.v),
+            (e.next = n.n);
+          try {
+            return r.call(this, e);
+          } finally {
+            (n.p = e.prev), (n.n = e.next);
           }
+        };
+      }
+      return ((module.exports = _regeneratorRuntime =
+        function _regeneratorRuntime() {
+          return {
+            wrap: function wrap(e, t, n, o) {
+              return r.w(a(e), t, n, o && o.reverse());
+            },
+            isGeneratorFunction: n,
+            mark: r.m,
+            awrap: function awrap(r, e) {
+              return new OverloadYield$1(r, e);
+            },
+            AsyncIterator: regeneratorAsyncIterator$1,
+            async: function async(r, e, t, o, u) {
+              return (n(e) ? regeneratorAsyncGen$1 : regeneratorAsync$1)(
+                a(r),
+                e,
+                t,
+                o,
+                u
+              );
+            },
+            keys: regeneratorKeys$1,
+            values: regeneratorValues$1
+          };
         }),
-        e
-      );
+      (module.exports.__esModule = true),
+      (module.exports['default'] = module.exports))();
     }
     (module.exports = _regeneratorRuntime),
       (module.exports.__esModule = true),
@@ -579,13 +576,15 @@ var dswdaRolluppluginWorker = (function (
   (function (module, exports) {
     (function () {
       var undefined$1;
-      var VERSION = '4.17.21';
+      var VERSION = '4.18.1';
       var LARGE_ARRAY_SIZE = 200;
       var CORE_ERROR_TEXT =
           'Unsupported core-js use. Try https://npms.io/search?q=ponyfill.',
         FUNC_ERROR_TEXT = 'Expected a function',
         INVALID_TEMPL_VAR_ERROR_TEXT =
-          'Invalid `variable` option passed into `_.template`';
+          'Invalid `variable` option passed into `_.template`',
+        INVALID_TEMPL_IMPORTS_ERROR_TEXT =
+          'Invalid `imports` option passed into `_.template`';
       var HASH_UNDEFINED = '__lodash_hash_undefined__';
       var MAX_MEMOIZE_SIZE = 500;
       var PLACEHOLDER = '__lodash_placeholder__';
@@ -3126,8 +3125,28 @@ var dswdaRolluppluginWorker = (function (
         }
         function baseUnset(object, path) {
           path = castPath(path, object);
-          object = parent(object, path);
-          return object == null || delete object[toKey(last(path))];
+          var index = -1,
+            length = path.length;
+          if (!length) {
+            return true;
+          }
+          while (++index < length) {
+            var key = toKey(path[index]);
+            if (
+              key === '__proto__' &&
+              !hasOwnProperty.call(object, '__proto__')
+            ) {
+              return false;
+            }
+            if (
+              (key === 'constructor' || key === 'prototype') &&
+              index < length - 1
+            ) {
+              return false;
+            }
+          }
+          var obj = parent(object, path);
+          return obj == null || delete obj[toKey(last(path))];
         }
         function baseUpdate(object, path, updater, customizer) {
           return baseSet(
@@ -4985,7 +5004,7 @@ var dswdaRolluppluginWorker = (function (
             result = {};
           while (++index < length) {
             var pair = pairs[index];
-            result[pair[0]] = pair[1];
+            baseAssignValue(result, pair[0], pair[1]);
           }
           return result;
         }
@@ -6749,8 +6768,8 @@ var dswdaRolluppluginWorker = (function (
             options = undefined$1;
           }
           string = toString(string);
-          options = assignInWith({}, options, settings, customDefaultsAssignIn);
-          var imports = assignInWith(
+          options = assignWith({}, options, settings, customDefaultsAssignIn);
+          var imports = assignWith(
               {},
               options.imports,
               settings.imports,
@@ -6758,6 +6777,11 @@ var dswdaRolluppluginWorker = (function (
             ),
             importsKeys = keys(imports),
             importsValues = baseValues(imports, importsKeys);
+          arrayEach(importsKeys, function (key) {
+            if (reForbiddenIdentifierChars.test(key)) {
+              throw new Error(INVALID_TEMPL_IMPORTS_ERROR_TEXT);
+            }
+          });
           var isEscaping,
             isEvaluating,
             index = 0,
@@ -7750,14 +7774,52 @@ var dswdaRolluppluginWorker = (function (
 
   (function (module, exports) {
     (function (global, factory) {
-      factory(exports);
-    })(commonjsGlobal, function (exports) {
-      const comma = ','.charCodeAt(0);
-      const semicolon = ';'.charCodeAt(0);
-      const chars =
+      {
+        factory(module);
+        module.exports = def(module);
+      }
+      function def(m) {
+        return 'default' in m.exports ? m.exports.default : m.exports;
+      }
+    })(commonjsGlobal, function (module) {
+      var __defProp = Object.defineProperty;
+      var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+      var __getOwnPropNames = Object.getOwnPropertyNames;
+      var __hasOwnProp = Object.prototype.hasOwnProperty;
+      var __export = (target, all) => {
+        for (var name in all)
+          __defProp(target, name, { get: all[name], enumerable: true });
+      };
+      var __copyProps = (to, from, except, desc) => {
+        if ((from && typeof from === 'object') || typeof from === 'function') {
+          for (let key of __getOwnPropNames(from))
+            if (!__hasOwnProp.call(to, key) && key !== except)
+              __defProp(to, key, {
+                get: () => from[key],
+                enumerable:
+                  !(desc = __getOwnPropDesc(from, key)) || desc.enumerable
+              });
+        }
+        return to;
+      };
+      var __toCommonJS = mod =>
+        __copyProps(__defProp({}, '__esModule', { value: true }), mod);
+      var sourcemap_codec_exports = {};
+      __export(sourcemap_codec_exports, {
+        decode: () => decode,
+        decodeGeneratedRanges: () => decodeGeneratedRanges,
+        decodeOriginalScopes: () => decodeOriginalScopes,
+        encode: () => encode,
+        encodeGeneratedRanges: () => encodeGeneratedRanges,
+        encodeOriginalScopes: () => encodeOriginalScopes
+      });
+      module.exports = __toCommonJS(sourcemap_codec_exports);
+      var comma = ','.charCodeAt(0);
+      var semicolon = ';'.charCodeAt(0);
+      var chars =
         'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
-      const intToChar = new Uint8Array(64);
-      const charToInt = new Uint8Array(128);
+      var intToChar = new Uint8Array(64);
+      var charToInt = new Uint8Array(128);
       for (let i = 0; i < chars.length; i++) {
         const c = chars.charCodeAt(i);
         intToChar[i] = c;
@@ -7776,7 +7838,7 @@ var dswdaRolluppluginWorker = (function (
         const shouldNegate = value & 1;
         value >>>= 1;
         if (shouldNegate) {
-          value = -0x80000000 | -value;
+          value = -2147483648 | -value;
         }
         return relative + value;
       }
@@ -7784,9 +7846,9 @@ var dswdaRolluppluginWorker = (function (
         let delta = num - relative;
         delta = delta < 0 ? (-delta << 1) | 1 : delta << 1;
         do {
-          let clamped = delta & 0b011111;
+          let clamped = delta & 31;
           delta >>>= 5;
-          if (delta > 0) clamped |= 0b100000;
+          if (delta > 0) clamped |= 32;
           builder.write(intToChar[clamped]);
         } while (delta > 0);
         return num;
@@ -7795,8 +7857,8 @@ var dswdaRolluppluginWorker = (function (
         if (reader.pos >= max) return false;
         return reader.peek() !== comma;
       }
-      const bufLength = 1024 * 16;
-      const td =
+      var bufLength = 1024 * 16;
+      var td =
         typeof TextDecoder !== 'undefined'
           ? new TextDecoder()
           : typeof Buffer !== 'undefined'
@@ -7819,7 +7881,7 @@ var dswdaRolluppluginWorker = (function (
                 return out;
               }
             };
-      class StringWriter {
+      var StringWriter = class {
         constructor() {
           this.pos = 0;
           this.out = '';
@@ -7837,8 +7899,8 @@ var dswdaRolluppluginWorker = (function (
           const { buffer, out, pos } = this;
           return pos > 0 ? out + td.decode(buffer.subarray(0, pos)) : out;
         }
-      }
-      class StringReader {
+      };
+      var StringReader = class {
         constructor(buffer) {
           this.pos = 0;
           this.buffer = buffer;
@@ -7854,8 +7916,8 @@ var dswdaRolluppluginWorker = (function (
           const idx = buffer.indexOf(char, pos);
           return idx === -1 ? buffer.length : idx;
         }
-      }
-      const EMPTY = [];
+      };
+      var EMPTY = [];
       function decodeOriginalScopes(input) {
         const { length } = input;
         const reader = new StringReader(input);
@@ -7873,7 +7935,7 @@ var dswdaRolluppluginWorker = (function (
           }
           const kind = decodeInteger(reader, 0);
           const fields = decodeInteger(reader, 0);
-          const hasName = fields & 0b0001;
+          const hasName = fields & 1;
           const scope = hasName
             ? [line, column, 0, 0, kind, decodeInteger(reader, 0)]
             : [line, column, 0, 0, kind];
@@ -7912,7 +7974,7 @@ var dswdaRolluppluginWorker = (function (
         state[0] = encodeInteger(writer, startLine, state[0]);
         encodeInteger(writer, startColumn, 0);
         encodeInteger(writer, kind, 0);
-        const fields = scope.length === 6 ? 0b0001 : 0;
+        const fields = scope.length === 6 ? 1 : 0;
         encodeInteger(writer, fields, 0);
         if (scope.length === 6) encodeInteger(writer, scope[5], 0);
         for (const v of vars) {
@@ -7956,9 +8018,9 @@ var dswdaRolluppluginWorker = (function (
               continue;
             }
             const fields = decodeInteger(reader, 0);
-            const hasDefinition = fields & 0b0001;
-            const hasCallsite = fields & 0b0010;
-            const hasScope = fields & 0b0100;
+            const hasDefinition = fields & 1;
+            const hasCallsite = fields & 2;
+            const hasScope = fields & 4;
             let callsite = null;
             let bindings = EMPTY;
             let range;
@@ -8071,9 +8133,7 @@ var dswdaRolluppluginWorker = (function (
         }
         state[1] = encodeInteger(writer, range[1], state[1]);
         const fields =
-          (range.length === 6 ? 0b0001 : 0) |
-          (callsite ? 0b0010 : 0) |
-          (isScope ? 0b0100 : 0);
+          (range.length === 6 ? 1 : 0) | (callsite ? 2 : 0) | (isScope ? 4 : 0);
         encodeInteger(writer, fields, 0);
         if (range.length === 6) {
           const { 4: sourcesIndex, 5: scopesIndex } = range;
@@ -8224,15 +8284,8 @@ var dswdaRolluppluginWorker = (function (
         }
         return writer.flush();
       }
-      exports.decode = decode;
-      exports.decodeGeneratedRanges = decodeGeneratedRanges;
-      exports.decodeOriginalScopes = decodeOriginalScopes;
-      exports.encode = encode;
-      exports.encodeGeneratedRanges = encodeGeneratedRanges;
-      exports.encodeOriginalScopes = encodeOriginalScopes;
-      Object.defineProperty(exports, '__esModule', { value: true });
     });
-  })(sourcemapCodec_umd, sourcemapCodec_umd.exports);
+  })(sourcemapCodec_umd);
   getDefaultExportFromCjs(sourcemapCodec_umd.exports);
 
   var sourcemapCodec = sourcemapCodec_umd.exports;
@@ -8409,6 +8462,9 @@ var dswdaRolluppluginWorker = (function (
       if (typeof properties.x_google_ignoreList !== 'undefined') {
         this.x_google_ignoreList = properties.x_google_ignoreList;
       }
+      if (typeof properties.debugId !== 'undefined') {
+        this.debugId = properties.debugId;
+      }
     }
     toString() {
       return JSON.stringify(this);
@@ -8530,27 +8586,6 @@ var dswdaRolluppluginWorker = (function (
       let first = true;
       let charInHiresBoundary = false;
       while (originalCharIndex < chunk.end) {
-        if (this.hires || first || sourcemapLocations.has(originalCharIndex)) {
-          const segment = [
-            this.generatedCodeColumn,
-            sourceIndex,
-            loc.line,
-            loc.column
-          ];
-          if (this.hires === 'boundary') {
-            if (wordRegex.test(original[originalCharIndex])) {
-              if (!charInHiresBoundary) {
-                this.rawSegments.push(segment);
-                charInHiresBoundary = true;
-              }
-            } else {
-              this.rawSegments.push(segment);
-              charInHiresBoundary = false;
-            }
-          } else {
-            this.rawSegments.push(segment);
-          }
-        }
         if (original[originalCharIndex] === '\n') {
           loc.line += 1;
           loc.column = 0;
@@ -8558,7 +8593,33 @@ var dswdaRolluppluginWorker = (function (
           this.raw[this.generatedCodeLine] = this.rawSegments = [];
           this.generatedCodeColumn = 0;
           first = true;
+          charInHiresBoundary = false;
         } else {
+          if (
+            this.hires ||
+            first ||
+            sourcemapLocations.has(originalCharIndex)
+          ) {
+            const segment = [
+              this.generatedCodeColumn,
+              sourceIndex,
+              loc.line,
+              loc.column
+            ];
+            if (this.hires === 'boundary') {
+              if (wordRegex.test(original[originalCharIndex])) {
+                if (!charInHiresBoundary) {
+                  this.rawSegments.push(segment);
+                  charInHiresBoundary = true;
+                }
+              } else {
+                this.rawSegments.push(segment);
+                charInHiresBoundary = false;
+              }
+            } else {
+              this.rawSegments.push(segment);
+            }
+          }
           loc.column += 1;
           this.generatedCodeColumn += 1;
           first = false;
@@ -8606,7 +8667,8 @@ var dswdaRolluppluginWorker = (function (
         sourcemapLocations: { writable: true, value: new BitSet() },
         storedNames: { writable: true, value: {} },
         indentStr: { writable: true, value: undefined },
-        ignoreList: { writable: true, value: options.ignoreList }
+        ignoreList: { writable: true, value: options.ignoreList },
+        offset: { writable: true, value: options.offset || 0 }
       });
       this.byStart[0] = chunk;
       this.byEnd[string.length] = chunk;
@@ -8621,6 +8683,7 @@ var dswdaRolluppluginWorker = (function (
       return this;
     }
     appendLeft(index, content) {
+      index = index + this.offset;
       if (typeof content !== 'string')
         throw new TypeError('inserted content must be a string');
       this._split(index);
@@ -8633,6 +8696,7 @@ var dswdaRolluppluginWorker = (function (
       return this;
     }
     appendRight(index, content) {
+      index = index + this.offset;
       if (typeof content !== 'string')
         throw new TypeError('inserted content must be a string');
       this._split(index);
@@ -8646,7 +8710,8 @@ var dswdaRolluppluginWorker = (function (
     }
     clone() {
       const cloned = new MagicString$1(this.original, {
-        filename: this.filename
+        filename: this.filename,
+        offset: this.offset
       });
       let originalChunk = this.firstChunk;
       let clonedChunk =
@@ -8704,6 +8769,9 @@ var dswdaRolluppluginWorker = (function (
         }
         if (chunk.outro.length) mappings.advance(chunk.outro);
       });
+      if (this.outro) {
+        mappings.advance(this.outro);
+      }
       return {
         file: options.file ? options.file.split(/[/\\]/).pop() : undefined,
         sources: [
@@ -8827,6 +8895,9 @@ var dswdaRolluppluginWorker = (function (
       return this.prependRight(index, content);
     }
     move(start, end, index) {
+      start = start + this.offset;
+      end = end + this.offset;
+      index = index + this.offset;
       if (index >= start && index <= end)
         throw new Error('Cannot move a selection inside itself');
       this._split(start);
@@ -8862,6 +8933,8 @@ var dswdaRolluppluginWorker = (function (
       });
     }
     update(start, end, content, options) {
+      start = start + this.offset;
+      end = end + this.offset;
       if (typeof content !== 'string')
         throw new TypeError('replacement content must be a string');
       if (this.original.length !== 0) {
@@ -8920,6 +8993,7 @@ var dswdaRolluppluginWorker = (function (
       return this;
     }
     prependLeft(index, content) {
+      index = index + this.offset;
       if (typeof content !== 'string')
         throw new TypeError('inserted content must be a string');
       this._split(index);
@@ -8932,6 +9006,7 @@ var dswdaRolluppluginWorker = (function (
       return this;
     }
     prependRight(index, content) {
+      index = index + this.offset;
       if (typeof content !== 'string')
         throw new TypeError('inserted content must be a string');
       this._split(index);
@@ -8944,6 +9019,8 @@ var dswdaRolluppluginWorker = (function (
       return this;
     }
     remove(start, end) {
+      start = start + this.offset;
+      end = end + this.offset;
       if (this.original.length !== 0) {
         while (start < 0) start += this.original.length;
         while (end < 0) end += this.original.length;
@@ -8964,6 +9041,8 @@ var dswdaRolluppluginWorker = (function (
       return this;
     }
     reset(start, end) {
+      start = start + this.offset;
+      end = end + this.offset;
       if (this.original.length !== 0) {
         while (start < 0) start += this.original.length;
         while (end < 0) end += this.original.length;
@@ -9022,7 +9101,9 @@ var dswdaRolluppluginWorker = (function (
       if (lineIndex !== -1) return this.intro.substr(lineIndex + 1) + lineStr;
       return this.intro + lineStr;
     }
-    slice(start = 0, end = this.original.length) {
+    slice(start = 0, end = this.original.length - this.offset) {
+      start = start + this.offset;
+      end = end + this.offset;
       if (this.original.length !== 0) {
         while (start < 0) start += this.original.length;
         while (end < 0) end += this.original.length;
@@ -9073,12 +9154,15 @@ var dswdaRolluppluginWorker = (function (
     _split(index) {
       if (this.byStart[index] || this.byEnd[index]) return;
       let chunk = this.lastSearchedChunk;
+      let previousChunk = chunk;
       const searchForward = index > chunk.end;
       while (chunk) {
         if (chunk.contains(index)) return this._splitChunk(chunk, index);
         chunk = searchForward
           ? this.byStart[chunk.end]
           : this.byEnd[chunk.start];
+        if (chunk === previousChunk) return;
+        previousChunk = chunk;
       }
     }
     _splitChunk(chunk, index) {
@@ -9238,7 +9322,12 @@ var dswdaRolluppluginWorker = (function (
       const { original } = this;
       const index = original.indexOf(string);
       if (index !== -1) {
-        this.overwrite(index, index + string.length, replacement);
+        if (typeof replacement === 'function') {
+          replacement = replacement(string, index, original);
+        }
+        if (string !== replacement) {
+          this.overwrite(index, index + string.length, replacement);
+        }
       }
       return this;
     }
@@ -9257,8 +9346,12 @@ var dswdaRolluppluginWorker = (function (
         index = original.indexOf(string, index + stringLength)
       ) {
         const previous = original.slice(index, index + stringLength);
-        if (previous !== replacement)
-          this.overwrite(index, index + stringLength, replacement);
+        let _replacement = replacement;
+        if (typeof replacement === 'function') {
+          _replacement = replacement(previous, index, original);
+        }
+        if (previous !== _replacement)
+          this.overwrite(index, index + stringLength, _replacement);
       }
       return this;
     }
@@ -9545,7 +9638,7 @@ var dswdaRolluppluginWorker = (function (
 
   var ejs$1 = {};
 
-  var utils$6 = {};
+  var utils$7 = {};
 
   (function (exports) {
     var regExpChars = /[|\\{}()[\]^$+*?.]/g;
@@ -9681,7 +9774,7 @@ var dswdaRolluppluginWorker = (function (
       }
       return o;
     };
-  })(utils$6);
+  })(utils$7);
 
   var name = 'ejs';
   var description = 'Embedded JavaScript templates';
@@ -9748,8 +9841,8 @@ var dswdaRolluppluginWorker = (function (
      * @license {@link http://www.apache.org/licenses/LICENSE-2.0 Apache License, Version 2.0}
      */
     var fs = require$$0__default['default'];
-    var path = require$$0__default$1['default'];
-    var utils = utils$6;
+    var path = require$$1__default['default'];
+    var utils = utils$7;
     var scopeOptionWarned = false;
     var _VERSION_STRING = require$$3.version;
     var _DEFAULT_OPEN_DELIMITER = '<';
@@ -11535,8 +11628,8 @@ var dswdaRolluppluginWorker = (function (
     );
   };
 
-  const os = require$$0__default$2['default'];
-  const tty = require$$1__default['default'];
+  const os = require$$0__default$1['default'];
+  const tty = require$$1__default$1['default'];
   const hasFlag = hasFlag$1;
   const { env } = process;
   let forceColor;
@@ -12139,20 +12232,22 @@ var dswdaRolluppluginWorker = (function (
     return [sequence];
   }
   function extend(target, source) {
-    var index, length, key, sourceKeys;
     if (source) {
-      sourceKeys = Object.keys(source);
-      for (index = 0, length = sourceKeys.length; index < length; index += 1) {
-        key = sourceKeys[index];
+      const sourceKeys = Object.keys(source);
+      for (
+        let index = 0, length = sourceKeys.length;
+        index < length;
+        index += 1
+      ) {
+        const key = sourceKeys[index];
         target[key] = source[key];
       }
     }
     return target;
   }
   function repeat(string, count) {
-    var result = '',
-      cycle;
-    for (cycle = 0; cycle < count; cycle += 1) {
+    let result = '';
+    for (let cycle = 0; cycle < count; cycle += 1) {
       result += string;
     }
     return result;
@@ -12168,8 +12263,8 @@ var dswdaRolluppluginWorker = (function (
   common$5.extend = extend;
 
   function formatError(exception, compact) {
-    var where = '',
-      message = exception.reason || '(unknown reason)';
+    let where = '';
+    const message = exception.reason || '(unknown reason)';
     if (!exception.mark) return message;
     if (exception.mark.name) {
       where += 'in "' + exception.mark.name + '" ';
@@ -12200,11 +12295,11 @@ var dswdaRolluppluginWorker = (function (
   };
   var exception = YAMLException$4;
 
-  var common$4 = common$5;
+  const common$4 = common$5;
   function getLine(buffer, lineStart, lineEnd, position, maxLineLength) {
-    var head = '';
-    var tail = '';
-    var maxHalfLength = Math.floor(maxLineLength / 2) - 1;
+    let head = '';
+    let tail = '';
+    const maxHalfLength = Math.floor(maxLineLength / 2) - 1;
     if (position - lineStart > maxHalfLength) {
       head = ' ... ';
       lineStart = position - maxHalfLength + head.length;
@@ -12228,11 +12323,11 @@ var dswdaRolluppluginWorker = (function (
     if (typeof options.indent !== 'number') options.indent = 1;
     if (typeof options.linesBefore !== 'number') options.linesBefore = 3;
     if (typeof options.linesAfter !== 'number') options.linesAfter = 2;
-    var re = /\r?\n|\r|\0/g;
-    var lineStarts = [0];
-    var lineEnds = [];
-    var match;
-    var foundLineNo = -1;
+    const re = /\r?\n|\r|\0/g;
+    const lineStarts = [0];
+    const lineEnds = [];
+    let match;
+    let foundLineNo = -1;
     while ((match = re.exec(mark.buffer))) {
       lineEnds.push(match.index);
       lineStarts.push(match.index + match[0].length);
@@ -12241,17 +12336,16 @@ var dswdaRolluppluginWorker = (function (
       }
     }
     if (foundLineNo < 0) foundLineNo = lineStarts.length - 1;
-    var result = '',
-      i,
-      line;
-    var lineNoLength = Math.min(
+    let result = '';
+    const lineNoLength = Math.min(
       mark.line + options.linesAfter,
       lineEnds.length
     ).toString().length;
-    var maxLineLength = options.maxLength - (options.indent + lineNoLength + 3);
-    for (i = 1; i <= options.linesBefore; i++) {
+    const maxLineLength =
+      options.maxLength - (options.indent + lineNoLength + 3);
+    for (let i = 1; i <= options.linesBefore; i++) {
       if (foundLineNo - i < 0) break;
-      line = getLine(
+      const line = getLine(
         mark.buffer,
         lineStarts[foundLineNo - i],
         lineEnds[foundLineNo - i],
@@ -12266,7 +12360,7 @@ var dswdaRolluppluginWorker = (function (
         '\n' +
         result;
     }
-    line = getLine(
+    const line = getLine(
       mark.buffer,
       lineStarts[foundLineNo],
       lineEnds[foundLineNo],
@@ -12283,9 +12377,9 @@ var dswdaRolluppluginWorker = (function (
       common$4.repeat('-', options.indent + lineNoLength + 3 + line.pos) +
       '^' +
       '\n';
-    for (i = 1; i <= options.linesAfter; i++) {
+    for (let i = 1; i <= options.linesAfter; i++) {
       if (foundLineNo + i >= lineEnds.length) break;
-      line = getLine(
+      const line = getLine(
         mark.buffer,
         lineStarts[foundLineNo + i],
         lineEnds[foundLineNo + i],
@@ -12305,8 +12399,8 @@ var dswdaRolluppluginWorker = (function (
 
   var core = { exports: {} };
 
-  var YAMLException$3 = exception;
-  var TYPE_CONSTRUCTOR_OPTIONS = [
+  const YAMLException$3 = exception;
+  const TYPE_CONSTRUCTOR_OPTIONS = [
     'kind',
     'multi',
     'resolve',
@@ -12318,9 +12412,9 @@ var dswdaRolluppluginWorker = (function (
     'defaultStyle',
     'styleAliases'
   ];
-  var YAML_NODE_KINDS = ['scalar', 'sequence', 'mapping'];
+  const YAML_NODE_KINDS = ['scalar', 'sequence', 'mapping'];
   function compileStyleAliases(map) {
-    var result = {};
+    const result = {};
     if (map !== null) {
       Object.keys(map).forEach(function (style) {
         map[style].forEach(function (alias) {
@@ -12375,12 +12469,12 @@ var dswdaRolluppluginWorker = (function (
   }
   var type = Type$e;
 
-  var YAMLException$2 = exception;
-  var Type$d = type;
+  const YAMLException$2 = exception;
+  const Type$d = type;
   function compileList(schema, name) {
-    var result = [];
+    const result = [];
     schema[name].forEach(function (currentType) {
-      var newIndex = result.length;
+      let newIndex = result.length;
       result.forEach(function (previousType, previousIndex) {
         if (
           previousType.tag === currentType.tag &&
@@ -12395,20 +12489,18 @@ var dswdaRolluppluginWorker = (function (
     return result;
   }
   function compileMap() {
-    var result = {
-        scalar: {},
-        sequence: {},
-        mapping: {},
-        fallback: {},
-        multi: {
-          scalar: [],
-          sequence: [],
-          mapping: [],
-          fallback: []
-        }
-      },
-      index,
-      length;
+    const result = {
+      scalar: {},
+      sequence: {},
+      mapping: {},
+      fallback: {},
+      multi: {
+        scalar: [],
+        sequence: [],
+        mapping: [],
+        fallback: []
+      }
+    };
     function collectType(type) {
       if (type.multi) {
         result.multi[type.kind].push(type);
@@ -12417,7 +12509,7 @@ var dswdaRolluppluginWorker = (function (
         result[type.kind][type.tag] = result['fallback'][type.tag] = type;
       }
     }
-    for (index = 0, length = arguments.length; index < length; index += 1) {
+    for (let index = 0, length = arguments.length; index < length; index += 1) {
       arguments[index].forEach(collectType);
     }
     return result;
@@ -12426,8 +12518,8 @@ var dswdaRolluppluginWorker = (function (
     return this.extend(definition);
   }
   Schema$1.prototype.extend = function extend(definition) {
-    var implicit = [];
-    var explicit = [];
+    let implicit = [];
+    let explicit = [];
     if (definition instanceof Type$d) {
       explicit.push(definition);
     } else if (Array.isArray(definition)) {
@@ -12468,7 +12560,7 @@ var dswdaRolluppluginWorker = (function (
         );
       }
     });
-    var result = Object.create(Schema$1.prototype);
+    const result = Object.create(Schema$1.prototype);
     result.implicit = (this.implicit || []).concat(implicit);
     result.explicit = (this.explicit || []).concat(explicit);
     result.compiledImplicit = compileList(result, 'implicit');
@@ -12481,7 +12573,7 @@ var dswdaRolluppluginWorker = (function (
   };
   var schema = Schema$1;
 
-  var Type$c = type;
+  const Type$c = type;
   var str = new Type$c('tag:yaml.org,2002:str', {
     kind: 'scalar',
     construct: function (data) {
@@ -12489,7 +12581,7 @@ var dswdaRolluppluginWorker = (function (
     }
   });
 
-  var Type$b = type;
+  const Type$b = type;
   var seq = new Type$b('tag:yaml.org,2002:seq', {
     kind: 'sequence',
     construct: function (data) {
@@ -12497,7 +12589,7 @@ var dswdaRolluppluginWorker = (function (
     }
   });
 
-  var Type$a = type;
+  const Type$a = type;
   var map = new Type$a('tag:yaml.org,2002:map', {
     kind: 'mapping',
     construct: function (data) {
@@ -12505,15 +12597,15 @@ var dswdaRolluppluginWorker = (function (
     }
   });
 
-  var Schema = schema;
+  const Schema = schema;
   var failsafe = new Schema({
     explicit: [str, seq, map]
   });
 
-  var Type$9 = type;
+  const Type$9 = type;
   function resolveYamlNull(data) {
     if (data === null) return true;
-    var max = data.length;
+    const max = data.length;
     return (
       (max === 1 && data === '~') ||
       (max === 4 && (data === 'null' || data === 'Null' || data === 'NULL'))
@@ -12550,10 +12642,10 @@ var dswdaRolluppluginWorker = (function (
     defaultStyle: 'lowercase'
   });
 
-  var Type$8 = type;
+  const Type$8 = type;
   function resolveYamlBoolean(data) {
     if (data === null) return false;
-    var max = data.length;
+    const max = data.length;
     return (
       (max === 4 && (data === 'true' || data === 'True' || data === 'TRUE')) ||
       (max === 5 && (data === 'false' || data === 'False' || data === 'FALSE'))
@@ -12584,29 +12676,28 @@ var dswdaRolluppluginWorker = (function (
     defaultStyle: 'lowercase'
   });
 
-  var common$3 = common$5;
-  var Type$7 = type;
+  const common$3 = common$5;
+  const Type$7 = type;
   function isHexCode(c) {
     return (
-      (0x30 <= c && c <= 0x39) ||
-      (0x41 <= c && c <= 0x46) ||
-      (0x61 <= c && c <= 0x66)
+      (c >= 0x30 && c <= 0x39) ||
+      (c >= 0x41 && c <= 0x46) ||
+      (c >= 0x61 && c <= 0x66)
     );
   }
   function isOctCode(c) {
-    return 0x30 <= c && c <= 0x37;
+    return c >= 0x30 && c <= 0x37;
   }
   function isDecCode(c) {
-    return 0x30 <= c && c <= 0x39;
+    return c >= 0x30 && c <= 0x39;
   }
   function resolveYamlInteger(data) {
     if (data === null) return false;
-    var max = data.length,
-      index = 0,
-      hasDigits = false,
-      ch;
+    const max = data.length;
+    let index = 0;
+    let hasDigits = false;
     if (!max) return false;
-    ch = data[index];
+    let ch = data[index];
     if (ch === '-' || ch === '+') {
       ch = data[++index];
     }
@@ -12617,53 +12708,41 @@ var dswdaRolluppluginWorker = (function (
         index++;
         for (; index < max; index++) {
           ch = data[index];
-          if (ch === '_') continue;
           if (ch !== '0' && ch !== '1') return false;
           hasDigits = true;
         }
-        return hasDigits && ch !== '_';
+        return hasDigits && Number.isFinite(parseYamlInteger(data));
       }
       if (ch === 'x') {
         index++;
         for (; index < max; index++) {
-          ch = data[index];
-          if (ch === '_') continue;
           if (!isHexCode(data.charCodeAt(index))) return false;
           hasDigits = true;
         }
-        return hasDigits && ch !== '_';
+        return hasDigits && Number.isFinite(parseYamlInteger(data));
       }
       if (ch === 'o') {
         index++;
         for (; index < max; index++) {
-          ch = data[index];
-          if (ch === '_') continue;
           if (!isOctCode(data.charCodeAt(index))) return false;
           hasDigits = true;
         }
-        return hasDigits && ch !== '_';
+        return hasDigits && Number.isFinite(parseYamlInteger(data));
       }
     }
-    if (ch === '_') return false;
     for (; index < max; index++) {
-      ch = data[index];
-      if (ch === '_') continue;
       if (!isDecCode(data.charCodeAt(index))) {
         return false;
       }
       hasDigits = true;
     }
-    if (!hasDigits || ch === '_') return false;
-    return true;
+    if (!hasDigits) return false;
+    return Number.isFinite(parseYamlInteger(data));
   }
-  function constructYamlInteger(data) {
-    var value = data,
-      sign = 1,
-      ch;
-    if (value.indexOf('_') !== -1) {
-      value = value.replace(/_/g, '');
-    }
-    ch = value[0];
+  function parseYamlInteger(data) {
+    let value = data;
+    let sign = 1;
+    let ch = value[0];
     if (ch === '-' || ch === '+') {
       if (ch === '-') sign = -1;
       value = value.slice(1);
@@ -12676,6 +12755,9 @@ var dswdaRolluppluginWorker = (function (
       if (value[1] === 'o') return sign * parseInt(value.slice(2), 8);
     }
     return sign * parseInt(value, 10);
+  }
+  function constructYamlInteger(data) {
+    return parseYamlInteger(data);
   }
   function isInteger(object) {
     return (
@@ -12718,25 +12800,30 @@ var dswdaRolluppluginWorker = (function (
     }
   });
 
-  var common$2 = common$5;
-  var Type$6 = type;
-  var YAML_FLOAT_PATTERN = new RegExp(
-    '^(?:[-+]?(?:[0-9][0-9_]*)(?:\\.[0-9_]*)?(?:[eE][-+]?[0-9]+)?' +
-      '|\\.[0-9_]+(?:[eE][-+]?[0-9]+)?' +
+  const common$2 = common$5;
+  const Type$6 = type;
+  const YAML_FLOAT_PATTERN = new RegExp(
+    '^(?:[-+]?(?:[0-9]+)(?:\\.[0-9]*)?(?:[eE][-+]?[0-9]+)?' +
+      '|\\.[0-9]+(?:[eE][-+]?[0-9]+)?' +
       '|[-+]?\\.(?:inf|Inf|INF)' +
       '|\\.(?:nan|NaN|NAN))$'
   );
+  const YAML_FLOAT_SPECIAL_PATTERN = new RegExp(
+    '^(?:' + '[-+]?\\.(?:inf|Inf|INF)' + '|\\.(?:nan|NaN|NAN))$'
+  );
   function resolveYamlFloat(data) {
     if (data === null) return false;
-    if (!YAML_FLOAT_PATTERN.test(data) || data[data.length - 1] === '_') {
+    if (!YAML_FLOAT_PATTERN.test(data)) {
       return false;
     }
-    return true;
+    if (Number.isFinite(parseFloat(data, 10))) {
+      return true;
+    }
+    return YAML_FLOAT_SPECIAL_PATTERN.test(data);
   }
   function constructYamlFloat(data) {
-    var value, sign;
-    value = data.replace(/_/g, '').toLowerCase();
-    sign = value[0] === '-' ? -1 : 1;
+    let value = data.toLowerCase();
+    const sign = value[0] === '-' ? -1 : 1;
     if ('+-'.indexOf(value[0]) >= 0) {
       value = value.slice(1);
     }
@@ -12747,9 +12834,8 @@ var dswdaRolluppluginWorker = (function (
     }
     return sign * parseFloat(value, 10);
   }
-  var SCIENTIFIC_WITHOUT_DOT = /^[-+]?[0-9]+e/;
+  const SCIENTIFIC_WITHOUT_DOT = /^[-+]?[0-9]+e/;
   function representYamlFloat(object, style) {
-    var res;
     if (isNaN(object)) {
       switch (style) {
         case 'lowercase':
@@ -12780,7 +12866,7 @@ var dswdaRolluppluginWorker = (function (
     } else if (common$2.isNegativeZero(object)) {
       return '-0.0';
     }
-    res = object.toString(10);
+    const res = object.toString(10);
     return SCIENTIFIC_WITHOUT_DOT.test(res) ? res.replace('e', '.e') : res;
   }
   function isFloat(object) {
@@ -12807,11 +12893,11 @@ var dswdaRolluppluginWorker = (function (
   })(core);
   getDefaultExportFromCjs(core.exports);
 
-  var Type$5 = type;
-  var YAML_DATE_REGEXP = new RegExp(
+  const Type$5 = type;
+  const YAML_DATE_REGEXP = new RegExp(
     '^([0-9][0-9][0-9][0-9])' + '-([0-9][0-9])' + '-([0-9][0-9])$'
   );
-  var YAML_TIMESTAMP_REGEXP = new RegExp(
+  const YAML_TIMESTAMP_REGEXP = new RegExp(
     '^([0-9][0-9][0-9][0-9])' +
       '-([0-9][0-9]?)' +
       '-([0-9][0-9]?)' +
@@ -12830,30 +12916,20 @@ var dswdaRolluppluginWorker = (function (
     return false;
   }
   function constructYamlTimestamp(data) {
-    var match,
-      year,
-      month,
-      day,
-      hour,
-      minute,
-      second,
-      fraction = 0,
-      delta = null,
-      tz_hour,
-      tz_minute,
-      date;
-    match = YAML_DATE_REGEXP.exec(data);
+    let fraction = 0;
+    let delta = null;
+    let match = YAML_DATE_REGEXP.exec(data);
     if (match === null) match = YAML_TIMESTAMP_REGEXP.exec(data);
     if (match === null) throw new Error('Date resolve error');
-    year = +match[1];
-    month = +match[2] - 1;
-    day = +match[3];
+    const year = +match[1];
+    const month = +match[2] - 1;
+    const day = +match[3];
     if (!match[4]) {
       return new Date(Date.UTC(year, month, day));
     }
-    hour = +match[4];
-    minute = +match[5];
-    second = +match[6];
+    const hour = +match[4];
+    const minute = +match[5];
+    const second = +match[6];
     if (match[7]) {
       fraction = match[7].slice(0, 3);
       while (fraction.length < 3) {
@@ -12862,12 +12938,14 @@ var dswdaRolluppluginWorker = (function (
       fraction = +fraction;
     }
     if (match[9]) {
-      tz_hour = +match[10];
-      tz_minute = +(match[11] || 0);
-      delta = (tz_hour * 60 + tz_minute) * 60000;
+      const tzHour = +match[10];
+      const tzMinute = +(match[11] || 0);
+      delta = (tzHour * 60 + tzMinute) * 60000;
       if (match[9] === '-') delta = -delta;
     }
-    date = new Date(Date.UTC(year, month, day, hour, minute, second, fraction));
+    const date = new Date(
+      Date.UTC(year, month, day, hour, minute, second, fraction)
+    );
     if (delta) date.setTime(date.getTime() - delta);
     return date;
   }
@@ -12882,7 +12960,7 @@ var dswdaRolluppluginWorker = (function (
     represent: representYamlTimestamp
   });
 
-  var Type$4 = type;
+  const Type$4 = type;
   function resolveYamlMerge(data) {
     return data === '<<' || data === null;
   }
@@ -12891,18 +12969,16 @@ var dswdaRolluppluginWorker = (function (
     resolve: resolveYamlMerge
   });
 
-  var Type$3 = type;
-  var BASE64_MAP =
+  const Type$3 = type;
+  const BASE64_MAP =
     'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=\n\r';
   function resolveYamlBinary(data) {
     if (data === null) return false;
-    var code,
-      idx,
-      bitlen = 0,
-      max = data.length,
-      map = BASE64_MAP;
-    for (idx = 0; idx < max; idx++) {
-      code = map.indexOf(data.charAt(idx));
+    let bitlen = 0;
+    const max = data.length;
+    const map = BASE64_MAP;
+    for (let idx = 0; idx < max; idx++) {
+      const code = map.indexOf(data.charAt(idx));
       if (code > 64) continue;
       if (code < 0) return false;
       bitlen += 6;
@@ -12910,14 +12986,12 @@ var dswdaRolluppluginWorker = (function (
     return bitlen % 8 === 0;
   }
   function constructYamlBinary(data) {
-    var idx,
-      tailbits,
-      input = data.replace(/[\r\n=]/g, ''),
-      max = input.length,
-      map = BASE64_MAP,
-      bits = 0,
-      result = [];
-    for (idx = 0; idx < max; idx++) {
+    const input = data.replace(/[\r\n=]/g, '');
+    const max = input.length;
+    const map = BASE64_MAP;
+    let bits = 0;
+    const result = [];
+    for (let idx = 0; idx < max; idx++) {
       if (idx % 4 === 0 && idx) {
         result.push((bits >> 16) & 0xff);
         result.push((bits >> 8) & 0xff);
@@ -12925,7 +12999,7 @@ var dswdaRolluppluginWorker = (function (
       }
       bits = (bits << 6) | map.indexOf(input.charAt(idx));
     }
-    tailbits = (max % 4) * 6;
+    const tailbits = (max % 4) * 6;
     if (tailbits === 0) {
       result.push((bits >> 16) & 0xff);
       result.push((bits >> 8) & 0xff);
@@ -12939,13 +13013,11 @@ var dswdaRolluppluginWorker = (function (
     return new Uint8Array(result);
   }
   function representYamlBinary(object) {
-    var result = '',
-      bits = 0,
-      idx,
-      tail,
-      max = object.length,
-      map = BASE64_MAP;
-    for (idx = 0; idx < max; idx++) {
+    let result = '';
+    let bits = 0;
+    const max = object.length;
+    const map = BASE64_MAP;
+    for (let idx = 0; idx < max; idx++) {
       if (idx % 3 === 0 && idx) {
         result += map[(bits >> 18) & 0x3f];
         result += map[(bits >> 12) & 0x3f];
@@ -12954,7 +13026,7 @@ var dswdaRolluppluginWorker = (function (
       }
       bits = (bits << 8) + object[idx];
     }
-    tail = max % 3;
+    const tail = max % 3;
     if (tail === 0) {
       result += map[(bits >> 18) & 0x3f];
       result += map[(bits >> 12) & 0x3f];
@@ -12984,22 +13056,18 @@ var dswdaRolluppluginWorker = (function (
     represent: representYamlBinary
   });
 
-  var Type$2 = type;
-  var _hasOwnProperty$3 = Object.prototype.hasOwnProperty;
-  var _toString$2 = Object.prototype.toString;
+  const Type$2 = type;
+  const _hasOwnProperty$3 = Object.prototype.hasOwnProperty;
+  const _toString$2 = Object.prototype.toString;
   function resolveYamlOmap(data) {
     if (data === null) return true;
-    var objectKeys = [],
-      index,
-      length,
-      pair,
-      pairKey,
-      pairHasKey,
-      object = data;
-    for (index = 0, length = object.length; index < length; index += 1) {
-      pair = object[index];
-      pairHasKey = false;
+    const objectKeys = [];
+    const object = data;
+    for (let index = 0, length = object.length; index < length; index += 1) {
+      const pair = object[index];
+      let pairHasKey = false;
       if (_toString$2.call(pair) !== '[object Object]') return false;
+      let pairKey;
       for (pairKey in pair) {
         if (_hasOwnProperty$3.call(pair, pairKey)) {
           if (!pairHasKey) pairHasKey = true;
@@ -13021,21 +13089,16 @@ var dswdaRolluppluginWorker = (function (
     construct: constructYamlOmap
   });
 
-  var Type$1 = type;
-  var _toString$1 = Object.prototype.toString;
+  const Type$1 = type;
+  const _toString$1 = Object.prototype.toString;
   function resolveYamlPairs(data) {
     if (data === null) return true;
-    var index,
-      length,
-      pair,
-      keys,
-      result,
-      object = data;
-    result = new Array(object.length);
-    for (index = 0, length = object.length; index < length; index += 1) {
-      pair = object[index];
+    const object = data;
+    const result = new Array(object.length);
+    for (let index = 0, length = object.length; index < length; index += 1) {
+      const pair = object[index];
       if (_toString$1.call(pair) !== '[object Object]') return false;
-      keys = Object.keys(pair);
+      const keys = Object.keys(pair);
       if (keys.length !== 1) return false;
       result[index] = [keys[0], pair[keys[0]]];
     }
@@ -13043,16 +13106,11 @@ var dswdaRolluppluginWorker = (function (
   }
   function constructYamlPairs(data) {
     if (data === null) return [];
-    var index,
-      length,
-      pair,
-      keys,
-      result,
-      object = data;
-    result = new Array(object.length);
-    for (index = 0, length = object.length; index < length; index += 1) {
-      pair = object[index];
-      keys = Object.keys(pair);
+    const object = data;
+    const result = new Array(object.length);
+    for (let index = 0, length = object.length; index < length; index += 1) {
+      const pair = object[index];
+      const keys = Object.keys(pair);
       result[index] = [keys[0], pair[keys[0]]];
     }
     return result;
@@ -13063,13 +13121,12 @@ var dswdaRolluppluginWorker = (function (
     construct: constructYamlPairs
   });
 
-  var Type = type;
-  var _hasOwnProperty$2 = Object.prototype.hasOwnProperty;
+  const Type = type;
+  const _hasOwnProperty$2 = Object.prototype.hasOwnProperty;
   function resolveYamlSet(data) {
     if (data === null) return true;
-    var key,
-      object = data;
-    for (key in object) {
+    const object = data;
+    for (const key in object) {
       if (_hasOwnProperty$2.call(object, key)) {
         if (object[key] !== null) return false;
       }
@@ -13090,47 +13147,46 @@ var dswdaRolluppluginWorker = (function (
     explicit: [binary, omap, pairs, set]
   });
 
-  var common$1 = common$5;
-  var YAMLException$1 = exception;
-  var makeSnippet = snippet;
-  var DEFAULT_SCHEMA$1 = _default;
-  var _hasOwnProperty$1 = Object.prototype.hasOwnProperty;
-  var CONTEXT_FLOW_IN = 1;
-  var CONTEXT_FLOW_OUT = 2;
-  var CONTEXT_BLOCK_IN = 3;
-  var CONTEXT_BLOCK_OUT = 4;
-  var CHOMPING_CLIP = 1;
-  var CHOMPING_STRIP = 2;
-  var CHOMPING_KEEP = 3;
-  var PATTERN_NON_PRINTABLE =
+  const common$1 = common$5;
+  const YAMLException$1 = exception;
+  const makeSnippet = snippet;
+  const DEFAULT_SCHEMA$1 = _default;
+  const _hasOwnProperty$1 = Object.prototype.hasOwnProperty;
+  const CONTEXT_FLOW_IN = 1;
+  const CONTEXT_FLOW_OUT = 2;
+  const CONTEXT_BLOCK_IN = 3;
+  const CONTEXT_BLOCK_OUT = 4;
+  const CHOMPING_CLIP = 1;
+  const CHOMPING_STRIP = 2;
+  const CHOMPING_KEEP = 3;
+  const PATTERN_NON_PRINTABLE =
     /[\x00-\x08\x0B\x0C\x0E-\x1F\x7F-\x84\x86-\x9F\uFFFE\uFFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?:[^\uD800-\uDBFF]|^)[\uDC00-\uDFFF]/;
-  var PATTERN_NON_ASCII_LINE_BREAKS = /[\x85\u2028\u2029]/;
-  var PATTERN_FLOW_INDICATORS = /[,\[\]\{\}]/;
-  var PATTERN_TAG_HANDLE = /^(?:!|!!|![a-z\-]+!)$/i;
-  var PATTERN_TAG_URI =
-    /^(?:!|[^,\[\]\{\}])(?:%[0-9a-f]{2}|[0-9a-z\-#;\/\?:@&=\+\$,_\.!~\*'\(\)\[\]])*$/i;
+  const PATTERN_NON_ASCII_LINE_BREAKS = /[\x85\u2028\u2029]/;
+  const PATTERN_FLOW_INDICATORS = /[,\[\]{}]/;
+  const PATTERN_TAG_HANDLE = /^(?:!|!!|![0-9A-Za-z-]+!)$/;
+  const PATTERN_TAG_URI =
+    /^(?:!|[^,\[\]{}])(?:%[0-9a-f]{2}|[0-9a-z\-#;/?:@&=+$,_.!~*'()\[\]])*$/i;
   function _class(obj) {
     return Object.prototype.toString.call(obj);
   }
-  function is_EOL(c) {
+  function isEol(c) {
     return c === 0x0a || c === 0x0d;
   }
-  function is_WHITE_SPACE(c) {
+  function isWhiteSpace(c) {
     return c === 0x09 || c === 0x20;
   }
-  function is_WS_OR_EOL(c) {
+  function isWsOrEol(c) {
     return c === 0x09 || c === 0x20 || c === 0x0a || c === 0x0d;
   }
-  function is_FLOW_INDICATOR(c) {
+  function isFlowIndicator(c) {
     return c === 0x2c || c === 0x5b || c === 0x5d || c === 0x7b || c === 0x7d;
   }
   function fromHexCode(c) {
-    var lc;
-    if (0x30 <= c && c <= 0x39) {
+    if (c >= 0x30 && c <= 0x39) {
       return c - 0x30;
     }
-    lc = c | 0x20;
-    if (0x61 <= lc && lc <= 0x66) {
+    const lc = c | 0x20;
+    if (lc >= 0x61 && lc <= 0x66) {
       return lc - 0x61 + 10;
     }
     return -1;
@@ -13148,49 +13204,52 @@ var dswdaRolluppluginWorker = (function (
     return 0;
   }
   function fromDecimalCode(c) {
-    if (0x30 <= c && c <= 0x39) {
+    if (c >= 0x30 && c <= 0x39) {
       return c - 0x30;
     }
     return -1;
   }
   function simpleEscapeSequence(c) {
-    return c === 0x30
-      ? '\x00'
-      : c === 0x61
-      ? '\x07'
-      : c === 0x62
-      ? '\x08'
-      : c === 0x74
-      ? '\x09'
-      : c === 0x09
-      ? '\x09'
-      : c === 0x6e
-      ? '\x0A'
-      : c === 0x76
-      ? '\x0B'
-      : c === 0x66
-      ? '\x0C'
-      : c === 0x72
-      ? '\x0D'
-      : c === 0x65
-      ? '\x1B'
-      : c === 0x20
-      ? ' '
-      : c === 0x22
-      ? '\x22'
-      : c === 0x2f
-      ? '/'
-      : c === 0x5c
-      ? '\x5C'
-      : c === 0x4e
-      ? '\x85'
-      : c === 0x5f
-      ? '\xA0'
-      : c === 0x4c
-      ? '\u2028'
-      : c === 0x50
-      ? '\u2029'
-      : '';
+    switch (c) {
+      case 0x30:
+        return '\x00';
+      case 0x61:
+        return '\x07';
+      case 0x62:
+        return '\x08';
+      case 0x74:
+        return '\x09';
+      case 0x09:
+        return '\x09';
+      case 0x6e:
+        return '\x0A';
+      case 0x76:
+        return '\x0B';
+      case 0x66:
+        return '\x0C';
+      case 0x72:
+        return '\x0D';
+      case 0x65:
+        return '\x1B';
+      case 0x20:
+        return ' ';
+      case 0x22:
+        return '\x22';
+      case 0x2f:
+        return '/';
+      case 0x5c:
+        return '\x5C';
+      case 0x4e:
+        return '\x85';
+      case 0x5f:
+        return '\xA0';
+      case 0x4c:
+        return '\u2028';
+      case 0x50:
+        return '\u2029';
+      default:
+        return '';
+    }
   }
   function charFromCodepoint(c) {
     if (c <= 0xffff) {
@@ -13201,9 +13260,21 @@ var dswdaRolluppluginWorker = (function (
       ((c - 0x010000) & 0x03ff) + 0xdc00
     );
   }
-  var simpleEscapeCheck = new Array(256);
-  var simpleEscapeMap = new Array(256);
-  for (var i = 0; i < 256; i++) {
+  function setProperty(object, key, value) {
+    if (key === '__proto__') {
+      Object.defineProperty(object, key, {
+        configurable: true,
+        enumerable: true,
+        writable: true,
+        value: value
+      });
+    } else {
+      object[key] = value;
+    }
+  }
+  const simpleEscapeCheck = new Array(256);
+  const simpleEscapeMap = new Array(256);
+  for (let i = 0; i < 256; i++) {
     simpleEscapeCheck[i] = simpleEscapeSequence(i) ? 1 : 0;
     simpleEscapeMap[i] = simpleEscapeSequence(i);
   }
@@ -13215,6 +13286,12 @@ var dswdaRolluppluginWorker = (function (
     this.legacy = options['legacy'] || false;
     this.json = options['json'] || false;
     this.listener = options['listener'] || null;
+    this.maxDepth =
+      typeof options['maxDepth'] === 'number' ? options['maxDepth'] : 100;
+    this.maxMergeSeqLength =
+      typeof options['maxMergeSeqLength'] === 'number'
+        ? options['maxMergeSeqLength']
+        : 20;
     this.implicitTypes = this.schema.compiledImplicit;
     this.typeMap = this.schema.compiledTypeMap;
     this.length = input.length;
@@ -13222,11 +13299,13 @@ var dswdaRolluppluginWorker = (function (
     this.line = 0;
     this.lineStart = 0;
     this.lineIndent = 0;
+    this.depth = 0;
     this.firstTabInLine = -1;
     this.documents = [];
+    this.anchorMapTransactions = [];
   }
   function generateError(state, message) {
-    var mark = {
+    const mark = {
       name: state.filename,
       buffer: state.input.slice(0, -1),
       position: state.position,
@@ -13244,21 +13323,85 @@ var dswdaRolluppluginWorker = (function (
       state.onWarning.call(null, generateError(state, message));
     }
   }
-  var directiveHandlers = {
+  function storeAnchor(state, name, value) {
+    const transactions = state.anchorMapTransactions;
+    if (transactions.length !== 0) {
+      const transaction = transactions[transactions.length - 1];
+      if (!_hasOwnProperty$1.call(transaction, name)) {
+        transaction[name] = {
+          existed: _hasOwnProperty$1.call(state.anchorMap, name),
+          value: state.anchorMap[name]
+        };
+      }
+    }
+    state.anchorMap[name] = value;
+  }
+  function beginAnchorTransaction(state) {
+    state.anchorMapTransactions.push(Object.create(null));
+  }
+  function commitAnchorTransaction(state) {
+    const transaction = state.anchorMapTransactions.pop();
+    const transactions = state.anchorMapTransactions;
+    if (transactions.length === 0) return;
+    const parent = transactions[transactions.length - 1];
+    const names = Object.keys(transaction);
+    for (let index = 0, length = names.length; index < length; index += 1) {
+      const name = names[index];
+      if (!_hasOwnProperty$1.call(parent, name)) {
+        parent[name] = transaction[name];
+      }
+    }
+  }
+  function rollbackAnchorTransaction(state) {
+    const transaction = state.anchorMapTransactions.pop();
+    const names = Object.keys(transaction);
+    for (let index = names.length - 1; index >= 0; index -= 1) {
+      const entry = transaction[names[index]];
+      if (entry.existed) {
+        state.anchorMap[names[index]] = entry.value;
+      } else {
+        delete state.anchorMap[names[index]];
+      }
+    }
+  }
+  function snapshotState(state) {
+    return {
+      position: state.position,
+      line: state.line,
+      lineStart: state.lineStart,
+      lineIndent: state.lineIndent,
+      firstTabInLine: state.firstTabInLine,
+      tag: state.tag,
+      anchor: state.anchor,
+      kind: state.kind,
+      result: state.result
+    };
+  }
+  function restoreState(state, snapshot) {
+    state.position = snapshot.position;
+    state.line = snapshot.line;
+    state.lineStart = snapshot.lineStart;
+    state.lineIndent = snapshot.lineIndent;
+    state.firstTabInLine = snapshot.firstTabInLine;
+    state.tag = snapshot.tag;
+    state.anchor = snapshot.anchor;
+    state.kind = snapshot.kind;
+    state.result = snapshot.result;
+  }
+  const directiveHandlers = {
     YAML: function handleYamlDirective(state, name, args) {
-      var match, major, minor;
       if (state.version !== null) {
         throwError(state, 'duplication of %YAML directive');
       }
       if (args.length !== 1) {
         throwError(state, 'YAML directive accepts exactly one argument');
       }
-      match = /^([0-9]+)\.([0-9]+)$/.exec(args[0]);
+      const match = /^([0-9]+)\.([0-9]+)$/.exec(args[0]);
       if (match === null) {
         throwError(state, 'ill-formed argument of the YAML directive');
       }
-      major = parseInt(match[1], 10);
-      minor = parseInt(match[2], 10);
+      const major = parseInt(match[1], 10);
+      const minor = parseInt(match[2], 10);
       if (major !== 1) {
         throwError(state, 'unacceptable YAML version of the document');
       }
@@ -13269,11 +13412,11 @@ var dswdaRolluppluginWorker = (function (
       }
     },
     TAG: function handleTagDirective(state, name, args) {
-      var handle, prefix;
+      let prefix;
       if (args.length !== 2) {
         throwError(state, 'TAG directive accepts exactly two arguments');
       }
-      handle = args[0];
+      const handle = args[0];
       prefix = args[1];
       if (!PATTERN_TAG_HANDLE.test(handle)) {
         throwError(
@@ -13304,20 +13447,19 @@ var dswdaRolluppluginWorker = (function (
     }
   };
   function captureSegment(state, start, end, checkJson) {
-    var _position, _length, _character, _result;
     if (start < end) {
-      _result = state.input.slice(start, end);
+      const _result = state.input.slice(start, end);
       if (checkJson) {
         for (
-          _position = 0, _length = _result.length;
+          let _position = 0, _length = _result.length;
           _position < _length;
           _position += 1
         ) {
-          _character = _result.charCodeAt(_position);
+          const _character = _result.charCodeAt(_position);
           if (
             !(
               _character === 0x09 ||
-              (0x20 <= _character && _character <= 0x10ffff)
+              (_character >= 0x20 && _character <= 0x10ffff)
             )
           ) {
             throwError(state, 'expected valid JSON character');
@@ -13330,22 +13472,21 @@ var dswdaRolluppluginWorker = (function (
     }
   }
   function mergeMappings(state, destination, source, overridableKeys) {
-    var sourceKeys, key, index, quantity;
     if (!common$1.isObject(source)) {
       throwError(
         state,
         'cannot merge mappings; the provided source object is unacceptable'
       );
     }
-    sourceKeys = Object.keys(source);
+    const sourceKeys = Object.keys(source);
     for (
-      index = 0, quantity = sourceKeys.length;
+      let index = 0, quantity = sourceKeys.length;
       index < quantity;
       index += 1
     ) {
-      key = sourceKeys[index];
+      const key = sourceKeys[index];
       if (!_hasOwnProperty$1.call(destination, key)) {
-        destination[key] = source[key];
+        setProperty(destination, key, source[key]);
         overridableKeys[key] = true;
       }
     }
@@ -13361,10 +13502,13 @@ var dswdaRolluppluginWorker = (function (
     startLineStart,
     startPos
   ) {
-    var index, quantity;
     if (Array.isArray(keyNode)) {
       keyNode = Array.prototype.slice.call(keyNode);
-      for (index = 0, quantity = keyNode.length; index < quantity; index += 1) {
+      for (
+        let index = 0, quantity = keyNode.length;
+        index < quantity;
+        index += 1
+      ) {
         if (Array.isArray(keyNode[index])) {
           throwError(state, 'nested arrays are not supported inside keys');
         }
@@ -13385,12 +13529,24 @@ var dswdaRolluppluginWorker = (function (
     }
     if (keyTag === 'tag:yaml.org,2002:merge') {
       if (Array.isArray(valueNode)) {
+        if (valueNode.length > state.maxMergeSeqLength) {
+          throwError(
+            state,
+            'merge sequence length exceeded maxMergeSeqLength (' +
+              state.maxMergeSeqLength +
+              ')'
+          );
+        }
+        const seen = new Set();
         for (
-          index = 0, quantity = valueNode.length;
+          let index = 0, quantity = valueNode.length;
           index < quantity;
           index += 1
         ) {
-          mergeMappings(state, _result, valueNode[index], overridableKeys);
+          const src = valueNode[index];
+          if (seen.has(src)) continue;
+          seen.add(src);
+          mergeMappings(state, _result, src, overridableKeys);
         }
       } else {
         mergeMappings(state, _result, valueNode, overridableKeys);
@@ -13406,23 +13562,13 @@ var dswdaRolluppluginWorker = (function (
         state.position = startPos || state.position;
         throwError(state, 'duplicated mapping key');
       }
-      if (keyNode === '__proto__') {
-        Object.defineProperty(_result, keyNode, {
-          configurable: true,
-          enumerable: true,
-          writable: true,
-          value: valueNode
-        });
-      } else {
-        _result[keyNode] = valueNode;
-      }
+      setProperty(_result, keyNode, valueNode);
       delete overridableKeys[keyNode];
     }
     return _result;
   }
   function readLineBreak(state) {
-    var ch;
-    ch = state.input.charCodeAt(state.position);
+    const ch = state.input.charCodeAt(state.position);
     if (ch === 0x0a) {
       state.position++;
     } else if (ch === 0x0d) {
@@ -13438,10 +13584,10 @@ var dswdaRolluppluginWorker = (function (
     state.firstTabInLine = -1;
   }
   function skipSeparationSpace(state, allowComments, checkIndent) {
-    var lineBreaks = 0,
-      ch = state.input.charCodeAt(state.position);
+    let lineBreaks = 0;
+    let ch = state.input.charCodeAt(state.position);
     while (ch !== 0) {
-      while (is_WHITE_SPACE(ch)) {
+      while (isWhiteSpace(ch)) {
         if (ch === 0x09 && state.firstTabInLine === -1) {
           state.firstTabInLine = state.position;
         }
@@ -13452,7 +13598,7 @@ var dswdaRolluppluginWorker = (function (
           ch = state.input.charCodeAt(++state.position);
         } while (ch !== 0x0a && ch !== 0x0d && ch !== 0);
       }
-      if (is_EOL(ch)) {
+      if (isEol(ch)) {
         readLineBreak(state);
         ch = state.input.charCodeAt(state.position);
         lineBreaks++;
@@ -13475,9 +13621,8 @@ var dswdaRolluppluginWorker = (function (
     return lineBreaks;
   }
   function testDocumentSeparator(state) {
-    var _position = state.position,
-      ch;
-    ch = state.input.charCodeAt(_position);
+    let _position = state.position;
+    let ch = state.input.charCodeAt(_position);
     if (
       (ch === 0x2d || ch === 0x2e) &&
       ch === state.input.charCodeAt(_position + 1) &&
@@ -13485,7 +13630,7 @@ var dswdaRolluppluginWorker = (function (
     ) {
       _position += 3;
       ch = state.input.charCodeAt(_position);
-      if (ch === 0 || is_WS_OR_EOL(ch)) {
+      if (ch === 0 || isWsOrEol(ch)) {
         return true;
       }
     }
@@ -13499,21 +13644,18 @@ var dswdaRolluppluginWorker = (function (
     }
   }
   function readPlainScalar(state, nodeIndent, withinFlowCollection) {
-    var preceding,
-      following,
-      captureStart,
-      captureEnd,
-      hasPendingContent,
-      _line,
-      _lineStart,
-      _lineIndent,
-      _kind = state.kind,
-      _result = state.result,
-      ch;
-    ch = state.input.charCodeAt(state.position);
+    let captureStart;
+    let captureEnd;
+    let hasPendingContent;
+    let _line;
+    let _lineStart;
+    let _lineIndent;
+    const _kind = state.kind;
+    const _result = state.result;
+    let ch = state.input.charCodeAt(state.position);
     if (
-      is_WS_OR_EOL(ch) ||
-      is_FLOW_INDICATOR(ch) ||
+      isWsOrEol(ch) ||
+      isFlowIndicator(ch) ||
       ch === 0x23 ||
       ch === 0x26 ||
       ch === 0x2a ||
@@ -13529,10 +13671,10 @@ var dswdaRolluppluginWorker = (function (
       return false;
     }
     if (ch === 0x3f || ch === 0x2d) {
-      following = state.input.charCodeAt(state.position + 1);
+      const following = state.input.charCodeAt(state.position + 1);
       if (
-        is_WS_OR_EOL(following) ||
-        (withinFlowCollection && is_FLOW_INDICATOR(following))
+        isWsOrEol(following) ||
+        (withinFlowCollection && isFlowIndicator(following))
       ) {
         return false;
       }
@@ -13543,24 +13685,24 @@ var dswdaRolluppluginWorker = (function (
     hasPendingContent = false;
     while (ch !== 0) {
       if (ch === 0x3a) {
-        following = state.input.charCodeAt(state.position + 1);
+        const following = state.input.charCodeAt(state.position + 1);
         if (
-          is_WS_OR_EOL(following) ||
-          (withinFlowCollection && is_FLOW_INDICATOR(following))
+          isWsOrEol(following) ||
+          (withinFlowCollection && isFlowIndicator(following))
         ) {
           break;
         }
       } else if (ch === 0x23) {
-        preceding = state.input.charCodeAt(state.position - 1);
-        if (is_WS_OR_EOL(preceding)) {
+        const preceding = state.input.charCodeAt(state.position - 1);
+        if (isWsOrEol(preceding)) {
           break;
         }
       } else if (
         (state.position === state.lineStart && testDocumentSeparator(state)) ||
-        (withinFlowCollection && is_FLOW_INDICATOR(ch))
+        (withinFlowCollection && isFlowIndicator(ch))
       ) {
         break;
-      } else if (is_EOL(ch)) {
+      } else if (isEol(ch)) {
         _line = state.line;
         _lineStart = state.lineStart;
         _lineIndent = state.lineIndent;
@@ -13583,7 +13725,7 @@ var dswdaRolluppluginWorker = (function (
         captureStart = captureEnd = state.position;
         hasPendingContent = false;
       }
-      if (!is_WHITE_SPACE(ch)) {
+      if (!isWhiteSpace(ch)) {
         captureEnd = state.position + 1;
       }
       ch = state.input.charCodeAt(++state.position);
@@ -13597,8 +13739,9 @@ var dswdaRolluppluginWorker = (function (
     return false;
   }
   function readSingleQuotedScalar(state, nodeIndent) {
-    var ch, captureStart, captureEnd;
-    ch = state.input.charCodeAt(state.position);
+    let captureStart;
+    let captureEnd;
+    let ch = state.input.charCodeAt(state.position);
     if (ch !== 0x27) {
       return false;
     }
@@ -13617,7 +13760,7 @@ var dswdaRolluppluginWorker = (function (
         } else {
           return true;
         }
-      } else if (is_EOL(ch)) {
+      } else if (isEol(ch)) {
         captureSegment(state, captureStart, captureEnd, true);
         writeFoldedLines(state, skipSeparationSpace(state, false, nodeIndent));
         captureStart = captureEnd = state.position;
@@ -13631,7 +13774,9 @@ var dswdaRolluppluginWorker = (function (
         );
       } else {
         state.position++;
-        captureEnd = state.position;
+        if (!isWhiteSpace(ch)) {
+          captureEnd = state.position;
+        }
       }
     }
     throwError(
@@ -13640,8 +13785,10 @@ var dswdaRolluppluginWorker = (function (
     );
   }
   function readDoubleQuotedScalar(state, nodeIndent) {
-    var captureStart, captureEnd, hexLength, hexResult, tmp, ch;
-    ch = state.input.charCodeAt(state.position);
+    let captureStart;
+    let captureEnd;
+    let tmp;
+    let ch = state.input.charCodeAt(state.position);
     if (ch !== 0x22) {
       return false;
     }
@@ -13657,14 +13804,14 @@ var dswdaRolluppluginWorker = (function (
       } else if (ch === 0x5c) {
         captureSegment(state, captureStart, state.position, true);
         ch = state.input.charCodeAt(++state.position);
-        if (is_EOL(ch)) {
+        if (isEol(ch)) {
           skipSeparationSpace(state, false, nodeIndent);
         } else if (ch < 256 && simpleEscapeCheck[ch]) {
           state.result += simpleEscapeMap[ch];
           state.position++;
         } else if ((tmp = escapedHexLen(ch)) > 0) {
-          hexLength = tmp;
-          hexResult = 0;
+          let hexLength = tmp;
+          let hexResult = 0;
           for (; hexLength > 0; hexLength--) {
             ch = state.input.charCodeAt(++state.position);
             if ((tmp = fromHexCode(ch)) >= 0) {
@@ -13679,7 +13826,7 @@ var dswdaRolluppluginWorker = (function (
           throwError(state, 'unknown escape sequence');
         }
         captureStart = captureEnd = state.position;
-      } else if (is_EOL(ch)) {
+      } else if (isEol(ch)) {
         captureSegment(state, captureStart, captureEnd, true);
         writeFoldedLines(state, skipSeparationSpace(state, false, nodeIndent));
         captureStart = captureEnd = state.position;
@@ -13693,7 +13840,9 @@ var dswdaRolluppluginWorker = (function (
         );
       } else {
         state.position++;
-        captureEnd = state.position;
+        if (!isWhiteSpace(ch)) {
+          captureEnd = state.position;
+        }
       }
     }
     throwError(
@@ -13702,24 +13851,22 @@ var dswdaRolluppluginWorker = (function (
     );
   }
   function readFlowCollection(state, nodeIndent) {
-    var readNext = true,
-      _line,
-      _lineStart,
-      _pos,
-      _tag = state.tag,
-      _result,
-      _anchor = state.anchor,
-      following,
-      terminator,
-      isPair,
-      isExplicitPair,
-      isMapping,
-      overridableKeys = Object.create(null),
-      keyNode,
-      keyTag,
-      valueNode,
-      ch;
-    ch = state.input.charCodeAt(state.position);
+    let readNext = true;
+    let _line;
+    let _lineStart;
+    let _pos;
+    const _tag = state.tag;
+    let _result;
+    const _anchor = state.anchor;
+    let terminator;
+    let isPair;
+    let isExplicitPair;
+    let isMapping;
+    const overridableKeys = Object.create(null);
+    let keyNode;
+    let keyTag;
+    let valueNode;
+    let ch = state.input.charCodeAt(state.position);
     if (ch === 0x5b) {
       terminator = 0x5d;
       isMapping = false;
@@ -13732,7 +13879,7 @@ var dswdaRolluppluginWorker = (function (
       return false;
     }
     if (state.anchor !== null) {
-      state.anchorMap[state.anchor] = _result;
+      storeAnchor(state, state.anchor, _result);
     }
     ch = state.input.charCodeAt(++state.position);
     while (ch !== 0) {
@@ -13753,8 +13900,8 @@ var dswdaRolluppluginWorker = (function (
       keyTag = keyNode = valueNode = null;
       isPair = isExplicitPair = false;
       if (ch === 0x3f) {
-        following = state.input.charCodeAt(state.position + 1);
-        if (is_WS_OR_EOL(following)) {
+        const following = state.input.charCodeAt(state.position + 1);
+        if (isWsOrEol(following)) {
           isPair = isExplicitPair = true;
           state.position++;
           skipSeparationSpace(state, true, nodeIndent);
@@ -13816,17 +13963,15 @@ var dswdaRolluppluginWorker = (function (
     throwError(state, 'unexpected end of the stream within a flow collection');
   }
   function readBlockScalar(state, nodeIndent) {
-    var captureStart,
-      folding,
-      chomping = CHOMPING_CLIP,
-      didReadContent = false,
-      detectedIndent = false,
-      textIndent = nodeIndent,
-      emptyLines = 0,
-      atMoreIndented = false,
-      tmp,
-      ch;
-    ch = state.input.charCodeAt(state.position);
+    let folding;
+    let chomping = CHOMPING_CLIP;
+    let didReadContent = false;
+    let detectedIndent = false;
+    let textIndent = nodeIndent;
+    let emptyLines = 0;
+    let atMoreIndented = false;
+    let tmp;
+    let ch = state.input.charCodeAt(state.position);
     if (ch === 0x7c) {
       folding = false;
     } else if (ch === 0x3e) {
@@ -13860,14 +14005,14 @@ var dswdaRolluppluginWorker = (function (
         break;
       }
     }
-    if (is_WHITE_SPACE(ch)) {
+    if (isWhiteSpace(ch)) {
       do {
         ch = state.input.charCodeAt(++state.position);
-      } while (is_WHITE_SPACE(ch));
+      } while (isWhiteSpace(ch));
       if (ch === 0x23) {
         do {
           ch = state.input.charCodeAt(++state.position);
-        } while (!is_EOL(ch) && ch !== 0);
+        } while (!isEol(ch) && ch !== 0);
       }
     }
     while (ch !== 0) {
@@ -13884,9 +14029,12 @@ var dswdaRolluppluginWorker = (function (
       if (!detectedIndent && state.lineIndent > textIndent) {
         textIndent = state.lineIndent;
       }
-      if (is_EOL(ch)) {
+      if (isEol(ch)) {
         emptyLines++;
         continue;
+      }
+      if (!detectedIndent && textIndent === 0) {
+        throwError(state, 'missing indentation for block scalar');
       }
       if (state.lineIndent < textIndent) {
         if (chomping === CHOMPING_KEEP) {
@@ -13902,7 +14050,7 @@ var dswdaRolluppluginWorker = (function (
         break;
       }
       if (folding) {
-        if (is_WHITE_SPACE(ch)) {
+        if (isWhiteSpace(ch)) {
           atMoreIndented = true;
           state.result += common$1.repeat(
             '\n',
@@ -13927,8 +14075,8 @@ var dswdaRolluppluginWorker = (function (
       didReadContent = true;
       detectedIndent = true;
       emptyLines = 0;
-      captureStart = state.position;
-      while (!is_EOL(ch) && ch !== 0) {
+      const captureStart = state.position;
+      while (!isEol(ch) && ch !== 0) {
         ch = state.input.charCodeAt(++state.position);
       }
       captureSegment(state, captureStart, state.position, false);
@@ -13936,18 +14084,15 @@ var dswdaRolluppluginWorker = (function (
     return true;
   }
   function readBlockSequence(state, nodeIndent) {
-    var _line,
-      _tag = state.tag,
-      _anchor = state.anchor,
-      _result = [],
-      following,
-      detected = false,
-      ch;
+    const _tag = state.tag;
+    const _anchor = state.anchor;
+    const _result = [];
+    let detected = false;
     if (state.firstTabInLine !== -1) return false;
     if (state.anchor !== null) {
-      state.anchorMap[state.anchor] = _result;
+      storeAnchor(state, state.anchor, _result);
     }
-    ch = state.input.charCodeAt(state.position);
+    let ch = state.input.charCodeAt(state.position);
     while (ch !== 0) {
       if (state.firstTabInLine !== -1) {
         state.position = state.firstTabInLine;
@@ -13956,8 +14101,8 @@ var dswdaRolluppluginWorker = (function (
       if (ch !== 0x2d) {
         break;
       }
-      following = state.input.charCodeAt(state.position + 1);
-      if (!is_WS_OR_EOL(following)) {
+      const following = state.input.charCodeAt(state.position + 1);
+      if (!isWsOrEol(following)) {
         break;
       }
       detected = true;
@@ -13969,7 +14114,7 @@ var dswdaRolluppluginWorker = (function (
           continue;
         }
       }
-      _line = state.line;
+      const _line = state.line;
       composeNode(state, nodeIndent, CONTEXT_BLOCK_IN, false, true);
       _result.push(state.result);
       skipSeparationSpace(state, true, -1);
@@ -13990,35 +14135,32 @@ var dswdaRolluppluginWorker = (function (
     return false;
   }
   function readBlockMapping(state, nodeIndent, flowIndent) {
-    var following,
-      allowCompact,
-      _line,
-      _keyLine,
-      _keyLineStart,
-      _keyPos,
-      _tag = state.tag,
-      _anchor = state.anchor,
-      _result = {},
-      overridableKeys = Object.create(null),
-      keyTag = null,
-      keyNode = null,
-      valueNode = null,
-      atExplicitKey = false,
-      detected = false,
-      ch;
+    let allowCompact;
+    let _keyLine;
+    let _keyLineStart;
+    let _keyPos;
+    const _tag = state.tag;
+    const _anchor = state.anchor;
+    const _result = {};
+    const overridableKeys = Object.create(null);
+    let keyTag = null;
+    let keyNode = null;
+    let valueNode = null;
+    let atExplicitKey = false;
+    let detected = false;
     if (state.firstTabInLine !== -1) return false;
     if (state.anchor !== null) {
-      state.anchorMap[state.anchor] = _result;
+      storeAnchor(state, state.anchor, _result);
     }
-    ch = state.input.charCodeAt(state.position);
+    let ch = state.input.charCodeAt(state.position);
     while (ch !== 0) {
       if (!atExplicitKey && state.firstTabInLine !== -1) {
         state.position = state.firstTabInLine;
         throwError(state, 'tab characters must not be used in indentation');
       }
-      following = state.input.charCodeAt(state.position + 1);
-      _line = state.line;
-      if ((ch === 0x3f || ch === 0x3a) && is_WS_OR_EOL(following)) {
+      const following = state.input.charCodeAt(state.position + 1);
+      const _line = state.line;
+      if ((ch === 0x3f || ch === 0x3a) && isWsOrEol(following)) {
         if (ch === 0x3f) {
           if (atExplicitKey) {
             storeMappingPair(
@@ -14057,12 +14199,12 @@ var dswdaRolluppluginWorker = (function (
         }
         if (state.line === _line) {
           ch = state.input.charCodeAt(state.position);
-          while (is_WHITE_SPACE(ch)) {
+          while (isWhiteSpace(ch)) {
             ch = state.input.charCodeAt(++state.position);
           }
           if (ch === 0x3a) {
             ch = state.input.charCodeAt(++state.position);
-            if (!is_WS_OR_EOL(ch)) {
+            if (!isWsOrEol(ch)) {
               throwError(
                 state,
                 'a whitespace character is expected after the key-value separator within a block mapping'
@@ -14168,13 +14310,11 @@ var dswdaRolluppluginWorker = (function (
     return detected;
   }
   function readTagProperty(state) {
-    var _position,
-      isVerbatim = false,
-      isNamed = false,
-      tagHandle,
-      tagName,
-      ch;
-    ch = state.input.charCodeAt(state.position);
+    let isVerbatim = false;
+    let isNamed = false;
+    let tagHandle;
+    let tagName;
+    let ch = state.input.charCodeAt(state.position);
     if (ch !== 0x21) return false;
     if (state.tag !== null) {
       throwError(state, 'duplication of a tag property');
@@ -14190,7 +14330,7 @@ var dswdaRolluppluginWorker = (function (
     } else {
       tagHandle = '!';
     }
-    _position = state.position;
+    let _position = state.position;
     if (isVerbatim) {
       do {
         ch = state.input.charCodeAt(++state.position);
@@ -14202,7 +14342,7 @@ var dswdaRolluppluginWorker = (function (
         throwError(state, 'unexpected end of the stream within a verbatim tag');
       }
     } else {
-      while (ch !== 0 && !is_WS_OR_EOL(ch)) {
+      while (ch !== 0 && !isWsOrEol(ch)) {
         if (ch === 0x21) {
           if (!isNamed) {
             tagHandle = state.input.slice(_position - 1, state.position + 1);
@@ -14250,15 +14390,14 @@ var dswdaRolluppluginWorker = (function (
     return true;
   }
   function readAnchorProperty(state) {
-    var _position, ch;
-    ch = state.input.charCodeAt(state.position);
+    let ch = state.input.charCodeAt(state.position);
     if (ch !== 0x26) return false;
     if (state.anchor !== null) {
       throwError(state, 'duplication of an anchor property');
     }
     ch = state.input.charCodeAt(++state.position);
-    _position = state.position;
-    while (ch !== 0 && !is_WS_OR_EOL(ch) && !is_FLOW_INDICATOR(ch)) {
+    const _position = state.position;
+    while (ch !== 0 && !isWsOrEol(ch) && !isFlowIndicator(ch)) {
       ch = state.input.charCodeAt(++state.position);
     }
     if (state.position === _position) {
@@ -14271,12 +14410,11 @@ var dswdaRolluppluginWorker = (function (
     return true;
   }
   function readAlias(state) {
-    var _position, alias, ch;
-    ch = state.input.charCodeAt(state.position);
+    let ch = state.input.charCodeAt(state.position);
     if (ch !== 0x2a) return false;
     ch = state.input.charCodeAt(++state.position);
-    _position = state.position;
-    while (ch !== 0 && !is_WS_OR_EOL(ch) && !is_FLOW_INDICATOR(ch)) {
+    const _position = state.position;
+    while (ch !== 0 && !isWsOrEol(ch) && !isFlowIndicator(ch)) {
       ch = state.input.charCodeAt(++state.position);
     }
     if (state.position === _position) {
@@ -14285,13 +14423,37 @@ var dswdaRolluppluginWorker = (function (
         'name of an alias node must contain at least one character'
       );
     }
-    alias = state.input.slice(_position, state.position);
+    const alias = state.input.slice(_position, state.position);
     if (!_hasOwnProperty$1.call(state.anchorMap, alias)) {
       throwError(state, 'unidentified alias "' + alias + '"');
     }
     state.result = state.anchorMap[alias];
     skipSeparationSpace(state, true, -1);
     return true;
+  }
+  function tryReadBlockMappingFromProperty(
+    state,
+    propertyStart,
+    nodeIndent,
+    flowIndent
+  ) {
+    const fallbackState = snapshotState(state);
+    beginAnchorTransaction(state);
+    restoreState(state, propertyStart);
+    state.tag = null;
+    state.anchor = null;
+    state.kind = null;
+    state.result = null;
+    if (
+      readBlockMapping(state, nodeIndent, flowIndent) &&
+      state.kind === 'mapping'
+    ) {
+      commitAnchorTransaction(state);
+      return true;
+    }
+    rollbackAnchorTransaction(state);
+    restoreState(state, fallbackState);
+    return false;
   }
   function composeNode(
     state,
@@ -14300,18 +14462,19 @@ var dswdaRolluppluginWorker = (function (
     allowToSeek,
     allowCompact
   ) {
-    var allowBlockStyles,
-      allowBlockScalars,
-      allowBlockCollections,
-      indentStatus = 1,
-      atNewLine = false,
-      hasContent = false,
-      typeIndex,
-      typeQuantity,
-      typeList,
-      type,
-      flowIndent,
-      blockIndent;
+    let allowBlockScalars;
+    let allowBlockCollections;
+    let indentStatus = 1;
+    let atNewLine = false;
+    let hasContent = false;
+    let propertyStart = null;
+    let type;
+    let flowIndent;
+    let blockIndent;
+    if (state.depth >= state.maxDepth) {
+      throwError(state, 'nesting exceeded maxDepth (' + state.maxDepth + ')');
+    }
+    state.depth += 1;
     if (state.listener !== null) {
       state.listener('open', state);
     }
@@ -14319,10 +14482,10 @@ var dswdaRolluppluginWorker = (function (
     state.anchor = null;
     state.kind = null;
     state.result = null;
-    allowBlockStyles =
-      allowBlockScalars =
+    const allowBlockStyles =
+      (allowBlockScalars =
       allowBlockCollections =
-        CONTEXT_BLOCK_OUT === nodeContext || CONTEXT_BLOCK_IN === nodeContext;
+        CONTEXT_BLOCK_OUT === nodeContext || CONTEXT_BLOCK_IN === nodeContext);
     if (allowToSeek) {
       if (skipSeparationSpace(state, true, -1)) {
         atNewLine = true;
@@ -14336,7 +14499,22 @@ var dswdaRolluppluginWorker = (function (
       }
     }
     if (indentStatus === 1) {
-      while (readTagProperty(state) || readAnchorProperty(state)) {
+      while (true) {
+        const ch = state.input.charCodeAt(state.position);
+        const propertyState = snapshotState(state);
+        if (
+          atNewLine &&
+          ((ch === 0x21 && state.tag !== null) ||
+            (ch === 0x26 && state.anchor !== null))
+        ) {
+          break;
+        }
+        if (!readTagProperty(state) && !readAnchorProperty(state)) {
+          break;
+        }
+        if (propertyStart === null) {
+          propertyStart = propertyState;
+        }
         if (skipSeparationSpace(state, true, -1)) {
           atNewLine = true;
           allowBlockCollections = allowBlockStyles;
@@ -14371,7 +14549,22 @@ var dswdaRolluppluginWorker = (function (
         ) {
           hasContent = true;
         } else {
+          const ch = state.input.charCodeAt(state.position);
           if (
+            propertyStart !== null &&
+            allowBlockStyles &&
+            !allowBlockCollections &&
+            ch !== 0x7c &&
+            ch !== 0x3e &&
+            tryReadBlockMappingFromProperty(
+              state,
+              propertyStart,
+              propertyStart.position - propertyStart.lineStart,
+              flowIndent
+            )
+          ) {
+            hasContent = true;
+          } else if (
             (allowBlockScalars && readBlockScalar(state, flowIndent)) ||
             readSingleQuotedScalar(state, flowIndent) ||
             readDoubleQuotedScalar(state, flowIndent)
@@ -14391,7 +14584,7 @@ var dswdaRolluppluginWorker = (function (
             }
           }
           if (state.anchor !== null) {
-            state.anchorMap[state.anchor] = state.result;
+            storeAnchor(state, state.anchor, state.result);
           }
         }
       } else if (indentStatus === 0) {
@@ -14401,7 +14594,7 @@ var dswdaRolluppluginWorker = (function (
     }
     if (state.tag === null) {
       if (state.anchor !== null) {
-        state.anchorMap[state.anchor] = state.result;
+        storeAnchor(state, state.anchor, state.result);
       }
     } else if (state.tag === '?') {
       if (state.result !== null && state.kind !== 'scalar') {
@@ -14413,7 +14606,7 @@ var dswdaRolluppluginWorker = (function (
         );
       }
       for (
-        typeIndex = 0, typeQuantity = state.implicitTypes.length;
+        let typeIndex = 0, typeQuantity = state.implicitTypes.length;
         typeIndex < typeQuantity;
         typeIndex += 1
       ) {
@@ -14422,7 +14615,7 @@ var dswdaRolluppluginWorker = (function (
           state.result = type.construct(state.result);
           state.tag = type.tag;
           if (state.anchor !== null) {
-            state.anchorMap[state.anchor] = state.result;
+            storeAnchor(state, state.anchor, state.result);
           }
           break;
         }
@@ -14437,9 +14630,9 @@ var dswdaRolluppluginWorker = (function (
         type = state.typeMap[state.kind || 'fallback'][state.tag];
       } else {
         type = null;
-        typeList = state.typeMap.multi[state.kind || 'fallback'];
+        const typeList = state.typeMap.multi[state.kind || 'fallback'];
         for (
-          typeIndex = 0, typeQuantity = typeList.length;
+          let typeIndex = 0, typeQuantity = typeList.length;
           typeIndex < typeQuantity;
           typeIndex += 1
         ) {
@@ -14475,22 +14668,20 @@ var dswdaRolluppluginWorker = (function (
       } else {
         state.result = type.construct(state.result, state.tag);
         if (state.anchor !== null) {
-          state.anchorMap[state.anchor] = state.result;
+          storeAnchor(state, state.anchor, state.result);
         }
       }
     }
     if (state.listener !== null) {
       state.listener('close', state);
     }
+    state.depth -= 1;
     return state.tag !== null || state.anchor !== null || hasContent;
   }
   function readDocument(state) {
-    var documentStart = state.position,
-      _position,
-      directiveName,
-      directiveArgs,
-      hasDirectives = false,
-      ch;
+    const documentStart = state.position;
+    let hasDirectives = false;
+    let ch;
     state.version = null;
     state.checkLineBreaks = state.legacy;
     state.tagMap = Object.create(null);
@@ -14503,12 +14694,12 @@ var dswdaRolluppluginWorker = (function (
       }
       hasDirectives = true;
       ch = state.input.charCodeAt(++state.position);
-      _position = state.position;
-      while (ch !== 0 && !is_WS_OR_EOL(ch)) {
+      let _position = state.position;
+      while (ch !== 0 && !isWsOrEol(ch)) {
         ch = state.input.charCodeAt(++state.position);
       }
-      directiveName = state.input.slice(_position, state.position);
-      directiveArgs = [];
+      const directiveName = state.input.slice(_position, state.position);
+      const directiveArgs = [];
       if (directiveName.length < 1) {
         throwError(
           state,
@@ -14516,18 +14707,18 @@ var dswdaRolluppluginWorker = (function (
         );
       }
       while (ch !== 0) {
-        while (is_WHITE_SPACE(ch)) {
+        while (isWhiteSpace(ch)) {
           ch = state.input.charCodeAt(++state.position);
         }
         if (ch === 0x23) {
           do {
             ch = state.input.charCodeAt(++state.position);
-          } while (ch !== 0 && !is_EOL(ch));
+          } while (ch !== 0 && !isEol(ch));
           break;
         }
-        if (is_EOL(ch)) break;
+        if (isEol(ch)) break;
         _position = state.position;
-        while (ch !== 0 && !is_WS_OR_EOL(ch)) {
+        while (ch !== 0 && !isWsOrEol(ch)) {
           ch = state.input.charCodeAt(++state.position);
         }
         directiveArgs.push(state.input.slice(_position, state.position));
@@ -14577,8 +14768,6 @@ var dswdaRolluppluginWorker = (function (
         state,
         'end of the stream or a document separator is expected'
       );
-    } else {
-      return;
     }
   }
   function loadDocuments(input, options) {
@@ -14595,8 +14784,8 @@ var dswdaRolluppluginWorker = (function (
         input = input.slice(1);
       }
     }
-    var state = new State$1(input, options);
-    var nullpos = input.indexOf('\0');
+    const state = new State$1(input, options);
+    const nullpos = input.indexOf('\0');
     if (nullpos !== -1) {
       state.position = nullpos;
       throwError(state, 'null byte is not allowed in input');
@@ -14620,16 +14809,16 @@ var dswdaRolluppluginWorker = (function (
       options = iterator;
       iterator = null;
     }
-    var documents = loadDocuments(input, options);
+    const documents = loadDocuments(input, options);
     if (typeof iterator !== 'function') {
       return documents;
     }
-    for (var index = 0, length = documents.length; index < length; index += 1) {
+    for (let index = 0, length = documents.length; index < length; index += 1) {
       iterator(documents[index]);
     }
   }
   function load(input, options) {
-    var documents = loadDocuments(input, options);
+    const documents = loadDocuments(input, options);
     if (documents.length === 0) {
       return undefined;
     } else if (documents.length === 1) {
@@ -14644,37 +14833,37 @@ var dswdaRolluppluginWorker = (function (
 
   var dumper$1 = {};
 
-  var common = common$5;
-  var YAMLException = exception;
-  var DEFAULT_SCHEMA = _default;
-  var _toString = Object.prototype.toString;
-  var _hasOwnProperty = Object.prototype.hasOwnProperty;
-  var CHAR_BOM = 0xfeff;
-  var CHAR_TAB = 0x09;
-  var CHAR_LINE_FEED = 0x0a;
-  var CHAR_CARRIAGE_RETURN = 0x0d;
-  var CHAR_SPACE = 0x20;
-  var CHAR_EXCLAMATION = 0x21;
-  var CHAR_DOUBLE_QUOTE = 0x22;
-  var CHAR_SHARP = 0x23;
-  var CHAR_PERCENT = 0x25;
-  var CHAR_AMPERSAND = 0x26;
-  var CHAR_SINGLE_QUOTE = 0x27;
-  var CHAR_ASTERISK$1 = 0x2a;
-  var CHAR_COMMA$1 = 0x2c;
-  var CHAR_MINUS = 0x2d;
-  var CHAR_COLON = 0x3a;
-  var CHAR_EQUALS = 0x3d;
-  var CHAR_GREATER_THAN = 0x3e;
-  var CHAR_QUESTION = 0x3f;
-  var CHAR_COMMERCIAL_AT = 0x40;
-  var CHAR_LEFT_SQUARE_BRACKET$1 = 0x5b;
-  var CHAR_RIGHT_SQUARE_BRACKET$1 = 0x5d;
-  var CHAR_GRAVE_ACCENT = 0x60;
-  var CHAR_LEFT_CURLY_BRACKET = 0x7b;
-  var CHAR_VERTICAL_LINE = 0x7c;
-  var CHAR_RIGHT_CURLY_BRACKET = 0x7d;
-  var ESCAPE_SEQUENCES = {};
+  const common = common$5;
+  const YAMLException = exception;
+  const DEFAULT_SCHEMA = _default;
+  const _toString = Object.prototype.toString;
+  const _hasOwnProperty = Object.prototype.hasOwnProperty;
+  const CHAR_BOM = 0xfeff;
+  const CHAR_TAB = 0x09;
+  const CHAR_LINE_FEED = 0x0a;
+  const CHAR_CARRIAGE_RETURN = 0x0d;
+  const CHAR_SPACE = 0x20;
+  const CHAR_EXCLAMATION = 0x21;
+  const CHAR_DOUBLE_QUOTE = 0x22;
+  const CHAR_SHARP = 0x23;
+  const CHAR_PERCENT = 0x25;
+  const CHAR_AMPERSAND = 0x26;
+  const CHAR_SINGLE_QUOTE = 0x27;
+  const CHAR_ASTERISK$1 = 0x2a;
+  const CHAR_COMMA$1 = 0x2c;
+  const CHAR_MINUS = 0x2d;
+  const CHAR_COLON = 0x3a;
+  const CHAR_EQUALS = 0x3d;
+  const CHAR_GREATER_THAN = 0x3e;
+  const CHAR_QUESTION = 0x3f;
+  const CHAR_COMMERCIAL_AT = 0x40;
+  const CHAR_LEFT_SQUARE_BRACKET$1 = 0x5b;
+  const CHAR_RIGHT_SQUARE_BRACKET$1 = 0x5d;
+  const CHAR_GRAVE_ACCENT = 0x60;
+  const CHAR_LEFT_CURLY_BRACKET = 0x7b;
+  const CHAR_VERTICAL_LINE = 0x7c;
+  const CHAR_RIGHT_CURLY_BRACKET = 0x7d;
+  const ESCAPE_SEQUENCES = {};
   ESCAPE_SEQUENCES[0x00] = '\\0';
   ESCAPE_SEQUENCES[0x07] = '\\a';
   ESCAPE_SEQUENCES[0x08] = '\\b';
@@ -14690,7 +14879,7 @@ var dswdaRolluppluginWorker = (function (
   ESCAPE_SEQUENCES[0xa0] = '\\_';
   ESCAPE_SEQUENCES[0x2028] = '\\L';
   ESCAPE_SEQUENCES[0x2029] = '\\P';
-  var DEPRECATED_BOOLEANS_SYNTAX = [
+  const DEPRECATED_BOOLEANS_SYNTAX = [
     'y',
     'Y',
     'yes',
@@ -14708,19 +14897,18 @@ var dswdaRolluppluginWorker = (function (
     'Off',
     'OFF'
   ];
-  var DEPRECATED_BASE60_SYNTAX = /^[-+]?[0-9_]+(?::[0-9_]+)+(?:\.[0-9_]*)?$/;
+  const DEPRECATED_BASE60_SYNTAX = /^[-+]?[0-9_]+(?::[0-9_]+)+(?:\.[0-9_]*)?$/;
   function compileStyleMap(schema, map) {
-    var result, keys, index, length, tag, style, type;
     if (map === null) return {};
-    result = {};
-    keys = Object.keys(map);
-    for (index = 0, length = keys.length; index < length; index += 1) {
-      tag = keys[index];
-      style = String(map[tag]);
+    const result = {};
+    const keys = Object.keys(map);
+    for (let index = 0, length = keys.length; index < length; index += 1) {
+      let tag = keys[index];
+      let style = String(map[tag]);
       if (tag.slice(0, 2) === '!!') {
         tag = 'tag:yaml.org,2002:' + tag.slice(2);
       }
-      type = schema.compiledTypeMap['fallback'][tag];
+      const type = schema.compiledTypeMap['fallback'][tag];
       if (type && _hasOwnProperty.call(type.styleAliases, style)) {
         style = type.styleAliases[style];
       }
@@ -14729,8 +14917,9 @@ var dswdaRolluppluginWorker = (function (
     return result;
   }
   function encodeHex(character) {
-    var string, handle, length;
-    string = character.toString(16).toUpperCase();
+    let handle;
+    let length;
+    const string = character.toString(16).toUpperCase();
     if (character <= 0xff) {
       handle = 'x';
       length = 2;
@@ -14747,8 +14936,8 @@ var dswdaRolluppluginWorker = (function (
     }
     return '\\' + handle + common.repeat('0', length - string.length) + string;
   }
-  var QUOTING_TYPE_SINGLE = 1,
-    QUOTING_TYPE_DOUBLE = 2;
+  const QUOTING_TYPE_SINGLE = 1;
+  const QUOTING_TYPE_DOUBLE = 2;
   function State(options) {
     this.schema = options['schema'] || DEFAULT_SCHEMA;
     this.indent = Math.max(1, options['indent'] || 2);
@@ -14778,14 +14967,13 @@ var dswdaRolluppluginWorker = (function (
     this.usedDuplicates = null;
   }
   function indentString(string, spaces) {
-    var ind = common.repeat(' ', spaces),
-      position = 0,
-      next = -1,
-      result = '',
-      line,
-      length = string.length;
+    const ind = common.repeat(' ', spaces);
+    let position = 0;
+    let result = '';
+    const length = string.length;
     while (position < length) {
-      next = string.indexOf('\n', position);
+      let line;
+      const next = string.indexOf('\n', position);
       if (next === -1) {
         line = string.slice(position);
         position = length;
@@ -14802,13 +14990,12 @@ var dswdaRolluppluginWorker = (function (
     return '\n' + common.repeat(' ', state.indent * level);
   }
   function testImplicitResolving(state, str) {
-    var index, length, type;
     for (
-      index = 0, length = state.implicitTypes.length;
+      let index = 0, length = state.implicitTypes.length;
       index < length;
       index += 1
     ) {
-      type = state.implicitTypes[index];
+      const type = state.implicitTypes[index];
       if (type.resolve(str)) {
         return true;
       }
@@ -14820,10 +15007,10 @@ var dswdaRolluppluginWorker = (function (
   }
   function isPrintable(c) {
     return (
-      (0x00020 <= c && c <= 0x00007e) ||
-      (0x000a1 <= c && c <= 0x00d7ff && c !== 0x2028 && c !== 0x2029) ||
-      (0x0e000 <= c && c <= 0x00fffd && c !== CHAR_BOM) ||
-      (0x10000 <= c && c <= 0x10ffff)
+      (c >= 0x00020 && c <= 0x00007e) ||
+      (c >= 0x000a1 && c <= 0x00d7ff && c !== 0x2028 && c !== 0x2029) ||
+      (c >= 0x0e000 && c <= 0x00fffd && c !== CHAR_BOM) ||
+      (c >= 0x10000 && c <= 0x10ffff)
     );
   }
   function isNsCharOrWhitespace(c) {
@@ -14835,8 +15022,8 @@ var dswdaRolluppluginWorker = (function (
     );
   }
   function isPlainSafe(c, prev, inblock) {
-    var cIsNsCharOrWhitespace = isNsCharOrWhitespace(c);
-    var cIsNsChar = cIsNsCharOrWhitespace && !isWhitespace(c);
+    const cIsNsCharOrWhitespace = isNsCharOrWhitespace(c);
+    const cIsNsChar = cIsNsCharOrWhitespace && !isWhitespace(c);
     return (
       ((inblock
         ? cIsNsCharOrWhitespace
@@ -14883,8 +15070,8 @@ var dswdaRolluppluginWorker = (function (
     return !isWhitespace(c) && c !== CHAR_COLON;
   }
   function codePointAt(string, pos) {
-    var first = string.charCodeAt(pos),
-      second;
+    const first = string.charCodeAt(pos);
+    let second;
     if (first >= 0xd800 && first <= 0xdbff && pos + 1 < string.length) {
       second = string.charCodeAt(pos + 1);
       if (second >= 0xdc00 && second <= 0xdfff) {
@@ -14894,14 +15081,14 @@ var dswdaRolluppluginWorker = (function (
     return first;
   }
   function needIndentIndicator(string) {
-    var leadingSpaceRe = /^\n* /;
+    const leadingSpaceRe = /^\n* /;
     return leadingSpaceRe.test(string);
   }
-  var STYLE_PLAIN = 1,
-    STYLE_SINGLE = 2,
-    STYLE_LITERAL = 3,
-    STYLE_FOLDED = 4,
-    STYLE_DOUBLE = 5;
+  const STYLE_PLAIN = 1;
+  const STYLE_SINGLE = 2;
+  const STYLE_LITERAL = 3;
+  const STYLE_FOLDED = 4;
+  const STYLE_DOUBLE = 5;
   function chooseScalarStyle(
     string,
     singleLineOnly,
@@ -14912,14 +15099,14 @@ var dswdaRolluppluginWorker = (function (
     forceQuotes,
     inblock
   ) {
-    var i;
-    var char = 0;
-    var prevChar = null;
-    var hasLineBreak = false;
-    var hasFoldableLine = false;
-    var shouldTrackWidth = lineWidth !== -1;
-    var previousLineBreak = -1;
-    var plain =
+    let i;
+    let char = 0;
+    let prevChar = null;
+    let hasLineBreak = false;
+    let hasFoldableLine = false;
+    const shouldTrackWidth = lineWidth !== -1;
+    let previousLineBreak = -1;
+    let plain =
       isPlainSafeFirst(codePointAt(string, 0)) &&
       isPlainSafeLast(codePointAt(string, string.length - 1));
     if (singleLineOnly || forceQuotes) {
@@ -14984,12 +15171,12 @@ var dswdaRolluppluginWorker = (function (
             : "'" + string + "'";
         }
       }
-      var indent = state.indent * Math.max(1, level);
-      var lineWidth =
+      const indent = state.indent * Math.max(1, level);
+      const lineWidth =
         state.lineWidth === -1
           ? -1
           : Math.max(Math.min(state.lineWidth, 40), state.lineWidth - indent);
-      var singleLineOnly =
+      const singleLineOnly =
         iskey || (state.flowLevel > -1 && level >= state.flowLevel);
       function testAmbiguity(string) {
         return testImplicitResolving(state, string);
@@ -15032,31 +15219,32 @@ var dswdaRolluppluginWorker = (function (
     })();
   }
   function blockHeader(string, indentPerLevel) {
-    var indentIndicator = needIndentIndicator(string)
+    const indentIndicator = needIndentIndicator(string)
       ? String(indentPerLevel)
       : '';
-    var clip = string[string.length - 1] === '\n';
-    var keep = clip && (string[string.length - 2] === '\n' || string === '\n');
-    var chomp = keep ? '+' : clip ? '' : '-';
+    const clip = string[string.length - 1] === '\n';
+    const keep =
+      clip && (string[string.length - 2] === '\n' || string === '\n');
+    const chomp = keep ? '+' : clip ? '' : '-';
     return indentIndicator + chomp + '\n';
   }
   function dropEndingNewline(string) {
     return string[string.length - 1] === '\n' ? string.slice(0, -1) : string;
   }
   function foldString(string, width) {
-    var lineRe = /(\n+)([^\n]*)/g;
-    var result = (function () {
-      var nextLF = string.indexOf('\n');
+    const lineRe = /(\n+)([^\n]*)/g;
+    let result = (function () {
+      let nextLF = string.indexOf('\n');
       nextLF = nextLF !== -1 ? nextLF : string.length;
       lineRe.lastIndex = nextLF;
       return foldLine(string.slice(0, nextLF), width);
     })();
-    var prevMoreIndented = string[0] === '\n' || string[0] === ' ';
-    var moreIndented;
-    var match;
+    let prevMoreIndented = string[0] === '\n' || string[0] === ' ';
+    let moreIndented;
+    let match;
     while ((match = lineRe.exec(string))) {
-      var prefix = match[1],
-        line = match[2];
+      const prefix = match[1];
+      const line = match[2];
       moreIndented = line[0] === ' ';
       result +=
         prefix +
@@ -15068,13 +15256,13 @@ var dswdaRolluppluginWorker = (function (
   }
   function foldLine(line, width) {
     if (line === '' || line[0] === ' ') return line;
-    var breakRe = / [^ ]/g;
-    var match;
-    var start = 0,
-      end,
-      curr = 0,
-      next = 0;
-    var result = '';
+    const breakRe = / [^ ]/g;
+    let match;
+    let start = 0;
+    let end;
+    let curr = 0;
+    let next = 0;
+    let result = '';
     while ((match = breakRe.exec(line))) {
       next = match.index;
       if (next - start > width) {
@@ -15093,12 +15281,11 @@ var dswdaRolluppluginWorker = (function (
     return result.slice(1);
   }
   function escapeString(string) {
-    var result = '';
-    var char = 0;
-    var escapeSeq;
-    for (var i = 0; i < string.length; char >= 0x10000 ? (i += 2) : i++) {
+    let result = '';
+    let char = 0;
+    for (let i = 0; i < string.length; char >= 0x10000 ? (i += 2) : i++) {
       char = codePointAt(string, i);
-      escapeSeq = ESCAPE_SEQUENCES[char];
+      const escapeSeq = ESCAPE_SEQUENCES[char];
       if (!escapeSeq && isPrintable(char)) {
         result += string[i];
         if (char >= 0x10000) result += string[i + 1];
@@ -15109,13 +15296,10 @@ var dswdaRolluppluginWorker = (function (
     return result;
   }
   function writeFlowSequence(state, level, object) {
-    var _result = '',
-      _tag = state.tag,
-      index,
-      length,
-      value;
-    for (index = 0, length = object.length; index < length; index += 1) {
-      value = object[index];
+    let _result = '';
+    const _tag = state.tag;
+    for (let index = 0, length = object.length; index < length; index += 1) {
+      let value = object[index];
       if (state.replacer) {
         value = state.replacer.call(object, String(index), value);
       }
@@ -15132,13 +15316,10 @@ var dswdaRolluppluginWorker = (function (
     state.dump = '[' + _result + ']';
   }
   function writeBlockSequence(state, level, object, compact) {
-    var _result = '',
-      _tag = state.tag,
-      index,
-      length,
-      value;
-    for (index = 0, length = object.length; index < length; index += 1) {
-      value = object[index];
+    let _result = '';
+    const _tag = state.tag;
+    for (let index = 0, length = object.length; index < length; index += 1) {
+      let value = object[index];
       if (state.replacer) {
         value = state.replacer.call(object, String(index), value);
       }
@@ -15162,20 +15343,19 @@ var dswdaRolluppluginWorker = (function (
     state.dump = _result || '[]';
   }
   function writeFlowMapping(state, level, object) {
-    var _result = '',
-      _tag = state.tag,
-      objectKeyList = Object.keys(object),
-      index,
-      length,
-      objectKey,
-      objectValue,
-      pairBuffer;
-    for (index = 0, length = objectKeyList.length; index < length; index += 1) {
-      pairBuffer = '';
+    let _result = '';
+    const _tag = state.tag;
+    const objectKeyList = Object.keys(object);
+    for (
+      let index = 0, length = objectKeyList.length;
+      index < length;
+      index += 1
+    ) {
+      let pairBuffer = '';
       if (_result !== '') pairBuffer += ', ';
       if (state.condenseFlow) pairBuffer += '"';
-      objectKey = objectKeyList[index];
-      objectValue = object[objectKey];
+      const objectKey = objectKeyList[index];
+      let objectValue = object[objectKey];
       if (state.replacer) {
         objectValue = state.replacer.call(object, objectKey, objectValue);
       }
@@ -15198,15 +15378,9 @@ var dswdaRolluppluginWorker = (function (
     state.dump = '{' + _result + '}';
   }
   function writeBlockMapping(state, level, object, compact) {
-    var _result = '',
-      _tag = state.tag,
-      objectKeyList = Object.keys(object),
-      index,
-      length,
-      objectKey,
-      objectValue,
-      explicitPair,
-      pairBuffer;
+    let _result = '';
+    const _tag = state.tag;
+    const objectKeyList = Object.keys(object);
     if (state.sortKeys === true) {
       objectKeyList.sort();
     } else if (typeof state.sortKeys === 'function') {
@@ -15214,20 +15388,24 @@ var dswdaRolluppluginWorker = (function (
     } else if (state.sortKeys) {
       throw new YAMLException('sortKeys must be a boolean or a function');
     }
-    for (index = 0, length = objectKeyList.length; index < length; index += 1) {
-      pairBuffer = '';
+    for (
+      let index = 0, length = objectKeyList.length;
+      index < length;
+      index += 1
+    ) {
+      let pairBuffer = '';
       if (!compact || _result !== '') {
         pairBuffer += generateNextLine(state, level);
       }
-      objectKey = objectKeyList[index];
-      objectValue = object[objectKey];
+      const objectKey = objectKeyList[index];
+      let objectValue = object[objectKey];
       if (state.replacer) {
         objectValue = state.replacer.call(object, objectKey, objectValue);
       }
       if (!writeNode(state, level + 1, objectKey, true, true, true)) {
         continue;
       }
-      explicitPair =
+      const explicitPair =
         (state.tag !== null && state.tag !== '?') ||
         (state.dump && state.dump.length > 1024);
       if (explicitPair) {
@@ -15256,10 +15434,9 @@ var dswdaRolluppluginWorker = (function (
     state.dump = _result || '{}';
   }
   function detectType(state, object, explicit) {
-    var _result, typeList, index, length, type, style;
-    typeList = explicit ? state.explicitTypes : state.implicitTypes;
-    for (index = 0, length = typeList.length; index < length; index += 1) {
-      type = typeList[index];
+    const typeList = explicit ? state.explicitTypes : state.implicitTypes;
+    for (let index = 0, length = typeList.length; index < length; index += 1) {
+      const type = typeList[index];
       if (
         (type.instanceOf || type.predicate) &&
         (!type.instanceOf ||
@@ -15276,7 +15453,8 @@ var dswdaRolluppluginWorker = (function (
           state.tag = '?';
         }
         if (type.represent) {
-          style = state.styleMap[type.tag] || type.defaultStyle;
+          const style = state.styleMap[type.tag] || type.defaultStyle;
+          let _result;
           if (_toString.call(type.represent) === '[object Function]') {
             _result = type.represent(object, style);
           } else if (_hasOwnProperty.call(type.represent, style)) {
@@ -15303,15 +15481,15 @@ var dswdaRolluppluginWorker = (function (
     if (!detectType(state, object, false)) {
       detectType(state, object, true);
     }
-    var type = _toString.call(state.dump);
-    var inblock = block;
-    var tagStr;
+    const type = _toString.call(state.dump);
+    const inblock = block;
     if (block) {
       block = state.flowLevel < 0 || state.flowLevel > level;
     }
-    var objectOrArray = type === '[object Object]' || type === '[object Array]',
-      duplicateIndex,
-      duplicate;
+    const objectOrArray =
+      type === '[object Object]' || type === '[object Array]';
+    let duplicateIndex;
+    let duplicate;
     if (objectOrArray) {
       duplicateIndex = state.duplicates.indexOf(object);
       duplicate = duplicateIndex !== -1;
@@ -15370,7 +15548,7 @@ var dswdaRolluppluginWorker = (function (
         );
       }
       if (state.tag !== null && state.tag !== '?') {
-        tagStr = encodeURI(
+        let tagStr = encodeURI(
           state.tag[0] === '!' ? state.tag.slice(1) : state.tag
         ).replace(/!/g, '%21');
         if (state.tag[0] === '!') {
@@ -15386,24 +15564,18 @@ var dswdaRolluppluginWorker = (function (
     return true;
   }
   function getDuplicateReferences(object, state) {
-    var objects = [],
-      duplicatesIndexes = [],
-      index,
-      length;
+    const objects = [];
+    const duplicatesIndexes = [];
     inspectNode(object, objects, duplicatesIndexes);
-    for (
-      index = 0, length = duplicatesIndexes.length;
-      index < length;
-      index += 1
-    ) {
+    const length = duplicatesIndexes.length;
+    for (let index = 0; index < length; index += 1) {
       state.duplicates.push(objects[duplicatesIndexes[index]]);
     }
     state.usedDuplicates = new Array(length);
   }
   function inspectNode(object, objects, duplicatesIndexes) {
-    var objectKeyList, index, length;
     if (object !== null && typeof object === 'object') {
-      index = objects.indexOf(object);
+      const index = objects.indexOf(object);
       if (index !== -1) {
         if (duplicatesIndexes.indexOf(index) === -1) {
           duplicatesIndexes.push(index);
@@ -15411,21 +15583,13 @@ var dswdaRolluppluginWorker = (function (
       } else {
         objects.push(object);
         if (Array.isArray(object)) {
-          for (index = 0, length = object.length; index < length; index += 1) {
-            inspectNode(object[index], objects, duplicatesIndexes);
+          for (let i = 0, length = object.length; i < length; i += 1) {
+            inspectNode(object[i], objects, duplicatesIndexes);
           }
         } else {
-          objectKeyList = Object.keys(object);
-          for (
-            index = 0, length = objectKeyList.length;
-            index < length;
-            index += 1
-          ) {
-            inspectNode(
-              object[objectKeyList[index]],
-              objects,
-              duplicatesIndexes
-            );
+          const objectKeyList = Object.keys(object);
+          for (let i = 0, length = objectKeyList.length; i < length; i += 1) {
+            inspectNode(object[objectKeyList[i]], objects, duplicatesIndexes);
           }
         }
       }
@@ -15433,9 +15597,9 @@ var dswdaRolluppluginWorker = (function (
   }
   function dump(input, options) {
     options = options || {};
-    var state = new State(options);
+    const state = new State(options);
     if (!state.noRefs) getDuplicateReferences(input, state);
-    var value = input;
+    let value = input;
     if (state.replacer) {
       value = state.replacer.call({ '': value }, '', value);
     }
@@ -15444,8 +15608,8 @@ var dswdaRolluppluginWorker = (function (
   }
   dumper$1.dump = dump;
 
-  var loader = loader$1;
-  var dumper = dumper$1;
+  const loader = loader$1;
+  const dumper = dumper$1;
   function renamed(from, to) {
     return function () {
       throw new Error(
@@ -15488,12 +15652,12 @@ var dswdaRolluppluginWorker = (function (
   jsYaml.safeDump = renamed('safeDump', 'dump');
 
   const fs = require$$0__default['default'];
-  const path$2 = require$$0__default$1['default'];
+  const path$1 = require$$1__default['default'];
   const ejs = ejs$1;
   const chalk = source;
   const { BUILD_SOURCE, SOURCE_CONFIG_NAME } = constants$5;
   const yaml = jsYaml;
-  const resolve$1 = path$2.resolve;
+  const resolve$1 = path$1.resolve;
   const log = console.log;
   const dir = resolve$1(__dirname, '../packages');
   const middlesDir = resolve$1(__dirname, '../middles');
@@ -15554,7 +15718,10 @@ var dswdaRolluppluginWorker = (function (
     if (list.length) {
       return list;
     }
-    return getDefaultTargets(path);
+    return targets.filter(target => {
+      const targetPath = resolve$1(path, target, 'package.json');
+      return fs.existsSync(targetPath);
+    });
   }
   function existPath(filePath) {
     return fs.existsSync(filePath);
@@ -15707,7 +15874,7 @@ var dswdaRolluppluginWorker = (function (
     if (!Array.isArray(moduleSource)) return false;
     return { source: moduleSource, path: modulePath };
   }
-  var utils$5 = {
+  var utils$6 = {
     findModuleSource,
     hasOwn,
     loadYamlFile,
@@ -15927,13 +16094,11 @@ var dswdaRolluppluginWorker = (function (
   })(estreeWalker, estreeWalker.exports);
   getDefaultExportFromCjs(estreeWalker.exports);
 
-  var picomatch$1 = { exports: {} };
+  var utils$5 = {};
 
-  var utils$4 = {};
-
-  const path$1 = require$$0__default$1['default'];
   const WIN_SLASH = '\\\\/';
   const WIN_NO_SLASH = `[^${WIN_SLASH}]`;
+  const DEFAULT_MAX_EXTGLOB_RECURSION = 0;
   const DOT_LITERAL = '\\.';
   const PLUS_LITERAL = '\\+';
   const QMARK_LITERAL = '\\?';
@@ -15949,6 +16114,7 @@ var dswdaRolluppluginWorker = (function (
   const NO_DOTS_SLASH = `(?!${DOTS_SLASH})`;
   const QMARK_NO_DOT = `[^.${SLASH_LITERAL}]`;
   const STAR = `${QMARK}*?`;
+  const SEP = '/';
   const POSIX_CHARS = {
     DOT_LITERAL,
     PLUS_LITERAL,
@@ -15964,7 +16130,8 @@ var dswdaRolluppluginWorker = (function (
     NO_DOTS_SLASH,
     QMARK_NO_DOT,
     STAR,
-    START_ANCHOR
+    START_ANCHOR,
+    SEP
   };
   const WINDOWS_CHARS = {
     ...POSIX_CHARS,
@@ -15978,9 +16145,11 @@ var dswdaRolluppluginWorker = (function (
     NO_DOTS_SLASH: `(?!${DOT_LITERAL}{1,2}(?:[${WIN_SLASH}]|$))`,
     QMARK_NO_DOT: `[^.${WIN_SLASH}]`,
     START_ANCHOR: `(?:^|[${WIN_SLASH}])`,
-    END_ANCHOR: `(?:[${WIN_SLASH}]|$)`
+    END_ANCHOR: `(?:[${WIN_SLASH}]|$)`,
+    SEP: '\\'
   };
   const POSIX_REGEX_SOURCE$1 = {
+    __proto__: null,
     alnum: 'a-zA-Z0-9',
     alpha: 'a-zA-Z',
     ascii: '\\x00-\\x7F',
@@ -15997,6 +16166,7 @@ var dswdaRolluppluginWorker = (function (
     xdigit: 'A-Fa-f0-9'
   };
   var constants$4 = {
+    DEFAULT_MAX_EXTGLOB_RECURSION,
     MAX_LENGTH: 1024 * 64,
     POSIX_REGEX_SOURCE: POSIX_REGEX_SOURCE$1,
     REGEX_BACKSLASH: /\\(?![*+?^${}(|)[\]])/g,
@@ -16006,6 +16176,7 @@ var dswdaRolluppluginWorker = (function (
     REGEX_SPECIAL_CHARS_GLOBAL: /([-*+?.^${}(|)[\]])/g,
     REGEX_REMOVE_BACKSLASH: /(?:\[.*?[^\\]\]|\\(?=.))/g,
     REPLACEMENTS: {
+      __proto__: null,
       '***': '*',
       '**/**': '**',
       '**/**/**': '**'
@@ -16053,7 +16224,6 @@ var dswdaRolluppluginWorker = (function (
     CHAR_UNDERSCORE: 95,
     CHAR_VERTICAL_LINE: 124,
     CHAR_ZERO_WIDTH_NOBREAK_SPACE: 65279,
-    SEP: path$1.sep,
     extglobChars(chars) {
       return {
         '!': { type: 'negate', open: '(?:(?!(?:', close: `))${chars.STAR})` },
@@ -16069,8 +16239,6 @@ var dswdaRolluppluginWorker = (function (
   };
 
   (function (exports) {
-    const path = require$$0__default$1['default'];
-    const win32 = process.platform === 'win32';
     const {
       REGEX_BACKSLASH,
       REGEX_REMOVE_BACKSLASH,
@@ -16084,26 +16252,20 @@ var dswdaRolluppluginWorker = (function (
     exports.escapeRegex = str =>
       str.replace(REGEX_SPECIAL_CHARS_GLOBAL, '\\$1');
     exports.toPosixSlashes = str => str.replace(REGEX_BACKSLASH, '/');
+    exports.isWindows = () => {
+      if (typeof navigator !== 'undefined' && navigator.platform) {
+        const platform = navigator.platform.toLowerCase();
+        return platform === 'win32' || platform === 'windows';
+      }
+      if (typeof process !== 'undefined' && process.platform) {
+        return process.platform === 'win32';
+      }
+      return false;
+    };
     exports.removeBackslashes = str => {
       return str.replace(REGEX_REMOVE_BACKSLASH, match => {
         return match === '\\' ? '' : match;
       });
-    };
-    exports.supportsLookbehinds = () => {
-      const segs = process.version.slice(1).split('.').map(Number);
-      if (
-        (segs.length === 3 && segs[0] >= 9) ||
-        (segs[0] === 8 && segs[1] >= 10)
-      ) {
-        return true;
-      }
-      return false;
-    };
-    exports.isWindows = options => {
-      if (options && typeof options.windows === 'boolean') {
-        return options.windows;
-      }
-      return win32 === true || path.sep === '\\';
     };
     exports.escapeLast = (input, char, lastIdx) => {
       const idx = input.lastIndexOf(char, lastIdx);
@@ -16129,9 +16291,17 @@ var dswdaRolluppluginWorker = (function (
       }
       return output;
     };
-  })(utils$4);
+    exports.basename = (path, { windows } = {}) => {
+      const segs = path.split(windows ? /[\\/]/ : '/');
+      const last = segs[segs.length - 1];
+      if (last === '') {
+        return segs[segs.length - 2];
+      }
+      return last;
+    };
+  })(utils$5);
 
-  const utils$3 = utils$4;
+  const utils$4 = utils$5;
   const {
     CHAR_ASTERISK,
     CHAR_AT,
@@ -16390,9 +16560,9 @@ var dswdaRolluppluginWorker = (function (
       }
     }
     if (opts.unescape === true) {
-      if (glob) glob = utils$3.removeBackslashes(glob);
+      if (glob) glob = utils$4.removeBackslashes(glob);
       if (base && backslashes === true) {
-        base = utils$3.removeBackslashes(base);
+        base = utils$4.removeBackslashes(base);
       }
     }
     const state = {
@@ -16454,7 +16624,7 @@ var dswdaRolluppluginWorker = (function (
   var scan_1 = scan$1;
 
   const constants$3 = constants$4;
-  const utils$2 = utils$4;
+  const utils$3 = utils$5;
   const {
     MAX_LENGTH,
     POSIX_REGEX_SOURCE,
@@ -16471,12 +16641,233 @@ var dswdaRolluppluginWorker = (function (
     try {
       new RegExp(value);
     } catch (ex) {
-      return args.map(v => utils$2.escapeRegex(v)).join('..');
+      return args.map(v => utils$3.escapeRegex(v)).join('..');
     }
     return value;
   };
   const syntaxError = (type, char) => {
     return `Missing ${type}: "${char}" - use "\\\\${char}" to match literal characters`;
+  };
+  const splitTopLevel = input => {
+    const parts = [];
+    let bracket = 0;
+    let paren = 0;
+    let quote = 0;
+    let value = '';
+    let escaped = false;
+    for (const ch of input) {
+      if (escaped === true) {
+        value += ch;
+        escaped = false;
+        continue;
+      }
+      if (ch === '\\') {
+        value += ch;
+        escaped = true;
+        continue;
+      }
+      if (ch === '"') {
+        quote = quote === 1 ? 0 : 1;
+        value += ch;
+        continue;
+      }
+      if (quote === 0) {
+        if (ch === '[') {
+          bracket++;
+        } else if (ch === ']' && bracket > 0) {
+          bracket--;
+        } else if (bracket === 0) {
+          if (ch === '(') {
+            paren++;
+          } else if (ch === ')' && paren > 0) {
+            paren--;
+          } else if (ch === '|' && paren === 0) {
+            parts.push(value);
+            value = '';
+            continue;
+          }
+        }
+      }
+      value += ch;
+    }
+    parts.push(value);
+    return parts;
+  };
+  const isPlainBranch = branch => {
+    let escaped = false;
+    for (const ch of branch) {
+      if (escaped === true) {
+        escaped = false;
+        continue;
+      }
+      if (ch === '\\') {
+        escaped = true;
+        continue;
+      }
+      if (/[?*+@!()[\]{}]/.test(ch)) {
+        return false;
+      }
+    }
+    return true;
+  };
+  const normalizeSimpleBranch = branch => {
+    let value = branch.trim();
+    let changed = true;
+    while (changed === true) {
+      changed = false;
+      if (/^@\([^\\()[\]{}|]+\)$/.test(value)) {
+        value = value.slice(2, -1);
+        changed = true;
+      }
+    }
+    if (!isPlainBranch(value)) {
+      return;
+    }
+    return value.replace(/\\(.)/g, '$1');
+  };
+  const hasRepeatedCharPrefixOverlap = branches => {
+    const values = branches.map(normalizeSimpleBranch).filter(Boolean);
+    for (let i = 0; i < values.length; i++) {
+      for (let j = i + 1; j < values.length; j++) {
+        const a = values[i];
+        const b = values[j];
+        const char = a[0];
+        if (
+          !char ||
+          a !== char.repeat(a.length) ||
+          b !== char.repeat(b.length)
+        ) {
+          continue;
+        }
+        if (a === b || a.startsWith(b) || b.startsWith(a)) {
+          return true;
+        }
+      }
+    }
+    return false;
+  };
+  const parseRepeatedExtglob = (pattern, requireEnd = true) => {
+    if ((pattern[0] !== '+' && pattern[0] !== '*') || pattern[1] !== '(') {
+      return;
+    }
+    let bracket = 0;
+    let paren = 0;
+    let quote = 0;
+    let escaped = false;
+    for (let i = 1; i < pattern.length; i++) {
+      const ch = pattern[i];
+      if (escaped === true) {
+        escaped = false;
+        continue;
+      }
+      if (ch === '\\') {
+        escaped = true;
+        continue;
+      }
+      if (ch === '"') {
+        quote = quote === 1 ? 0 : 1;
+        continue;
+      }
+      if (quote === 1) {
+        continue;
+      }
+      if (ch === '[') {
+        bracket++;
+        continue;
+      }
+      if (ch === ']' && bracket > 0) {
+        bracket--;
+        continue;
+      }
+      if (bracket > 0) {
+        continue;
+      }
+      if (ch === '(') {
+        paren++;
+        continue;
+      }
+      if (ch === ')') {
+        paren--;
+        if (paren === 0) {
+          if (requireEnd === true && i !== pattern.length - 1) {
+            return;
+          }
+          return {
+            type: pattern[0],
+            body: pattern.slice(2, i),
+            end: i
+          };
+        }
+      }
+    }
+  };
+  const getStarExtglobSequenceOutput = pattern => {
+    let index = 0;
+    const chars = [];
+    while (index < pattern.length) {
+      const match = parseRepeatedExtglob(pattern.slice(index), false);
+      if (!match || match.type !== '*') {
+        return;
+      }
+      const branches = splitTopLevel(match.body).map(branch => branch.trim());
+      if (branches.length !== 1) {
+        return;
+      }
+      const branch = normalizeSimpleBranch(branches[0]);
+      if (!branch || branch.length !== 1) {
+        return;
+      }
+      chars.push(branch);
+      index += match.end + 1;
+    }
+    if (chars.length < 1) {
+      return;
+    }
+    const source =
+      chars.length === 1
+        ? utils$3.escapeRegex(chars[0])
+        : `[${chars.map(ch => utils$3.escapeRegex(ch)).join('')}]`;
+    return `${source}*`;
+  };
+  const repeatedExtglobRecursion = pattern => {
+    let depth = 0;
+    let value = pattern.trim();
+    let match = parseRepeatedExtglob(value);
+    while (match) {
+      depth++;
+      value = match.body.trim();
+      match = parseRepeatedExtglob(value);
+    }
+    return depth;
+  };
+  const analyzeRepeatedExtglob = (body, options) => {
+    if (options.maxExtglobRecursion === false) {
+      return { risky: false };
+    }
+    const max =
+      typeof options.maxExtglobRecursion === 'number'
+        ? options.maxExtglobRecursion
+        : constants$3.DEFAULT_MAX_EXTGLOB_RECURSION;
+    const branches = splitTopLevel(body).map(branch => branch.trim());
+    if (branches.length > 1) {
+      if (
+        branches.some(branch => branch === '') ||
+        branches.some(branch => /^[*?]+$/.test(branch)) ||
+        hasRepeatedCharPrefixOverlap(branches)
+      ) {
+        return { risky: true };
+      }
+    }
+    for (const branch of branches) {
+      const safeOutput = getStarExtglobSequenceOutput(branch);
+      if (safeOutput) {
+        return { risky: true, safeOutput };
+      }
+      if (repeatedExtglobRecursion(branch) > max) {
+        return { risky: true };
+      }
+    }
+    return { risky: false };
   };
   const parse$1 = (input, options) => {
     if (typeof input !== 'string') {
@@ -16497,8 +16888,7 @@ var dswdaRolluppluginWorker = (function (
     const bos = { type: 'bos', value: '', output: opts.prepend || '' };
     const tokens = [bos];
     const capture = opts.capture ? '' : '?:';
-    const win32 = utils$2.isWindows(options);
-    const PLATFORM_CHARS = constants$3.globChars(win32);
+    const PLATFORM_CHARS = constants$3.globChars(opts.windows);
     const EXTGLOB_CHARS = constants$3.extglobChars(PLATFORM_CHARS);
     const {
       DOT_LITERAL,
@@ -16545,7 +16935,7 @@ var dswdaRolluppluginWorker = (function (
       globstar: false,
       tokens
     };
-    input = utils$2.removePrefix(input, state);
+    input = utils$3.removePrefix(input, state);
     len = input.length;
     const extglobs = [];
     const braces = [];
@@ -16611,8 +17001,8 @@ var dswdaRolluppluginWorker = (function (
       }
       if (tok.value || tok.output) append(tok);
       if (prev && prev.type === 'text' && tok.type === 'text') {
+        prev.output = (prev.output || prev.value) + tok.value;
         prev.value += tok.value;
-        prev.output = (prev.output || '') + tok.value;
         return;
       }
       tok.prev = prev;
@@ -16624,6 +17014,8 @@ var dswdaRolluppluginWorker = (function (
       token.prev = prev;
       token.parens = state.parens;
       token.output = state.output;
+      token.startIndex = state.index;
+      token.tokensIndex = tokens.length;
       const output = (opts.capture ? '(' : '') + token.open;
       increment('parens');
       push({ type, value, output: state.output ? '' : ONE_CHAR });
@@ -16631,6 +17023,29 @@ var dswdaRolluppluginWorker = (function (
       extglobs.push(token);
     };
     const extglobClose = token => {
+      const literal = input.slice(token.startIndex, state.index + 1);
+      const body = input.slice(token.startIndex + 2, state.index);
+      const analysis = analyzeRepeatedExtglob(body, opts);
+      if ((token.type === 'plus' || token.type === 'star') && analysis.risky) {
+        const safeOutput = analysis.safeOutput
+          ? (token.output ? '' : ONE_CHAR) +
+            (opts.capture ? `(${analysis.safeOutput})` : analysis.safeOutput)
+          : undefined;
+        const open = tokens[token.tokensIndex];
+        open.type = 'text';
+        open.value = literal;
+        open.output = safeOutput || utils$3.escapeRegex(literal);
+        for (let i = token.tokensIndex + 1; i < tokens.length; i++) {
+          tokens[i].value = '';
+          tokens[i].output = '';
+          delete tokens[i].suffix;
+        }
+        state.output = token.output + open.output;
+        state.backtrack = true;
+        push({ type: 'paren', extglob: true, value, output: '' });
+        decrement('parens');
+        return;
+      }
       let output = token.close + (opts.capture ? ')' : '');
       let rest;
       if (token.type === 'negate') {
@@ -16706,7 +17121,7 @@ var dswdaRolluppluginWorker = (function (
         state.output = input;
         return state;
       }
-      state.output = utils$2.wrapOutput(output, state, options);
+      state.output = utils$3.wrapOutput(output, state, options);
       return state;
     }
     while (!eos()) {
@@ -16788,7 +17203,7 @@ var dswdaRolluppluginWorker = (function (
         continue;
       }
       if (state.quotes === 1 && value !== '"') {
-        value = utils$2.escapeRegex(value);
+        value = utils$3.escapeRegex(value);
         prev.value += value;
         append({ value });
         continue;
@@ -16858,11 +17273,11 @@ var dswdaRolluppluginWorker = (function (
         append({ value });
         if (
           opts.literalBrackets === false ||
-          utils$2.hasRegexChars(prevValue)
+          utils$3.hasRegexChars(prevValue)
         ) {
           continue;
         }
-        const escaped = utils$2.escapeRegex(prev.value);
+        const escaped = utils$3.escapeRegex(prev.value);
         state.output = state.output.slice(0, -prev.value.length);
         if (opts.literalBrackets === true) {
           state.output += escaped;
@@ -16987,11 +17402,6 @@ var dswdaRolluppluginWorker = (function (
         if (prev && prev.type === 'paren') {
           const next = peek();
           let output = value;
-          if (next === '<' && !utils$2.supportsLookbehinds()) {
-            throw new Error(
-              'Node.js v10 or higher is required for regex lookbehinds'
-            );
-          }
           if (
             (prev.value === '(' && !/[!=<:]/.test(next)) ||
             (next === '<' && !/<([!=]|\w+>)/.test(remaining()))
@@ -17225,19 +17635,19 @@ var dswdaRolluppluginWorker = (function (
     while (state.brackets > 0) {
       if (opts.strictBrackets === true)
         throw new SyntaxError(syntaxError('closing', ']'));
-      state.output = utils$2.escapeLast(state.output, '[');
+      state.output = utils$3.escapeLast(state.output, '[');
       decrement('brackets');
     }
     while (state.parens > 0) {
       if (opts.strictBrackets === true)
         throw new SyntaxError(syntaxError('closing', ')'));
-      state.output = utils$2.escapeLast(state.output, '(');
+      state.output = utils$3.escapeLast(state.output, '(');
       decrement('parens');
     }
     while (state.braces > 0) {
       if (opts.strictBrackets === true)
         throw new SyntaxError(syntaxError('closing', '}'));
-      state.output = utils$2.escapeLast(state.output, '{');
+      state.output = utils$3.escapeLast(state.output, '{');
       decrement('braces');
     }
     if (
@@ -17270,7 +17680,6 @@ var dswdaRolluppluginWorker = (function (
       );
     }
     input = REPLACEMENTS[input] || input;
-    const win32 = utils$2.isWindows(options);
     const {
       DOT_LITERAL,
       SLASH_LITERAL,
@@ -17281,7 +17690,7 @@ var dswdaRolluppluginWorker = (function (
       NO_DOTS_SLASH,
       STAR,
       START_ANCHOR
-    } = constants$3.globChars(win32);
+    } = constants$3.globChars(opts.windows);
     const nodot = opts.dot ? NO_DOTS : NO_DOT;
     const slashDot = opts.dot ? NO_DOTS_SLASH : NO_DOT;
     const capture = opts.capture ? '' : '?:';
@@ -17329,7 +17738,7 @@ var dswdaRolluppluginWorker = (function (
         }
       }
     };
-    const output = utils$2.removePrefix(input, state);
+    const output = utils$3.removePrefix(input, state);
     let source = create(output);
     if (source && opts.strictSlashes !== true) {
       source += `${SLASH_LITERAL}?`;
@@ -17338,16 +17747,15 @@ var dswdaRolluppluginWorker = (function (
   };
   var parse_1 = parse$1;
 
-  const path = require$$0__default$1['default'];
   const scan = scan_1;
   const parse = parse_1;
-  const utils$1 = utils$4;
+  const utils$2 = utils$5;
   const constants$2 = constants$4;
   const isObject$1 = val =>
     val && typeof val === 'object' && !Array.isArray(val);
-  const picomatch = (glob, options, returnState = false) => {
+  const picomatch$1 = (glob, options, returnState = false) => {
     if (Array.isArray(glob)) {
-      const fns = glob.map(input => picomatch(input, options, returnState));
+      const fns = glob.map(input => picomatch$1(input, options, returnState));
       const arrayMatcher = str => {
         for (const isMatch of fns) {
           const state = isMatch(str);
@@ -17362,10 +17770,10 @@ var dswdaRolluppluginWorker = (function (
       throw new TypeError('Expected pattern to be a non-empty string');
     }
     const opts = options || {};
-    const posix = utils$1.isWindows(options);
+    const posix = opts.windows;
     const regex = isState
-      ? picomatch.compileRe(glob, options)
-      : picomatch.makeRe(glob, options, false, true);
+      ? picomatch$1.compileRe(glob, options)
+      : picomatch$1.makeRe(glob, options, false, true);
     const state = regex.state;
     delete regex.state;
     let isIgnored = () => false;
@@ -17376,13 +17784,15 @@ var dswdaRolluppluginWorker = (function (
         onMatch: null,
         onResult: null
       };
-      isIgnored = picomatch(opts.ignore, ignoreOpts, returnState);
+      isIgnored = picomatch$1(opts.ignore, ignoreOpts, returnState);
     }
     const matcher = (input, returnObject = false) => {
-      const { isMatch, match, output } = picomatch.test(input, regex, options, {
-        glob,
-        posix
-      });
+      const { isMatch, match, output } = picomatch$1.test(
+        input,
+        regex,
+        options,
+        { glob, posix }
+      );
       const result = {
         glob,
         state,
@@ -17417,7 +17827,7 @@ var dswdaRolluppluginWorker = (function (
     }
     return matcher;
   };
-  picomatch.test = (input, regex, options, { glob, posix } = {}) => {
+  picomatch$1.test = (input, regex, options, { glob, posix } = {}) => {
     if (typeof input !== 'string') {
       throw new TypeError('Expected input to be a string');
     }
@@ -17425,7 +17835,7 @@ var dswdaRolluppluginWorker = (function (
       return { isMatch: false, output: '' };
     }
     const opts = options || {};
-    const format = opts.format || (posix ? utils$1.toPosixSlashes : null);
+    const format = opts.format || (posix ? utils$2.toPosixSlashes : null);
     let match = input === glob;
     let output = match && format ? format(input) : input;
     if (match === false) {
@@ -17434,32 +17844,27 @@ var dswdaRolluppluginWorker = (function (
     }
     if (match === false || opts.capture === true) {
       if (opts.matchBase === true || opts.basename === true) {
-        match = picomatch.matchBase(input, regex, options, posix);
+        match = picomatch$1.matchBase(input, regex, options, posix);
       } else {
         match = regex.exec(output);
       }
     }
     return { isMatch: Boolean(match), match, output };
   };
-  picomatch.matchBase = (
-    input,
-    glob,
-    options,
-    posix = utils$1.isWindows(options)
-  ) => {
+  picomatch$1.matchBase = (input, glob, options) => {
     const regex =
-      glob instanceof RegExp ? glob : picomatch.makeRe(glob, options);
-    return regex.test(path.basename(input));
+      glob instanceof RegExp ? glob : picomatch$1.makeRe(glob, options);
+    return regex.test(utils$2.basename(input));
   };
-  picomatch.isMatch = (str, patterns, options) =>
-    picomatch(patterns, options)(str);
-  picomatch.parse = (pattern, options) => {
+  picomatch$1.isMatch = (str, patterns, options) =>
+    picomatch$1(patterns, options)(str);
+  picomatch$1.parse = (pattern, options) => {
     if (Array.isArray(pattern))
-      return pattern.map(p => picomatch.parse(p, options));
+      return pattern.map(p => picomatch$1.parse(p, options));
     return parse(pattern, { ...options, fastpaths: false });
   };
-  picomatch.scan = (input, options) => scan(input, options);
-  picomatch.compileRe = (
+  picomatch$1.scan = (input, options) => scan(input, options);
+  picomatch$1.compileRe = (
     state,
     options,
     returnOutput = false,
@@ -17475,13 +17880,13 @@ var dswdaRolluppluginWorker = (function (
     if (state && state.negated === true) {
       source = `^(?!${source}).*$`;
     }
-    const regex = picomatch.toRegex(source, options);
+    const regex = picomatch$1.toRegex(source, options);
     if (returnState === true) {
       regex.state = state;
     }
     return regex;
   };
-  picomatch.makeRe = (
+  picomatch$1.makeRe = (
     input,
     options = {},
     returnOutput = false,
@@ -17497,9 +17902,9 @@ var dswdaRolluppluginWorker = (function (
     if (!parsed.output) {
       parsed = parse(input, options);
     }
-    return picomatch.compileRe(parsed, options, returnOutput, returnState);
+    return picomatch$1.compileRe(parsed, options, returnOutput, returnState);
   };
-  picomatch.toRegex = (source, options) => {
+  picomatch$1.toRegex = (source, options) => {
     try {
       const opts = options || {};
       return new RegExp(source, opts.flags || (opts.nocase ? 'i' : ''));
@@ -17508,19 +17913,28 @@ var dswdaRolluppluginWorker = (function (
       return /$^/;
     }
   };
-  picomatch.constants = constants$2;
-  var picomatch_1 = picomatch;
+  picomatch$1.constants = constants$2;
+  var picomatch_1$1 = picomatch$1;
 
-  (function (module) {
-    module.exports = picomatch_1;
-  })(picomatch$1);
-  getDefaultExportFromCjs(picomatch$1.exports);
+  const pico = picomatch_1$1;
+  const utils$1 = utils$5;
+  function picomatch(glob, options, returnState = false) {
+    if (
+      options &&
+      (options.windows === null || options.windows === undefined)
+    ) {
+      options = { ...options, windows: utils$1.isWindows() };
+    }
+    return pico(glob, options, returnState);
+  }
+  Object.assign(picomatch, pico);
+  var picomatch_1 = picomatch;
 
   (function (module, exports) {
     Object.defineProperty(exports, '__esModule', { value: true });
-    var path = require$$0__default$1['default'];
+    var path = require$$1__default['default'];
     var estreeWalker$1 = estreeWalker.exports;
-    var pm = picomatch$1.exports;
+    var pm = picomatch_1;
     const addExtension = function addExtension(filename, ext = '.js') {
       let result = `${filename}`;
       if (!path.extname(filename)) result += ext;
@@ -17595,7 +18009,7 @@ var dswdaRolluppluginWorker = (function (
       estreeWalker$1.walk(ast, {
         enter(n, parent) {
           const node = n;
-          if (/(Function|Class)Declaration/.test(node.type)) {
+          if (/(?:Function|Class)Declaration/.test(node.type)) {
             scope.addDeclaration(node, false, false);
           }
           if (node.type === 'VariableDeclaration') {
@@ -17606,7 +18020,7 @@ var dswdaRolluppluginWorker = (function (
             });
           }
           let newScope;
-          if (/Function/.test(node.type)) {
+          if (node.type.includes('Function')) {
             const func = node;
             newScope = new Scope({
               parent: scope,
@@ -17617,13 +18031,16 @@ var dswdaRolluppluginWorker = (function (
               newScope.addDeclaration(func, false, false);
             }
           }
-          if (/For(In|Of)?Statement/.test(node.type)) {
+          if (/For(?:In|Of)?Statement/.test(node.type)) {
             newScope = new Scope({
               parent: scope,
               block: true
             });
           }
-          if (node.type === 'BlockStatement' && !/Function/.test(parent.type)) {
+          if (
+            node.type === 'BlockStatement' &&
+            !parent.type.includes('Function')
+          ) {
             newScope = new Scope({
               parent: scope,
               block: true
@@ -17659,8 +18076,9 @@ var dswdaRolluppluginWorker = (function (
       if (thing == null) return [];
       return [thing];
     }
+    const normalizePathRegExp = new RegExp(`\\${path.win32.sep}`, 'g');
     const normalizePath = function normalizePath(filename) {
-      return filename.split(path.win32.sep).join(path.posix.sep);
+      return filename.replace(normalizePathRegExp, path.posix.sep);
     };
     function getMatcherString(id, resolutionBase) {
       if (
@@ -17690,16 +18108,24 @@ var dswdaRolluppluginWorker = (function (
             };
       const includeMatchers = ensureArray(include).map(getMatcher);
       const excludeMatchers = ensureArray(exclude).map(getMatcher);
+      if (!includeMatchers.length && !excludeMatchers.length)
+        return id => typeof id === 'string' && !id.includes('\0');
       return function result(id) {
         if (typeof id !== 'string') return false;
-        if (/\0/.test(id)) return false;
+        if (id.includes('\0')) return false;
         const pathId = normalizePath(id);
         for (let i = 0; i < excludeMatchers.length; ++i) {
           const matcher = excludeMatchers[i];
+          if (matcher instanceof RegExp) {
+            matcher.lastIndex = 0;
+          }
           if (matcher.test(pathId)) return false;
         }
         for (let i = 0; i < includeMatchers.length; ++i) {
           const matcher = includeMatchers[i];
+          if (matcher instanceof RegExp) {
+            matcher.lastIndex = 0;
+          }
           if (matcher.test(pathId)) return true;
         }
         return !includeMatchers.length;
@@ -17780,6 +18206,8 @@ var dswdaRolluppluginWorker = (function (
       if (hasStringIsWellFormed) return input.isWellFormed();
       return !/\p{Surrogate}/u.test(input);
     }
+    const identifierNameRE =
+      /^[$_\p{ID_Start}][$\u200c\u200d\p{ID_Continue}]*$/u;
     const dataToEsm = function dataToEsm(data, options = {}) {
       var _a, _b;
       const t = options.compact
@@ -17806,7 +18234,7 @@ var dswdaRolluppluginWorker = (function (
       for (const key of Object.keys(data)) {
         const underbarPrefixLength =
           (_b =
-            (_a = key.match(/^(_+)/)) === null || _a === void 0
+            (_a = /^(_+)/.exec(key)) === null || _a === void 0
               ? void 0
               : _a[0].length) !== null && _b !== void 0
             ? _b
@@ -17838,16 +18266,24 @@ var dswdaRolluppluginWorker = (function (
               ''
             )}`
           );
-          if (options.includeArbitraryNames && isWellFormedString(key)) {
-            const variableName = `${arbitraryNamePrefix}${arbitraryNameExportRows.length}`;
-            namedExportCode += `${declarationType} ${variableName}${_}=${_}${serialize(
-              value,
-              options.compact ? null : t,
-              ''
-            )};${n}`;
-            arbitraryNameExportRows.push(
-              `${variableName} as ${JSON.stringify(key)}`
-            );
+          if (key !== 'default') {
+            const isIdentifierName = identifierNameRE.test(key);
+            if (
+              isIdentifierName ||
+              (options.includeArbitraryNames && isWellFormedString(key))
+            ) {
+              const variableName = `${arbitraryNamePrefix}${arbitraryNameExportRows.length}`;
+              namedExportCode += `${declarationType} ${variableName}${_}=${_}${serialize(
+                value,
+                options.compact ? null : t,
+                ''
+              )};${n}`;
+              arbitraryNameExportRows.push(
+                `${variableName} as ${
+                  isIdentifierName ? key : JSON.stringify(key)
+                }`
+              );
+            }
           }
         }
       }
@@ -17862,23 +18298,52 @@ var dswdaRolluppluginWorker = (function (
       )}${n}};${n}`;
       return `${namedExportCode}${arbitraryExportCode}${defaultExportCode}`;
     };
+    function exactRegex(str, flags) {
+      return new RegExp(`^${combineMultipleStrings(str)}$`, flags);
+    }
+    function prefixRegex(str, flags) {
+      return new RegExp(`^${combineMultipleStrings(str)}`, flags);
+    }
+    function suffixRegex(str, flags) {
+      return new RegExp(`${combineMultipleStrings(str)}$`, flags);
+    }
+    const escapeRegexRE = /[-/\\^$*+?.()|[\]{}]/g;
+    function escapeRegex(str) {
+      return str.replace(escapeRegexRE, '\\$&');
+    }
+    function combineMultipleStrings(str) {
+      if (Array.isArray(str)) {
+        const escapeStr = str.map(escapeRegex).join('|');
+        if (escapeStr && str.length > 1) {
+          return `(?:${escapeStr})`;
+        }
+        return escapeStr;
+      }
+      return escapeRegex(str);
+    }
     var index = {
       addExtension,
       attachScopes,
       createFilter,
       dataToEsm,
+      exactRegex,
       extractAssignedNames,
       makeLegalIdentifier,
-      normalizePath
+      normalizePath,
+      prefixRegex,
+      suffixRegex
     };
     exports.addExtension = addExtension;
     exports.attachScopes = attachScopes;
     exports.createFilter = createFilter;
     exports.dataToEsm = dataToEsm;
     exports.default = index;
+    exports.exactRegex = exactRegex;
     exports.extractAssignedNames = extractAssignedNames;
     exports.makeLegalIdentifier = makeLegalIdentifier;
     exports.normalizePath = normalizePath;
+    exports.prefixRegex = prefixRegex;
+    exports.suffixRegex = suffixRegex;
     module.exports = Object.assign(exports.default, exports);
   })(cjs, cjs.exports);
   getDefaultExportFromCjs(cjs.exports);
@@ -17896,13 +18361,13 @@ var dswdaRolluppluginWorker = (function (
   };
   var DEFAULT_SUFFIX$2 = ['.js', '.jsx', '.ts', '.mjs'];
   var prefix$2 = 'webworker::';
-  var placeholderCompilerCodeBackquoteRepalce$1 = '__BACKTICK__';
+  var placeholderCompilerCodeBackquoteRepalce = '__BACKTICK__';
   var regWorkerUrl$2 = new RegExp(
     '(?:[\'"])' + placeholderWorker$1 + '\\d+(?:[\'"])'
   );
   var constants$1 = {
     placeholderCompilerCodeBackquoteRepalce:
-      placeholderCompilerCodeBackquoteRepalce$1,
+      placeholderCompilerCodeBackquoteRepalce,
     commonReg: commonReg$1,
     workerReg: workerReg,
     importReg: importReg$1,
@@ -18497,7 +18962,7 @@ var dswdaRolluppluginWorker = (function (
 
   var normalizePath = cjs.exports.normalizePath;
   var get = lodash.exports.get;
-  var resolve = utils$5.resolve;
+  var resolve = utils$6.resolve;
   var Dependence$1 = Dependence_1;
   var matchAll = String.prototype.matchAll;
   var workerRegFactory$1 = function workerRegFactory(name) {
@@ -18539,14 +19004,16 @@ var dswdaRolluppluginWorker = (function (
       var param = {
         handler: match[1],
         from: match[2],
-        input: match.slice(-1)[0]
+        input: match.slice(-1)[0],
+        workerPath: ''
       };
       if (dep.hasParseFn) {
         var option = dep.parseFn(param);
         return Object.assign(match, {
           handler: get(option, 'handler', ''),
           from: get(option, 'from', ''),
-          input: get(option, 'input', '')
+          input: get(option, 'input', ''),
+          workerPath: get(option, 'workerPath', '')
         });
       }
       param.from = resolveAbsolutePath(normalizePath(param.from), dep);
@@ -18599,14 +19066,13 @@ var dswdaRolluppluginWorker = (function (
     isObject = lodash.exports.isObject,
     isString = lodash.exports.isString;
   var MagicString = magicString_cjs;
-  var readFile = utils$5.readFile;
+  var path = require$$1__default['default'];
+  var readFile = utils$6.readFile;
   var createFilter = cjs.exports.createFilter;
   var placeholderWorker = constants$1.placeholderWorker,
     DEFAULT_SUFFIX = constants$1.DEFAULT_SUFFIX,
     prefix = constants$1.prefix,
-    regWorkerUrl = constants$1.regWorkerUrl,
-    placeholderCompilerCodeBackquoteRepalce =
-      constants$1.placeholderCompilerCodeBackquoteRepalce;
+    regWorkerUrl = constants$1.regWorkerUrl;
   var Dependence = Dependence_1;
   var workerRegFactory = utils.workerRegFactory,
     createParsingRules = utils.createParsingRules;
@@ -18619,7 +19085,7 @@ var dswdaRolluppluginWorker = (function (
       .concat(workerCreateFunctionParam, ')=>{\n    let ')
       .concat(workerCodeName, " = '${")
       .concat(workerCreateFunctionParam, " || placeholderWorker}';\n    ")
-      .concat(workerCodeClosingNote, '\n    new Worker(')
+      .concat(workerCodeClosingNote, '\n    return new Worker(')
       .concat(workerCodeName, ');\n  })()`')
   );
   function filter(code, id, dep) {
@@ -18715,23 +19181,23 @@ var dswdaRolluppluginWorker = (function (
         return _asyncToGenerator(
           regenerator.mark(function _callee() {
             var path, resolveId, newId;
-            return regenerator.wrap(function _callee$(_context) {
+            return regenerator.wrap(function (_context) {
               while (1)
                 switch ((_context.prev = _context.next)) {
                   case 0:
                     if (dep.urlScheme.test(importee)) {
-                      _context.next = 2;
+                      _context.next = 1;
                       break;
                     }
                     return _context.abrupt('return', null);
-                  case 2:
+                  case 1:
                     path = importee.slice(prefix.length);
-                    _context.next = 5;
+                    _context.next = 2;
                     return _this.resolve(path, importer);
-                  case 5:
+                  case 2:
                     resolveId = _context.sent;
                     if (resolveId) {
-                      _context.next = 8;
+                      _context.next = 3;
                       break;
                     }
                     throw Error(
@@ -18739,10 +19205,10 @@ var dswdaRolluppluginWorker = (function (
                         .concat(path, "' from '")
                         .concat(importer, "'")
                     );
-                  case 8:
+                  case 3:
                     newId = resolveId.newId;
                     return _context.abrupt('return', prefix + newId);
-                  case 10:
+                  case 4:
                   case 'end':
                     return _context.stop();
                 }
@@ -18757,6 +19223,7 @@ var dswdaRolluppluginWorker = (function (
               importMatch,
               importName,
               fromPath,
+              workerPath,
               pckName,
               parser,
               match,
@@ -18765,41 +19232,43 @@ var dswdaRolluppluginWorker = (function (
               matchEnd,
               workerCode,
               workerUrl;
-            return regenerator.wrap(function _callee2$(_context2) {
+            return regenerator.wrap(function (_context2) {
               while (1)
                 switch ((_context2.prev = _context2.next)) {
                   case 0:
                     if (filter(code, id, dep)) {
-                      _context2.next = 2;
+                      _context2.next = 1;
                       break;
                     }
                     return _context2.abrupt('return', null);
-                  case 2:
+                  case 1:
                     sm = new MagicString(code);
                     importMatch = null;
                     importName = '';
                     fromPath = '';
+                    workerPath = '';
                     pckName = '';
                     parser = createParsingRules(dep);
                     while ((importMatch = parser(code)) !== null) {
                       importName = importMatch.handler;
                       fromPath = importMatch.from;
+                      workerPath = importMatch.workerPath || '';
                       sm.remove(
                         importMatch.index,
                         importMatch.index + importMatch[0].length
                       );
                     }
                     codeReg = workerRegFactory(importName);
-                  case 10:
+                  case 2:
                     if (!((match = codeReg.exec(code)) !== null)) {
-                      _context2.next = 23;
+                      _context2.next = 4;
                       break;
                     }
                     matchStart = match.index;
                     matchEnd = match.index + match[0].length;
-                    _context2.next = 15;
+                    _context2.next = 3;
                     return transCode(fromPath);
-                  case 15:
+                  case 3:
                     workerCode = _context2.sent;
                     workerUrl = placeholderWorker + Date.now();
                     if (!workerCode) {
@@ -18815,21 +19284,21 @@ var dswdaRolluppluginWorker = (function (
                         pckName: pckName,
                         id: id,
                         target: fromPath,
-                        worker: dep.workerPath
+                        worker: workerPath || dep.workerPath
                       });
                     sm.overwrite(
                       matchStart,
                       matchEnd,
                       workerFunction(workerUrl)
                     );
-                    _context2.next = 10;
+                    _context2.next = 2;
                     break;
-                  case 23:
+                  case 4:
                     return _context2.abrupt('return', {
                       code: sm.toString(),
                       map: sm.generateMap()
                     });
-                  case 24:
+                  case 5:
                   case 'end':
                     return _context2.stop();
                 }
@@ -18843,45 +19312,64 @@ var dswdaRolluppluginWorker = (function (
             var match,
               flag,
               config,
+              currentPackageName,
+              targetPackageName,
+              inlineSource,
               materialCode,
               _ref,
               equipment,
               materials,
               sm;
-            return regenerator.wrap(function _callee3$(_context3) {
+            return regenerator.wrap(function (_context3) {
               while (1)
                 switch ((_context3.prev = _context3.next)) {
                   case 0:
                     if (filter(code, chunk.facadeModuleId, dep, 'end')) {
+                      _context3.next = 1;
+                      break;
+                    }
+                    return _context3.abrupt('return', null);
+                  case 1:
+                    if ((match = code.match(regWorkerUrl))) {
                       _context3.next = 2;
                       break;
                     }
                     return _context3.abrupt('return', null);
                   case 2:
-                    if ((match = code.match(regWorkerUrl))) {
-                      _context3.next = 4;
-                      break;
-                    }
-                    return _context3.abrupt('return', null);
-                  case 4:
                     flag = match[0];
                     if (flag) {
-                      _context3.next = 7;
+                      _context3.next = 3;
                       break;
                     }
                     return _context3.abrupt('return', null);
-                  case 7:
+                  case 3:
                     config = dep.depConfig(flag.slice(1, -1));
-                    _context3.next = 10;
-                    return transCode(config.target, config.worker);
-                  case 10:
+                    currentPackageName = getGlobalBundlePackageName(
+                      chunk.fileName || ''
+                    );
+                    targetPackageName = getGlobalBundlePackageName(
+                      config.target || ''
+                    );
+                    inlineSource =
+                      currentPackageName &&
+                      targetPackageName &&
+                      currentPackageName === targetPackageName
+                        ? code
+                        : undefined;
+                    _context3.next = 4;
+                    return transCode(
+                      config.target,
+                      config.worker,
+                      inlineSource
+                    );
+                  case 4:
                     materialCode = _context3.sent;
                     if (materialCode) {
-                      _context3.next = 13;
+                      _context3.next = 5;
                       break;
                     }
                     return _context3.abrupt('return', null);
-                  case 13:
+                  case 5:
                     (_ref = materialCode || {}),
                       (equipment = _ref.equipment),
                       (materials = _ref.materials);
@@ -18892,7 +19380,7 @@ var dswdaRolluppluginWorker = (function (
                       code: sm.toString(),
                       map: sm.generateMap()
                     });
-                  case 16:
+                  case 6:
                   case 'end':
                     return _context3.stop();
                 }
@@ -18903,47 +19391,64 @@ var dswdaRolluppluginWorker = (function (
     };
   }
   function renderUrl(bufferStr) {
-    var blob = new Blob([
-      bufferStr.replaceAll(placeholderCompilerCodeBackquoteRepalce, '`')
-    ]);
+    var blob = new Blob([bufferStr]);
     return URL.createObjectURL(blob);
   }
-  function transCode(_x, _x2) {
+  function getGlobalBundlePackageName() {
+    var filePath =
+      arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : '';
+    var baseName = path.basename(filePath);
+    var match = baseName.match(/^(.*)\.global(?:-prod)?\.js$/);
+    return match ? match[1] : '';
+  }
+  function transCode(_x, _x2, _x3) {
     return _transCode.apply(this, arguments);
   }
   function _transCode() {
     _transCode = _asyncToGenerator(
-      regenerator.mark(function _callee4(filePath, workerPath) {
-        var source, workerSource, code;
-        return regenerator.wrap(function _callee4$(_context4) {
+      regenerator.mark(function _callee4(filePath, workerPath, inlineSource) {
+        var source, workerSource, code, _t;
+        return regenerator.wrap(function (_context4) {
           while (1)
             switch ((_context4.prev = _context4.next)) {
               case 0:
+                if (
+                  !(typeof inlineSource === 'string' && inlineSource.length)
+                ) {
+                  _context4.next = 1;
+                  break;
+                }
+                _t = inlineSource;
+                _context4.next = 3;
+                break;
+              case 1:
                 _context4.next = 2;
                 return readFile(filePath);
               case 2:
-                source = _context4.sent;
+                _t = _context4.sent;
+              case 3:
+                source = _t;
                 if (source) {
-                  _context4.next = 5;
+                  _context4.next = 4;
                   break;
                 }
                 return _context4.abrupt('return', false);
-              case 5:
+              case 4:
                 if (!workerPath) {
-                  _context4.next = 10;
+                  _context4.next = 6;
                   break;
                 }
-                _context4.next = 8;
+                _context4.next = 5;
                 return readFile(workerPath);
-              case 8:
+              case 5:
                 workerSource = _context4.sent;
                 if (workerSource) {
                   source = source + workerSource;
                 }
-              case 10:
+              case 6:
                 code = generatorCode(source);
                 return _context4.abrupt('return', code);
-              case 12:
+              case 7:
               case 'end':
                 return _context4.stop();
             }
@@ -18953,27 +19458,11 @@ var dswdaRolluppluginWorker = (function (
     return _transCode.apply(this, arguments);
   }
   function generatorCode(code) {
-    var materials = code.replaceAll(
-      '`',
-      placeholderCompilerCodeBackquoteRepalce
-    );
-    materials = materials.replace(
-      /(["'])([\s\S]*?)\1/g,
-      function (match, quote, content) {
-        var replaced = content.replace(/\\n/g, '');
-        return quote + replaced + quote;
-      }
-    );
     return {
-      equipment:
-        '\n// @ts-ignore \n' +
-        renderUrl
-          .toString()
-          .replaceAll(
-            'placeholderCompilerCodeBackquoteRepalce',
-            "'".concat(placeholderCompilerCodeBackquoteRepalce, "'")
-          ),
-      materials: ''.concat(renderUrl.name, '(`').concat(materials, '`)')
+      equipment: '\n// @ts-ignore \n' + renderUrl.toString(),
+      materials: ''
+        .concat(renderUrl.name, '(')
+        .concat(JSON.stringify(code), ')')
     };
   }
   function updateCode(code, reg, materials, equipment) {
@@ -18987,4 +19476,4 @@ var dswdaRolluppluginWorker = (function (
   Object.defineProperty(exports, '__esModule', { value: true });
 
   return exports;
-})({}, require$$0, require$$0$1, require$$0$2, require$$1);
+})({}, require$$1, require$$0, require$$0$1, require$$1$1);

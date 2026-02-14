@@ -65,7 +65,7 @@ export function isUpdateSetMetaType(updateSetMeta: SetMeta) {
   return true;
 }
 
-// join/where 组合阶段可能返回嵌套数组，这里先统一拍平成单层结果再继续投影�?
+// join/where 组合阶段可能返回嵌套数组，这里先统一拍平成单层结果再继续投影。
 function collectionResult(result: FlattenableQueryData): CursorResult {
   const queryData: CursorResult = [];
   if (!getLength(result)) {
@@ -316,7 +316,7 @@ export function del(options?: DeleteType | string) {
   });
 }
 
-// 当前仅支持单表更�?
+// 当前仅支持单表更新
 export function update(options: UpdateType) {
   return resultCB<ResultUpdate>(ResultType.DML, callBackOptions => {
     const { type, data, message } = checkUpdateOption(options);

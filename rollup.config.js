@@ -21,8 +21,6 @@ const {
   BUILD_SOURCE,
   SOURCE_CONFIG_NAME
 } = require('./scripts/constants');
-// eslint-disable-next-line no-debugger
-debugger;
 const masterVersion = require('./package.json').version;
 const packageFormats = process.env.formats && process.env.formats.split(',');
 const sourceMap = process.env.sourceMap === 'true';
@@ -72,12 +70,13 @@ const workerPlugin = function () {
         __dirname,
         `packages/${pkgName}/dist/${pkgName}.global-prod.js`
       );
+      option.workerPath = path.resolve(
+        __dirname,
+        `packages/${pkgName}/dist/${pkgName}.worker.js`
+      );
       return option;
     },
-    workerPath: path.resolve(
-      __dirname,
-      `packages/collection/dist/collection.worker.js`
-    )
+    workerPath: ''
   });
 };
 

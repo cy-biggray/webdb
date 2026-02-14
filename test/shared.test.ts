@@ -51,6 +51,7 @@ import { assignJoin } from '../packages/shared/src/assignJoin';
 import { MultiValueQueryIndex } from '../packages/shared/src/queryIndex';
 import { normalizeStoreOptions } from '../packages/shared/src/db/store';
 import { sortBy } from '../packages/shared/src/sortBy';
+import { WorkerPool } from '../packages/shared/src/workpool';
 
 beforeEach(() => {
   vi.stubGlobal('__DEV__', false);
@@ -315,6 +316,134 @@ describe('shared config', () => {
       ['warn', 'warn-message', { code: 1 }],
       ['error', 'error-message', 'detail']
     ]);
+  });
+});
+
+describe('shared worker pool', () => {
+  it('unwraps worker protocol responses and keeps legacy payload compatibility', async () => {
+    class MockWorker {
+      static instances: MockWorker[] = [];
+      onmessage: ((event: { data: unknown }) => void) | null = null;
+      onerror: ((error: unknown) => void) | null = null;
+
+      constructor(_url?: string) {
+        MockWorker.instances.push(this);
+      }
+
+      postMessage(data: { id: number; type: string; data: unknown }) {
+        if (!this.onmessage) {
+          return;
+        }
+        if (data.type === 'legacy') {
+          this.onmessage({ data: { type: 0, result: ['legacy'] } });
+          return;
+        }
+        if (data.type === 'reject') {
+          this.onmessage({
+            data: {
+              id: data.id,
+              ok: false,
+              error: { message: 'worker failed' }
+            }
+          });
+          return;
+        }
+        this.onmessage({
+          data: {
+            id: data.id,
+            ok: true,
+            result: {
+              echoedType: data.type,
+              echoedData: data.data
+            }
+          }
+        });
+      }
+
+      terminate() {
+        return undefined;
+      }
+    }
+
+    Object.defineProperty(globalThis, 'Worker', {
+      configurable: true,
+      value: MockWorker
+    });
+
+    const workerPool = new WorkerPool(1, 'mock-worker.js');
+
+    await expect(
+      workerPool.send({
+        type: 'select',
+        data: [{ from: 'users' }]
+      })
+    ).resolves.toEqual({
+      echoedType: 'select',
+      echoedData: [{ from: 'users' }]
+    });
+
+    await expect(
+      workerPool.send({
+        type: 'legacy',
+        data: []
+      })
+    ).resolves.toEqual({
+      type: 0,
+      result: ['legacy']
+    });
+
+    await expect(
+      workerPool.send({
+        type: 'reject',
+        data: []
+      })
+    ).rejects.toEqual({
+      message: 'worker failed'
+    });
+
+    workerPool.destroy();
+  });
+
+  it('normalizes worker error events before rejecting tasks', async () => {
+    class ErrorWorker {
+      onmessage: ((event: { data: unknown }) => void) | null = null;
+      onerror: ((error: unknown) => void) | null = null;
+
+      postMessage(_data: unknown) {
+        this.onerror?.({
+          message: 'Uncaught SyntaxError: missing ) after argument list',
+          filename: 'blob:http://localhost/worker',
+          lineno: 1,
+          colno: 42
+        });
+      }
+
+      terminate() {
+        return undefined;
+      }
+    }
+
+    Object.defineProperty(globalThis, 'Worker', {
+      configurable: true,
+      value: ErrorWorker
+    });
+
+    const workerPool = new WorkerPool(1, 'mock-worker-error.js');
+
+    await expect(
+      workerPool.send({
+        type: 'select',
+        data: [{ from: 'users' }]
+      })
+    ).rejects.toEqual({
+      message: 'Uncaught SyntaxError: missing ) after argument list',
+      filename: 'blob:http://localhost/worker',
+      lineno: 1,
+      colno: 42,
+      error: undefined
+    });
+
+    workerPool.destroy();
   });
 });
 

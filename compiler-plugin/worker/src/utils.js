@@ -40,14 +40,16 @@ function createParsingRules(dep) {
     const param = {
       handler: match[1],
       from: match[2],
-      input: match.slice(-1)[0]
+      input: match.slice(-1)[0],
+      workerPath: ''
     };
     if (dep.hasParseFn) {
       const option = dep.parseFn(param);
       return Object.assign(match, {
         handler: get(option, 'handler', ''),
         from: get(option, 'from', ''),
-        input: get(option, 'input', '')
+        input: get(option, 'input', ''),
+        workerPath: get(option, 'workerPath', '')
       });
     }
     param.from = resolveAbsolutePath(normalizePath(param.from), dep);

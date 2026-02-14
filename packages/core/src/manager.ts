@@ -37,7 +37,7 @@ import {
   DatabaseDeleteResult
 } from '@dswda/types';
 
-import { def, initWorker, objectIterator, promiseReject } from '@dswda/shared';
+import { def, objectIterator, promiseReject } from '@dswda/shared';
 import {
   normalizeUpdateOptions,
   normalizeDeleteOptions,
@@ -68,7 +68,7 @@ export function createExecManager(app: APP, executeDb: ExecuteDb) {
   }
 
   if (useWorker) {
-    initWorker();
+    app._runtime.initWorkerPool();
   }
 
   // 返回执行函数

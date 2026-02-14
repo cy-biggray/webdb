@@ -1,4 +1,4 @@
-﻿# 对象式 API 使用
+# 对象式 API 使用
 
 `dswda` 的主入口是 `createDB()` 和 `appStart()`。
 

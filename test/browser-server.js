@@ -4,6 +4,7 @@ const path = require('path');
 
 const root = process.cwd();
 const reportRoot = path.join(root, 'temp', 'browser-reports');
+const port = Number(process.env.PORT || 8123);
 const mime = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'application/javascript; charset=utf-8',
@@ -76,8 +77,6 @@ const server = http.createServer((req, res) => {
     res.end(data);
   });
 });
-
-const port = Number(process.env.PORT || 8123);
 server.listen(port, '127.0.0.1', () => {
   console.log(`server:http://127.0.0.1:${port}/test/browser-smoke.html`);
 });

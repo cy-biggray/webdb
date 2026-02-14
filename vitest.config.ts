@@ -14,9 +14,7 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      'webworker::@dswda/collection': fromRoot(
-        'test/stubs/collection-worker.ts'
-      ),
+      'webworker::@dswda/core': fromRoot('test/stubs/collection-worker.ts'),
       '@dswda/shared': fromRoot('packages/shared/src'),
       '@dswda/types': fromRoot('packages/types/src'),
       '@dswda/core': fromRoot('packages/core/src'),

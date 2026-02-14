@@ -41,10 +41,13 @@ const DB_PREFIX = '__iternal__database__';
 
 const VALID_KEY_REG = new RegExp('^' + DB_PREFIX + '.+');
 
-const STORAGE = {
-  LOCAL: localStorage,
-  SESSION: sessionStorage
-};
+function getBuiltinStorage() {
+  const scope = typeof globalThis !== 'undefined' ? globalThis : undefined;
+  return {
+    LOCAL: scope ? scope.localStorage : undefined,
+    SESSION: scope ? scope.sessionStorage : undefined
+  };
+}
 
 export type UseSize = {
   unit: string;
@@ -68,7 +71,10 @@ export interface CoreDefine {
  */
 
 class Core implements CoreDefine {
-  storage: StorageFactoryInterface = new StorageFactory(STORAGE.LOCAL);
+  storage: StorageFactoryInterface = new StorageFactory(
+    getBuiltinStorage().LOCAL
+  );
+
   db: DatabaseFactory;
 
   constructor(public engine: Engine | StorageFactoryInterface) {
@@ -83,10 +89,11 @@ class Core implements CoreDefine {
   }
 
   loadEngine(engine: Engine | StorageFactoryInterface) {
+    const storage = getBuiltinStorage();
     if (engine === Engine.LOCAL) {
-      this.storage = new StorageFactory(STORAGE.LOCAL);
+      this.storage = new StorageFactory(storage.LOCAL);
     } else if (engine === Engine.SESSION) {
-      this.storage = new StorageFactory(STORAGE.SESSION);
+      this.storage = new StorageFactory(storage.SESSION);
     } else {
       // 自定义存储引擎
       this.storage = engine as StorageFactoryInterface;

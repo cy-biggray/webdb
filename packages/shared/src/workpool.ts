@@ -1,4 +1,4 @@
-import MethodWorker from 'webworker::@dswda/collection';
+import MethodWorker from 'webworker::@dswda/core';
 import { PromiseReject, promise } from './promise';
 import { supportWorkers } from './utils';
 
@@ -13,8 +13,27 @@ function WorkerFactory(workerUrl?: string): Worker {
 }
 
 type WorkerTask = unknown;
+type WorkerRequest = {
+  id: number;
+  type: string;
+  data: unknown;
+  store?: string;
+};
+type WorkerResponseSuccess<TResult = unknown> = {
+  id: number;
+  ok: true;
+  result: TResult;
+};
+type WorkerResponseError = {
+  id: number;
+  ok: false;
+  error: unknown;
+};
+type WorkerResponse<TResult = unknown> =
+  | WorkerResponseSuccess<TResult>
+  | WorkerResponseError;
 type QueueTask = {
-  task: WorkerTask;
+  task: WorkerRequest;
   resolve: (value: unknown) => void;
   reject: PromiseReject;
 };
@@ -24,11 +43,12 @@ export class WorkerPool {
   private idleWorkers: Array<Worker> = [];
   private ongoingTasks: Map<Worker, QueueTask> = new Map();
   private taskQueue: Array<QueueTask> = [];
+  private requestId = 0;
   workerUrl: string | undefined;
 
   constructor(private maxSize = DEFAULT_MAX_SIZE, workerUrl?: string) {
-    this.init();
     this.workerUrl = workerUrl;
+    this.init();
   }
 
   get idleWorkerLength() {
@@ -52,6 +72,9 @@ export class WorkerPool {
 
   createWorker() {
     const worker = WorkerFactory(this.workerUrl);
+    if (!worker) {
+      throw new Error('Failed to create worker instance');
+    }
     this.workers.push(worker);
     this.idleWorkers.push(worker);
   }
@@ -87,19 +110,24 @@ export class WorkerPool {
         if (!ongoingTask) {
           return;
         }
-        ongoingTask.resolve(e.data);
+        const response = this.normalizeResponse(e.data, ongoingTask.task.id);
+        if (!response.ok) {
+          ongoingTask.reject(response.error);
+          recycling();
+          return;
+        }
+        ongoingTask.resolve(response.result);
         recycling();
       };
       worker.onerror = error => {
         if (!this.ongoingTasks.size) {
-          // 代码内部错误引起的�?eg: 打包后的代码依赖顺序错误导致的代码运行时报错
           return;
         }
         const ongoingTask = this.ongoingTasks.get(worker);
         if (!ongoingTask) {
           return;
         }
-        ongoingTask.reject(error);
+        ongoingTask.reject(this.normalizeWorkerError(error));
         recycling();
       };
     }
@@ -114,10 +142,80 @@ export class WorkerPool {
     }
   }
 
+  private createRequest(task: WorkerTask): WorkerRequest {
+    const nextId = ++this.requestId;
+    if (!task || typeof task !== 'object') {
+      return {
+        id: nextId,
+        type: 'unknown',
+        data: task
+      };
+    }
+    const candidate = task as {
+      id?: number;
+      type?: string;
+      data?: unknown;
+      store?: string;
+    };
+    return {
+      id: typeof candidate.id === 'number' ? candidate.id : nextId,
+      type: candidate.type || 'unknown',
+      data: candidate.data,
+      store: candidate.store
+    };
+  }
+
+  private normalizeResponse(
+    payload: unknown,
+    requestId: number
+  ): WorkerResponse {
+    if (
+      payload &&
+      typeof payload === 'object' &&
+      'ok' in payload &&
+      'id' in payload
+    ) {
+      const response = payload as WorkerResponse;
+      if (response.id !== requestId) {
+        return {
+          id: requestId,
+          ok: false,
+          error: new Error('Worker response id mismatch')
+        };
+      }
+      return response;
+    }
+    return {
+      id: requestId,
+      ok: true,
+      result: payload
+    };
+  }
+
+  private normalizeWorkerError(error: unknown) {
+    if (!error || typeof error !== 'object') {
+      return error;
+    }
+    const target = error as {
+      message?: string;
+      filename?: string;
+      lineno?: number;
+      colno?: number;
+      error?: unknown;
+    };
+    return {
+      message: target.message,
+      filename: target.filename,
+      lineno: target.lineno,
+      colno: target.colno,
+      error: target.error
+    };
+  }
+
   send<TResult = unknown>(task: WorkerTask): Promise<TResult> {
     return promise<TResult>((resolve, reject) => {
       this.taskQueue.push({
-        task,
+        task: this.createRequest(task),
         resolve: resolve as (value: unknown) => void,
         reject
       });
@@ -127,8 +225,16 @@ export class WorkerPool {
 }
 
 export let workerPool: WorkerPool | undefined;
-export function initWorker(pool = DEFAULT_MAX_SIZE, url?: string) {
+export function createWorkerPool(pool = DEFAULT_MAX_SIZE, url?: string) {
   if (!supportWorkers()) return;
+  return new WorkerPool(pool, url);
+}
+
+export function initWorker(pool = DEFAULT_MAX_SIZE, url?: string) {
   if (workerPool) return workerPool;
-  return (workerPool = new WorkerPool(pool, url));
+  const nextWorkerPool = createWorkerPool(pool, url);
+  if (!nextWorkerPool) {
+    return;
+  }
+  return (workerPool = nextWorkerPool);
 }

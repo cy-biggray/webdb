@@ -1,14 +1,78 @@
 
+self.__dswdaWorkerCollection =
+  self.__dswdaWorkerCollection ||
+  (typeof <%=coreMethod%>.Collection === 'function'
+    ? new <%=coreMethod%>.Collection()
+    : null);
+self.__dswdaWorkerApp = self.__dswdaWorkerApp || null;
+self.__dswdaWorkerApi = self.__dswdaWorkerApi || null;
+
+function getWorkerRoot() {
+  return <%=coreMethod%>;
+}
+
+function ensureWorkerRuntime(storeName) {
+  if (self.__dswdaWorkerApi) {
+    if (storeName && typeof self.__dswdaWorkerApi.switchOrigin === 'function') {
+      self.__dswdaWorkerApi.switchOrigin(storeName);
+    }
+    return self.__dswdaWorkerApi;
+  }
+  var workerRoot = getWorkerRoot();
+  if (
+    workerRoot &&
+    typeof workerRoot.createDB === 'function' &&
+    typeof workerRoot.appStart === 'function'
+  ) {
+    var app = workerRoot.createDB();
+    var api = workerRoot.appStart(app);
+    if (storeName && typeof api.switchOrigin === 'function') {
+      api.switchOrigin(storeName);
+    }
+    self.__dswdaWorkerApp = app;
+    self.__dswdaWorkerApi = api;
+    return api;
+  }
+  if (self.__dswdaWorkerCollection) {
+    return self.__dswdaWorkerCollection;
+  }
+  return workerRoot;
+}
+
+function createWorkerResponse(id, ok, payloadKey, payloadValue) {
+  return {
+    id: id,
+    ok: ok,
+    [payloadKey]: payloadValue
+  };
+}
+
 self.onmessage = async function(e) {
-    let data = e.data;
+    let data = e.data || {};
+    const messageId = data.id;
     const methodName = data.type;
+    const storeName = data.store;
     let param = data.data || {};
     try {
-      let result = await <%=coreMethod%>[methodName](...param);
-      self.postMessage(result)
+      const collectionRuntime = ensureWorkerRuntime(storeName);
+      const methodOwner =
+        collectionRuntime && typeof collectionRuntime[methodName] === 'function'
+          ? collectionRuntime
+          : getWorkerRoot();
+      let result = await methodOwner[methodName](...param);
+      self.postMessage(createWorkerResponse(messageId, true, 'result', result))
       
     } catch (error) {
-      self.postMessage({code:-1,data:[],message:error})
+      self.postMessage(
+        createWorkerResponse(messageId, false, 'error', {
+          raw: String(error),
+          constructor: error && error.constructor && error.constructor.name,
+          keys: error ? Object.keys(error) : [],
+          name: error && error.name,
+          message: error && error.message,
+          stack: error && error.stack
+        })
+      )
       
     }
   }

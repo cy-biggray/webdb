@@ -1,5 +1,6 @@
 const { isArray, isFunction, isObject, isString } = require('lodash');
 const MagicString = require('magic-string');
+const path = require('path');
 const { readFile } = require('../../../scripts/utils');
 const { createFilter } = require('@rollup/pluginutils');
 const {
@@ -22,7 +23,7 @@ const workerFunction = new Function(
   `return \`((${workerCreateFunctionParam})=>{
     let ${workerCodeName} = '\${${workerCreateFunctionParam} || placeholderWorker}';
     ${workerCodeClosingNote}
-    new Worker(${workerCodeName});
+    return new Worker(${workerCodeName});
   })()\``
 );
 
@@ -136,11 +137,13 @@ function createWorkerPluginFactory(enterOption) {
       let importMatch = null;
       let importName = '';
       let fromPath = '';
+      let workerPath = '';
       const pckName = '';
       const parser = createParsingRules(dep);
       while ((importMatch = parser(code)) !== null) {
         importName = importMatch.handler;
         fromPath = importMatch.from;
+        workerPath = importMatch.workerPath || '';
         sm.remove(importMatch.index, importMatch.index + importMatch[0].length);
       }
 
@@ -168,7 +171,7 @@ function createWorkerPluginFactory(enterOption) {
             pckName,
             id,
             target: fromPath,
-            worker: dep.workerPath
+            worker: workerPath || dep.workerPath
           });
 
         sm.overwrite(matchStart, matchEnd, workerFunction(workerUrl));
@@ -186,7 +189,21 @@ function createWorkerPluginFactory(enterOption) {
       const flag = match[0];
       if (!flag) return null;
       const config = dep.depConfig(flag.slice(1, -1));
-      const materialCode = await transCode(config.target, config.worker);
+      const currentPackageName = getGlobalBundlePackageName(
+        chunk.fileName || ''
+      );
+      const targetPackageName = getGlobalBundlePackageName(config.target || '');
+      const inlineSource =
+        currentPackageName &&
+        targetPackageName &&
+        currentPackageName === targetPackageName
+          ? code
+          : undefined;
+      const materialCode = await transCode(
+        config.target,
+        config.worker,
+        inlineSource
+      );
       if (!materialCode) return null;
       const { equipment, materials } = materialCode || {};
       const sm = new MagicString(
@@ -200,14 +217,19 @@ function createWorkerPluginFactory(enterOption) {
   };
 }
 function renderUrl(bufferStr) {
-  // tip: __BACKTICK__ => placeholderCompilerCodeBackquoteRepalce
-  const blob = new Blob([
-    bufferStr.replaceAll(placeholderCompilerCodeBackquoteRepalce, '`')
-  ]);
+  const blob = new Blob([bufferStr]);
   return URL.createObjectURL(blob);
 }
-async function transCode(filePath, workerPath) {
-  let source = await readFile(filePath);
+function getGlobalBundlePackageName(filePath = '') {
+  const baseName = path.basename(filePath);
+  const match = baseName.match(/^(.*)\.global(?:-prod)?\.js$/);
+  return match ? match[1] : '';
+}
+async function transCode(filePath, workerPath, inlineSource) {
+  let source =
+    typeof inlineSource === 'string' && inlineSource.length
+      ? inlineSource
+      : await readFile(filePath);
   if (!source) return false;
   if (workerPath) {
     const workerSource = await readFile(workerPath);
@@ -220,28 +242,9 @@ async function transCode(filePath, workerPath) {
 }
 
 function generatorCode(code) {
-  let materials = code.replaceAll('`', placeholderCompilerCodeBackquoteRepalce);
-  /**
-   * worker的内容是module/package下的内容。 由于babel helpers中的某些提示有一些换行\n.将文件保存字符串后，在
-   * 使用的地方转成使用的内容时，在worker中解析js时报错
-   */
-  materials = materials.replace(
-    /(["'])([\s\S]*?)\1/g,
-    (match, quote, content) => {
-      const replaced = content.replace(/\\n/g, '');
-      return quote + replaced + quote;
-    }
-  );
   return {
-    equipment:
-      '\n// @ts-ignore \n' +
-      renderUrl
-        .toString()
-        .replaceAll(
-          'placeholderCompilerCodeBackquoteRepalce',
-          `'${placeholderCompilerCodeBackquoteRepalce}'`
-        ),
-    materials: `${renderUrl.name}(\`${materials}\`)`
+    equipment: '\n// @ts-ignore \n' + renderUrl.toString(),
+    materials: `${renderUrl.name}(${JSON.stringify(code)})`
   };
 }
 

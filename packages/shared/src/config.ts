@@ -10,6 +10,11 @@ class Config {
   model = UseModel.NORMAL; // 默认process使用模式
   private warnHandlerList: Array<ConfigHandler> = [];
   private errHandlerList: Array<ConfigHandler> = [];
+  private storeManager: {
+    list: () => string[];
+    del: (name: string) => boolean;
+  } = storeType;
+
   builtInStore = true; // 内置store开关。 false时，不加载内置store
   lock = false; // 是否加锁
   sqlDataSource: SqlDataSource; // sql语句执行时的数据源
@@ -18,12 +23,21 @@ class Config {
     Object.freeze(true);
   }
 
+  bindStoreType(
+    target: { list: () => string[]; del: (name: string) => boolean } | null
+  ) {
+    if (target) {
+      this.storeManager = target;
+    }
+    return this;
+  }
+
   getStore() {
-    return storeType.list();
+    return this.storeManager.list();
   }
 
   removeStore(name: string) {
-    return storeType.del(name);
+    return this.storeManager.del(name);
   }
 
   set errHandler(fn: ConfigHandler | undefined) {
