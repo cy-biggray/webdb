@@ -1,13 +1,22 @@
 import { 
   table_value,
+  literal,
+  quoted_ident_type,
   ___,
   KW_OR,
   __,
   KW_AND,
-  table_name,
   additive_expr,
   arithmetic_comparison_operator,
-  KW_DEFAULT
+  KW_DEFAULT,
+  KW_BETWEEN,
+  KW_IN,
+  KW_IS,
+  KW_NOT,
+  KW_NULL,
+  LPAREN,
+  RPAREN,
+  COMMA
   } from '../common.peggy';
 import { like_op_right } from './like.peggy';
 
@@ -81,9 +90,9 @@ comparison_expr
 
 comparison_op_right
   = arithmetic_op_right
-  // / in_op_right
-  // / between_op_right  // todo...暂不支持between
-  // / is_op_right
+  / in_op_right
+  / between_op_right
+  / is_op_right
   / like_op_right
   // / regexp_op_right  // todo... 不支持正则
 
@@ -99,6 +108,48 @@ arithmetic_op_right
         attr: l[0][1],
         value: l[0][3]
       }
+    }
+
+in_op_right
+  = __ KW_IN __ LPAREN __ head:condition_value tail:(__ COMMA __ condition_value)* __ RPAREN {
+      let values = [head];
+      if (tail) {
+        values = values.concat(tail.map(item => item[3]));
+      }
+      return {
+        attr: 'in',
+        value: values
+      }
+    }
+
+between_op_right
+  = __ KW_BETWEEN __ start:condition_value ___ KW_AND __ end:condition_value {
+      return {
+        attr: 'between',
+        value: [start, end]
+      }
+    }
+
+is_op_right
+  = __ KW_IS __ notMeta:(KW_NOT __)? right:is_value {
+      return {
+        attr: notMeta ? '!=' : '=',
+        value: right
+      }
+    }
+
+condition_value
+  = literal
+  / quoted_ident_type
+  / table_value
+
+is_value
+  = null_value
+  / condition_value
+
+null_value
+  = KW_NULL {
+      return null;
     }
 
 

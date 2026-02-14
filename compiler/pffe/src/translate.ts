@@ -10,15 +10,21 @@ import ParseRuleTree from './parser/ParserRuleTree';
 import { printCallStack } from './utils/utils';
 
 type ParseParentReturn = {
-  needCode: string;
   importDepNeedCodeMap: ImportDepNeedCodeMapType;
 };
 
 function translate(graph: Graph) {
-  // debugger;
-  for (let index = graph.length - 1; index >= 0; index--) {
-    const assert = graph[index];
-    fetchParentDependenceCode(assert, graph);
+  let updated = true;
+  let count = 0;
+  while (updated && count < graph.length) {
+    updated = false;
+    for (let index = graph.length - 1; index >= 0; index--) {
+      const assert = graph[index];
+      if (fetchParentDependenceCode(assert, graph)) {
+        updated = true;
+      }
+    }
+    count++;
   }
   return graph;
 }
@@ -28,10 +34,27 @@ function updateImportDepNeedCodeMap(
   rightCodeMap: ImportDepNeedCodeMapType
 ) {
   if (!rightCodeMap.size) return false;
+  let updated = false;
   for (const [key, value] of rightCodeMap) {
+    if (!isSameNeedCodeMap(leftCodeMap.get(key) || null, value || null)) {
+      updated = true;
+    }
     leftCodeMap.set(key, value);
   }
-  return leftCodeMap;
+  return updated;
+}
+
+function isSameNeedCodeMap(
+  leftMap: AssertNeedCodeMap | null,
+  rightMap: AssertNeedCodeMap | null
+) {
+  if (leftMap === rightMap) return true;
+  if (!leftMap || !rightMap) return false;
+  if (leftMap.size !== rightMap.size) return false;
+  for (const key of rightMap.keys()) {
+    if (!leftMap.has(key)) return false;
+  }
+  return true;
 }
 
 function fetchParentDependenceCode(assert: Assert, graph: Graph) {
@@ -39,14 +62,17 @@ function fetchParentDependenceCode(assert: Assert, graph: Graph) {
   if (!assert.parent) return code;
   const parents = assert.parent;
   if (!parents || !parents.length) return;
+  let updated = false;
   // for (let index = 0; index < parents.length; index++) {
   for (let index = parents.length - 1; index >= 0; index--) {
     const parentInfo = parents[index];
     // parseParent(parentInfo);
-    const { needCode, importDepNeedCodeMap } =
-      parseParentImportField(parentInfo);
-    updateParentNeedCode(importDepNeedCodeMap, parentInfo);
+    const { importDepNeedCodeMap } = parseParentImportField(parentInfo);
+    if (updateParentNeedCode(importDepNeedCodeMap, parentInfo)) {
+      updated = true;
+    }
   }
+  return updated;
   function updateParentNeedCode(
     importDepNeedCodeMap: ImportDepNeedCodeMapType,
     parentInfo: DependenceParent
@@ -60,13 +86,12 @@ function fetchParentDependenceCode(assert: Assert, graph: Graph) {
     if (!findParentAssert.importDepNeedCodeMap) {
       findParentAssert.importDepNeedCodeMap = new Map();
     }
-    updateImportDepNeedCodeMap(
+    return updateImportDepNeedCodeMap(
       findParentAssert.importDepNeedCodeMap,
       importDepNeedCodeMap
     );
   }
   function parseParentImportField(parent: DependenceParent): ParseParentReturn {
-    let needCode = ``;
     const importDepNeedCodeMap: ImportDepNeedCodeMapType = new Map();
     const parentImport = parent.import;
     for (let index = 0; index < parentImport.length; index++) {
@@ -81,7 +106,6 @@ function fetchParentDependenceCode(assert: Assert, graph: Graph) {
         const content = assert.ruleCode.get(pIm.binding);
         // github.com/srTobi
         if (!content) continue;
-        needCode += content.code;
         needCodeMap.set(content.ruleName, content);
         if (content.isBaseType) {
           importDepNeedCodeMap.set(pIm.binding, needCodeMap);
@@ -91,7 +115,7 @@ function fetchParentDependenceCode(assert: Assert, graph: Graph) {
         importDepNeedCodeMap.set(pIm.binding, needCodeMap);
       }
     }
-    return { needCode, importDepNeedCodeMap };
+    return { importDepNeedCodeMap };
   }
 }
 

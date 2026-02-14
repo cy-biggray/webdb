@@ -139,6 +139,8 @@ export type SelectStmtNake = {
   fields: ColumnClause;
   join: any;
   where: WhereClause | null;
+  groupBy: GroupByClause | null;
+  having: HavingClause | null;
   order: OrderByClause | null;
   limit: LimitClause | null;
 };
@@ -199,8 +201,6 @@ export type KWRIGHT = [string, undefined];
 export type KWINNER = [string, undefined];
 export type OnClause = OrAndWhereExpr;
 export type KWON = [string, undefined];
-export type WhereClause = OrAndWhereExpr;
-export type KWWHERE = [string, undefined];
 export type OrAndWhereExpr = any[];
 export type OrExpr = any[];
 export type KWOR = 'OR';
@@ -210,7 +210,12 @@ export type ComparisonExpr = {
   [x: number]: ComparisonOpRight | null;
 };
 export type AdditiveExpr = TableName;
-export type ComparisonOpRight = ArithmeticOpRight | LikeOpRight;
+export type ComparisonOpRight =
+  | ArithmeticOpRight
+  | InOpRight
+  | BetweenOpRight
+  | IsOpRight
+  | LikeOpRight;
 export type LikeOpRight = {
   attr: 'like';
   value: Literal;
@@ -239,6 +244,41 @@ export type ArithmeticComparisonOperator =
   | '!=';
 export type TableValue = string | IdentEffective;
 export type IdentEffective = any;
+export type InOpRight = {
+  attr: 'in';
+  value: ConditionValue[];
+};
+export type KWIN = 'IN';
+export type LPAREN = '(';
+export type RPAREN = ')';
+export type BetweenOpRight = {
+  attr: 'between';
+  value: [ConditionValue, ConditionValue];
+};
+export type KWBETWEEN = 'BETWEEN';
+export type IsOpRight = {
+  attr: '!=' | '=';
+  value: IsValue;
+};
+export type KWIS = 'IS';
+export type ConditionValue = Literal | QuotedIdentType | TableValue;
+export type QuotedIdentType =
+  | DoubleQuotedIdent
+  | SingleQuotedIdent
+  | BackticksQuotedIdent;
+export type IsValue = NullValue | ConditionValue;
+export type NullValue = null;
+export type WhereClause = OrAndWhereExpr;
+export type KWWHERE = [string, undefined];
+export type GroupByClause = string;
+export type KWGROUP = [string, undefined];
+export type ColumnRef = string | Column;
+export type HavingClause = string;
+export type KWHAVING = [string, undefined];
+export type HavingClauseStop =
+  | [__, KWORDER, __, KWBY]
+  | [__, KWLIMIT]
+  | [__, RPAREN];
 export type DeleteStmt = {
   from: any;
   where: WhereClause | null;
@@ -256,10 +296,8 @@ export type KWINSERT = [string, undefined];
 export type KWREPLACE = [string, undefined];
 export type ValueClause = ValueList;
 export type KWVALUES = [string, undefined];
-export type ValueList = ValueItem;
+export type ValueList = ValueItem[];
 export type ValueItem = ExprList;
-export type LPAREN = '(';
-export type RPAREN = ')';
 export type ExprList = any[];
 export type InsertIntoSet = {
   into: TableName;
@@ -281,7 +319,6 @@ export type SetItem =
       table: any;
       keyword: 'values';
     };
-export type ColumnRef = string | Column;
 export type ColumnWithoutKw = ColumnName | QuotedIdent;
 export type UpdateStmt = {
   from: any;
@@ -302,6 +339,7 @@ export type DropDbStmt = {
   type: 'drop';
   database: any;
 };
+export type KWDATABASE = 'DATABASE';
 export type CreateStmt = CreateTableStmt | CreateDbStmt;
 export type CreateTableStmt = {
   name: TableName;
@@ -315,19 +353,18 @@ export type CreateDbStmt = {
   name: ProcFuncName;
   definition: CreateDbDefinition | null;
 };
-export type KWDATABASE = 'DATABASE';
 export type CreateTableDefinition = any[];
 export type ProcFuncName = IdentName | BackticksQuotedIdent;
 export type CreateDbDefinition = any[];
 export type CreateOptionCharacterSet = {
   keyword: any;
-  op: KWASSIGINEQUAL | null;
+  op: KWASSIGNEQUAL | null;
   value: IdentWithoutKwType;
   defaultKeyword: boolean;
 };
 export type KWDEFAULT = [string, undefined];
 export type CreateOptionCharacterSetKw = 'CHARACTER SET';
-export type KWASSIGINEQUAL = '=';
+export type KWASSIGNEQUAL = '=';
 export type CreateColumnDefinition = {
   name: ColumnWithoutKw;
   type: DataType | null;
@@ -338,10 +375,6 @@ export type CreateColumnDefinition = {
 };
 export type IdentWithoutKwType = IdentNameType | QuotedIdentType;
 export type IdentNameType = IdentName;
-export type QuotedIdentType =
-  | DoubleQuotedIdent
-  | SingleQuotedIdent
-  | BackticksQuotedIdent;
 export type DataType = PrimaryType | string | BlobType;
 export type ColumnDefinitionOptList = {};
 export type PrimaryType = string;

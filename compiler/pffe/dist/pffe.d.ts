@@ -1,17 +1,23 @@
 import { ast } from 'peggy';
+import { compiler } from 'peggy';
 import { Location as Location_2 } from 'peggy';
 
 export declare type Assert = {
   dependencies: Array<Dependence>;
   dependenciesMap: Map<string, number>;
   code: string;
-  grammer: ast.Grammar;
+  grammar: ast.Grammar;
   filePath: string;
   path: string;
   parent: Array<DependenceParent> | null;
-  mapping?: Map<string, any>;
+  mapping?: Map<string, AssertMappingMeta>;
   ruleCode: Map<string, AssertyRuleCode> | null;
   importDepNeedCodeMap?: ImportDepNeedCodeMapType;
+};
+
+declare type AssertMappingMeta = {
+  modulePath: string;
+  what: Array<DependenceWhat>;
 };
 
 export declare type AssertNeedCodeMap = Map<string, AssertyRuleCode>;
@@ -24,6 +30,12 @@ export declare type AssertyRuleCode = {
 };
 
 export declare type Code = string;
+
+declare function createVisitor(
+  grammar: ast.Grammar,
+  options?: VisitorOptions,
+  args?: VisitorArgs
+): any;
 
 export declare type Dependence = {
   id: number;
@@ -58,8 +70,8 @@ export declare enum DependenceWhatType {
   BINDING = 'binding'
 }
 
-export declare type Grammer = {
-  grammer: ast.Grammar;
+export declare type Grammar = {
+  grammar: ast.Grammar;
   code: Code;
 };
 
@@ -85,9 +97,17 @@ export declare type QueueInfo = {
 export declare function traverse(
   filePath: string,
   code: string,
-  options: Record<string, Function>,
-  args?: Record<string, any>
+  options: TraverseOptions,
+  args?: TraverseArgs
 ): ast.Grammar;
+
+declare type TraverseArgs = Record<string, unknown>;
+
+declare type TraverseOptions = Parameters<typeof createVisitor>[1];
+
+declare type VisitorArgs = Record<string, unknown>;
+
+declare type VisitorOptions = Parameters<typeof compiler.visitor.build>[0];
 
 export declare interface VisitorRule extends ast.Rule {
   code?: string;

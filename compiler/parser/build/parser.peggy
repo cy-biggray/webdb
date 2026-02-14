@@ -186,8 +186,8 @@ select_stmt_nake
     c:column_clause     __
     f:from_clause?      __
     w:where_clause?     __
-    // g:group_by_clause?  __  // todo...暂不支持group by语法。
-    // h:having_clause?    __
+    g:group_by_clause?  __
+    h:having_clause?    __
     o:order_by_clause?  __
     l:limit_clause?  {
 
@@ -196,6 +196,8 @@ select_stmt_nake
         fields: c,
         join: f.joins || [],
         where: w,
+        groupBy: g,
+        having: h,
         order: o,
         limit: l
       }
@@ -371,13 +373,6 @@ on_clause
 
 KW_ON       = "ON"i       !ident_start
 
-where_clause
-  = KW_WHERE __ e:or_and_where_expr {
-    return e;
-    }
-
-KW_WHERE    = "WHERE"i      !ident_start
-
 or_and_where_expr
 	= head:expr tail:(__ (KW_AND / KW_OR / COMMA) __ expr)* {
     let wheres = []
@@ -455,9 +450,9 @@ additive_expr
 
 comparison_op_right
   = arithmetic_op_right
-  // / in_op_right
-  // / between_op_right  // todo...暂不支持between
-  // / is_op_right
+  / in_op_right
+  / between_op_right
+  / is_op_right
   / like_op_right
 
 like_op_right
@@ -543,6 +538,99 @@ ident_effective
   return value;
  }
 
+in_op_right
+  = __ KW_IN __ LPAREN __ head:condition_value tail:(__ COMMA __ condition_value)* __ RPAREN {
+      let values = [head];
+      if (tail) {
+        values = values.concat(tail.map(item => item[3]));
+      }
+      return {
+        attr: 'in',
+        value: values
+      }
+    }
+
+KW_IN       = "IN"i         !ident_start { return 'IN'; }
+
+LPAREN    = '('
+
+RPAREN    = ')'
+
+between_op_right
+  = __ KW_BETWEEN __ start:condition_value ___ KW_AND __ end:condition_value {
+      return {
+        attr: 'between',
+        value: [start, end]
+      }
+    }
+
+KW_BETWEEN  = "BETWEEN"i    !ident_start { return 'BETWEEN'; }
+
+is_op_right
+  = __ KW_IS __ notMeta:(KW_NOT __)? right:is_value {
+      return {
+        attr: notMeta ? '!=' : '=',
+        value: right
+      }
+    }
+
+KW_IS       = "IS"i         !ident_start { return 'IS'; }
+
+condition_value
+  = literal
+  / quoted_ident_type
+  / table_value
+
+quoted_ident_type
+  = double_quoted_ident / single_quoted_ident / backticks_quoted_ident
+
+is_value
+  = null_value
+  / condition_value
+
+null_value
+  = KW_NULL {
+      return null;
+    }
+
+where_clause
+  = KW_WHERE __ e:or_and_where_expr {
+    return e;
+    }
+
+KW_WHERE    = "WHERE"i      !ident_start
+
+group_by_clause
+  = KW_GROUP __ KW_BY __ head:column_ref tail:(__ COMMA __ column_ref)* {
+    let groups = [head];
+    if (tail) {
+      groups = groups.concat(tail.map(item => item[3]));
+    }
+    return groups.join(',');
+  }
+
+KW_GROUP    = "GROUP"i      !ident_start
+
+column_ref
+  = tbl:ident __ DOT __ col:column {
+      return tbl + '.' + col;
+    }
+  / col:column {
+      return col;
+    }
+
+having_clause
+  = KW_HAVING __ h:$((!having_clause_stop .)+) {
+    return h.trim();
+  }
+
+KW_HAVING   = "HAVING"i     !ident_start
+
+having_clause_stop
+  = __ KW_ORDER __ KW_BY
+  / __ KW_LIMIT
+  / __ RPAREN
+
 delete_stmt
 = KW_DELETE    __
   t: table_ref_list? __
@@ -598,17 +686,18 @@ KW_VALUES   = "VALUES"i   !ident_start
 
 value_list
   = head:value_item tail:(__ COMMA __ value_item)* {
-      return head;
+      // 修复：返回所有值，而不仅仅是 head
+      const list = [head];
+      if (tail && tail.length) {
+        tail.forEach(item => list.push(item[3])); // item[3] 是 value_item
+      }
+      return list;
     }
 
 value_item
   = LPAREN __ l:expr_list  __ RPAREN {
       return l;
     }
-
-LPAREN    = '('
-
-RPAREN    = ')'
 
 expr_list
   = head:expr tail:(__ COMMA __ expr)* {
@@ -670,14 +759,6 @@ set_item
       return { column: c, value: v, table: tbl && tbl[0], keyword: 'values' };
   }
 
-column_ref
-  = tbl:ident __ DOT __ col:column {
-      return tbl + '.' + col;
-    }
-  / col:column {
-      return col;
-    }
-
 column_without_kw
   = name:column_name {
     return name;
@@ -728,7 +809,7 @@ KW_TABLE    = "TABLE"i      !ident_start { return 'TABLE'; }
 
 drop_db_stmt
   = a:KW_DROP __
-    r:KW_TABLE __
+    r:KW_DATABASE __
     t:table_ref_list {
       let froms = t.froms || [];
       if(froms.length) {
@@ -739,6 +820,8 @@ drop_db_stmt
         database: froms
       }
 }
+
+KW_DATABASE = "DATABASE"i      !ident_start { return 'DATABASE'; }
 
 create_stmt
   = create_table_stmt
@@ -786,8 +869,6 @@ create_db_stmt
             definition: c
         }
     }
-
-KW_DATABASE = "DATABASE"i      !ident_start { return 'DATABASE'; }
 
 create_table_definition
   = LPAREN __ head:create_definition tail:(__ COMMA __ create_definition)* __ RPAREN {
@@ -837,7 +918,7 @@ create_definition
   = create_column_definition
 
 create_option_character_set
-  = kw:KW_DEFAULT? __ t:(create_option_character_set_kw / 'CHARSET'i / 'COLLATE'i) __ s:(KW_ASSIGIN_EQUAL)? __ v:ident_without_kw_type {
+  = kw:KW_DEFAULT? __ t:(create_option_character_set_kw / 'CHARSET'i / 'COLLATE'i) __ s:(KW_ASSIGN_EQUAL)? __ v:ident_without_kw_type {
     let keyword = kw && `${kw[0].toLowerCase()} ${t.toLowerCase()}` || t.toLowerCase();
     let defaultKeyword = false;
     if(keyword.startsWith('default ')) {
@@ -859,7 +940,7 @@ create_option_character_set_kw
     return 'CHARACTER SET'
 }
 
-KW_ASSIGIN_EQUAL = '='
+KW_ASSIGN_EQUAL = '='
 
 create_column_definition
   = c:column_without_kw __
@@ -886,9 +967,6 @@ ident_name_type
   = n:ident_name {
     return n;
 }
-
-quoted_ident_type
-  = double_quoted_ident / single_quoted_ident / backticks_quoted_ident
 
 data_type
   = primary_type

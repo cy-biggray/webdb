@@ -1,9 +1,9 @@
-var pffe = (function (exports, path$2, fs) {
+var pffe = (function (exports, path, fs) {
   'use strict';
   function _interopDefaultLegacy(e) {
     return e && 'object' == typeof e && 'default' in e ? e : { default: e };
   }
-  var path__default = _interopDefaultLegacy(path$2),
+  var path__default = _interopDefaultLegacy(path),
     fs__default = _interopDefaultLegacy(fs),
     commonjsGlobal =
       'undefined' != typeof globalThis
@@ -136,33 +136,33 @@ var pffe = (function (exports, path$2, fs) {
         y = '[object Arguments]',
         g = '[object Array]',
         x = '[object Boolean]',
-        A = '[object Date]',
-        E = '[object Error]',
+        E = '[object Date]',
+        A = '[object Error]',
         P = '[object Function]',
-        b = '[object GeneratorFunction]',
-        v = '[object Map]',
-        S = '[object Number]',
+        v = '[object GeneratorFunction]',
+        S = '[object Map]',
+        b = '[object Number]',
         T = '[object Object]',
         C = '[object Promise]',
         w = '[object RegExp]',
-        _ = '[object Set]',
-        I = '[object String]',
+        I = '[object Set]',
+        _ = '[object String]',
         k = '[object Symbol]',
         N = '[object WeakMap]',
         L = '[object ArrayBuffer]',
         O = '[object DataView]',
         R = '[object Float32Array]',
-        D = '[object Float64Array]',
-        F = '[object Int8Array]',
+        F = '[object Float64Array]',
+        D = '[object Int8Array]',
         M = '[object Int16Array]',
         $ = '[object Int32Array]',
         B = '[object Uint8Array]',
         H = '[object Uint8ClampedArray]',
         U = '[object Uint16Array]',
         j = '[object Uint32Array]',
-        K = /\b__p \+= '';/g,
+        z = /\b__p \+= '';/g,
         W = /\b(__p \+=) '' \+/g,
-        z = /(__e\(.*?\)|\b__t\)) \+\n'';/g,
+        K = /(__e\(.*?\)|\b__t\)) \+\n'';/g,
         V = /&(?:amp|lt|gt|quot|#39);/g,
         G = /[&<>"']/g,
         q = RegExp(V.source),
@@ -191,34 +191,34 @@ var pffe = (function (exports, path$2, fs) {
         ye = /^\[object .+?Constructor\]$/,
         ge = /^0o[0-7]+$/i,
         xe = /^(?:0|[1-9]\d*)$/,
-        Ae = /[\xc0-\xd6\xd8-\xf6\xf8-\xff\u0100-\u017f]/g,
-        Ee = /($^)/,
+        Ee = /[\xc0-\xd6\xd8-\xf6\xf8-\xff\u0100-\u017f]/g,
+        Ae = /($^)/,
         Pe = /['\n\r\u2028\u2029\\]/g,
-        be = '\\ud800-\\udfff',
-        ve = '\\u0300-\\u036f\\ufe20-\\ufe2f\\u20d0-\\u20ff',
-        Se = '\\u2700-\\u27bf',
+        ve = '\\ud800-\\udfff',
+        Se = '\\u0300-\\u036f\\ufe20-\\ufe2f\\u20d0-\\u20ff',
+        be = '\\u2700-\\u27bf',
         Te = 'a-z\\xdf-\\xf6\\xf8-\\xff',
         Ce = 'A-Z\\xc0-\\xd6\\xd8-\\xde',
         we = '\\ufe0e\\ufe0f',
-        _e =
+        Ie =
           '\\xac\\xb1\\xd7\\xf7\\x00-\\x2f\\x3a-\\x40\\x5b-\\x60\\x7b-\\xbf\\u2000-\\u206f \\t\\x0b\\f\\xa0\\ufeff\\n\\r\\u2028\\u2029\\u1680\\u180e\\u2000\\u2001\\u2002\\u2003\\u2004\\u2005\\u2006\\u2007\\u2008\\u2009\\u200a\\u202f\\u205f\\u3000',
-        Ie = "['’]",
-        ke = '[' + be + ']',
-        Ne = '[' + _e + ']',
-        Le = '[' + ve + ']',
+        _e = "['’]",
+        ke = '[' + ve + ']',
+        Ne = '[' + Ie + ']',
+        Le = '[' + Se + ']',
         Oe = '\\d+',
-        Re = '[' + Se + ']',
-        De = '[' + Te + ']',
-        Fe = '[^' + be + _e + Oe + Se + Te + Ce + ']',
+        Re = '[' + be + ']',
+        Fe = '[' + Te + ']',
+        De = '[^' + ve + Ie + Oe + be + Te + Ce + ']',
         Me = '\\ud83c[\\udffb-\\udfff]',
-        $e = '[^' + be + ']',
+        $e = '[^' + ve + ']',
         Be = '(?:\\ud83c[\\udde6-\\uddff]){2}',
         He = '[\\ud800-\\udbff][\\udc00-\\udfff]',
         Ue = '[' + Ce + ']',
         je = '\\u200d',
-        Ke = '(?:' + De + '|' + Fe + ')',
-        We = '(?:' + Ue + '|' + Fe + ')',
-        ze = "(?:['’](?:d|ll|m|re|s|t|ve))?",
+        ze = '(?:' + Fe + '|' + De + ')',
+        We = '(?:' + Ue + '|' + De + ')',
+        Ke = "(?:['’](?:d|ll|m|re|s|t|ve))?",
         Ve = "(?:['’](?:D|LL|M|RE|S|T|VE))?",
         Ge = '(?:' + Le + '|' + Me + ')' + '?',
         qe = '[' + we + ']?',
@@ -228,14 +228,14 @@ var pffe = (function (exports, path$2, fs) {
           ('(?:' + je + '(?:' + [$e, Be, He].join('|') + ')' + qe + Ge + ')*'),
         Je = '(?:' + [Re, Be, He].join('|') + ')' + Xe,
         Ye = '(?:' + [$e + Le + '?', Le, Be, He, ke].join('|') + ')',
-        Qe = RegExp(Ie, 'g'),
+        Qe = RegExp(_e, 'g'),
         Ze = RegExp(Le, 'g'),
         et = RegExp(Me + '(?=' + Me + ')|' + Ye + Xe, 'g'),
         tt = RegExp(
           [
-            Ue + '?' + De + '+' + ze + '(?=' + [Ne, Ue, '$'].join('|') + ')',
-            We + '+' + Ve + '(?=' + [Ne, Ue + Ke, '$'].join('|') + ')',
-            Ue + '?' + Ke + '+' + ze,
+            Ue + '?' + Fe + '+' + Ke + '(?=' + [Ne, Ue, '$'].join('|') + ')',
+            We + '+' + Ve + '(?=' + [Ne, Ue + ze, '$'].join('|') + ')',
+            Ue + '?' + ze + '+' + Ke,
             Ue + '+' + Ve,
             '\\d*(?:1ST|2ND|3RD|(?![123])\\dTH)(?=\\b|[a-z_])',
             '\\d*(?:1st|2nd|3rd|(?![123])\\dth)(?=\\b|[A-Z_])',
@@ -244,7 +244,7 @@ var pffe = (function (exports, path$2, fs) {
           ].join('|'),
           'g'
         ),
-        rt = RegExp('[' + je + be + ve + we + ']'),
+        rt = RegExp('[' + je + ve + Se + we + ']'),
         st =
           /[a-z][A-Z]|[A-Z]{2}[a-z]|[0-9][a-zA-Z]|[a-zA-Z][0-9]|[^a-zA-Z0-9 ]/,
         it = [
@@ -282,8 +282,8 @@ var pffe = (function (exports, path$2, fs) {
         nt = -1,
         at = {};
       (at[R] =
-        at[D] =
         at[F] =
+        at[D] =
         at[M] =
         at[$] =
         at[B] =
@@ -296,15 +296,15 @@ var pffe = (function (exports, path$2, fs) {
           at[L] =
           at[x] =
           at[O] =
-          at[A] =
           at[E] =
+          at[A] =
           at[P] =
-          at[v] =
           at[S] =
+          at[b] =
           at[T] =
           at[w] =
-          at[_] =
           at[I] =
+          at[_] =
           at[N] =
             !1);
       var ot = {};
@@ -313,25 +313,25 @@ var pffe = (function (exports, path$2, fs) {
         ot[L] =
         ot[O] =
         ot[x] =
-        ot[A] =
+        ot[E] =
         ot[R] =
-        ot[D] =
         ot[F] =
+        ot[D] =
         ot[M] =
         ot[$] =
-        ot[v] =
         ot[S] =
+        ot[b] =
         ot[T] =
         ot[w] =
-        ot[_] =
         ot[I] =
+        ot[_] =
         ot[k] =
         ot[B] =
         ot[H] =
         ot[U] =
         ot[j] =
           !0),
-        (ot[E] = ot[P] = ot[N] = !1);
+        (ot[A] = ot[P] = ot[N] = !1);
       var ct = {
           '\\': '\\',
           "'": "'",
@@ -359,12 +359,12 @@ var pffe = (function (exports, path$2, fs) {
             return e || (gt && gt.binding && gt.binding('util'));
           } catch (e) {}
         })(),
-        At = xt && xt.isArrayBuffer,
-        Et = xt && xt.isDate,
+        Et = xt && xt.isArrayBuffer,
+        At = xt && xt.isDate,
         Pt = xt && xt.isMap,
-        bt = xt && xt.isRegExp,
-        vt = xt && xt.isSet,
-        St = xt && xt.isTypedArray;
+        vt = xt && xt.isRegExp,
+        St = xt && xt.isSet,
+        bt = xt && xt.isTypedArray;
       function Tt(e, t, r) {
         switch (r.length) {
           case 0:
@@ -393,11 +393,11 @@ var pffe = (function (exports, path$2, fs) {
         );
         return e;
       }
-      function _t(e, t) {
+      function It(e, t) {
         for (var r = null == e ? 0 : e.length; r-- && !1 !== t(e[r], r, e); );
         return e;
       }
-      function It(e, t) {
+      function _t(e, t) {
         for (var r = -1, s = null == e ? 0 : e.length; ++r < s; )
           if (!t(e[r], r, e)) return !1;
         return !0;
@@ -430,13 +430,13 @@ var pffe = (function (exports, path$2, fs) {
         for (var r = -1, s = t.length, i = e.length; ++r < s; ) e[i + r] = t[r];
         return e;
       }
-      function Dt(e, t, r, s) {
+      function Ft(e, t, r, s) {
         var i = -1,
           n = null == e ? 0 : e.length;
         for (s && n && (r = e[++i]); ++i < n; ) r = t(r, e[i], i, e);
         return r;
       }
-      function Ft(e, t, r, s) {
+      function Dt(e, t, r, s) {
         var i = null == e ? 0 : e.length;
         for (s && i && (r = e[--i]); i--; ) r = t(r, e[i], i, e);
         return r;
@@ -446,7 +446,7 @@ var pffe = (function (exports, path$2, fs) {
           if (t(e[r], r, e)) return !0;
         return !1;
       }
-      var $t = zt('length');
+      var $t = Kt('length');
       function Bt(e, t, r) {
         var s;
         return (
@@ -469,20 +469,20 @@ var pffe = (function (exports, path$2, fs) {
               for (; ++s < i; ) if (e[s] === t) return s;
               return -1;
             })(e, t, r)
-          : Ht(e, Kt, r);
+          : Ht(e, zt, r);
       }
       function jt(e, t, r, s) {
         for (var i = r - 1, n = e.length; ++i < n; ) if (s(e[i], t)) return i;
         return -1;
       }
-      function Kt(e) {
+      function zt(e) {
         return e != e;
       }
       function Wt(e, t) {
         var r = null == e ? 0 : e.length;
         return r ? qt(e, t) / r : d;
       }
-      function zt(e) {
+      function Kt(e) {
         return function (t) {
           return null == t ? r : t[e];
         };
@@ -813,33 +813,33 @@ var pffe = (function (exports, path$2, fs) {
       });
       var mr = (function e(t) {
         var ne,
-          be = (t =
+          ve = (t =
             null == t ? dt : mr.defaults(dt.Object(), t, mr.pick(dt, it)))
             .Array,
-          ve = t.Date,
-          Se = t.Error,
+          Se = t.Date,
+          be = t.Error,
           Te = t.Function,
           Ce = t.Math,
           we = t.Object,
-          _e = t.RegExp,
-          Ie = t.String,
+          Ie = t.RegExp,
+          _e = t.String,
           ke = t.TypeError,
-          Ne = be.prototype,
+          Ne = ve.prototype,
           Le = Te.prototype,
           Oe = we.prototype,
           Re = t['__core-js_shared__'],
-          De = Le.toString,
-          Fe = Oe.hasOwnProperty,
+          Fe = Le.toString,
+          De = Oe.hasOwnProperty,
           Me = 0,
           $e = (ne = /[^.]+$/.exec((Re && Re.keys && Re.keys.IE_PROTO) || ''))
             ? 'Symbol(src)_1.' + ne
             : '',
           Be = Oe.toString,
-          He = De.call(we),
+          He = Fe.call(we),
           Ue = dt._,
-          je = _e(
+          je = Ie(
             '^' +
-              De.call(Fe)
+              Fe.call(De)
                 .replace(re, '\\$&')
                 .replace(
                   /hasOwnProperty|(function).*?(?=\\\()| for .+?(?=\\\])/g,
@@ -847,10 +847,10 @@ var pffe = (function (exports, path$2, fs) {
                 ) +
               '$'
           ),
-          Ke = yt ? t.Buffer : r,
+          ze = yt ? t.Buffer : r,
           We = t.Symbol,
-          ze = t.Uint8Array,
-          Ve = Ke ? Ke.allocUnsafe : r,
+          Ke = t.Uint8Array,
+          Ve = ze ? ze.allocUnsafe : r,
           Ge = or(we.getPrototypeOf, we),
           qe = we.create,
           Xe = Oe.propertyIsEnumerable,
@@ -865,43 +865,43 @@ var pffe = (function (exports, path$2, fs) {
             } catch (e) {}
           })(),
           lt = t.clearTimeout !== dt.clearTimeout && t.clearTimeout,
-          ht = ve && ve.now !== dt.Date.now && ve.now,
+          ht = Se && Se.now !== dt.Date.now && Se.now,
           ft = t.setTimeout !== dt.setTimeout && t.setTimeout,
           mt = Ce.ceil,
           gt = Ce.floor,
           xt = we.getOwnPropertySymbols,
-          $t = Ke ? Ke.isBuffer : r,
+          $t = ze ? ze.isBuffer : r,
           Vt = t.isFinite,
           yr = Ne.join,
           gr = or(we.keys, we),
           xr = Ce.max,
-          Ar = Ce.min,
-          Er = ve.now,
+          Er = Ce.min,
+          Ar = Se.now,
           Pr = t.parseInt,
-          br = Ce.random,
-          vr = Ne.reverse,
-          Sr = hn(t, 'DataView'),
+          vr = Ce.random,
+          Sr = Ne.reverse,
+          br = hn(t, 'DataView'),
           Tr = hn(t, 'Map'),
           Cr = hn(t, 'Promise'),
           wr = hn(t, 'Set'),
-          _r = hn(t, 'WeakMap'),
-          Ir = hn(we, 'create'),
-          kr = _r && new _r(),
+          Ir = hn(t, 'WeakMap'),
+          _r = hn(we, 'create'),
+          kr = Ir && new Ir(),
           Nr = {},
-          Lr = $n(Sr),
+          Lr = $n(br),
           Or = $n(Tr),
           Rr = $n(Cr),
-          Dr = $n(wr),
-          Fr = $n(_r),
+          Fr = $n(wr),
+          Dr = $n(Ir),
           Mr = We ? We.prototype : r,
           $r = Mr ? Mr.valueOf : r,
           Br = Mr ? Mr.toString : r;
         function Hr(e) {
           if (to(e) && !Wa(e) && !(e instanceof Wr)) {
-            if (e instanceof Kr) return e;
-            if (Fe.call(e, '__wrapped__')) return Bn(e);
+            if (e instanceof zr) return e;
+            if (De.call(e, '__wrapped__')) return Bn(e);
           }
-          return new Kr(e);
+          return new zr(e);
         }
         var Ur = (function () {
           function e() {}
@@ -914,7 +914,7 @@ var pffe = (function (exports, path$2, fs) {
           };
         })();
         function jr() {}
-        function Kr(e, t) {
+        function zr(e, t) {
           (this.__wrapped__ = e),
             (this.__actions__ = []),
             (this.__chain__ = !!t),
@@ -930,7 +930,7 @@ var pffe = (function (exports, path$2, fs) {
             (this.__takeCount__ = f),
             (this.__views__ = []);
         }
-        function zr(e) {
+        function Kr(e) {
           var t = -1,
             r = null == e ? 0 : e.length;
           for (this.clear(); ++t < r; ) {
@@ -965,14 +965,14 @@ var pffe = (function (exports, path$2, fs) {
         }
         function Jr(e, t) {
           var r = Wa(e),
-            s = !r && Ka(e),
+            s = !r && za(e),
             i = !r && !s && qa(e),
             n = !r && !s && !i && uo(e),
             a = r || s || i || n,
-            o = a ? Xt(e.length, Ie) : [],
+            o = a ? Xt(e.length, _e) : [],
             c = o.length;
           for (var u in e)
-            (!t && !Fe.call(e, u)) ||
+            (!t && !De.call(e, u)) ||
               (a &&
                 ('length' == u ||
                   (i && ('offset' == u || 'parent' == u)) ||
@@ -980,7 +980,7 @@ var pffe = (function (exports, path$2, fs) {
                     ('buffer' == u ||
                       'byteLength' == u ||
                       'byteOffset' == u)) ||
-                  An(u, c))) ||
+                  En(u, c))) ||
               o.push(u);
           return o;
         }
@@ -989,17 +989,17 @@ var pffe = (function (exports, path$2, fs) {
           return t ? e[qs(0, t - 1)] : r;
         }
         function Qr(e, t) {
-          return Dn(Ii(e), os(t, 0, e.length));
+          return Fn(_i(e), os(t, 0, e.length));
         }
         function Zr(e) {
-          return Dn(Ii(e));
+          return Fn(_i(e));
         }
         function es(e, t, s) {
           ((s !== r && !Ha(e[t], s)) || (s === r && !(t in e))) && ns(e, t, s);
         }
         function ts(e, t, s) {
           var i = e[t];
-          (Fe.call(e, t) && Ha(i, s) && (s !== r || t in e)) || ns(e, t, s);
+          (De.call(e, t) && Ha(i, s) && (s !== r || t in e)) || ns(e, t, s);
         }
         function rs(e, t) {
           for (var r = e.length; r--; ) if (Ha(e[r][0], t)) return r;
@@ -1027,7 +1027,7 @@ var pffe = (function (exports, path$2, fs) {
             : (e[t] = r);
         }
         function as(e, t) {
-          for (var s = -1, i = t.length, n = be(i), a = null == e; ++s < i; )
+          for (var s = -1, i = t.length, n = ve(i), a = null == e; ++s < i; )
             n[s] = a ? r : wo(e, t[s]);
           return n;
         }
@@ -1054,17 +1054,17 @@ var pffe = (function (exports, path$2, fs) {
                   r = new e.constructor(t);
                 t &&
                   'string' == typeof e[0] &&
-                  Fe.call(e, 'index') &&
+                  De.call(e, 'index') &&
                   ((r.index = e.index), (r.input = e.input));
                 return r;
               })(e)),
               !c)
             )
-              return Ii(e, o);
+              return _i(e, o);
           } else {
             var h = mn(e),
-              d = h == P || h == b;
-            if (qa(e)) return vi(e, c);
+              d = h == P || h == v;
+            if (qa(e)) return Si(e, c);
             if (h == T || h == y || (d && !n)) {
               if (((o = u || d ? {} : gn(e)), !c))
                 return u
@@ -1085,18 +1085,18 @@ var pffe = (function (exports, path$2, fs) {
                 var s = e.constructor;
                 switch (t) {
                   case L:
-                    return Si(e);
+                    return bi(e);
                   case x:
-                  case A:
+                  case E:
                     return new s(+e);
                   case O:
                     return (function (e, t) {
-                      var r = t ? Si(e.buffer) : e.buffer;
+                      var r = t ? bi(e.buffer) : e.buffer;
                       return new e.constructor(r, e.byteOffset, e.byteLength);
                     })(e, r);
                   case R:
-                  case D:
                   case F:
+                  case D:
                   case M:
                   case $:
                   case B:
@@ -1104,17 +1104,17 @@ var pffe = (function (exports, path$2, fs) {
                   case U:
                   case j:
                     return Ti(e, r);
-                  case v:
-                    return new s();
                   case S:
-                  case I:
+                    return new s();
+                  case b:
+                  case _:
                     return new s(e);
                   case w:
                     return (function (e) {
                       var t = new e.constructor(e.source, de.exec(e));
                       return (t.lastIndex = e.lastIndex), t;
                     })(e);
-                  case _:
+                  case I:
                     return new s();
                   case k:
                     return (i = e), $r ? we($r.call(i)) : {};
@@ -1191,34 +1191,34 @@ var pffe = (function (exports, path$2, fs) {
         }),
           (Hr.prototype = jr.prototype),
           (Hr.prototype.constructor = Hr),
-          (Kr.prototype = Ur(jr.prototype)),
-          (Kr.prototype.constructor = Kr),
+          (zr.prototype = Ur(jr.prototype)),
+          (zr.prototype.constructor = zr),
           (Wr.prototype = Ur(jr.prototype)),
           (Wr.prototype.constructor = Wr),
-          (zr.prototype.clear = function () {
-            (this.__data__ = Ir ? Ir(null) : {}), (this.size = 0);
+          (Kr.prototype.clear = function () {
+            (this.__data__ = _r ? _r(null) : {}), (this.size = 0);
           }),
-          (zr.prototype.delete = function (e) {
+          (Kr.prototype.delete = function (e) {
             var t = this.has(e) && delete this.__data__[e];
             return (this.size -= t ? 1 : 0), t;
           }),
-          (zr.prototype.get = function (e) {
+          (Kr.prototype.get = function (e) {
             var t = this.__data__;
-            if (Ir) {
+            if (_r) {
               var s = t[e];
               return s === i ? r : s;
             }
-            return Fe.call(t, e) ? t[e] : r;
+            return De.call(t, e) ? t[e] : r;
           }),
-          (zr.prototype.has = function (e) {
+          (Kr.prototype.has = function (e) {
             var t = this.__data__;
-            return Ir ? t[e] !== r : Fe.call(t, e);
+            return _r ? t[e] !== r : De.call(t, e);
           }),
-          (zr.prototype.set = function (e, t) {
+          (Kr.prototype.set = function (e, t) {
             var s = this.__data__;
             return (
               (this.size += this.has(e) ? 0 : 1),
-              (s[e] = Ir && t === r ? i : t),
+              (s[e] = _r && t === r ? i : t),
               this
             );
           }),
@@ -1249,9 +1249,9 @@ var pffe = (function (exports, path$2, fs) {
           (Gr.prototype.clear = function () {
             (this.size = 0),
               (this.__data__ = {
-                hash: new zr(),
+                hash: new Kr(),
                 map: new (Tr || Vr)(),
-                string: new zr()
+                string: new Kr()
               });
           }),
           (Gr.prototype.delete = function (e) {
@@ -1300,7 +1300,7 @@ var pffe = (function (exports, path$2, fs) {
             }
             return r.set(e, t), (this.size = r.size), this;
           });
-        var hs = Oi(Es),
+        var hs = Oi(As),
           ds = Oi(Ps, !0);
         function fs(e, t) {
           var r = !0;
@@ -1344,24 +1344,24 @@ var pffe = (function (exports, path$2, fs) {
           return i;
         }
         var xs = Ri(),
-          As = Ri(!0);
-        function Es(e, t) {
+          Es = Ri(!0);
+        function As(e, t) {
           return e && xs(e, t, Lo);
         }
         function Ps(e, t) {
-          return e && As(e, t, Lo);
+          return e && Es(e, t, Lo);
         }
-        function bs(e, t) {
+        function vs(e, t) {
           return kt(t, function (t) {
             return Ya(e[t]);
           });
         }
-        function vs(e, t) {
-          for (var s = 0, i = (t = Ai(t, e)).length; null != e && s < i; )
+        function Ss(e, t) {
+          for (var s = 0, i = (t = Ei(t, e)).length; null != e && s < i; )
             e = e[Mn(t[s++])];
           return s && s == i ? e : r;
         }
-        function Ss(e, t, r) {
+        function bs(e, t, r) {
           var s = t(e);
           return Wa(e) ? s : Rt(s, r(e));
         }
@@ -1372,7 +1372,7 @@ var pffe = (function (exports, path$2, fs) {
               : '[object Null]'
             : rt && rt in we(e)
             ? (function (e) {
-                var t = Fe.call(e, rt),
+                var t = De.call(e, rt),
                   s = e[rt];
                 try {
                   e[rt] = r;
@@ -1390,18 +1390,18 @@ var pffe = (function (exports, path$2, fs) {
           return e > t;
         }
         function ws(e, t) {
-          return null != e && Fe.call(e, t);
+          return null != e && De.call(e, t);
         }
-        function _s(e, t) {
+        function Is(e, t) {
           return null != e && t in we(e);
         }
-        function Is(e, t, s) {
+        function _s(e, t, s) {
           for (
             var i = s ? Lt : Nt,
               n = e[0].length,
               a = e.length,
               o = a,
-              c = be(a),
+              c = ve(a),
               u = 1 / 0,
               p = [];
             o--;
@@ -1409,7 +1409,7 @@ var pffe = (function (exports, path$2, fs) {
           ) {
             var l = e[o];
             o && t && (l = Ot(l, Yt(t))),
-              (u = Ar(l.length, u)),
+              (u = Er(l.length, u)),
               (c[o] =
                 !s && (t || (n >= 120 && l.length >= 120))
                   ? new qr(o && l)
@@ -1432,7 +1432,7 @@ var pffe = (function (exports, path$2, fs) {
           return p;
         }
         function ks(e, t, s) {
-          var i = null == (e = _n(e, (t = Ai(t, e)))) ? e : e[Mn(Jn(t))];
+          var i = null == (e = In(e, (t = Ei(t, e)))) ? e : e[Mn(Jn(t))];
           return null == i ? r : Tt(i, e, s);
         }
         function Ns(e) {
@@ -1472,22 +1472,22 @@ var pffe = (function (exports, path$2, fs) {
                               case L:
                                 return !(
                                   e.byteLength != t.byteLength ||
-                                  !n(new ze(e), new ze(t))
+                                  !n(new Ke(e), new Ke(t))
                                 );
                               case x:
-                              case A:
-                              case S:
-                                return Ha(+e, +t);
                               case E:
+                              case b:
+                                return Ha(+e, +t);
+                              case A:
                                 return (
                                   e.name == t.name && e.message == t.message
                                 );
                               case w:
-                              case I:
-                                return e == t + '';
-                              case v:
-                                var o = ar;
                               case _:
+                                return e == t + '';
+                              case S:
+                                var o = ar;
+                              case I:
                                 var c = 1 & s;
                                 if ((o || (o = ur), e.size != t.size && !c))
                                   return !1;
@@ -1503,12 +1503,12 @@ var pffe = (function (exports, path$2, fs) {
                           })(e, t, u, s, i, n, a)
                     );
                   if (!(1 & s)) {
-                    var f = l && Fe.call(e, '__wrapped__'),
-                      m = h && Fe.call(t, '__wrapped__');
+                    var f = l && De.call(e, '__wrapped__'),
+                      m = h && De.call(t, '__wrapped__');
                     if (f || m) {
                       var P = f ? e.value() : e,
-                        b = m ? t.value() : t;
-                      return a || (a = new Xr()), n(P, b, s, i, a);
+                        v = m ? t.value() : t;
+                      return a || (a = new Xr()), n(P, v, s, i, a);
                     }
                   }
                   if (!d) return !1;
@@ -1524,7 +1524,7 @@ var pffe = (function (exports, path$2, fs) {
                       var h = u;
                       for (; h--; ) {
                         var d = c[h];
-                        if (!(o ? d in t : Fe.call(t, d))) return !1;
+                        if (!(o ? d in t : De.call(t, d))) return !1;
                       }
                       var f = a.get(e),
                         m = a.get(t);
@@ -1534,10 +1534,10 @@ var pffe = (function (exports, path$2, fs) {
                       var g = o;
                       for (; ++h < u; ) {
                         var x = e[(d = c[h])],
-                          A = t[d];
+                          E = t[d];
                         if (i)
-                          var E = o ? i(A, x, d, t, e, a) : i(x, A, d, e, t, a);
-                        if (!(E === r ? x === A || n(x, A, s, i, a) : E)) {
+                          var A = o ? i(E, x, d, t, e, a) : i(x, E, d, e, t, a);
+                        if (!(A === r ? x === E || n(x, E, s, i, a) : A)) {
                           y = !1;
                           break;
                         }
@@ -1545,14 +1545,14 @@ var pffe = (function (exports, path$2, fs) {
                       }
                       if (y && !g) {
                         var P = e.constructor,
-                          b = t.constructor;
-                        P == b ||
+                          v = t.constructor;
+                        P == v ||
                           !('constructor' in e) ||
                           !('constructor' in t) ||
                           ('function' == typeof P &&
                             P instanceof P &&
-                            'function' == typeof b &&
-                            b instanceof b) ||
+                            'function' == typeof v &&
+                            v instanceof v) ||
                           (y = !1);
                       }
                       return a.delete(e), a.delete(t), y;
@@ -1591,7 +1591,7 @@ var pffe = (function (exports, path$2, fs) {
           );
           var t;
         }
-        function Ds(e) {
+        function Fs(e) {
           return 'function' == typeof e
             ? e
             : null == e
@@ -1602,10 +1602,10 @@ var pffe = (function (exports, path$2, fs) {
               : Hs(e)
             : dc(e);
         }
-        function Fs(e) {
-          if (!Sn(e)) return gr(e);
+        function Ds(e) {
+          if (!bn(e)) return gr(e);
           var t = [];
-          for (var r in we(e)) Fe.call(e, r) && 'constructor' != r && t.push(r);
+          for (var r in we(e)) De.call(e, r) && 'constructor' != r && t.push(r);
           return t;
         }
         function Ms(e) {
@@ -1615,10 +1615,10 @@ var pffe = (function (exports, path$2, fs) {
               if (null != e) for (var r in we(e)) t.push(r);
               return t;
             })(e);
-          var t = Sn(e),
+          var t = bn(e),
             r = [];
           for (var s in e)
-            ('constructor' != s || (!t && Fe.call(e, s))) && r.push(s);
+            ('constructor' != s || (!t && De.call(e, s))) && r.push(s);
           return r;
         }
         function $s(e, t) {
@@ -1626,7 +1626,7 @@ var pffe = (function (exports, path$2, fs) {
         }
         function Bs(e, t) {
           var r = -1,
-            s = Va(e) ? be(e.length) : [];
+            s = Va(e) ? ve(e.length) : [];
           return (
             hs(e, function (e, i, n) {
               s[++r] = t(e, i, n);
@@ -1647,7 +1647,7 @@ var pffe = (function (exports, path$2, fs) {
             ? Cn(Mn(e), t)
             : function (s) {
                 var i = wo(s, e);
-                return i === r && i === t ? _o(s, e) : Ls(t, i, 3);
+                return i === r && i === t ? Io(s, e) : Ls(t, i, 3);
               };
         }
         function js(e, t, s, i, n) {
@@ -1657,8 +1657,8 @@ var pffe = (function (exports, path$2, fs) {
               function (a, o) {
                 if ((n || (n = new Xr()), eo(a)))
                   !(function (e, t, s, i, n, a, o) {
-                    var c = In(e, s),
-                      u = In(t, s),
+                    var c = _n(e, s),
+                      u = _n(t, s),
                       p = o.get(u);
                     if (p) return void es(e, s, p);
                     var l = a ? a(c, u, s + '', e, t, o) : r,
@@ -1672,15 +1672,15 @@ var pffe = (function (exports, path$2, fs) {
                           ? Wa(c)
                             ? (l = c)
                             : Ga(c)
-                            ? (l = Ii(c))
+                            ? (l = _i(c))
                             : f
-                            ? ((h = !1), (l = vi(u, !0)))
+                            ? ((h = !1), (l = Si(u, !0)))
                             : m
                             ? ((h = !1), (l = Ti(u, !0)))
                             : (l = [])
-                          : io(u) || Ka(u)
+                          : io(u) || za(u)
                           ? ((l = c),
-                            Ka(c)
+                            za(c)
                               ? (l = xo(c))
                               : (eo(c) && !Ya(c)) || (l = gn(u)))
                           : (h = !1);
@@ -1689,23 +1689,23 @@ var pffe = (function (exports, path$2, fs) {
                     es(e, s, l);
                   })(e, t, o, s, js, i, n);
                 else {
-                  var c = i ? i(In(e, o), a, o + '', e, t, n) : r;
+                  var c = i ? i(_n(e, o), a, o + '', e, t, n) : r;
                   c === r && (c = a), es(e, o, c);
                 }
               },
               Oo
             );
         }
-        function Ks(e, t) {
+        function zs(e, t) {
           var s = e.length;
-          if (s) return An((t += t < 0 ? s : 0), s) ? e[t] : r;
+          if (s) return En((t += t < 0 ? s : 0), s) ? e[t] : r;
         }
         function Ws(e, t, r) {
           t = t.length
             ? Ot(t, function (e) {
                 return Wa(e)
                   ? function (t) {
-                      return vs(t, 1 === e.length ? e[0] : e);
+                      return Ss(t, 1 === e.length ? e[0] : e);
                     }
                   : e;
               })
@@ -1737,11 +1737,11 @@ var pffe = (function (exports, path$2, fs) {
             })(e, t, r);
           });
         }
-        function zs(e, t, r) {
+        function Ks(e, t, r) {
           for (var s = -1, i = t.length, n = {}; ++s < i; ) {
             var a = t[s],
-              o = vs(e, a);
-            r(o, a) && Zs(n, Ai(a, e), o);
+              o = Ss(e, a);
+            r(o, a) && Zs(n, Ei(a, e), o);
           }
           return n;
         }
@@ -1750,7 +1750,7 @@ var pffe = (function (exports, path$2, fs) {
             n = -1,
             a = t.length,
             o = e;
-          for (e === t && (t = Ii(t)), r && (o = Ot(e, Yt(r))); ++n < a; )
+          for (e === t && (t = _i(t)), r && (o = Ot(e, Yt(r))); ++n < a; )
             for (
               var c = 0, u = t[n], p = r ? r(u) : u;
               (c = i(o, p, c, s)) > -1;
@@ -1764,13 +1764,13 @@ var pffe = (function (exports, path$2, fs) {
             var i = t[r];
             if (r == s || i !== n) {
               var n = i;
-              An(i) ? Je.call(e, i, 1) : li(e, i);
+              En(i) ? Je.call(e, i, 1) : li(e, i);
             }
           }
           return e;
         }
         function qs(e, t) {
-          return e + gt(br() * (t - e + 1));
+          return e + gt(vr() * (t - e + 1));
         }
         function Xs(e, t) {
           var r = '';
@@ -1788,12 +1788,12 @@ var pffe = (function (exports, path$2, fs) {
         }
         function Qs(e, t) {
           var r = Uo(e);
-          return Dn(r, os(t, 0, r.length));
+          return Fn(r, os(t, 0, r.length));
         }
         function Zs(e, t, s, i) {
           if (!eo(e)) return e;
           for (
-            var n = -1, a = (t = Ai(t, e)).length, o = a - 1, c = e;
+            var n = -1, a = (t = Ei(t, e)).length, o = a - 1, c = e;
             null != c && ++n < a;
 
           ) {
@@ -1804,7 +1804,7 @@ var pffe = (function (exports, path$2, fs) {
             if (n != o) {
               var l = c[u];
               (p = i ? i(l, u, c) : r) === r &&
-                (p = eo(l) ? l : An(t[n + 1]) ? [] : {});
+                (p = eo(l) ? l : En(t[n + 1]) ? [] : {});
             }
             ts(c, u, p), (c = c[u]);
           }
@@ -1826,7 +1826,7 @@ var pffe = (function (exports, path$2, fs) {
               }
             : ic;
         function ri(e) {
-          return Dn(Uo(e));
+          return Fn(Uo(e));
         }
         function si(e, t, r) {
           var s = -1,
@@ -1835,7 +1835,7 @@ var pffe = (function (exports, path$2, fs) {
             (r = r > i ? i : r) < 0 && (r += i),
             (i = t > r ? 0 : (r - t) >>> 0),
             (t >>>= 0);
-          for (var n = be(i); ++s < i; ) n[s] = e[s + t];
+          for (var n = ve(i); ++s < i; ) n[s] = e[s + t];
           return n;
         }
         function ii(e, t) {
@@ -1888,7 +1888,7 @@ var pffe = (function (exports, path$2, fs) {
                 : !f && !y && (i ? h <= t : h < t);
             g ? (n = l + 1) : (a = l);
           }
-          return Ar(a, 4294967294);
+          return Er(a, 4294967294);
         }
         function oi(e, t) {
           for (var r = -1, s = e.length, i = 0, n = []; ++r < s; ) {
@@ -1935,10 +1935,20 @@ var pffe = (function (exports, path$2, fs) {
           return o;
         }
         function li(e, t) {
-          return null == (e = _n(e, (t = Ai(t, e)))) || delete e[Mn(Jn(t))];
+          var r = -1,
+            s = (t = Ei(t, e)).length;
+          if (!s) return !0;
+          for (; ++r < s; ) {
+            var i = Mn(t[r]);
+            if ('__proto__' === i && !De.call(e, '__proto__')) return !1;
+            if (('constructor' === i || 'prototype' === i) && r < s - 1)
+              return !1;
+          }
+          var n = In(e, t);
+          return null == n || delete n[Mn(Jn(t))];
         }
         function hi(e, t, r, s) {
-          return Zs(e, t, r(vs(e, t)), s);
+          return Zs(e, t, r(Ss(e, t)), s);
         }
         function di(e, t, r, s) {
           for (
@@ -1954,7 +1964,7 @@ var pffe = (function (exports, path$2, fs) {
           var r = e;
           return (
             r instanceof Wr && (r = r.value()),
-            Dt(
+            Ft(
               t,
               function (e, t) {
                 return t.func.apply(t.thisArg, Rt([e], t.args));
@@ -1966,7 +1976,7 @@ var pffe = (function (exports, path$2, fs) {
         function mi(e, t, r) {
           var s = e.length;
           if (s < 2) return s ? pi(e[0]) : [];
-          for (var i = -1, n = be(s); ++i < s; )
+          for (var i = -1, n = ve(s); ++i < s; )
             for (var a = e[i], o = -1; ++o < s; )
               o != i && (n[i] = ls(n[i] || a, e[o], t, r));
           return pi(gs(n, 1), t, r);
@@ -1984,31 +1994,31 @@ var pffe = (function (exports, path$2, fs) {
         function xi(e) {
           return 'function' == typeof e ? e : ic;
         }
-        function Ai(e, t) {
-          return Wa(e) ? e : Pn(e, t) ? [e] : Fn(Ao(e));
+        function Ei(e, t) {
+          return Wa(e) ? e : Pn(e, t) ? [e] : Dn(Eo(e));
         }
-        var Ei = Js;
+        var Ai = Js;
         function Pi(e, t, s) {
           var i = e.length;
           return (s = s === r ? i : s), !t && s >= i ? e : si(e, t, s);
         }
-        var bi =
+        var vi =
           lt ||
           function (e) {
             return dt.clearTimeout(e);
           };
-        function vi(e, t) {
+        function Si(e, t) {
           if (t) return e.slice();
           var r = e.length,
             s = Ve ? Ve(r) : new e.constructor(r);
           return e.copy(s), s;
         }
-        function Si(e) {
+        function bi(e) {
           var t = new e.constructor(e.byteLength);
-          return new ze(t).set(new ze(e)), t;
+          return new Ke(t).set(new Ke(e)), t;
         }
         function Ti(e, t) {
-          var r = t ? Si(e.buffer) : e.buffer;
+          var r = t ? bi(e.buffer) : e.buffer;
           return new e.constructor(r, e.byteOffset, e.length);
         }
         function Ci(e, t) {
@@ -2048,7 +2058,7 @@ var pffe = (function (exports, path$2, fs) {
               o = -1,
               c = t.length,
               u = xr(n - a, 0),
-              p = be(c + u),
+              p = ve(c + u),
               l = !s;
             ++o < c;
 
@@ -2058,7 +2068,7 @@ var pffe = (function (exports, path$2, fs) {
           for (; u--; ) p[o++] = e[i++];
           return p;
         }
-        function _i(e, t, r, s) {
+        function Ii(e, t, r, s) {
           for (
             var i = -1,
               n = e.length,
@@ -2067,7 +2077,7 @@ var pffe = (function (exports, path$2, fs) {
               c = -1,
               u = t.length,
               p = xr(n - o, 0),
-              l = be(p + u),
+              l = ve(p + u),
               h = !s;
             ++i < p;
 
@@ -2077,10 +2087,10 @@ var pffe = (function (exports, path$2, fs) {
           for (; ++a < o; ) (h || i < n) && (l[d + r[a]] = e[i++]);
           return l;
         }
-        function Ii(e, t) {
+        function _i(e, t) {
           var r = -1,
             s = e.length;
-          for (t || (t = be(s)); ++r < s; ) t[r] = e[r];
+          for (t || (t = ve(s)); ++r < s; ) t[r] = e[r];
           return t;
         }
         function ki(e, t, s, i) {
@@ -2108,7 +2118,7 @@ var pffe = (function (exports, path$2, fs) {
               o = n > 2 ? s[2] : r;
             for (
               a = e.length > 3 && 'function' == typeof a ? (n--, a) : r,
-                o && En(s[0], s[1], o) && ((a = n < 3 ? r : a), (n = 1)),
+                o && An(s[0], s[1], o) && ((a = n < 3 ? r : a), (n = 1)),
                 t = we(t);
               ++i < n;
 
@@ -2140,17 +2150,17 @@ var pffe = (function (exports, path$2, fs) {
             return t;
           };
         }
-        function Di(e) {
+        function Fi(e) {
           return function (t) {
-            var s = nr((t = Ao(t))) ? hr(t) : r,
+            var s = nr((t = Eo(t))) ? hr(t) : r,
               i = s ? s[0] : t.charAt(0),
               n = s ? Pi(s, 1).join('') : t.slice(1);
             return i[e]() + n;
           };
         }
-        function Fi(e) {
+        function Di(e) {
           return function (t) {
-            return Dt(Qo(Wo(t).replace(Qe, '')), e, '');
+            return Ft(Qo(Wo(t).replace(Qe, '')), e, '');
           };
         }
         function Mi(e) {
@@ -2197,19 +2207,19 @@ var pffe = (function (exports, path$2, fs) {
           return rn(function (t) {
             var i = t.length,
               n = i,
-              a = Kr.prototype.thru;
+              a = zr.prototype.thru;
             for (e && t.reverse(); n--; ) {
               var o = t[n];
               if ('function' != typeof o) throw new ke(s);
-              if (a && !c && 'wrapper' == on(o)) var c = new Kr([], !0);
+              if (a && !c && 'wrapper' == on(o)) var c = new zr([], !0);
             }
             for (n = c ? n : i; ++n < i; ) {
               var u = on((o = t[n])),
                 p = 'wrapper' == u ? an(o) : r;
               c =
-                p && bn(p[0]) && 424 == p[1] && !p[4].length && 1 == p[9]
+                p && vn(p[0]) && 424 == p[1] && !p[4].length && 1 == p[9]
                   ? c[on(p[0])].apply(c, p[3])
-                  : 1 == o.length && bn(o)
+                  : 1 == o.length && vn(o)
                   ? c[u]()
                   : c.thru(o);
             }
@@ -2231,42 +2241,42 @@ var pffe = (function (exports, path$2, fs) {
             y = 512 & t,
             g = f ? r : Mi(e);
           return function u() {
-            for (var x = arguments.length, A = be(x), E = x; E--; )
-              A[E] = arguments[E];
+            for (var x = arguments.length, E = ve(x), A = x; A--; )
+              E[A] = arguments[A];
             if (m)
               var P = cn(u),
-                b = (function (e, t) {
+                v = (function (e, t) {
                   for (var r = e.length, s = 0; r--; ) e[r] === t && ++s;
                   return s;
-                })(A, P);
+                })(E, P);
             if (
-              (i && (A = wi(A, i, n, m)),
-              a && (A = _i(A, a, o, m)),
-              (x -= b),
+              (i && (E = wi(E, i, n, m)),
+              a && (E = Ii(E, a, o, m)),
+              (x -= v),
               m && x < l)
             ) {
-              var v = cr(A, P);
-              return Gi(e, t, Hi, u.placeholder, s, A, v, c, p, l - x);
+              var S = cr(E, P);
+              return Gi(e, t, Hi, u.placeholder, s, E, S, c, p, l - x);
             }
-            var S = d ? s : this,
-              T = f ? S[e] : e;
+            var b = d ? s : this,
+              T = f ? b[e] : e;
             return (
-              (x = A.length),
+              (x = E.length),
               c
-                ? (A = (function (e, t) {
+                ? (E = (function (e, t) {
                     var s = e.length,
-                      i = Ar(t.length, s),
-                      n = Ii(e);
+                      i = Er(t.length, s),
+                      n = _i(e);
                     for (; i--; ) {
                       var a = t[i];
-                      e[i] = An(a, s) ? n[a] : r;
+                      e[i] = En(a, s) ? n[a] : r;
                     }
                     return e;
-                  })(A, c))
-                : y && x > 1 && A.reverse(),
-              h && p < x && (A.length = p),
+                  })(E, c))
+                : y && x > 1 && E.reverse(),
+              h && p < x && (E.length = p),
               this && this !== dt && this instanceof u && (T = g || Mi(T)),
-              T.apply(S, A)
+              T.apply(b, E)
             );
           };
         }
@@ -2274,7 +2284,7 @@ var pffe = (function (exports, path$2, fs) {
           return function (r, s) {
             return (function (e, t, r, s) {
               return (
-                Es(e, function (e, i, n) {
+                As(e, function (e, i, n) {
                   t(s, r(e), i, n);
                 }),
                 s
@@ -2296,7 +2306,7 @@ var pffe = (function (exports, path$2, fs) {
             return n;
           };
         }
-        function Ki(e) {
+        function zi(e) {
           return rn(function (t) {
             return (
               (t = Ot(t, Yt(un()))),
@@ -2315,15 +2325,15 @@ var pffe = (function (exports, path$2, fs) {
           var i = Xs(t, mt(e / lr(t)));
           return nr(t) ? Pi(hr(i), 0, e).join('') : i.slice(0, e);
         }
-        function zi(e) {
+        function Ki(e) {
           return function (t, s, i) {
             return (
-              i && 'number' != typeof i && En(t, s, i) && (s = i = r),
+              i && 'number' != typeof i && An(t, s, i) && (s = i = r),
               (t = fo(t)),
               s === r ? ((s = t), (t = 0)) : (s = fo(s)),
               (function (e, t, r, s) {
                 for (
-                  var i = -1, n = xr(mt((t - e) / (r || 1)), 0), a = be(n);
+                  var i = -1, n = xr(mt((t - e) / (r || 1)), 0), a = ve(n);
                   n--;
 
                 )
@@ -2358,15 +2368,15 @@ var pffe = (function (exports, path$2, fs) {
               h
             ],
             m = s.apply(r, f);
-          return bn(e) && kn(m, f), (m.placeholder = i), On(m, e, t);
+          return vn(e) && kn(m, f), (m.placeholder = i), On(m, e, t);
         }
         function qi(e) {
           var t = Ce[e];
           return function (e, r) {
-            if (((e = go(e)), (r = null == r ? 0 : Ar(mo(r), 292)) && Vt(e))) {
-              var s = (Ao(e) + 'e').split('e');
+            if (((e = go(e)), (r = null == r ? 0 : Er(mo(r), 292)) && Vt(e))) {
+              var s = (Eo(e) + 'e').split('e');
               return +(
-                (s = (Ao(t(s[0] + 'e' + (+s[1] + r))) + 'e').split('e'))[0] +
+                (s = (Eo(t(s[0] + 'e' + (+s[1] + r))) + 'e').split('e'))[0] +
                 'e' +
                 (+s[1] - r)
               );
@@ -2383,9 +2393,9 @@ var pffe = (function (exports, path$2, fs) {
         function Ji(e) {
           return function (t) {
             var r = mn(t);
-            return r == v
+            return r == S
               ? ar(t)
-              : r == _
+              : r == I
               ? pr(t)
               : (function (e, t) {
                   return Ot(t, function (t) {
@@ -2406,13 +2416,13 @@ var pffe = (function (exports, path$2, fs) {
             t & c)
           ) {
             var x = l,
-              A = h;
+              E = h;
             l = h = r;
           }
-          var E = y ? r : an(e),
-            P = [e, t, i, l, h, x, A, d, f, m];
+          var A = y ? r : an(e),
+            P = [e, t, i, l, h, x, E, d, f, m];
           if (
-            (E &&
+            (A &&
               (function (e, t) {
                 var r = e[1],
                   s = t[1],
@@ -2432,13 +2442,13 @@ var pffe = (function (exports, path$2, fs) {
                 }
                 (c = t[5]) &&
                   ((l = e[5]),
-                  (e[5] = l ? _i(l, c, t[6]) : c),
+                  (e[5] = l ? Ii(l, c, t[6]) : c),
                   (e[6] = l ? cr(e[5], n) : t[6]));
                 (c = t[7]) && (e[7] = c);
-                s & u && (e[8] = null == e[8] ? t[8] : Ar(e[8], t[8]));
+                s & u && (e[8] = null == e[8] ? t[8] : Er(e[8], t[8]));
                 null == e[9] && (e[9] = t[9]);
                 (e[0] = t[0]), (e[1] = i);
-              })(P, E),
+              })(P, A),
             (e = P[0]),
             (t = P[1]),
             (i = P[2]),
@@ -2449,13 +2459,13 @@ var pffe = (function (exports, path$2, fs) {
               (t &= -25),
             t && 1 != t)
           )
-            b =
+            v =
               8 == t || t == a
                 ? (function (e, t, s) {
                     var i = Mi(e);
                     return function n() {
                       for (
-                        var a = arguments.length, o = be(a), c = a, u = cn(n);
+                        var a = arguments.length, o = ve(a), c = a, u = cn(n);
                         c--;
 
                       )
@@ -2482,7 +2492,7 @@ var pffe = (function (exports, path$2, fs) {
                           o = arguments.length,
                           c = -1,
                           u = s.length,
-                          p = be(u + o),
+                          p = ve(u + o),
                           l = this && this !== dt && this instanceof t ? n : e;
                         ++c < u;
 
@@ -2493,7 +2503,7 @@ var pffe = (function (exports, path$2, fs) {
                     };
                   })(e, t, i, l);
           else
-            var b = (function (e, t, r) {
+            var v = (function (e, t, r) {
               var s = 1 & t,
                 i = Mi(e);
               return function t() {
@@ -2503,10 +2513,10 @@ var pffe = (function (exports, path$2, fs) {
                 );
               };
             })(e, t, i);
-          return On((E ? ei : kn)(b, P), e, t);
+          return On((A ? ei : kn)(v, P), e, t);
         }
         function Qi(e, t, s, i) {
-          return e === r || (Ha(e, Oe[s]) && !Fe.call(i, s)) ? t : e;
+          return e === r || (Ha(e, Oe[s]) && !De.call(i, s)) ? t : e;
         }
         function Zi(e, t, s, i, n, a) {
           return (
@@ -2554,13 +2564,13 @@ var pffe = (function (exports, path$2, fs) {
           return a.delete(e), a.delete(t), d;
         }
         function rn(e) {
-          return Ln(wn(e, r, zn), e + '');
+          return Ln(wn(e, r, Kn), e + '');
         }
         function sn(e) {
-          return Ss(e, Lo, dn);
+          return bs(e, Lo, dn);
         }
         function nn(e) {
-          return Ss(e, Oo, fn);
+          return bs(e, Oo, fn);
         }
         var an = kr
           ? function (e) {
@@ -2569,7 +2579,7 @@ var pffe = (function (exports, path$2, fs) {
           : uc;
         function on(e) {
           for (
-            var t = e.name + '', r = Nr[t], s = Fe.call(Nr, t) ? r.length : 0;
+            var t = e.name + '', r = Nr[t], s = De.call(Nr, t) ? r.length : 0;
             s--;
 
           ) {
@@ -2580,12 +2590,12 @@ var pffe = (function (exports, path$2, fs) {
           return t;
         }
         function cn(e) {
-          return (Fe.call(Hr, 'placeholder') ? Hr : e).placeholder;
+          return (De.call(Hr, 'placeholder') ? Hr : e).placeholder;
         }
         function un() {
           var e = Hr.iteratee || nc;
           return (
-            (e = e === nc ? Ds : e),
+            (e = e === nc ? Fs : e),
             arguments.length ? e(arguments[0], arguments[1]) : e
           );
         }
@@ -2636,7 +2646,7 @@ var pffe = (function (exports, path$2, fs) {
             : yc,
           mn = Ts;
         function yn(e, t, r) {
-          for (var s = -1, i = (t = Ai(t, e)).length, n = !1; ++s < i; ) {
+          for (var s = -1, i = (t = Ei(t, e)).length, n = !1; ++s < i; ) {
             var a = Mn(t[s]);
             if (!(n = null != e && r(e, a))) break;
             e = e[a];
@@ -2645,16 +2655,16 @@ var pffe = (function (exports, path$2, fs) {
             ? n
             : !!(i = null == e ? 0 : e.length) &&
                 Za(i) &&
-                An(a, i) &&
-                (Wa(e) || Ka(e));
+                En(a, i) &&
+                (Wa(e) || za(e));
         }
         function gn(e) {
-          return 'function' != typeof e.constructor || Sn(e) ? {} : Ur(Ge(e));
+          return 'function' != typeof e.constructor || bn(e) ? {} : Ur(Ge(e));
         }
         function xn(e) {
-          return Wa(e) || Ka(e) || !!(Ye && e && e[Ye]);
+          return Wa(e) || za(e) || !!(Ye && e && e[Ye]);
         }
-        function An(e, t) {
+        function En(e, t) {
           var r = typeof e;
           return (
             !!(t = null == t ? h : t) &&
@@ -2664,12 +2674,12 @@ var pffe = (function (exports, path$2, fs) {
             e < t
           );
         }
-        function En(e, t, r) {
+        function An(e, t, r) {
           if (!eo(r)) return !1;
           var s = typeof t;
           return (
             !!('number' == s
-              ? Va(r) && An(t, r.length)
+              ? Va(r) && En(t, r.length)
               : 'string' == s && t in r) && Ha(r[t], e)
           );
         }
@@ -2689,7 +2699,7 @@ var pffe = (function (exports, path$2, fs) {
             (null != t && e in we(t))
           );
         }
-        function bn(e) {
+        function vn(e) {
           var t = on(e),
             r = Hr[t];
           if ('function' != typeof r || !(t in Wr.prototype)) return !1;
@@ -2697,11 +2707,11 @@ var pffe = (function (exports, path$2, fs) {
           var s = an(r);
           return !!s && e === s[0];
         }
-        ((Sr && mn(new Sr(new ArrayBuffer(1))) != O) ||
-          (Tr && mn(new Tr()) != v) ||
+        ((br && mn(new br(new ArrayBuffer(1))) != O) ||
+          (Tr && mn(new Tr()) != S) ||
           (Cr && mn(Cr.resolve()) != C) ||
-          (wr && mn(new wr()) != _) ||
-          (_r && mn(new _r()) != N)) &&
+          (wr && mn(new wr()) != I) ||
+          (Ir && mn(new Ir()) != N)) &&
           (mn = function (e) {
             var t = Ts(e),
               s = t == T ? e.constructor : r,
@@ -2711,18 +2721,18 @@ var pffe = (function (exports, path$2, fs) {
                 case Lr:
                   return O;
                 case Or:
-                  return v;
+                  return S;
                 case Rr:
                   return C;
-                case Dr:
-                  return _;
                 case Fr:
+                  return I;
+                case Dr:
                   return N;
               }
             return t;
           });
-        var vn = Re ? Ya : gc;
-        function Sn(e) {
+        var Sn = Re ? Ya : gc;
+        function bn(e) {
           var t = e && e.constructor;
           return e === (('function' == typeof t && t.prototype) || Oe);
         }
@@ -2739,21 +2749,21 @@ var pffe = (function (exports, path$2, fs) {
             (t = xr(t === r ? e.length - 1 : t, 0)),
             function () {
               for (
-                var r = arguments, i = -1, n = xr(r.length - t, 0), a = be(n);
+                var r = arguments, i = -1, n = xr(r.length - t, 0), a = ve(n);
                 ++i < n;
 
               )
                 a[i] = r[t + i];
               i = -1;
-              for (var o = be(t + 1); ++i < t; ) o[i] = r[i];
+              for (var o = ve(t + 1); ++i < t; ) o[i] = r[i];
               return (o[t] = s(a)), Tt(e, this, o);
             }
           );
         }
-        function _n(e, t) {
-          return t.length < 2 ? e : vs(e, si(t, 0, -1));
-        }
         function In(e, t) {
+          return t.length < 2 ? e : Ss(e, si(t, 0, -1));
+        }
+        function _n(e, t) {
           if (
             ('constructor' !== t || 'function' != typeof e[t]) &&
             '__proto__' != t
@@ -2804,7 +2814,7 @@ var pffe = (function (exports, path$2, fs) {
           var t = 0,
             s = 0;
           return function () {
-            var i = Er(),
+            var i = Ar(),
               n = 16 - (i - s);
             if (((s = i), n > 0)) {
               if (++t >= 800) return arguments[0];
@@ -2812,7 +2822,7 @@ var pffe = (function (exports, path$2, fs) {
             return e.apply(r, arguments);
           };
         }
-        function Dn(e, t) {
+        function Fn(e, t) {
           var s = -1,
             i = e.length,
             n = i - 1;
@@ -2823,7 +2833,7 @@ var pffe = (function (exports, path$2, fs) {
           }
           return (e.length = t), e;
         }
-        var Fn = (function (e) {
+        var Dn = (function (e) {
           var t = Ra(e, function (e) {
               return 500 === r.size && r.clear(), e;
             }),
@@ -2847,7 +2857,7 @@ var pffe = (function (exports, path$2, fs) {
         function $n(e) {
           if (null != e) {
             try {
-              return De.call(e);
+              return Fe.call(e);
             } catch (e) {}
             try {
               return e + '';
@@ -2857,9 +2867,9 @@ var pffe = (function (exports, path$2, fs) {
         }
         function Bn(e) {
           if (e instanceof Wr) return e.clone();
-          var t = new Kr(e.__wrapped__, e.__chain__);
+          var t = new zr(e.__wrapped__, e.__chain__);
           return (
-            (t.__actions__ = Ii(e.__actions__)),
+            (t.__actions__ = _i(e.__actions__)),
             (t.__index__ = e.__index__),
             (t.__values__ = e.__values__),
             t
@@ -2878,7 +2888,7 @@ var pffe = (function (exports, path$2, fs) {
             var s = Jn(t);
             return Ga(s) && (s = r), Ga(e) ? ls(e, gs(t, 1, Ga, !0), r, s) : [];
           });
-        function Kn(e, t, r) {
+        function zn(e, t, r) {
           var s = null == e ? 0 : e.length;
           if (!s) return -1;
           var i = null == r ? 0 : mo(r);
@@ -2889,11 +2899,11 @@ var pffe = (function (exports, path$2, fs) {
           if (!i) return -1;
           var n = i - 1;
           return (
-            s !== r && ((n = mo(s)), (n = s < 0 ? xr(i + n, 0) : Ar(n, i - 1))),
+            s !== r && ((n = mo(s)), (n = s < 0 ? xr(i + n, 0) : Er(n, i - 1))),
             Ht(e, un(t, 3), n, !0)
           );
         }
-        function zn(e) {
+        function Kn(e) {
           return (null == e ? 0 : e.length) ? gs(e, 1) : [];
         }
         function Vn(e) {
@@ -2901,14 +2911,14 @@ var pffe = (function (exports, path$2, fs) {
         }
         var Gn = Js(function (e) {
             var t = Ot(e, gi);
-            return t.length && t[0] === e[0] ? Is(t) : [];
+            return t.length && t[0] === e[0] ? _s(t) : [];
           }),
           qn = Js(function (e) {
             var t = Jn(e),
               s = Ot(e, gi);
             return (
               t === Jn(s) ? (t = r) : s.pop(),
-              s.length && s[0] === e[0] ? Is(s, un(t, 2)) : []
+              s.length && s[0] === e[0] ? _s(s, un(t, 2)) : []
             );
           }),
           Xn = Js(function (e) {
@@ -2916,7 +2926,7 @@ var pffe = (function (exports, path$2, fs) {
               s = Ot(e, gi);
             return (
               (t = 'function' == typeof t ? t : r) && s.pop(),
-              s.length && s[0] === e[0] ? Is(s, r, t) : []
+              s.length && s[0] === e[0] ? _s(s, r, t) : []
             );
           });
         function Jn(e) {
@@ -2934,14 +2944,14 @@ var pffe = (function (exports, path$2, fs) {
             Gs(
               e,
               Ot(t, function (e) {
-                return An(e, r) ? +e : e;
+                return En(e, r) ? +e : e;
               }).sort(Ci)
             ),
             s
           );
         });
         function ea(e) {
-          return null == e ? e : vr.call(e);
+          return null == e ? e : Sr.call(e);
         }
         var ta = Js(function (e) {
             return pi(gs(e, 1, Ga, !0));
@@ -2964,7 +2974,7 @@ var pffe = (function (exports, path$2, fs) {
               if (Ga(e)) return (t = xr(e.length, t)), !0;
             })),
             Xt(t, function (t) {
-              return Ot(e, zt(t));
+              return Ot(e, Kt(t));
             })
           );
         }
@@ -3011,35 +3021,35 @@ var pffe = (function (exports, path$2, fs) {
             n = function (t) {
               return as(t, e);
             };
-          return !(t > 1 || this.__actions__.length) && i instanceof Wr && An(s)
+          return !(t > 1 || this.__actions__.length) && i instanceof Wr && En(s)
             ? ((i = i.slice(s, +s + (t ? 1 : 0))).__actions__.push({
                 func: da,
                 args: [n],
                 thisArg: r
               }),
-              new Kr(i, this.__chain__).thru(function (e) {
+              new zr(i, this.__chain__).thru(function (e) {
                 return t && !e.length && e.push(r), e;
               }))
             : this.thru(n);
         });
         var ma = Ni(function (e, t, r) {
-          Fe.call(e, r) ? ++e[r] : ns(e, r, 1);
+          De.call(e, r) ? ++e[r] : ns(e, r, 1);
         });
-        var ya = $i(Kn),
+        var ya = $i(zn),
           ga = $i(Wn);
         function xa(e, t) {
           return (Wa(e) ? wt : hs)(e, un(t, 3));
         }
-        function Aa(e, t) {
-          return (Wa(e) ? _t : ds)(e, un(t, 3));
+        function Ea(e, t) {
+          return (Wa(e) ? It : ds)(e, un(t, 3));
         }
-        var Ea = Ni(function (e, t, r) {
-          Fe.call(e, r) ? e[r].push(t) : ns(e, r, [t]);
+        var Aa = Ni(function (e, t, r) {
+          De.call(e, r) ? e[r].push(t) : ns(e, r, [t]);
         });
         var Pa = Js(function (e, t, r) {
             var s = -1,
               i = 'function' == typeof t,
-              n = Va(e) ? be(e.length) : [];
+              n = Va(e) ? ve(e.length) : [];
             return (
               hs(e, function (e) {
                 n[++s] = i ? Tt(t, e, r) : ks(e, t, r);
@@ -3047,13 +3057,13 @@ var pffe = (function (exports, path$2, fs) {
               n
             );
           }),
-          ba = Ni(function (e, t, r) {
+          va = Ni(function (e, t, r) {
             ns(e, r, t);
           });
-        function va(e, t) {
+        function Sa(e, t) {
           return (Wa(e) ? Ot : Bs)(e, un(t, 3));
         }
-        var Sa = Ni(
+        var ba = Ni(
           function (e, t, r) {
             e[r ? 0 : 1].push(t);
           },
@@ -3065,9 +3075,9 @@ var pffe = (function (exports, path$2, fs) {
             if (null == e) return [];
             var r = t.length;
             return (
-              r > 1 && En(e, t[0], t[1])
+              r > 1 && An(e, t[0], t[1])
                 ? (t = [])
-                : r > 2 && En(t[0], t[1], t[2]) && (t = [t[0]]),
+                : r > 2 && An(t[0], t[1], t[2]) && (t = [t[0]]),
               Ws(e, gs(t, 1), [])
             );
           }),
@@ -3083,7 +3093,7 @@ var pffe = (function (exports, path$2, fs) {
             Yi(e, u, r, r, r, r, t)
           );
         }
-        function _a(e, t) {
+        function Ia(e, t) {
           var i;
           if ('function' != typeof t) throw new ke(s);
           return (
@@ -3095,10 +3105,10 @@ var pffe = (function (exports, path$2, fs) {
             }
           );
         }
-        var Ia = Js(function (e, t, r) {
+        var _a = Js(function (e, t, r) {
             var s = 1;
             if (r.length) {
-              var i = cr(r, cn(Ia));
+              var i = cr(r, cn(_a));
               s |= o;
             }
             return Yi(e, s, t, r, i);
@@ -3139,14 +3149,14 @@ var pffe = (function (exports, path$2, fs) {
               g,
               (function (e) {
                 var r = t - (e - p);
-                return d ? Ar(r, o - (e - l)) : r;
+                return d ? Er(r, o - (e - l)) : r;
               })(e)
             );
           }
           function x(e) {
             return (u = r), f && n ? m(e) : ((n = a = r), c);
           }
-          function A() {
+          function E() {
             var e = Ca(),
               s = y(e);
             if (((n = arguments), (a = this), (p = e), s)) {
@@ -3154,7 +3164,7 @@ var pffe = (function (exports, path$2, fs) {
                 return (function (e) {
                   return (l = e), (u = Nn(g, t)), h ? m(e) : c;
                 })(p);
-              if (d) return bi(u), (u = Nn(g, t)), m(p);
+              if (d) return vi(u), (u = Nn(g, t)), m(p);
             }
             return u === r && (u = Nn(g, t)), c;
           }
@@ -3164,13 +3174,13 @@ var pffe = (function (exports, path$2, fs) {
               ((h = !!i.leading),
               (o = (d = 'maxWait' in i) ? xr(go(i.maxWait) || 0, t) : o),
               (f = 'trailing' in i ? !!i.trailing : f)),
-            (A.cancel = function () {
-              u !== r && bi(u), (l = 0), (n = p = a = u = r);
+            (E.cancel = function () {
+              u !== r && vi(u), (l = 0), (n = p = a = u = r);
             }),
-            (A.flush = function () {
+            (E.flush = function () {
               return u === r ? c : x(Ca());
             }),
-            A
+            E
           );
         }
         var La = Js(function (e, t) {
@@ -3192,7 +3202,7 @@ var pffe = (function (exports, path$2, fs) {
           };
           return (r.cache = new (Ra.Cache || Gr)()), r;
         }
-        function Da(e) {
+        function Fa(e) {
           if ('function' != typeof e) throw new ke(s);
           return function () {
             var t = arguments;
@@ -3210,13 +3220,13 @@ var pffe = (function (exports, path$2, fs) {
           };
         }
         Ra.Cache = Gr;
-        var Fa = Ei(function (e, t) {
+        var Da = Ai(function (e, t) {
             var r = (t =
               1 == t.length && Wa(t[0])
                 ? Ot(t[0], Yt(un()))
                 : Ot(gs(t, 1), Yt(un()))).length;
             return Js(function (s) {
-              for (var i = -1, n = Ar(s.length, r); ++i < n; )
+              for (var i = -1, n = Er(s.length, r); ++i < n; )
                 s[i] = t[i].call(this, s[i]);
               return Tt(e, this, s);
             });
@@ -3239,18 +3249,18 @@ var pffe = (function (exports, path$2, fs) {
           ja = Vi(function (e, t) {
             return e >= t;
           }),
-          Ka = Ns(
+          za = Ns(
             (function () {
               return arguments;
             })()
           )
             ? Ns
             : function (e) {
-                return to(e) && Fe.call(e, 'callee') && !Xe.call(e, 'callee');
+                return to(e) && De.call(e, 'callee') && !Xe.call(e, 'callee');
               },
-          Wa = be.isArray,
-          za = At
-            ? Yt(At)
+          Wa = ve.isArray,
+          Ka = Et
+            ? Yt(Et)
             : function (e) {
                 return to(e) && Ts(e) == L;
               };
@@ -3261,16 +3271,16 @@ var pffe = (function (exports, path$2, fs) {
           return to(e) && Va(e);
         }
         var qa = $t || gc,
-          Xa = Et
-            ? Yt(Et)
+          Xa = At
+            ? Yt(At)
             : function (e) {
-                return to(e) && Ts(e) == A;
+                return to(e) && Ts(e) == E;
               };
         function Ja(e) {
           if (!to(e)) return !1;
           var t = Ts(e);
           return (
-            t == E ||
+            t == A ||
             '[object DOMException]' == t ||
             ('string' == typeof e.message &&
               'string' == typeof e.name &&
@@ -3282,7 +3292,7 @@ var pffe = (function (exports, path$2, fs) {
           var t = Ts(e);
           return (
             t == P ||
-            t == b ||
+            t == v ||
             '[object AsyncFunction]' == t ||
             '[object Proxy]' == t
           );
@@ -3303,36 +3313,36 @@ var pffe = (function (exports, path$2, fs) {
         var ro = Pt
           ? Yt(Pt)
           : function (e) {
-              return to(e) && mn(e) == v;
+              return to(e) && mn(e) == S;
             };
         function so(e) {
-          return 'number' == typeof e || (to(e) && Ts(e) == S);
+          return 'number' == typeof e || (to(e) && Ts(e) == b);
         }
         function io(e) {
           if (!to(e) || Ts(e) != T) return !1;
           var t = Ge(e);
           if (null === t) return !0;
-          var r = Fe.call(t, 'constructor') && t.constructor;
-          return 'function' == typeof r && r instanceof r && De.call(r) == He;
+          var r = De.call(t, 'constructor') && t.constructor;
+          return 'function' == typeof r && r instanceof r && Fe.call(r) == He;
         }
-        var no = bt
-          ? Yt(bt)
+        var no = vt
+          ? Yt(vt)
           : function (e) {
               return to(e) && Ts(e) == w;
             };
-        var ao = vt
-          ? Yt(vt)
+        var ao = St
+          ? Yt(St)
           : function (e) {
-              return to(e) && mn(e) == _;
+              return to(e) && mn(e) == I;
             };
         function oo(e) {
-          return 'string' == typeof e || (!Wa(e) && to(e) && Ts(e) == I);
+          return 'string' == typeof e || (!Wa(e) && to(e) && Ts(e) == _);
         }
         function co(e) {
           return 'symbol' == typeof e || (to(e) && Ts(e) == k);
         }
-        var uo = St
-          ? Yt(St)
+        var uo = bt
+          ? Yt(bt)
           : function (e) {
               return to(e) && Za(e.length) && !!at[Ts(e)];
             };
@@ -3342,14 +3352,14 @@ var pffe = (function (exports, path$2, fs) {
           });
         function ho(e) {
           if (!e) return [];
-          if (Va(e)) return oo(e) ? hr(e) : Ii(e);
+          if (Va(e)) return oo(e) ? hr(e) : _i(e);
           if (et && e[et])
             return (function (e) {
               for (var t, r = []; !(t = e.next()).done; ) r.push(t.value);
               return r;
             })(e[et]());
           var t = mn(e);
-          return (t == v ? ar : t == _ ? ur : Uo)(e);
+          return (t == S ? ar : t == I ? ur : Uo)(e);
         }
         function fo(e) {
           return e
@@ -3389,57 +3399,57 @@ var pffe = (function (exports, path$2, fs) {
         function xo(e) {
           return ki(e, Oo(e));
         }
-        function Ao(e) {
+        function Eo(e) {
           return null == e ? '' : ui(e);
         }
-        var Eo = Li(function (e, t) {
-            if (Sn(t) || Va(t)) ki(t, Lo(t), e);
-            else for (var r in t) Fe.call(t, r) && ts(e, r, t[r]);
+        var Ao = Li(function (e, t) {
+            if (bn(t) || Va(t)) ki(t, Lo(t), e);
+            else for (var r in t) De.call(t, r) && ts(e, r, t[r]);
           }),
           Po = Li(function (e, t) {
             ki(t, Oo(t), e);
           }),
-          bo = Li(function (e, t, r, s) {
+          vo = Li(function (e, t, r, s) {
             ki(t, Oo(t), e, s);
           }),
-          vo = Li(function (e, t, r, s) {
+          So = Li(function (e, t, r, s) {
             ki(t, Lo(t), e, s);
           }),
-          So = rn(as);
+          bo = rn(as);
         var To = Js(function (e, t) {
             e = we(e);
             var s = -1,
               i = t.length,
               n = i > 2 ? t[2] : r;
-            for (n && En(t[0], t[1], n) && (i = 1); ++s < i; )
+            for (n && An(t[0], t[1], n) && (i = 1); ++s < i; )
               for (var a = t[s], o = Oo(a), c = -1, u = o.length; ++c < u; ) {
                 var p = o[c],
                   l = e[p];
-                (l === r || (Ha(l, Oe[p]) && !Fe.call(e, p))) && (e[p] = a[p]);
+                (l === r || (Ha(l, Oe[p]) && !De.call(e, p))) && (e[p] = a[p]);
               }
             return e;
           }),
           Co = Js(function (e) {
-            return e.push(r, Zi), Tt(Do, r, e);
+            return e.push(r, Zi), Tt(Fo, r, e);
           });
         function wo(e, t, s) {
-          var i = null == e ? r : vs(e, t);
+          var i = null == e ? r : Ss(e, t);
           return i === r ? s : i;
         }
-        function _o(e, t) {
-          return null != e && yn(e, t, _s);
+        function Io(e, t) {
+          return null != e && yn(e, t, Is);
         }
-        var Io = Ui(function (e, t, r) {
+        var _o = Ui(function (e, t, r) {
             null != t && 'function' != typeof t.toString && (t = Be.call(t)),
               (e[t] = r);
           }, tc(ic)),
           ko = Ui(function (e, t, r) {
             null != t && 'function' != typeof t.toString && (t = Be.call(t)),
-              Fe.call(e, t) ? e[t].push(r) : (e[t] = [r]);
+              De.call(e, t) ? e[t].push(r) : (e[t] = [r]);
           }, un),
           No = Js(ks);
         function Lo(e) {
-          return Va(e) ? Jr(e) : Fs(e);
+          return Va(e) ? Jr(e) : Ds(e);
         }
         function Oo(e) {
           return Va(e) ? Jr(e, !0) : Ms(e);
@@ -3447,15 +3457,15 @@ var pffe = (function (exports, path$2, fs) {
         var Ro = Li(function (e, t, r) {
             js(e, t, r);
           }),
-          Do = Li(function (e, t, r, s) {
+          Fo = Li(function (e, t, r, s) {
             js(e, t, r, s);
           }),
-          Fo = rn(function (e, t) {
+          Do = rn(function (e, t) {
             var r = {};
             if (null == e) return r;
             var s = !1;
             (t = Ot(t, function (t) {
-              return (t = Ai(t, e)), s || (s = t.length > 1), t;
+              return (t = Ei(t, e)), s || (s = t.length > 1), t;
             })),
               ki(e, nn(e), r),
               s && (r = cs(r, 7, en));
@@ -3466,8 +3476,8 @@ var pffe = (function (exports, path$2, fs) {
           return null == e
             ? {}
             : (function (e, t) {
-                return zs(e, t, function (t, r) {
-                  return _o(e, r);
+                return Ks(e, t, function (t, r) {
+                  return Io(e, r);
                 });
               })(e, t);
         });
@@ -3478,7 +3488,7 @@ var pffe = (function (exports, path$2, fs) {
           });
           return (
             (t = un(t)),
-            zs(e, r, function (e, r) {
+            Ks(e, r, function (e, r) {
               return t(e, r[0]);
             })
           );
@@ -3488,35 +3498,35 @@ var pffe = (function (exports, path$2, fs) {
         function Uo(e) {
           return null == e ? [] : Qt(e, Lo(e));
         }
-        var jo = Fi(function (e, t, r) {
-          return (t = t.toLowerCase()), e + (r ? Ko(t) : t);
+        var jo = Di(function (e, t, r) {
+          return (t = t.toLowerCase()), e + (r ? zo(t) : t);
         });
-        function Ko(e) {
-          return Yo(Ao(e).toLowerCase());
+        function zo(e) {
+          return Yo(Eo(e).toLowerCase());
         }
         function Wo(e) {
-          return (e = Ao(e)) && e.replace(Ae, rr).replace(Ze, '');
+          return (e = Eo(e)) && e.replace(Ee, rr).replace(Ze, '');
         }
-        var zo = Fi(function (e, t, r) {
+        var Ko = Di(function (e, t, r) {
             return e + (r ? '-' : '') + t.toLowerCase();
           }),
-          Vo = Fi(function (e, t, r) {
+          Vo = Di(function (e, t, r) {
             return e + (r ? ' ' : '') + t.toLowerCase();
           }),
-          Go = Di('toLowerCase');
-        var qo = Fi(function (e, t, r) {
+          Go = Fi('toLowerCase');
+        var qo = Di(function (e, t, r) {
           return e + (r ? '_' : '') + t.toLowerCase();
         });
-        var Xo = Fi(function (e, t, r) {
+        var Xo = Di(function (e, t, r) {
           return e + (r ? ' ' : '') + Yo(t);
         });
-        var Jo = Fi(function (e, t, r) {
+        var Jo = Di(function (e, t, r) {
             return e + (r ? ' ' : '') + t.toUpperCase();
           }),
-          Yo = Di('toUpperCase');
+          Yo = Fi('toUpperCase');
         function Qo(e, t, s) {
           return (
-            (e = Ao(e)),
+            (e = Eo(e)),
             (t = s ? r : t) === r
               ? (function (e) {
                   return st.test(e);
@@ -3534,13 +3544,13 @@ var pffe = (function (exports, path$2, fs) {
             try {
               return Tt(e, r, t);
             } catch (e) {
-              return Ja(e) ? e : new Se(e);
+              return Ja(e) ? e : new be(e);
             }
           }),
           ec = rn(function (e, t) {
             return (
               wt(t, function (t) {
-                (t = Mn(t)), ns(e, t, Ia(e[t], e));
+                (t = Mn(t)), ns(e, t, _a(e[t], e));
               }),
               e
             );
@@ -3556,7 +3566,7 @@ var pffe = (function (exports, path$2, fs) {
           return e;
         }
         function nc(e) {
-          return Ds('function' == typeof e ? e : cs(e, 1));
+          return Fs('function' == typeof e ? e : cs(e, 1));
         }
         var ac = Js(function (e, t) {
             return function (r) {
@@ -3570,10 +3580,10 @@ var pffe = (function (exports, path$2, fs) {
           });
         function cc(e, t, r) {
           var s = Lo(t),
-            i = bs(t, s);
+            i = vs(t, s);
           null != r ||
             (eo(t) && (i.length || !s.length)) ||
-            ((r = t), (t = e), (e = this), (i = bs(t, Lo(t))));
+            ((r = t), (t = e), (e = this), (i = vs(t, Lo(t))));
           var n = !(eo(r) && 'chain' in r && !r.chain),
             a = Ya(e);
           return (
@@ -3586,7 +3596,7 @@ var pffe = (function (exports, path$2, fs) {
                     if (n || t) {
                       var r = e(this.__wrapped__);
                       return (
-                        (r.__actions__ = Ii(this.__actions__)).push({
+                        (r.__actions__ = _i(this.__actions__)).push({
                           func: s,
                           args: arguments,
                           thisArg: e
@@ -3602,20 +3612,20 @@ var pffe = (function (exports, path$2, fs) {
           );
         }
         function uc() {}
-        var pc = Ki(Ot),
-          lc = Ki(It),
-          hc = Ki(Mt);
+        var pc = zi(Ot),
+          lc = zi(_t),
+          hc = zi(Mt);
         function dc(e) {
           return Pn(e)
-            ? zt(Mn(e))
+            ? Kt(Mn(e))
             : (function (e) {
                 return function (t) {
-                  return vs(t, e);
+                  return Ss(t, e);
                 };
               })(e);
         }
-        var fc = zi(),
-          mc = zi(!0);
+        var fc = Ki(),
+          mc = Ki(!0);
         function yc() {
           return [];
         }
@@ -3625,16 +3635,16 @@ var pffe = (function (exports, path$2, fs) {
         var xc = ji(function (e, t) {
             return e + t;
           }, 0),
-          Ac = qi('ceil'),
-          Ec = ji(function (e, t) {
+          Ec = qi('ceil'),
+          Ac = ji(function (e, t) {
             return e / t;
           }, 1),
           Pc = qi('floor');
-        var bc,
-          vc = ji(function (e, t) {
+        var vc,
+          Sc = ji(function (e, t) {
             return e * t;
           }, 1),
-          Sc = qi('round'),
+          bc = qi('round'),
           Tc = ji(function (e, t) {
             return e - t;
           }, 0);
@@ -3649,13 +3659,13 @@ var pffe = (function (exports, path$2, fs) {
             );
           }),
           (Hr.ary = wa),
-          (Hr.assign = Eo),
+          (Hr.assign = Ao),
           (Hr.assignIn = Po),
-          (Hr.assignInWith = bo),
-          (Hr.assignWith = vo),
-          (Hr.at = So),
-          (Hr.before = _a),
-          (Hr.bind = Ia),
+          (Hr.assignInWith = vo),
+          (Hr.assignWith = So),
+          (Hr.at = bo),
+          (Hr.before = Ia),
+          (Hr.bind = _a),
           (Hr.bindAll = ec),
           (Hr.bindKey = ka),
           (Hr.castArray = function () {
@@ -3665,10 +3675,10 @@ var pffe = (function (exports, path$2, fs) {
           }),
           (Hr.chain = ha),
           (Hr.chunk = function (e, t, s) {
-            t = (s ? En(e, t, s) : t === r) ? 1 : xr(mo(t), 0);
+            t = (s ? An(e, t, s) : t === r) ? 1 : xr(mo(t), 0);
             var i = null == e ? 0 : e.length;
             if (!i || t < 1) return [];
-            for (var n = 0, a = 0, o = be(mt(i / t)); n < i; )
+            for (var n = 0, a = 0, o = ve(mt(i / t)); n < i; )
               o[a++] = si(e, n, (n += t));
             return o;
           }),
@@ -3686,9 +3696,9 @@ var pffe = (function (exports, path$2, fs) {
           (Hr.concat = function () {
             var e = arguments.length;
             if (!e) return [];
-            for (var t = be(e - 1), r = arguments[0], s = e; s--; )
+            for (var t = ve(e - 1), r = arguments[0], s = e; s--; )
               t[s - 1] = arguments[s];
-            return Rt(Wa(r) ? Ii(r) : [r], gs(t, 1));
+            return Rt(Wa(r) ? _i(r) : [r], gs(t, 1));
           }),
           (Hr.cond = function (e) {
             var t = null == e ? 0 : e.length,
@@ -3759,7 +3769,7 @@ var pffe = (function (exports, path$2, fs) {
           (Hr.fill = function (e, t, s, i) {
             var n = null == e ? 0 : e.length;
             return n
-              ? (s && 'number' != typeof s && En(e, t, s) && ((s = 0), (i = n)),
+              ? (s && 'number' != typeof s && An(e, t, s) && ((s = 0), (i = n)),
                 (function (e, t, s, i) {
                   var n = e.length;
                   for (
@@ -3778,15 +3788,15 @@ var pffe = (function (exports, path$2, fs) {
             return (Wa(e) ? kt : ys)(e, un(t, 3));
           }),
           (Hr.flatMap = function (e, t) {
-            return gs(va(e, t), 1);
+            return gs(Sa(e, t), 1);
           }),
           (Hr.flatMapDeep = function (e, t) {
-            return gs(va(e, t), l);
+            return gs(Sa(e, t), l);
           }),
           (Hr.flatMapDepth = function (e, t, s) {
-            return (s = s === r ? 1 : mo(s)), gs(va(e, t), s);
+            return (s = s === r ? 1 : mo(s)), gs(Sa(e, t), s);
           }),
-          (Hr.flatten = zn),
+          (Hr.flatten = Kn),
           (Hr.flattenDeep = function (e) {
             return (null == e ? 0 : e.length) ? gs(e, l) : [];
           }),
@@ -3803,36 +3813,36 @@ var pffe = (function (exports, path$2, fs) {
           (Hr.fromPairs = function (e) {
             for (var t = -1, r = null == e ? 0 : e.length, s = {}; ++t < r; ) {
               var i = e[t];
-              s[i[0]] = i[1];
+              ns(s, i[0], i[1]);
             }
             return s;
           }),
           (Hr.functions = function (e) {
-            return null == e ? [] : bs(e, Lo(e));
+            return null == e ? [] : vs(e, Lo(e));
           }),
           (Hr.functionsIn = function (e) {
-            return null == e ? [] : bs(e, Oo(e));
+            return null == e ? [] : vs(e, Oo(e));
           }),
-          (Hr.groupBy = Ea),
+          (Hr.groupBy = Aa),
           (Hr.initial = function (e) {
             return (null == e ? 0 : e.length) ? si(e, 0, -1) : [];
           }),
           (Hr.intersection = Gn),
           (Hr.intersectionBy = qn),
           (Hr.intersectionWith = Xn),
-          (Hr.invert = Io),
+          (Hr.invert = _o),
           (Hr.invertBy = ko),
           (Hr.invokeMap = Pa),
           (Hr.iteratee = nc),
-          (Hr.keyBy = ba),
+          (Hr.keyBy = va),
           (Hr.keys = Lo),
           (Hr.keysIn = Oo),
-          (Hr.map = va),
+          (Hr.map = Sa),
           (Hr.mapKeys = function (e, t) {
             var r = {};
             return (
               (t = un(t, 3)),
-              Es(e, function (e, s, i) {
+              As(e, function (e, s, i) {
                 ns(r, t(e, s, i), e);
               }),
               r
@@ -3842,7 +3852,7 @@ var pffe = (function (exports, path$2, fs) {
             var r = {};
             return (
               (t = un(t, 3)),
-              Es(e, function (e, s, i) {
+              As(e, function (e, s, i) {
                 ns(r, s, t(e, s, i));
               }),
               r
@@ -3856,25 +3866,25 @@ var pffe = (function (exports, path$2, fs) {
           }),
           (Hr.memoize = Ra),
           (Hr.merge = Ro),
-          (Hr.mergeWith = Do),
+          (Hr.mergeWith = Fo),
           (Hr.method = ac),
           (Hr.methodOf = oc),
           (Hr.mixin = cc),
-          (Hr.negate = Da),
+          (Hr.negate = Fa),
           (Hr.nthArg = function (e) {
             return (
               (e = mo(e)),
               Js(function (t) {
-                return Ks(t, e);
+                return zs(t, e);
               })
             );
           }),
-          (Hr.omit = Fo),
+          (Hr.omit = Do),
           (Hr.omitBy = function (e, t) {
-            return $o(e, Da(un(t)));
+            return $o(e, Fa(un(t)));
           }),
           (Hr.once = function (e) {
-            return _a(2, e);
+            return Ia(2, e);
           }),
           (Hr.orderBy = function (e, t, s, i) {
             return null == e
@@ -3884,18 +3894,18 @@ var pffe = (function (exports, path$2, fs) {
                 Ws(e, t, s));
           }),
           (Hr.over = pc),
-          (Hr.overArgs = Fa),
+          (Hr.overArgs = Da),
           (Hr.overEvery = lc),
           (Hr.overSome = hc),
           (Hr.partial = Ma),
           (Hr.partialRight = $a),
-          (Hr.partition = Sa),
+          (Hr.partition = ba),
           (Hr.pick = Mo),
           (Hr.pickBy = $o),
           (Hr.property = dc),
           (Hr.propertyOf = function (e) {
             return function (t) {
-              return null == e ? r : vs(e, t);
+              return null == e ? r : Ss(e, t);
             };
           }),
           (Hr.pull = Yn),
@@ -3911,7 +3921,7 @@ var pffe = (function (exports, path$2, fs) {
           (Hr.rangeRight = mc),
           (Hr.rearg = Ba),
           (Hr.reject = function (e, t) {
-            return (Wa(e) ? kt : ys)(e, Da(un(t, 3)));
+            return (Wa(e) ? kt : ys)(e, Fa(un(t, 3)));
           }),
           (Hr.remove = function (e, t) {
             var r = [];
@@ -3932,7 +3942,7 @@ var pffe = (function (exports, path$2, fs) {
           (Hr.reverse = ea),
           (Hr.sampleSize = function (e, t, s) {
             return (
-              (t = (s ? En(e, t, s) : t === r) ? 1 : mo(t)),
+              (t = (s ? An(e, t, s) : t === r) ? 1 : mo(t)),
               (Wa(e) ? Qr : Qs)(e, t)
             );
           }),
@@ -3951,7 +3961,7 @@ var pffe = (function (exports, path$2, fs) {
           (Hr.slice = function (e, t, s) {
             var i = null == e ? 0 : e.length;
             return i
-              ? (s && 'number' != typeof s && En(e, t, s)
+              ? (s && 'number' != typeof s && An(e, t, s)
                   ? ((t = 0), (s = i))
                   : ((t = null == t ? 0 : mo(t)), (s = s === r ? i : mo(s))),
                 si(e, t, s))
@@ -3966,9 +3976,9 @@ var pffe = (function (exports, path$2, fs) {
           }),
           (Hr.split = function (e, t, s) {
             return (
-              s && 'number' != typeof s && En(e, t, s) && (t = s = r),
+              s && 'number' != typeof s && An(e, t, s) && (t = s = r),
               (s = s === r ? f : s >>> 0)
-                ? (e = Ao(e)) &&
+                ? (e = Eo(e)) &&
                   ('string' == typeof t || (null != t && !no(t))) &&
                   !(t = ui(t)) &&
                   nr(e)
@@ -4028,7 +4038,7 @@ var pffe = (function (exports, path$2, fs) {
           (Hr.toPairs = Bo),
           (Hr.toPairsIn = Ho),
           (Hr.toPath = function (e) {
-            return Wa(e) ? Ot(e, Mn) : co(e) ? [e] : Ii(Fn(Ao(e)));
+            return Wa(e) ? Ot(e, Mn) : co(e) ? [e] : _i(Dn(Eo(e)));
           }),
           (Hr.toPlainObject = xo),
           (Hr.transform = function (e, t, r) {
@@ -4039,7 +4049,7 @@ var pffe = (function (exports, path$2, fs) {
               r = i ? (s ? new n() : []) : eo(e) && Ya(n) ? Ur(Ge(e)) : {};
             }
             return (
-              (i ? wt : Es)(e, function (e, s, i) {
+              (i ? wt : As)(e, function (e, s, i) {
                 return t(r, e, s, i);
               }),
               r
@@ -4100,13 +4110,13 @@ var pffe = (function (exports, path$2, fs) {
           (Hr.entries = Bo),
           (Hr.entriesIn = Ho),
           (Hr.extend = Po),
-          (Hr.extendWith = bo),
+          (Hr.extendWith = vo),
           cc(Hr, Hr),
           (Hr.add = xc),
           (Hr.attempt = Zo),
           (Hr.camelCase = jo),
-          (Hr.capitalize = Ko),
-          (Hr.ceil = Ac),
+          (Hr.capitalize = zo),
+          (Hr.ceil = Ec),
           (Hr.clamp = function (e, t, s) {
             return (
               s === r && ((s = t), (t = r)),
@@ -4134,28 +4144,28 @@ var pffe = (function (exports, path$2, fs) {
           (Hr.defaultTo = function (e, t) {
             return null == e || e != e ? t : e;
           }),
-          (Hr.divide = Ec),
+          (Hr.divide = Ac),
           (Hr.endsWith = function (e, t, s) {
-            (e = Ao(e)), (t = ui(t));
+            (e = Eo(e)), (t = ui(t));
             var i = e.length,
               n = (s = s === r ? i : os(mo(s), 0, i));
             return (s -= t.length) >= 0 && e.slice(s, n) == t;
           }),
           (Hr.eq = Ha),
           (Hr.escape = function (e) {
-            return (e = Ao(e)) && X.test(e) ? e.replace(G, sr) : e;
+            return (e = Eo(e)) && X.test(e) ? e.replace(G, sr) : e;
           }),
           (Hr.escapeRegExp = function (e) {
-            return (e = Ao(e)) && se.test(e) ? e.replace(re, '\\$&') : e;
+            return (e = Eo(e)) && se.test(e) ? e.replace(re, '\\$&') : e;
           }),
           (Hr.every = function (e, t, s) {
-            var i = Wa(e) ? It : fs;
-            return s && En(e, t, s) && (t = r), i(e, un(t, 3));
+            var i = Wa(e) ? _t : fs;
+            return s && An(e, t, s) && (t = r), i(e, un(t, 3));
           }),
           (Hr.find = ya),
-          (Hr.findIndex = Kn),
+          (Hr.findIndex = zn),
           (Hr.findKey = function (e, t) {
-            return Bt(e, un(t, 3), Es);
+            return Bt(e, un(t, 3), As);
           }),
           (Hr.findLast = ga),
           (Hr.findLastIndex = Wn),
@@ -4164,15 +4174,15 @@ var pffe = (function (exports, path$2, fs) {
           }),
           (Hr.floor = Pc),
           (Hr.forEach = xa),
-          (Hr.forEachRight = Aa),
+          (Hr.forEachRight = Ea),
           (Hr.forIn = function (e, t) {
             return null == e ? e : xs(e, un(t, 3), Oo);
           }),
           (Hr.forInRight = function (e, t) {
-            return null == e ? e : As(e, un(t, 3), Oo);
+            return null == e ? e : Es(e, un(t, 3), Oo);
           }),
           (Hr.forOwn = function (e, t) {
-            return e && Es(e, un(t, 3));
+            return e && As(e, un(t, 3));
           }),
           (Hr.forOwnRight = function (e, t) {
             return e && Ps(e, un(t, 3));
@@ -4183,7 +4193,7 @@ var pffe = (function (exports, path$2, fs) {
           (Hr.has = function (e, t) {
             return null != e && yn(e, t, ws);
           }),
-          (Hr.hasIn = _o),
+          (Hr.hasIn = Io),
           (Hr.head = Vn),
           (Hr.identity = ic),
           (Hr.includes = function (e, t, r, s) {
@@ -4205,14 +4215,14 @@ var pffe = (function (exports, path$2, fs) {
               (t = fo(t)),
               s === r ? ((s = t), (t = 0)) : (s = fo(s)),
               (function (e, t, r) {
-                return e >= Ar(t, r) && e < xr(t, r);
+                return e >= Er(t, r) && e < xr(t, r);
               })((e = go(e)), t, s)
             );
           }),
           (Hr.invoke = No),
-          (Hr.isArguments = Ka),
+          (Hr.isArguments = za),
           (Hr.isArray = Wa),
-          (Hr.isArrayBuffer = za),
+          (Hr.isArrayBuffer = Ka),
           (Hr.isArrayLike = Va),
           (Hr.isArrayLikeObject = Ga),
           (Hr.isBoolean = function (e) {
@@ -4232,13 +4242,13 @@ var pffe = (function (exports, path$2, fs) {
                 'function' == typeof e.splice ||
                 qa(e) ||
                 uo(e) ||
-                Ka(e))
+                za(e))
             )
               return !e.length;
             var t = mn(e);
-            if (t == v || t == _) return !e.size;
-            if (Sn(e)) return !Fs(e).length;
-            for (var r in e) if (Fe.call(e, r)) return !1;
+            if (t == S || t == I) return !e.size;
+            if (bn(e)) return !Ds(e).length;
+            for (var r in e) if (De.call(e, r)) return !1;
             return !0;
           }),
           (Hr.isEqual = function (e, t) {
@@ -4266,8 +4276,8 @@ var pffe = (function (exports, path$2, fs) {
             return so(e) && e != +e;
           }),
           (Hr.isNative = function (e) {
-            if (vn(e))
-              throw new Se(
+            if (Sn(e))
+              throw new be(
                 'Unsupported core-js use. Try https://npms.io/search?q=ponyfill.'
               );
             return Rs(e);
@@ -4302,20 +4312,20 @@ var pffe = (function (exports, path$2, fs) {
           (Hr.join = function (e, t) {
             return null == e ? '' : yr.call(e, t);
           }),
-          (Hr.kebabCase = zo),
+          (Hr.kebabCase = Ko),
           (Hr.last = Jn),
           (Hr.lastIndexOf = function (e, t, s) {
             var i = null == e ? 0 : e.length;
             if (!i) return -1;
             var n = i;
             return (
-              s !== r && (n = (n = mo(s)) < 0 ? xr(i + n, 0) : Ar(n, i - 1)),
+              s !== r && (n = (n = mo(s)) < 0 ? xr(i + n, 0) : Er(n, i - 1)),
               t == t
                 ? (function (e, t, r) {
                     for (var s = r + 1; s--; ) if (e[s] === t) return s;
                     return s;
                   })(e, t, n)
-                : Ht(e, Kt, n, !0)
+                : Ht(e, zt, n, !0)
             );
           }),
           (Hr.lowerCase = Vo),
@@ -4351,9 +4361,9 @@ var pffe = (function (exports, path$2, fs) {
           (Hr.stubTrue = function () {
             return !0;
           }),
-          (Hr.multiply = vc),
+          (Hr.multiply = Sc),
           (Hr.nth = function (e, t) {
-            return e && e.length ? Ks(e, mo(t)) : r;
+            return e && e.length ? zs(e, mo(t)) : r;
           }),
           (Hr.noConflict = function () {
             return dt._ === this && (dt._ = Ue), this;
@@ -4361,31 +4371,31 @@ var pffe = (function (exports, path$2, fs) {
           (Hr.noop = uc),
           (Hr.now = Ca),
           (Hr.pad = function (e, t, r) {
-            e = Ao(e);
+            e = Eo(e);
             var s = (t = mo(t)) ? lr(e) : 0;
             if (!t || s >= t) return e;
             var i = (t - s) / 2;
             return Wi(gt(i), r) + e + Wi(mt(i), r);
           }),
           (Hr.padEnd = function (e, t, r) {
-            e = Ao(e);
+            e = Eo(e);
             var s = (t = mo(t)) ? lr(e) : 0;
             return t && s < t ? e + Wi(t - s, r) : e;
           }),
           (Hr.padStart = function (e, t, r) {
-            e = Ao(e);
+            e = Eo(e);
             var s = (t = mo(t)) ? lr(e) : 0;
             return t && s < t ? Wi(t - s, r) + e : e;
           }),
           (Hr.parseInt = function (e, t, r) {
             return (
               r || null == t ? (t = 0) : t && (t = +t),
-              Pr(Ao(e).replace(ie, ''), t || 0)
+              Pr(Eo(e).replace(ie, ''), t || 0)
             );
           }),
           (Hr.random = function (e, t, s) {
             if (
-              (s && 'boolean' != typeof s && En(e, t, s) && (t = s = r),
+              (s && 'boolean' != typeof s && An(e, t, s) && (t = s = r),
               s === r &&
                 ('boolean' == typeof t
                   ? ((s = t), (t = r))
@@ -4399,39 +4409,39 @@ var pffe = (function (exports, path$2, fs) {
               (e = t), (t = i);
             }
             if (s || e % 1 || t % 1) {
-              var n = br();
-              return Ar(e + n * (t - e + ut('1e-' + ((n + '').length - 1))), t);
+              var n = vr();
+              return Er(e + n * (t - e + ut('1e-' + ((n + '').length - 1))), t);
             }
             return qs(e, t);
           }),
           (Hr.reduce = function (e, t, r) {
-            var s = Wa(e) ? Dt : Gt,
+            var s = Wa(e) ? Ft : Gt,
               i = arguments.length < 3;
             return s(e, un(t, 4), r, i, hs);
           }),
           (Hr.reduceRight = function (e, t, r) {
-            var s = Wa(e) ? Ft : Gt,
+            var s = Wa(e) ? Dt : Gt,
               i = arguments.length < 3;
             return s(e, un(t, 4), r, i, ds);
           }),
           (Hr.repeat = function (e, t, s) {
-            return (t = (s ? En(e, t, s) : t === r) ? 1 : mo(t)), Xs(Ao(e), t);
+            return (t = (s ? An(e, t, s) : t === r) ? 1 : mo(t)), Xs(Eo(e), t);
           }),
           (Hr.replace = function () {
             var e = arguments,
-              t = Ao(e[0]);
+              t = Eo(e[0]);
             return e.length < 3 ? t : t.replace(e[1], e[2]);
           }),
           (Hr.result = function (e, t, s) {
             var i = -1,
-              n = (t = Ai(t, e)).length;
+              n = (t = Ei(t, e)).length;
             for (n || ((n = 1), (e = r)); ++i < n; ) {
               var a = null == e ? r : e[Mn(t[i])];
               a === r && ((i = n), (a = s)), (e = Ya(a) ? a.call(e) : a);
             }
             return e;
           }),
-          (Hr.round = Sc),
+          (Hr.round = bc),
           (Hr.runInContext = e),
           (Hr.sample = function (e) {
             return (Wa(e) ? Yr : Ys)(e);
@@ -4440,12 +4450,12 @@ var pffe = (function (exports, path$2, fs) {
             if (null == e) return 0;
             if (Va(e)) return oo(e) ? lr(e) : e.length;
             var t = mn(e);
-            return t == v || t == _ ? e.size : Fs(e).length;
+            return t == S || t == I ? e.size : Ds(e).length;
           }),
           (Hr.snakeCase = qo),
           (Hr.some = function (e, t, s) {
             var i = Wa(e) ? Mt : ii;
-            return s && En(e, t, s) && (t = r), i(e, un(t, 3));
+            return s && An(e, t, s) && (t = r), i(e, un(t, 3));
           }),
           (Hr.sortedIndex = function (e, t) {
             return ni(e, t);
@@ -4477,7 +4487,7 @@ var pffe = (function (exports, path$2, fs) {
           (Hr.startCase = Xo),
           (Hr.startsWith = function (e, t, r) {
             return (
-              (e = Ao(e)),
+              (e = Eo(e)),
               (r = null == r ? 0 : os(mo(r), 0, e.length)),
               (t = ui(t)),
               e.slice(r, r + t.length) == t
@@ -4492,67 +4502,73 @@ var pffe = (function (exports, path$2, fs) {
           }),
           (Hr.template = function (e, t, s) {
             var i = Hr.templateSettings;
-            s && En(e, t, s) && (t = r), (e = Ao(e)), (t = bo({}, t, i, Qi));
-            var n,
-              a,
-              o = bo({}, t.imports, i.imports, Qi),
-              c = Lo(o),
-              u = Qt(o, c),
+            s && An(e, t, s) && (t = r), (e = Eo(e)), (t = So({}, t, i, Qi));
+            var n = So({}, t.imports, i.imports, Qi),
+              a = Lo(n),
+              o = Qt(n, a);
+            wt(a, function (e) {
+              if (pe.test(e))
+                throw new be(
+                  'Invalid `imports` option passed into `_.template`'
+                );
+            });
+            var c,
+              u,
               p = 0,
-              l = t.interpolate || Ee,
+              l = t.interpolate || Ae,
               h = "__p += '",
-              d = _e(
-                (t.escape || Ee).source +
+              d = Ie(
+                (t.escape || Ae).source +
                   '|' +
                   l.source +
                   '|' +
-                  (l === Q ? he : Ee).source +
+                  (l === Q ? he : Ae).source +
                   '|' +
-                  (t.evaluate || Ee).source +
+                  (t.evaluate || Ae).source +
                   '|$',
                 'g'
               ),
               f =
                 '//# sourceURL=' +
-                (Fe.call(t, 'sourceURL')
+                (De.call(t, 'sourceURL')
                   ? (t.sourceURL + '').replace(/\s/g, ' ')
                   : 'lodash.templateSources[' + ++nt + ']') +
                 '\n';
-            e.replace(d, function (t, r, s, i, o, c) {
+            e.replace(d, function (t, r, s, i, n, a) {
               return (
                 s || (s = i),
-                (h += e.slice(p, c).replace(Pe, ir)),
-                r && ((n = !0), (h += "' +\n__e(" + r + ") +\n'")),
-                o && ((a = !0), (h += "';\n" + o + ";\n__p += '")),
+                (h += e.slice(p, a).replace(Pe, ir)),
+                r && ((c = !0), (h += "' +\n__e(" + r + ") +\n'")),
+                n && ((u = !0), (h += "';\n" + n + ";\n__p += '")),
                 s &&
                   (h += "' +\n((__t = (" + s + ")) == null ? '' : __t) +\n'"),
-                (p = c + t.length),
+                (p = a + t.length),
                 t
               );
             }),
               (h += "';\n");
-            var m = Fe.call(t, 'variable') && t.variable;
+            var m = De.call(t, 'variable') && t.variable;
             if (m) {
               if (pe.test(m))
-                throw new Se(
+                throw new be(
                   'Invalid `variable` option passed into `_.template`'
                 );
             } else h = 'with (obj) {\n' + h + '\n}\n';
-            (h = (a ? h.replace(K, '') : h).replace(W, '$1').replace(z, '$1;')),
+            (h = (u ? h.replace(z, '') : h).replace(W, '$1').replace(K, '$1;')),
               (h =
                 'function(' +
                 (m || 'obj') +
                 ') {\n' +
                 (m ? '' : 'obj || (obj = {});\n') +
                 "var __t, __p = ''" +
-                (n ? ', __e = _.escape' : '') +
-                (a
+                (c ? ', __e = _.escape' : '') +
+                (u
                   ? ", __j = Array.prototype.join;\nfunction print() { __p += __j.call(arguments, '') }\n"
                   : ';\n') +
                 h +
                 'return __p\n}');
             var y = Zo(function () {
-              return Te(c, f + 'return ' + h).apply(r, u);
+              return Te(a, f + 'return ' + h).apply(r, o);
             });
             if (((y.source = h), Ja(y))) throw y;
             return y;
@@ -4560,7 +4576,7 @@ var pffe = (function (exports, path$2, fs) {
           (Hr.times = function (e, t) {
             if ((e = mo(e)) < 1 || e > h) return [];
             var r = f,
-              s = Ar(e, f);
+              s = Er(e, f);
             (t = un(t)), (e -= f);
             for (var i = Xt(s, t); ++r < e; ) t(r);
             return i;
@@ -4569,31 +4585,31 @@ var pffe = (function (exports, path$2, fs) {
           (Hr.toInteger = mo),
           (Hr.toLength = yo),
           (Hr.toLower = function (e) {
-            return Ao(e).toLowerCase();
+            return Eo(e).toLowerCase();
           }),
           (Hr.toNumber = go),
           (Hr.toSafeInteger = function (e) {
             return e ? os(mo(e), -9007199254740991, h) : 0 === e ? e : 0;
           }),
-          (Hr.toString = Ao),
+          (Hr.toString = Eo),
           (Hr.toUpper = function (e) {
-            return Ao(e).toUpperCase();
+            return Eo(e).toUpperCase();
           }),
           (Hr.trim = function (e, t, s) {
-            if ((e = Ao(e)) && (s || t === r)) return Jt(e);
+            if ((e = Eo(e)) && (s || t === r)) return Jt(e);
             if (!e || !(t = ui(t))) return e;
             var i = hr(e),
               n = hr(t);
             return Pi(i, er(i, n), tr(i, n) + 1).join('');
           }),
           (Hr.trimEnd = function (e, t, s) {
-            if ((e = Ao(e)) && (s || t === r)) return e.slice(0, dr(e) + 1);
+            if ((e = Eo(e)) && (s || t === r)) return e.slice(0, dr(e) + 1);
             if (!e || !(t = ui(t))) return e;
             var i = hr(e);
             return Pi(i, 0, tr(i, hr(t)) + 1).join('');
           }),
           (Hr.trimStart = function (e, t, s) {
-            if ((e = Ao(e)) && (s || t === r)) return e.replace(ie, '');
+            if ((e = Eo(e)) && (s || t === r)) return e.replace(ie, '');
             if (!e || !(t = ui(t))) return e;
             var i = hr(e);
             return Pi(i, er(i, hr(t))).join('');
@@ -4606,7 +4622,7 @@ var pffe = (function (exports, path$2, fs) {
               (s = 'length' in t ? mo(t.length) : s),
                 (i = 'omission' in t ? ui(t.omission) : i);
             }
-            var a = (e = Ao(e)).length;
+            var a = (e = Eo(e)).length;
             if (nr(e)) {
               var o = hr(e);
               a = o.length;
@@ -4621,7 +4637,7 @@ var pffe = (function (exports, path$2, fs) {
                 var p,
                   l = u;
                 for (
-                  n.global || (n = _e(n.source, Ao(de.exec(n)) + 'g')),
+                  n.global || (n = Ie(n.source, Eo(de.exec(n)) + 'g')),
                     n.lastIndex = 0;
                   (p = n.exec(l));
 
@@ -4636,27 +4652,27 @@ var pffe = (function (exports, path$2, fs) {
             return u + i;
           }),
           (Hr.unescape = function (e) {
-            return (e = Ao(e)) && q.test(e) ? e.replace(V, fr) : e;
+            return (e = Eo(e)) && q.test(e) ? e.replace(V, fr) : e;
           }),
           (Hr.uniqueId = function (e) {
             var t = ++Me;
-            return Ao(e) + t;
+            return Eo(e) + t;
           }),
           (Hr.upperCase = Jo),
           (Hr.upperFirst = Yo),
           (Hr.each = xa),
-          (Hr.eachRight = Aa),
+          (Hr.eachRight = Ea),
           (Hr.first = Vn),
           cc(
             Hr,
-            ((bc = {}),
-            Es(Hr, function (e, t) {
-              Fe.call(Hr.prototype, t) || (bc[t] = e);
+            ((vc = {}),
+            As(Hr, function (e, t) {
+              De.call(Hr.prototype, t) || (vc[t] = e);
             }),
-            bc),
+            vc),
             { chain: !1 }
           ),
-          (Hr.VERSION = '4.17.21'),
+          (Hr.VERSION = '4.18.1'),
           wt(
             [
               'bind',
@@ -4676,9 +4692,9 @@ var pffe = (function (exports, path$2, fs) {
               var i = this.__filtered__ && !t ? new Wr(this) : this.clone();
               return (
                 i.__filtered__
-                  ? (i.__takeCount__ = Ar(s, i.__takeCount__))
+                  ? (i.__takeCount__ = Er(s, i.__takeCount__))
                   : i.__views__.push({
-                      size: Ar(s, f),
+                      size: Er(s, f),
                       type: e + (i.__dir__ < 0 ? 'Right' : '')
                     }),
                 i
@@ -4729,7 +4745,7 @@ var pffe = (function (exports, path$2, fs) {
                 });
           })),
           (Wr.prototype.reject = function (e) {
-            return this.filter(Da(un(e)));
+            return this.filter(Fa(un(e)));
           }),
           (Wr.prototype.slice = function (e, t) {
             e = mo(e);
@@ -4747,7 +4763,7 @@ var pffe = (function (exports, path$2, fs) {
           (Wr.prototype.toArray = function () {
             return this.take(f);
           }),
-          Es(Wr.prototype, function (e, t) {
+          As(Wr.prototype, function (e, t) {
             var s = /^(?:filter|find|map|reject)|While$/.test(t),
               i = /^(?:head|last)$/.test(t),
               n = Hr[i ? 'take' + ('last' == t ? 'Right' : '') : t],
@@ -4777,7 +4793,7 @@ var pffe = (function (exports, path$2, fs) {
                   var y = e.apply(t, o);
                   return (
                     y.__actions__.push({ func: da, args: [l], thisArg: r }),
-                    new Kr(y, h)
+                    new zr(y, h)
                   );
                 }
                 return f && m
@@ -4804,23 +4820,23 @@ var pffe = (function (exports, path$2, fs) {
               };
             }
           ),
-          Es(Wr.prototype, function (e, t) {
+          As(Wr.prototype, function (e, t) {
             var r = Hr[t];
             if (r) {
               var s = r.name + '';
-              Fe.call(Nr, s) || (Nr[s] = []), Nr[s].push({ name: t, func: r });
+              De.call(Nr, s) || (Nr[s] = []), Nr[s].push({ name: t, func: r });
             }
           }),
           (Nr[Hi(r, 2).name] = [{ name: 'wrapper', func: r }]),
           (Wr.prototype.clone = function () {
             var e = new Wr(this.__wrapped__);
             return (
-              (e.__actions__ = Ii(this.__actions__)),
+              (e.__actions__ = _i(this.__actions__)),
               (e.__dir__ = this.__dir__),
               (e.__filtered__ = this.__filtered__),
-              (e.__iteratees__ = Ii(this.__iteratees__)),
+              (e.__iteratees__ = _i(this.__iteratees__)),
               (e.__takeCount__ = this.__takeCount__),
-              (e.__views__ = Ii(this.__views__)),
+              (e.__views__ = _i(this.__views__)),
               e
             );
           }),
@@ -4851,7 +4867,7 @@ var pffe = (function (exports, path$2, fs) {
                       t -= a;
                       break;
                     case 'take':
-                      t = Ar(t, e + a);
+                      t = Er(t, e + a);
                       break;
                     case 'takeRight':
                       e = xr(e, t - a);
@@ -4866,18 +4882,18 @@ var pffe = (function (exports, path$2, fs) {
               p = this.__iteratees__,
               l = p.length,
               h = 0,
-              d = Ar(c, this.__takeCount__);
+              d = Er(c, this.__takeCount__);
             if (!r || (!s && i == c && d == c)) return fi(e, this.__actions__);
             var f = [];
             e: for (; c-- && h < d; ) {
               for (var m = -1, y = e[(u += t)]; ++m < l; ) {
                 var g = p[m],
                   x = g.iteratee,
-                  A = g.type,
-                  E = x(y);
-                if (2 == A) y = E;
-                else if (!E) {
-                  if (1 == A) continue e;
+                  E = g.type,
+                  A = x(y);
+                if (2 == E) y = A;
+                else if (!A) {
+                  if (1 == E) continue e;
                   break e;
                 }
               }
@@ -4890,7 +4906,7 @@ var pffe = (function (exports, path$2, fs) {
             return ha(this);
           }),
           (Hr.prototype.commit = function () {
-            return new Kr(this.value(), this.__chain__);
+            return new zr(this.value(), this.__chain__);
           }),
           (Hr.prototype.next = function () {
             this.__values__ === r && (this.__values__ = ho(this.value()));
@@ -4922,7 +4938,7 @@ var pffe = (function (exports, path$2, fs) {
                   args: [ea],
                   thisArg: r
                 }),
-                new Kr(t, this.__chain__)
+                new zr(t, this.__chain__)
               );
             }
             return this.thru(ea);
@@ -4958,7 +4974,7 @@ var pffe = (function (exports, path$2, fs) {
     var r = {};
     for (var s in e)
       if ({}.hasOwnProperty.call(e, s)) {
-        if (t.includes(s)) continue;
+        if (-1 !== t.indexOf(s)) continue;
         r[s] = e[s];
       }
     return r;
@@ -5045,8 +5061,6 @@ var pffe = (function (exports, path$2, fs) {
         "'await using' is only allowed within async functions and at the top levels of modules.",
       AwaitNotInAsyncContext:
         "'await' is only allowed within async functions and at the top levels of modules.",
-      AwaitNotInAsyncFunction:
-        "'await' is only allowed within async functions.",
       BadGetterArity: "A 'get' accessor must not have any formal parameters.",
       BadSetterArity:
         "A 'set' accessor must have exactly one formal parameter.",
@@ -5084,8 +5098,6 @@ var pffe = (function (exports, path$2, fs) {
         `\`${e}\` has already been exported. Exported identifiers must be unique.`,
       DuplicateProto: 'Redefinition of __proto__ property.',
       DuplicateRegExpFlags: 'Duplicate regular expression flag.',
-      DynamicImportPhaseRequiresImportExpressions: ({ phase: e }) =>
-        `'import.${e}(...)' can only be parsed when using the 'createImportExpressions' option.`,
       ElementAfterRest: 'Rest element must be last element.',
       EscapedCharNotAnIdentifier: 'Invalid Unicode escape.',
       ExportBindingIsString: ({ localName: e, exportName: t }) =>
@@ -5107,15 +5119,10 @@ var pffe = (function (exports, path$2, fs) {
         "Illegal 'use strict' directive in function with non-simple parameter list.",
       IllegalReturn: "'return' outside of function.",
       ImportAttributesUseAssert:
-        'The `assert` keyword in import attributes is deprecated and it has been replaced by the `with` keyword. You can enable the `deprecatedAssertSyntax: true` option in the import attributes plugin to suppress this error.',
+        'The `assert` keyword in import attributes is deprecated and it has been replaced by the `with` keyword. You can enable the `deprecatedImportAssert` parser plugin to suppress this error.',
       ImportBindingIsString: ({ importName: e }) =>
         `A string literal cannot be used as an imported binding.\n- Did you mean \`import { "${e}" as foo }\`?`,
-      ImportCallArgumentTrailingComma:
-        'Trailing comma is disallowed inside import(...) arguments.',
-      ImportCallArity: ({ maxArgumentCount: e }) =>
-        `\`import()\` requires exactly ${
-          1 === e ? 'one argument' : 'one or two arguments'
-        }.`,
+      ImportCallArity: '`import()` requires exactly one or two arguments.',
       ImportCallNotNewExpression: 'Cannot use new with import(...).',
       ImportCallSpreadArgument: '`...` is not allowed in `import()`.',
       ImportJSONBindingNotDefault:
@@ -5127,6 +5134,8 @@ var pffe = (function (exports, path$2, fs) {
         "The 'u' and 'v' regular expression flags cannot be enabled at the same time.",
       InvalidBigIntLiteral: 'Invalid BigIntLiteral.',
       InvalidCodePoint: 'Code point out of bounds.',
+      InvalidCoverDiscardElement:
+        "'void' must be followed by an expression when not used in a binding position.",
       InvalidCoverInitializedName: 'Invalid shorthand property initializer.',
       InvalidDecimal: 'Invalid decimal.',
       InvalidDigit: ({ radix: e }) => `Expected number in radix ${e}.`,
@@ -5258,7 +5267,8 @@ var pffe = (function (exports, path$2, fs) {
       UnexpectedTokenUnaryExponentiation:
         'Illegal expression. Wrap left hand side or entire exponentiation in parentheses.',
       UnexpectedUsingDeclaration:
-        'Using declaration cannot appear in the top level when source type is `script`.',
+        'Using declaration cannot appear in the top level when source type is `script` or in the bare case statement.',
+      UnexpectedVoidPattern: 'Unexpected void binding.',
       UnsupportedBind: 'Binding should be performed on object property.',
       UnsupportedDecoratorExport:
         'A decorated export must export a class declaration.',
@@ -5283,9 +5293,14 @@ var pffe = (function (exports, path$2, fs) {
         'Using declaration cannot have destructuring patterns.',
       VarRedeclaration: ({ identifierName: e }) =>
         `Identifier '${e}' has already been declared.`,
+      VoidPatternCatchClauseParam:
+        'A void binding can not be the catch clause parameter. Use `try { ... } catch { ... }` if you want to discard the caught error.',
+      VoidPatternInitializer: 'A void binding may not have an initializer.',
       YieldBindingIdentifier:
         "Can not use 'yield' as identifier inside a generator.",
       YieldInParameter: 'Yield expression is not allowed in formal parameters.',
+      YieldNotInGeneratorFunction:
+        "'yield' is only allowed within generator functions.",
       ZeroDigitNumericSeparator:
         'Numeric separator can not be used after leading 0.'
     },
@@ -5302,6 +5317,14 @@ var pffe = (function (exports, path$2, fs) {
       StrictOctalLiteral:
         'Legacy octal literals are not allowed in strict mode.',
       StrictWith: "'with' in strict mode."
+    },
+    ParseExpressionErrors = {
+      ParseExpressionEmptyInput:
+        'Unexpected parseExpression() input: The input is empty or contains only comments.',
+      ParseExpressionExpectsEOF: ({ unexpected: e }) =>
+        `Unexpected parseExpression() input: The input should contain exactly one expression, but the first expression is followed by the unexpected character \`${String.fromCodePoint(
+          e
+        )}\`.`
     };
   const UnparenthesizedPipeBodyDescriptions = new Set([
     'ArrowFunctionExpression',
@@ -5309,34 +5332,38 @@ var pffe = (function (exports, path$2, fs) {
     'ConditionalExpression',
     'YieldExpression'
   ]);
-  var PipelineOperatorErrors = {
-    PipeBodyIsTighter:
-      'Unexpected yield after pipeline body; any yield expression acting as Hack-style pipe body must be parenthesized due to its loose operator precedence.',
-    PipeTopicRequiresHackPipes:
-      'Topic reference is used, but the pipelineOperator plugin was not passed a "proposal": "hack" or "smart" option.',
-    PipeTopicUnbound:
-      'Topic reference is unbound; it must be inside a pipe body.',
-    PipeTopicUnconfiguredToken: ({ token: e }) =>
-      `Invalid topic token ${e}. In order to use ${e} as a topic reference, the pipelineOperator plugin must be configured with { "proposal": "hack", "topicToken": "${e}" }.`,
-    PipeTopicUnused:
-      'Hack-style pipe body does not contain a topic reference; Hack-style pipes must use topic at least once.',
-    PipeUnparenthesizedBody: ({ type: e }) =>
-      `Hack-style pipe body cannot be an unparenthesized ${toNodeDescription({
-        type: e
-      })}; please wrap it in parentheses.`,
-    PipelineBodyNoArrow:
-      'Unexpected arrow "=>" after pipeline body; arrow function in pipeline body must be parenthesized.',
-    PipelineBodySequenceExpression:
-      'Pipeline body may not be a comma-separated sequence expression.',
-    PipelineHeadSequenceExpression:
-      'Pipeline head should not be a comma-separated sequence expression.',
-    PipelineTopicUnused:
-      'Pipeline is in topic style but does not use topic reference.',
-    PrimaryTopicNotAllowed:
-      'Topic reference was used in a lexical context without topic binding.',
-    PrimaryTopicRequiresSmartPipeline:
-      'Topic reference is used, but the pipelineOperator plugin was not passed a "proposal": "hack" or "smart" option.'
-  };
+  var PipelineOperatorErrors = Object.assign(
+    {
+      PipeBodyIsTighter:
+        'Unexpected yield after pipeline body; any yield expression acting as Hack-style pipe body must be parenthesized due to its loose operator precedence.',
+      PipeTopicRequiresHackPipes:
+        'Topic reference is used, but the pipelineOperator plugin was not passed a "proposal": "hack" or "smart" option.',
+      PipeTopicUnbound:
+        'Topic reference is unbound; it must be inside a pipe body.',
+      PipeTopicUnconfiguredToken: ({ token: e }) =>
+        `Invalid topic token ${e}. In order to use ${e} as a topic reference, the pipelineOperator plugin must be configured with { "proposal": "hack", "topicToken": "${e}" }.`,
+      PipeTopicUnused:
+        'Hack-style pipe body does not contain a topic reference; Hack-style pipes must use topic at least once.',
+      PipeUnparenthesizedBody: ({ type: e }) =>
+        `Hack-style pipe body cannot be an unparenthesized ${toNodeDescription({
+          type: e
+        })}; please wrap it in parentheses.`
+    },
+    {
+      PipelineBodyNoArrow:
+        'Unexpected arrow "=>" after pipeline body; arrow function in pipeline body must be parenthesized.',
+      PipelineBodySequenceExpression:
+        'Pipeline body may not be a comma-separated sequence expression.',
+      PipelineHeadSequenceExpression:
+        'Pipeline head should not be a comma-separated sequence expression.',
+      PipelineTopicUnused:
+        'Pipeline is in topic style but does not use topic reference.',
+      PrimaryTopicNotAllowed:
+        'Topic reference was used in a lexical context without topic binding.',
+      PrimaryTopicRequiresSmartPipeline:
+        'Topic reference is used, but the pipelineOperator plugin was not passed a "proposal": "hack" or "smart" option.'
+    }
+  );
   const _excluded = ['message'];
   function defineHidden(e, t, r) {
     Object.defineProperty(e, t, { enumerable: !1, configurable: !0, value: r });
@@ -5347,9 +5374,8 @@ var pffe = (function (exports, path$2, fs) {
     reasonCode: r,
     syntaxPlugin: s
   }) {
-    const i = 'MissingPlugin' === r || 'MissingOneOfPlugins' === r;
-    {
-      const e = {
+    const i = 'MissingPlugin' === r || 'MissingOneOfPlugins' === r,
+      n = {
         AccessorCannotDeclareThisParameter: 'AccesorCannotDeclareThisParameter',
         AccessorCannotHaveTypeParameters: 'AccesorCannotHaveTypeParameters',
         ConstInitializerMustBeStringOrNumericLiteralOrLiteralEnumReference:
@@ -5359,36 +5385,44 @@ var pffe = (function (exports, path$2, fs) {
         SetAccessorCannotHaveRestParameter: 'SetAccesorCannotHaveRestParameter',
         SetAccessorCannotHaveReturnType: 'SetAccesorCannotHaveReturnType'
       };
-      e[r] && (r = e[r]);
-    }
-    return function n(a, o) {
-      const c = new SyntaxError();
-      return (
-        (c.code = t),
-        (c.reasonCode = r),
-        (c.loc = a),
-        (c.pos = a.index),
-        (c.syntaxPlugin = s),
-        i && (c.missingPlugin = o.missingPlugin),
-        defineHidden(c, 'clone', function (e = {}) {
-          var t;
-          const { line: r, column: s, index: i } = null != (t = e.loc) ? t : a;
-          return n(new Position(r, s, i), Object.assign({}, o, e.details));
-        }),
-        defineHidden(c, 'details', o),
-        Object.defineProperty(c, 'message', {
-          configurable: !0,
-          get() {
-            const t = `${e(o)} (${a.line}:${a.column})`;
-            return (this.message = t), t;
-          },
-          set(e) {
-            Object.defineProperty(this, 'message', { value: e, writable: !0 });
-          }
-        }),
-        c
-      );
-    };
+    return (
+      n[r] && (r = n[r]),
+      function n(a, o) {
+        const c = new SyntaxError();
+        return (
+          (c.code = t),
+          (c.reasonCode = r),
+          (c.loc = a),
+          (c.pos = a.index),
+          (c.syntaxPlugin = s),
+          i && (c.missingPlugin = o.missingPlugin),
+          defineHidden(c, 'clone', function (e = {}) {
+            var t;
+            const {
+              line: r,
+              column: s,
+              index: i
+            } = null != (t = e.loc) ? t : a;
+            return n(new Position(r, s, i), Object.assign({}, o, e.details));
+          }),
+          defineHidden(c, 'details', o),
+          Object.defineProperty(c, 'message', {
+            configurable: !0,
+            get() {
+              const t = `${e(o)} (${a.line}:${a.column})`;
+              return (this.message = t), t;
+            },
+            set(e) {
+              Object.defineProperty(this, 'message', {
+                value: e,
+                writable: !0
+              });
+            }
+          }),
+          c
+        );
+      }
+    );
   }
   function ParseErrorEnum(e, t) {
     if (Array.isArray(e)) return t => ParseErrorEnum(t, e[0]);
@@ -5415,13 +5449,74 @@ var pffe = (function (exports, path$2, fs) {
     return r;
   }
   const Errors = Object.assign(
-      {},
-      ParseErrorEnum(ModuleErrors),
-      ParseErrorEnum(StandardErrors),
-      ParseErrorEnum(StrictModeErrors),
-      ParseErrorEnum`pipelineOperator`(PipelineOperatorErrors)
-    ),
-    { defineProperty: defineProperty } = Object,
+    {},
+    ParseErrorEnum(ModuleErrors),
+    ParseErrorEnum(StandardErrors),
+    ParseErrorEnum(StrictModeErrors),
+    ParseErrorEnum(ParseExpressionErrors),
+    ParseErrorEnum`pipelineOperator`(PipelineOperatorErrors)
+  );
+  function createDefaultOptions() {
+    return {
+      sourceType: 'script',
+      sourceFilename: void 0,
+      startIndex: 0,
+      startColumn: 0,
+      startLine: 1,
+      allowAwaitOutsideFunction: !1,
+      allowReturnOutsideFunction: !1,
+      allowNewTargetOutsideFunction: !1,
+      allowImportExportEverywhere: !1,
+      allowSuperOutsideMethod: !1,
+      allowUndeclaredExports: !1,
+      allowYieldOutsideFunction: !1,
+      plugins: [],
+      strictMode: void 0,
+      ranges: !1,
+      tokens: !1,
+      createImportExpressions: !1,
+      createParenthesizedExpressions: !1,
+      errorRecovery: !1,
+      attachComment: !0,
+      annexB: !0
+    };
+  }
+  function getOptions(e) {
+    const t = createDefaultOptions();
+    if (null == e) return t;
+    if (null != e.annexB && !1 !== e.annexB)
+      throw new Error('The `annexB` option can only be set to `false`.');
+    for (const r of Object.keys(t)) null != e[r] && (t[r] = e[r]);
+    if (1 === t.startLine)
+      null == e.startIndex && t.startColumn > 0
+        ? (t.startIndex = t.startColumn)
+        : null == e.startColumn &&
+          t.startIndex > 0 &&
+          (t.startColumn = t.startIndex);
+    else if (
+      (null == e.startColumn || null == e.startIndex) &&
+      null != e.startIndex
+    )
+      throw new Error(
+        'With a `startLine > 1` you must also specify `startIndex` and `startColumn`.'
+      );
+    if ('commonjs' === t.sourceType) {
+      if (null != e.allowAwaitOutsideFunction)
+        throw new Error(
+          "The `allowAwaitOutsideFunction` option cannot be used with `sourceType: 'commonjs'`."
+        );
+      if (null != e.allowReturnOutsideFunction)
+        throw new Error(
+          "`sourceType: 'commonjs'` implies `allowReturnOutsideFunction: true`, please remove the `allowReturnOutsideFunction` option or use `sourceType: 'script'`."
+        );
+      if (null != e.allowNewTargetOutsideFunction)
+        throw new Error(
+          "`sourceType: 'commonjs'` implies `allowNewTargetOutsideFunction: true`, please remove the `allowNewTargetOutsideFunction` option or use `sourceType: 'script'`."
+        );
+    }
+    return t;
+  }
+  const { defineProperty: defineProperty } = Object,
     toUnenumerable = (e, t) => {
       e && defineProperty(e, t, { enumerable: !1, value: e[t] });
     };
@@ -5437,7 +5532,8 @@ var pffe = (function (exports, path$2, fs) {
       parse() {
         const e = toESTreeLocation(super.parse());
         return (
-          this.options.tokens && (e.tokens = e.tokens.map(toESTreeLocation)), e
+          256 & this.optionFlags && (e.tokens = e.tokens.map(toESTreeLocation)),
+          e
         );
       }
       parseRegExpLiteral({ pattern: e, flags: t }) {
@@ -5477,19 +5573,37 @@ var pffe = (function (exports, path$2, fs) {
       parseBooleanLiteral(e) {
         return this.estreeParseLiteral(e);
       }
+      estreeParseChainExpression(e, t) {
+        const r = this.startNodeAtNode(e);
+        return (r.expression = e), this.finishNodeAt(r, 'ChainExpression', t);
+      }
       directiveToStmt(e) {
         const t = e.value;
         delete e.value,
-          (t.type = 'Literal'),
+          this.castNodeTo(t, 'Literal'),
           (t.raw = t.extra.raw),
           (t.value = t.extra.expressionValue);
-        const r = e;
+        const r = this.castNodeTo(e, 'ExpressionStatement');
         return (
-          (r.type = 'ExpressionStatement'),
           (r.expression = t),
           (r.directive = t.extra.rawValue),
           delete t.extra,
           r
+        );
+      }
+      fillOptionalPropertiesForTSESLint(e) {}
+      cloneEstreeStringLiteral(e) {
+        const { start: t, end: r, loc: s, range: i, raw: n, value: a } = e,
+          o = Object.create(e.constructor.prototype);
+        return (
+          (o.type = 'Literal'),
+          (o.start = t),
+          (o.end = r),
+          (o.loc = s),
+          (o.range = i),
+          (o.raw = n),
+          (o.value = a),
+          o
         );
       }
       initFunction(e, t) {
@@ -5517,13 +5631,6 @@ var pffe = (function (exports, path$2, fs) {
         const n = e.directives.map(e => this.directiveToStmt(e));
         (e.body = n.concat(e.body)), delete e.directives;
       }
-      pushClassMethod(e, t, r, s, i, n) {
-        this.parseMethod(t, r, s, i, n, 'ClassMethod', !0),
-          t.typeParameters &&
-            ((t.value.typeParameters = t.typeParameters),
-            delete t.typeParameters),
-          e.body.push(t);
-      }
       parsePrivateName() {
         const e = super.parsePrivateName();
         return this.getPluginOption('estree', 'classFeatures')
@@ -5532,7 +5639,9 @@ var pffe = (function (exports, path$2, fs) {
       }
       convertPrivateNameToPrivateIdentifier(e) {
         const t = super.getPrivateNameSV(e);
-        return delete e.id, (e.name = t), (e.type = 'PrivateIdentifier'), e;
+        return (
+          delete e.id, (e.name = t), this.castNodeTo(e, 'PrivateIdentifier')
+        );
       }
       isPrivateName(e) {
         return this.getPluginOption('estree', 'classFeatures')
@@ -5554,14 +5663,23 @@ var pffe = (function (exports, path$2, fs) {
       }
       parseMethod(e, t, r, s, i, n, a = !1) {
         let o = this.startNode();
-        return (
-          (o.kind = e.kind),
+        (o.kind = e.kind),
           (o = super.parseMethod(o, t, r, s, i, n, a)),
-          (o.type = 'FunctionExpression'),
-          delete o.kind,
-          (e.value = o),
+          delete o.kind;
+        const { typeParameters: c } = e;
+        c &&
+          (delete e.typeParameters,
+          (o.typeParameters = c),
+          this.resetStartLocationFromNode(o, c));
+        const u = this.castNodeTo(o, 'FunctionExpression');
+        return (
+          (e.value = u),
           'ClassPrivateMethod' === n && (e.computed = !1),
-          this.finishNode(e, 'MethodDefinition')
+          'ObjectMethod' === n
+            ? ('method' === e.kind && (e.kind = 'init'),
+              (e.shorthand = !1),
+              this.finishNode(e, 'Property'))
+            : this.finishNode(e, 'MethodDefinition')
         );
       }
       nameIsConstructor(e) {
@@ -5572,31 +5690,34 @@ var pffe = (function (exports, path$2, fs) {
       parseClassProperty(...e) {
         const t = super.parseClassProperty(...e);
         return this.getPluginOption('estree', 'classFeatures')
-          ? ((t.type = 'PropertyDefinition'), t)
+          ? (this.castNodeTo(t, 'PropertyDefinition'), t)
           : t;
       }
       parseClassPrivateProperty(...e) {
         const t = super.parseClassPrivateProperty(...e);
         return this.getPluginOption('estree', 'classFeatures')
-          ? ((t.type = 'PropertyDefinition'), (t.computed = !1), t)
+          ? (this.castNodeTo(t, 'PropertyDefinition'), (t.computed = !1), t)
           : t;
       }
-      parseObjectMethod(e, t, r, s, i) {
-        const n = super.parseObjectMethod(e, t, r, s, i);
-        return (
-          n &&
-            ((n.type = 'Property'),
-            'method' === n.kind && (n.kind = 'init'),
-            (n.shorthand = !1)),
-          n
-        );
+      parseClassAccessorProperty(e) {
+        const t = super.parseClassAccessorProperty(e);
+        return this.getPluginOption('estree', 'classFeatures')
+          ? (t.abstract && this.hasPlugin('typescript')
+              ? (delete t.abstract,
+                this.castNodeTo(t, 'TSAbstractAccessorProperty'))
+              : this.castNodeTo(t, 'AccessorProperty'),
+            t)
+          : t;
       }
       parseObjectProperty(e, t, r, s) {
         const i = super.parseObjectProperty(e, t, r, s);
-        return i && ((i.kind = 'init'), (i.type = 'Property')), i;
+        return i && ((i.kind = 'init'), this.castNodeTo(i, 'Property')), i;
       }
-      isValidLVal(e, t, r) {
-        return 'Property' === e ? 'value' : super.isValidLVal(e, t, r);
+      finishObjectProperty(e) {
+        return (e.kind = 'init'), this.finishNode(e, 'Property');
+      }
+      isValidLVal(e, t, r, s) {
+        return 'Property' === e ? 'value' : super.isValidLVal(e, t, r, s);
       }
       isAssignable(e, t) {
         return null != e && this.isObjectProperty(e)
@@ -5623,18 +5744,17 @@ var pffe = (function (exports, path$2, fs) {
       }
       finishCallExpression(e, t) {
         const r = super.finishCallExpression(e, t);
-        if ('Import' === r.callee.type) {
-          var s, i;
-          if (
-            ((r.type = 'ImportExpression'),
+        var s, i;
+        'Import' === r.callee.type
+          ? (this.castNodeTo(r, 'ImportExpression'),
             (r.source = r.arguments[0]),
-            this.hasPlugin('importAttributes') ||
-              this.hasPlugin('importAssertions'))
-          )
             (r.options = null != (s = r.arguments[1]) ? s : null),
-              (r.attributes = null != (i = r.arguments[1]) ? i : null);
-          delete r.arguments, delete r.callee;
-        }
+            (r.attributes = null != (i = r.arguments[1]) ? i : null),
+            delete r.arguments,
+            delete r.callee)
+          : 'OptionalCallExpression' === r.type
+          ? this.castNodeTo(r, 'CallExpression')
+          : (r.optional = !1);
         return r;
       }
       toReferencedArguments(e) {
@@ -5650,7 +5770,7 @@ var pffe = (function (exports, path$2, fs) {
           case 'ExportNamedDeclaration':
             1 === s.specifiers.length &&
               'ExportNamespaceSpecifier' === s.specifiers[0].type &&
-              ((s.type = 'ExportAllDeclaration'),
+              (this.castNodeTo(s, 'ExportAllDeclaration'),
               (s.exported = s.specifiers[0].exported),
               delete s.specifiers);
           case 'ExportDefaultDeclaration': {
@@ -5664,22 +5784,20 @@ var pffe = (function (exports, path$2, fs) {
         }
         return s;
       }
-      parseSubscript(e, t, r, s) {
-        const i = super.parseSubscript(e, t, r, s);
-        if (s.optionalChainMember) {
-          if (
-            (('OptionalMemberExpression' !== i.type &&
-              'OptionalCallExpression' !== i.type) ||
-              (i.type = i.type.substring(8)),
-            s.stop)
-          ) {
-            const e = this.startNodeAtNode(i);
-            return (e.expression = i), this.finishNode(e, 'ChainExpression');
-          }
-        } else
-          ('MemberExpression' !== i.type && 'CallExpression' !== i.type) ||
-            (i.optional = !1);
-        return i;
+      stopParseSubscript(e, t) {
+        const r = super.stopParseSubscript(e, t);
+        return t.optionalChainMember
+          ? this.estreeParseChainExpression(r, e.loc.end)
+          : r;
+      }
+      parseMember(e, t, r, s, i) {
+        const n = super.parseMember(e, t, r, s, i);
+        return (
+          'OptionalMemberExpression' === n.type
+            ? this.castNodeTo(n, 'MemberExpression')
+            : (n.optional = !1),
+          n
+        );
       }
       isOptionalMemberExpression(e) {
         return 'ChainExpression' === e.type
@@ -5701,8 +5819,25 @@ var pffe = (function (exports, path$2, fs) {
           (e.method || 'get' === e.kind || 'set' === e.kind)
         );
       }
+      castNodeTo(e, t) {
+        const r = super.castNodeTo(e, t);
+        return this.fillOptionalPropertiesForTSESLint(r), r;
+      }
+      cloneIdentifier(e) {
+        const t = super.cloneIdentifier(e);
+        return this.fillOptionalPropertiesForTSESLint(t), t;
+      }
+      cloneStringLiteral(e) {
+        return 'Literal' === e.type
+          ? this.cloneEstreeStringLiteral(e)
+          : super.cloneStringLiteral(e);
+      }
       finishNodeAt(e, t, r) {
         return toESTreeLocation(super.finishNodeAt(e, t, r));
+      }
+      finishNode(e, t) {
+        const r = super.finishNode(e, t);
+        return this.fillOptionalPropertiesForTSESLint(r), r;
       }
       resetStartLocation(e, t) {
         super.resetStartLocation(e, t), toESTreeLocation(e);
@@ -6013,6 +6148,7 @@ var pffe = (function (exports, path$2, fs) {
     _type: createKeywordLike('type', { startsExpr: startsExpr }),
     _opaque: createKeywordLike('opaque', { startsExpr: startsExpr }),
     name: createToken('name', { startsExpr: startsExpr }),
+    placeholder: createToken('%%', { startsExpr: startsExpr }),
     string: createToken('string', { startsExpr: startsExpr }),
     num: createToken('num', { startsExpr: startsExpr }),
     bigint: createToken('bigint', { startsExpr: startsExpr }),
@@ -6021,22 +6157,21 @@ var pffe = (function (exports, path$2, fs) {
     privateName: createToken('#name', { startsExpr: startsExpr }),
     eof: createToken('eof'),
     jsxName: createToken('jsxName'),
-    jsxText: createToken('jsxText', { beforeExpr: !0 }),
-    jsxTagStart: createToken('jsxTagStart', { startsExpr: !0 }),
-    jsxTagEnd: createToken('jsxTagEnd'),
-    placeholder: createToken('%%', { startsExpr: !0 })
+    jsxText: createToken('jsxText', { beforeExpr: beforeExpr }),
+    jsxTagStart: createToken('jsxTagStart', { startsExpr: startsExpr }),
+    jsxTagEnd: createToken('jsxTagEnd')
   };
   function tokenIsIdentifier(e) {
-    return e >= 93 && e <= 132;
+    return e >= 93 && e <= 133;
   }
   function tokenKeywordOrIdentifierIsKeyword(e) {
     return e <= 92;
   }
   function tokenIsKeywordOrIdentifier(e) {
-    return e >= 58 && e <= 132;
+    return e >= 58 && e <= 133;
   }
   function tokenIsLiteralPropertyName(e) {
-    return e >= 58 && e <= 136;
+    return e >= 58 && e <= 137;
   }
   function tokenComesBeforeExpression(e) {
     return tokenBeforeExprs[e];
@@ -6098,13 +6233,13 @@ var pffe = (function (exports, path$2, fs) {
     (tokenTypes[22].updateContext = e => {
       e[e.length - 1] === types.template ? e.pop() : e.push(types.template);
     }),
-    (tokenTypes[142].updateContext = e => {
+    (tokenTypes[143].updateContext = e => {
       e.push(types.j_expr, types.j_oTag);
     });
   let nonASCIIidentifierStartChars =
-      'ªµºÀ-ÖØ-öø-ˁˆ-ˑˠ-ˤˬˮͰ-ʹͶͷͺ-ͽͿΆΈ-ΊΌΎ-ΡΣ-ϵϷ-ҁҊ-ԯԱ-Ֆՙՠ-ֈא-תׯ-ײؠ-يٮٯٱ-ۓەۥۦۮۯۺ-ۼۿܐܒ-ܯݍ-ޥޱߊ-ߪߴߵߺࠀ-ࠕࠚࠤࠨࡀ-ࡘࡠ-ࡪࡰ-ࢇࢉ-ࢎࢠ-ࣉऄ-हऽॐक़-ॡॱ-ঀঅ-ঌএঐও-নপ-রলশ-হঽৎড়ঢ়য়-ৡৰৱৼਅ-ਊਏਐਓ-ਨਪ-ਰਲਲ਼ਵਸ਼ਸਹਖ਼-ੜਫ਼ੲ-ੴઅ-ઍએ-ઑઓ-નપ-રલળવ-હઽૐૠૡૹଅ-ଌଏଐଓ-ନପ-ରଲଳଵ-ହଽଡ଼ଢ଼ୟ-ୡୱஃஅ-ஊஎ-ஐஒ-கஙசஜஞடணதந-பம-ஹௐఅ-ఌఎ-ఐఒ-నప-హఽౘ-ౚౝౠౡಀಅ-ಌಎ-ಐಒ-ನಪ-ಳವ-ಹಽೝೞೠೡೱೲഄ-ഌഎ-ഐഒ-ഺഽൎൔ-ൖൟ-ൡൺ-ൿඅ-ඖක-නඳ-රලව-ෆก-ะาำเ-ๆກຂຄຆ-ຊຌ-ຣລວ-ະາຳຽເ-ໄໆໜ-ໟༀཀ-ཇཉ-ཬྈ-ྌက-ဪဿၐ-ၕၚ-ၝၡၥၦၮ-ၰၵ-ႁႎႠ-ჅჇჍა-ჺჼ-ቈቊ-ቍቐ-ቖቘቚ-ቝበ-ኈኊ-ኍነ-ኰኲ-ኵኸ-ኾዀዂ-ዅወ-ዖዘ-ጐጒ-ጕጘ-ፚᎀ-ᎏᎠ-Ᏽᏸ-ᏽᐁ-ᙬᙯ-ᙿᚁ-ᚚᚠ-ᛪᛮ-ᛸᜀ-ᜑᜟ-ᜱᝀ-ᝑᝠ-ᝬᝮ-ᝰក-ឳៗៜᠠ-ᡸᢀ-ᢨᢪᢰ-ᣵᤀ-ᤞᥐ-ᥭᥰ-ᥴᦀ-ᦫᦰ-ᧉᨀ-ᨖᨠ-ᩔᪧᬅ-ᬳᭅ-ᭌᮃ-ᮠᮮᮯᮺ-ᯥᰀ-ᰣᱍ-ᱏᱚ-ᱽᲀ-ᲈᲐ-ᲺᲽ-Ჿᳩ-ᳬᳮ-ᳳᳵᳶᳺᴀ-ᶿḀ-ἕἘ-Ἕἠ-ὅὈ-Ὅὐ-ὗὙὛὝὟ-ώᾀ-ᾴᾶ-ᾼιῂ-ῄῆ-ῌῐ-ΐῖ-Ίῠ-Ῥῲ-ῴῶ-ῼⁱⁿₐ-ₜℂℇℊ-ℓℕ℘-ℝℤΩℨK-ℹℼ-ℿⅅ-ⅉⅎⅠ-ↈⰀ-ⳤⳫ-ⳮⳲⳳⴀ-ⴥⴧⴭⴰ-ⵧⵯⶀ-ⶖⶠ-ⶦⶨ-ⶮⶰ-ⶶⶸ-ⶾⷀ-ⷆⷈ-ⷎⷐ-ⷖⷘ-ⷞ々-〇〡-〩〱-〵〸-〼ぁ-ゖ゛-ゟァ-ヺー-ヿㄅ-ㄯㄱ-ㆎㆠ-ㆿㇰ-ㇿ㐀-䶿一-ꒌꓐ-ꓽꔀ-ꘌꘐ-ꘟꘪꘫꙀ-ꙮꙿ-ꚝꚠ-ꛯꜗ-ꜟꜢ-ꞈꞋ-ꟊꟐꟑꟓꟕ-ꟙꟲ-ꠁꠃ-ꠅꠇ-ꠊꠌ-ꠢꡀ-ꡳꢂ-ꢳꣲ-ꣷꣻꣽꣾꤊ-ꤥꤰ-ꥆꥠ-ꥼꦄ-ꦲꧏꧠ-ꧤꧦ-ꧯꧺ-ꧾꨀ-ꨨꩀ-ꩂꩄ-ꩋꩠ-ꩶꩺꩾ-ꪯꪱꪵꪶꪹ-ꪽꫀꫂꫛ-ꫝꫠ-ꫪꫲ-ꫴꬁ-ꬆꬉ-ꬎꬑ-ꬖꬠ-ꬦꬨ-ꬮꬰ-ꭚꭜ-ꭩꭰ-ꯢ가-힣ힰ-ퟆퟋ-ퟻ豈-舘並-龎ﬀ-ﬆﬓ-ﬗיִײַ-ﬨשׁ-זּטּ-לּמּנּסּףּפּצּ-ﮱﯓ-ﴽﵐ-ﶏﶒ-ﷇﷰ-ﷻﹰ-ﹴﹶ-ﻼＡ-Ｚａ-ｚｦ-ﾾￂ-ￇￊ-ￏￒ-ￗￚ-ￜ',
+      'ªµºÀ-ÖØ-öø-ˁˆ-ˑˠ-ˤˬˮͰ-ʹͶͷͺ-ͽͿΆΈ-ΊΌΎ-ΡΣ-ϵϷ-ҁҊ-ԯԱ-Ֆՙՠ-ֈא-תׯ-ײؠ-يٮٯٱ-ۓەۥۦۮۯۺ-ۼۿܐܒ-ܯݍ-ޥޱߊ-ߪߴߵߺࠀ-ࠕࠚࠤࠨࡀ-ࡘࡠ-ࡪࡰ-ࢇࢉ-࢏ࢠ-ࣉऄ-हऽॐक़-ॡॱ-ঀঅ-ঌএঐও-নপ-রলশ-হঽৎড়ঢ়য়-ৡৰৱৼਅ-ਊਏਐਓ-ਨਪ-ਰਲਲ਼ਵਸ਼ਸਹਖ਼-ੜਫ਼ੲ-ੴઅ-ઍએ-ઑઓ-નપ-રલળવ-હઽૐૠૡૹଅ-ଌଏଐଓ-ନପ-ରଲଳଵ-ହଽଡ଼ଢ଼ୟ-ୡୱஃஅ-ஊஎ-ஐஒ-கஙசஜஞடணதந-பம-ஹௐఅ-ఌఎ-ఐఒ-నప-హఽౘ-ౚ౜ౝౠౡಀಅ-ಌಎ-ಐಒ-ನಪ-ಳವ-ಹಽ೜-ೞೠೡೱೲഄ-ഌഎ-ഐഒ-ഺഽൎൔ-ൖൟ-ൡൺ-ൿඅ-ඖක-නඳ-රලව-ෆก-ะาำเ-ๆກຂຄຆ-ຊຌ-ຣລວ-ະາຳຽເ-ໄໆໜ-ໟༀཀ-ཇཉ-ཬྈ-ྌက-ဪဿၐ-ၕၚ-ၝၡၥၦၮ-ၰၵ-ႁႎႠ-ჅჇჍა-ჺჼ-ቈቊ-ቍቐ-ቖቘቚ-ቝበ-ኈኊ-ኍነ-ኰኲ-ኵኸ-ኾዀዂ-ዅወ-ዖዘ-ጐጒ-ጕጘ-ፚᎀ-ᎏᎠ-Ᏽᏸ-ᏽᐁ-ᙬᙯ-ᙿᚁ-ᚚᚠ-ᛪᛮ-ᛸᜀ-ᜑᜟ-ᜱᝀ-ᝑᝠ-ᝬᝮ-ᝰក-ឳៗៜᠠ-ᡸᢀ-ᢨᢪᢰ-ᣵᤀ-ᤞᥐ-ᥭᥰ-ᥴᦀ-ᦫᦰ-ᧉᨀ-ᨖᨠ-ᩔᪧᬅ-ᬳᭅ-ᭌᮃ-ᮠᮮᮯᮺ-ᯥᰀ-ᰣᱍ-ᱏᱚ-ᱽᲀ-ᲊᲐ-ᲺᲽ-Ჿᳩ-ᳬᳮ-ᳳᳵᳶᳺᴀ-ᶿḀ-ἕἘ-Ἕἠ-ὅὈ-Ὅὐ-ὗὙὛὝὟ-ώᾀ-ᾴᾶ-ᾼιῂ-ῄῆ-ῌῐ-ΐῖ-Ίῠ-Ῥῲ-ῴῶ-ῼⁱⁿₐ-ₜℂℇℊ-ℓℕ℘-ℝℤΩℨK-ℹℼ-ℿⅅ-ⅉⅎⅠ-ↈⰀ-ⳤⳫ-ⳮⳲⳳⴀ-ⴥⴧⴭⴰ-ⵧⵯⶀ-ⶖⶠ-ⶦⶨ-ⶮⶰ-ⶶⶸ-ⶾⷀ-ⷆⷈ-ⷎⷐ-ⷖⷘ-ⷞ々-〇〡-〩〱-〵〸-〼ぁ-ゖ゛-ゟァ-ヺー-ヿㄅ-ㄯㄱ-ㆎㆠ-ㆿㇰ-ㇿ㐀-䶿一-ꒌꓐ-ꓽꔀ-ꘌꘐ-ꘟꘪꘫꙀ-ꙮꙿ-ꚝꚠ-ꛯꜗ-ꜟꜢ-ꞈꞋ-Ƛ꟱-ꠁꠃ-ꠅꠇ-ꠊꠌ-ꠢꡀ-ꡳꢂ-ꢳꣲ-ꣷꣻꣽꣾꤊ-ꤥꤰ-ꥆꥠ-ꥼꦄ-ꦲꧏꧠ-ꧤꧦ-ꧯꧺ-ꧾꨀ-ꨨꩀ-ꩂꩄ-ꩋꩠ-ꩶꩺꩾ-ꪯꪱꪵꪶꪹ-ꪽꫀꫂꫛ-ꫝꫠ-ꫪꫲ-ꫴꬁ-ꬆꬉ-ꬎꬑ-ꬖꬠ-ꬦꬨ-ꬮꬰ-ꭚꭜ-ꭩꭰ-ꯢ가-힣ힰ-ퟆퟋ-ퟻ豈-舘並-龎ﬀ-ﬆﬓ-ﬗיִײַ-ﬨשׁ-זּטּ-לּמּנּסּףּפּצּ-ﮱﯓ-ﴽﵐ-ﶏﶒ-ﷇﷰ-ﷻﹰ-ﹴﹶ-ﻼＡ-Ｚａ-ｚｦ-ﾾￂ-ￇￊ-ￏￒ-ￗￚ-ￜ',
     nonASCIIidentifierChars =
-      '‌‍·̀-ͯ·҃-֑҇-ׇֽֿׁׂׅׄؐ-ًؚ-٩ٰۖ-ۜ۟-۪ۤۧۨ-ۭ۰-۹ܑܰ-݊ަ-ް߀-߉߫-߽߳ࠖ-࠙ࠛ-ࠣࠥ-ࠧࠩ-࡙࠭-࡛࢘-࢟࣊-ࣣ࣡-ःऺ-़ा-ॏ॑-ॗॢॣ०-९ঁ-ঃ়া-ৄেৈো-্ৗৢৣ০-৯৾ਁ-ਃ਼ਾ-ੂੇੈੋ-੍ੑ੦-ੱੵઁ-ઃ઼ા-ૅે-ૉો-્ૢૣ૦-૯ૺ-૿ଁ-ଃ଼ା-ୄେୈୋ-୍୕-ୗୢୣ୦-୯ஂா-ூெ-ைொ-்ௗ௦-௯ఀ-ఄ఼ా-ౄె-ైొ-్ౕౖౢౣ౦-౯ಁ-ಃ಼ಾ-ೄೆ-ೈೊ-್ೕೖೢೣ೦-೯ೳഀ-ഃ഻഼ാ-ൄെ-ൈൊ-്ൗൢൣ൦-൯ඁ-ඃ්ා-ුූෘ-ෟ෦-෯ෲෳัิ-ฺ็-๎๐-๙ັິ-ຼ່-໎໐-໙༘༙༠-༩༹༵༷༾༿ཱ-྄྆྇ྍ-ྗྙ-ྼ࿆ါ-ှ၀-၉ၖ-ၙၞ-ၠၢ-ၤၧ-ၭၱ-ၴႂ-ႍႏ-ႝ፝-፟፩-፱ᜒ-᜕ᜲ-᜴ᝒᝓᝲᝳ឴-៓៝០-៩᠋-᠍᠏-᠙ᢩᤠ-ᤫᤰ-᤻᥆-᥏᧐-᧚ᨗ-ᨛᩕ-ᩞ᩠-᩿᩼-᪉᪐-᪙᪰-᪽ᪿ-ᫎᬀ-ᬄ᬴-᭄᭐-᭙᭫-᭳ᮀ-ᮂᮡ-ᮭ᮰-᮹᯦-᯳ᰤ-᰷᱀-᱉᱐-᱙᳐-᳔᳒-᳨᳭᳴᳷-᳹᷀-᷿‌‍‿⁀⁔⃐-⃥⃜⃡-⃰⳯-⵿⳱ⷠ-〪ⷿ-゙゚〯・꘠-꘩꙯ꙴ-꙽ꚞꚟ꛰꛱ꠂ꠆ꠋꠣ-ꠧ꠬ꢀꢁꢴ-ꣅ꣐-꣙꣠-꣱ꣿ-꤉ꤦ-꤭ꥇ-꥓ꦀ-ꦃ꦳-꧀꧐-꧙ꧥ꧰-꧹ꨩ-ꨶꩃꩌꩍ꩐-꩙ꩻ-ꩽꪰꪲ-ꪴꪷꪸꪾ꪿꫁ꫫ-ꫯꫵ꫶ꯣ-ꯪ꯬꯭꯰-꯹ﬞ︀-️︠-︯︳︴﹍-﹏０-９＿･';
+      '·̀-ͯ·҃-֑҇-ׇֽֿׁׂׅׄؐ-ًؚ-٩ٰۖ-ۜ۟-۪ۤۧۨ-ۭ۰-۹ܑܰ-݊ަ-ް߀-߉߫-߽߳ࠖ-࠙ࠛ-ࠣࠥ-ࠧࠩ-࡙࠭-࡛ࢗ-࢟࣊-ࣣ࣡-ःऺ-़ा-ॏ॑-ॗॢॣ०-९ঁ-ঃ়া-ৄেৈো-্ৗৢৣ০-৯৾ਁ-ਃ਼ਾ-ੂੇੈੋ-੍ੑ੦-ੱੵઁ-ઃ઼ા-ૅે-ૉો-્ૢૣ૦-૯ૺ-૿ଁ-ଃ଼ା-ୄେୈୋ-୍୕-ୗୢୣ୦-୯ஂா-ூெ-ைொ-்ௗ௦-௯ఀ-ఄ఼ా-ౄె-ైొ-్ౕౖౢౣ౦-౯ಁ-ಃ಼ಾ-ೄೆ-ೈೊ-್ೕೖೢೣ೦-೯ೳഀ-ഃ഻഼ാ-ൄെ-ൈൊ-്ൗൢൣ൦-൯ඁ-ඃ්ා-ුූෘ-ෟ෦-෯ෲෳัิ-ฺ็-๎๐-๙ັິ-ຼ່-໎໐-໙༘༙༠-༩༹༵༷༾༿ཱ-྄྆྇ྍ-ྗྙ-ྼ࿆ါ-ှ၀-၉ၖ-ၙၞ-ၠၢ-ၤၧ-ၭၱ-ၴႂ-ႍႏ-ႝ፝-፟፩-፱ᜒ-᜕ᜲ-᜴ᝒᝓᝲᝳ឴-៓៝០-៩᠋-᠍᠏-᠙ᢩᤠ-ᤫᤰ-᤻᥆-᥏᧐-᧚ᨗ-ᨛᩕ-ᩞ᩠-᩿᩼-᪉᪐-᪙᪰-᪽ᪿ-᫝᫠-᫫ᬀ-ᬄ᬴-᭄᭐-᭙᭫-᭳ᮀ-ᮂᮡ-ᮭ᮰-᮹᯦-᯳ᰤ-᰷᱀-᱉᱐-᱙᳐-᳔᳒-᳨᳭᳴᳷-᳹᷀-᷿‌‍‿⁀⁔⃐-⃥⃜⃡-⃰⳯-⵿⳱ⷠ-〪ⷿ-゙゚〯・꘠-꘩꙯ꙴ-꙽ꚞꚟ꛰꛱ꠂ꠆ꠋꠣ-ꠧ꠬ꢀꢁꢴ-ꣅ꣐-꣙꣠-꣱ꣿ-꤉ꤦ-꤭ꥇ-꥓ꦀ-ꦃ꦳-꧀꧐-꧙ꧥ꧰-꧹ꨩ-ꨶꩃꩌꩍ꩐-꩙ꩻ-ꩽꪰꪲ-ꪴꪷꪸꪾ꪿꫁ꫫ-ꫯꫵ꫶ꯣ-ꯪ꯬꯭꯰-꯹ﬞ︀-️︠-︯︳︴﹍-﹏０-９＿･';
   const nonASCIIidentifierStart = new RegExp(
       '[' + nonASCIIidentifierStartChars + ']'
     ),
@@ -6115,48 +6250,53 @@ var pffe = (function (exports, path$2, fs) {
   const astralIdentifierStartCodes = [
       0, 11, 2, 25, 2, 18, 2, 1, 2, 14, 3, 13, 35, 122, 70, 52, 268, 28, 4, 48,
       48, 31, 14, 29, 6, 37, 11, 29, 3, 35, 5, 7, 2, 4, 43, 157, 19, 35, 5, 35,
-      5, 39, 9, 51, 13, 10, 2, 14, 2, 6, 2, 1, 2, 10, 2, 14, 2, 6, 2, 1, 68,
-      310, 10, 21, 11, 7, 25, 5, 2, 41, 2, 8, 70, 5, 3, 0, 2, 43, 2, 1, 4, 0, 3,
-      22, 11, 22, 10, 30, 66, 18, 2, 1, 11, 21, 11, 25, 71, 55, 7, 1, 65, 0, 16,
-      3, 2, 2, 2, 28, 43, 28, 4, 28, 36, 7, 2, 27, 28, 53, 11, 21, 11, 18, 14,
-      17, 111, 72, 56, 50, 14, 50, 14, 35, 349, 41, 7, 1, 79, 28, 11, 0, 9, 21,
-      43, 17, 47, 20, 28, 22, 13, 52, 58, 1, 3, 0, 14, 44, 33, 24, 27, 35, 30,
-      0, 3, 0, 9, 34, 4, 0, 13, 47, 15, 3, 22, 0, 2, 0, 36, 17, 2, 24, 20, 1,
-      64, 6, 2, 0, 2, 3, 2, 14, 2, 9, 8, 46, 39, 7, 3, 1, 3, 21, 2, 6, 2, 1, 2,
-      4, 4, 0, 19, 0, 13, 4, 159, 52, 19, 3, 21, 2, 31, 47, 21, 1, 2, 0, 185,
+      5, 39, 9, 51, 13, 10, 2, 14, 2, 6, 2, 1, 2, 10, 2, 14, 2, 6, 2, 1, 4, 51,
+      13, 310, 10, 21, 11, 7, 25, 5, 2, 41, 2, 8, 70, 5, 3, 0, 2, 43, 2, 1, 4,
+      0, 3, 22, 11, 22, 10, 30, 66, 18, 2, 1, 11, 21, 11, 25, 7, 25, 39, 55, 7,
+      1, 65, 0, 16, 3, 2, 2, 2, 28, 43, 28, 4, 28, 36, 7, 2, 27, 28, 53, 11, 21,
+      11, 18, 14, 17, 111, 72, 56, 50, 14, 50, 14, 35, 39, 27, 10, 22, 251, 41,
+      7, 1, 17, 5, 57, 28, 11, 0, 9, 21, 43, 17, 47, 20, 28, 22, 13, 52, 58, 1,
+      3, 0, 14, 44, 33, 24, 27, 35, 30, 0, 3, 0, 9, 34, 4, 0, 13, 47, 15, 3, 22,
+      0, 2, 0, 36, 17, 2, 24, 20, 1, 64, 6, 2, 0, 2, 3, 2, 14, 2, 9, 8, 46, 39,
+      7, 3, 1, 3, 21, 2, 6, 2, 1, 2, 4, 4, 0, 19, 0, 13, 4, 31, 9, 2, 0, 3, 0,
+      2, 37, 2, 0, 26, 0, 2, 0, 45, 52, 19, 3, 21, 2, 31, 47, 21, 1, 2, 0, 185,
       46, 42, 3, 37, 47, 21, 0, 60, 42, 14, 0, 72, 26, 38, 6, 186, 43, 117, 63,
       32, 7, 3, 0, 3, 7, 2, 1, 2, 23, 16, 0, 2, 0, 95, 7, 3, 38, 17, 0, 2, 0,
-      29, 0, 11, 39, 8, 0, 22, 0, 12, 45, 20, 0, 19, 72, 264, 8, 2, 36, 18, 0,
-      50, 29, 113, 6, 2, 1, 2, 37, 22, 0, 26, 5, 2, 1, 2, 31, 15, 0, 328, 18,
-      16, 0, 2, 12, 2, 33, 125, 0, 80, 921, 103, 110, 18, 195, 2637, 96, 16,
-      1071, 18, 5, 4026, 582, 8634, 568, 8, 30, 18, 78, 18, 29, 19, 47, 17, 3,
-      32, 20, 6, 18, 689, 63, 129, 74, 6, 0, 67, 12, 65, 1, 2, 0, 29, 6135, 9,
-      1237, 43, 8, 8936, 3, 2, 6, 2, 1, 2, 290, 16, 0, 30, 2, 3, 0, 15, 3, 9,
-      395, 2309, 106, 6, 12, 4, 8, 8, 9, 5991, 84, 2, 70, 2, 1, 3, 0, 3, 1, 3,
-      3, 2, 11, 2, 0, 2, 6, 2, 64, 2, 3, 3, 7, 2, 6, 2, 27, 2, 3, 2, 4, 2, 0, 4,
-      6, 2, 339, 3, 24, 2, 24, 2, 30, 2, 24, 2, 30, 2, 24, 2, 30, 2, 24, 2, 30,
-      2, 24, 2, 7, 1845, 30, 7, 5, 262, 61, 147, 44, 11, 6, 17, 0, 322, 29, 19,
-      43, 485, 27, 757, 6, 2, 3, 2, 1, 2, 14, 2, 196, 60, 67, 8, 0, 1205, 3, 2,
-      26, 2, 1, 2, 0, 3, 0, 2, 9, 2, 3, 2, 0, 2, 0, 7, 0, 5, 0, 2, 0, 2, 0, 2,
-      2, 2, 1, 2, 0, 3, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 1, 2, 0, 3, 3, 2, 6, 2, 3,
-      2, 3, 2, 0, 2, 9, 2, 16, 6, 2, 2, 4, 2, 16, 4421, 42719, 33, 4153, 7, 221,
-      3, 5761, 15, 7472, 16, 621, 2467, 541, 1507, 4938, 6, 4191
+      29, 0, 11, 39, 8, 0, 22, 0, 12, 45, 20, 0, 19, 72, 200, 32, 32, 8, 2, 36,
+      18, 0, 50, 29, 113, 6, 2, 1, 2, 37, 22, 0, 26, 5, 2, 1, 2, 31, 15, 0, 24,
+      43, 261, 18, 16, 0, 2, 12, 2, 33, 125, 0, 80, 921, 103, 110, 18, 195,
+      2637, 96, 16, 1071, 18, 5, 26, 3994, 6, 582, 6842, 29, 1763, 568, 8, 30,
+      18, 78, 18, 29, 19, 47, 17, 3, 32, 20, 6, 18, 433, 44, 212, 63, 33, 24, 3,
+      24, 45, 74, 6, 0, 67, 12, 65, 1, 2, 0, 15, 4, 10, 7381, 42, 31, 98, 114,
+      8702, 3, 2, 6, 2, 1, 2, 290, 16, 0, 30, 2, 3, 0, 15, 3, 9, 395, 2309, 106,
+      6, 12, 4, 8, 8, 9, 5991, 84, 2, 70, 2, 1, 3, 0, 3, 1, 3, 3, 2, 11, 2, 0,
+      2, 6, 2, 64, 2, 3, 3, 7, 2, 6, 2, 27, 2, 3, 2, 4, 2, 0, 4, 6, 2, 339, 3,
+      24, 2, 24, 2, 30, 2, 24, 2, 30, 2, 24, 2, 30, 2, 24, 2, 30, 2, 24, 2, 7,
+      1845, 30, 7, 5, 262, 61, 147, 44, 11, 6, 17, 0, 322, 29, 19, 43, 485, 27,
+      229, 29, 3, 0, 208, 30, 2, 2, 2, 1, 2, 6, 3, 4, 10, 1, 225, 6, 2, 3, 2, 1,
+      2, 14, 2, 196, 60, 67, 8, 0, 1205, 3, 2, 26, 2, 1, 2, 0, 3, 0, 2, 9, 2, 3,
+      2, 0, 2, 0, 7, 0, 5, 0, 2, 0, 2, 0, 2, 2, 2, 1, 2, 0, 3, 0, 2, 0, 2, 0, 2,
+      0, 2, 0, 2, 1, 2, 0, 3, 3, 2, 6, 2, 3, 2, 3, 2, 0, 2, 9, 2, 16, 6, 2, 2,
+      4, 2, 16, 4421, 42719, 33, 4381, 3, 5773, 3, 7472, 16, 621, 2467, 541,
+      1507, 4938, 6, 8489
     ],
     astralIdentifierCodes = [
       509, 0, 227, 0, 150, 4, 294, 9, 1368, 2, 2, 1, 6, 3, 41, 2, 5, 0, 166, 1,
-      574, 3, 9, 9, 370, 1, 81, 2, 71, 10, 50, 3, 123, 2, 54, 14, 32, 10, 3, 1,
-      11, 3, 46, 10, 8, 0, 46, 9, 7, 2, 37, 13, 2, 9, 6, 1, 45, 0, 13, 2, 49,
-      13, 9, 3, 2, 11, 83, 11, 7, 0, 3, 0, 158, 11, 6, 9, 7, 3, 56, 1, 2, 6, 3,
-      1, 3, 2, 10, 0, 11, 1, 3, 6, 4, 4, 193, 17, 10, 9, 5, 0, 82, 19, 13, 9,
-      214, 6, 3, 8, 28, 1, 83, 16, 16, 9, 82, 12, 9, 9, 84, 14, 5, 9, 243, 14,
-      166, 9, 71, 5, 2, 1, 3, 3, 2, 0, 2, 1, 13, 9, 120, 6, 3, 6, 4, 0, 29, 9,
-      41, 6, 2, 3, 9, 0, 10, 10, 47, 15, 406, 7, 2, 7, 17, 9, 57, 21, 2, 13,
-      123, 5, 4, 0, 2, 1, 2, 6, 2, 0, 9, 9, 49, 4, 2, 1, 2, 4, 9, 9, 330, 3, 10,
-      1, 2, 0, 49, 6, 4, 4, 14, 9, 5351, 0, 7, 14, 13835, 9, 87, 9, 39, 4, 60,
-      6, 26, 9, 1014, 0, 2, 54, 8, 3, 82, 0, 12, 1, 19628, 1, 4706, 45, 3, 22,
-      543, 4, 4, 5, 9, 7, 3, 6, 31, 3, 149, 2, 1418, 49, 513, 54, 5, 49, 9, 0,
-      15, 0, 23, 4, 2, 14, 1361, 6, 2, 16, 3, 6, 2, 1, 2, 4, 101, 0, 161, 6, 10,
-      9, 357, 0, 62, 13, 499, 13, 983, 6, 110, 6, 6, 9, 4759, 9, 787719, 239
+      574, 3, 9, 9, 7, 9, 32, 4, 318, 1, 78, 5, 71, 10, 50, 3, 123, 2, 54, 14,
+      32, 10, 3, 1, 11, 3, 46, 10, 8, 0, 46, 9, 7, 2, 37, 13, 2, 9, 6, 1, 45, 0,
+      13, 2, 49, 13, 9, 3, 2, 11, 83, 11, 7, 0, 3, 0, 158, 11, 6, 9, 7, 3, 56,
+      1, 2, 6, 3, 1, 3, 2, 10, 0, 11, 1, 3, 6, 4, 4, 68, 8, 2, 0, 3, 0, 2, 3, 2,
+      4, 2, 0, 15, 1, 83, 17, 10, 9, 5, 0, 82, 19, 13, 9, 214, 6, 3, 8, 28, 1,
+      83, 16, 16, 9, 82, 12, 9, 9, 7, 19, 58, 14, 5, 9, 243, 14, 166, 9, 71, 5,
+      2, 1, 3, 3, 2, 0, 2, 1, 13, 9, 120, 6, 3, 6, 4, 0, 29, 9, 41, 6, 2, 3, 9,
+      0, 10, 10, 47, 15, 199, 7, 137, 9, 54, 7, 2, 7, 17, 9, 57, 21, 2, 13, 123,
+      5, 4, 0, 2, 1, 2, 6, 2, 0, 9, 9, 49, 4, 2, 1, 2, 4, 9, 9, 55, 9, 266, 3,
+      10, 1, 2, 0, 49, 6, 4, 4, 14, 10, 5350, 0, 7, 14, 11465, 27, 2343, 9, 87,
+      9, 39, 4, 60, 6, 26, 9, 535, 9, 470, 0, 2, 54, 8, 3, 82, 0, 12, 1, 19628,
+      1, 4178, 9, 519, 45, 3, 22, 543, 4, 4, 5, 9, 7, 3, 6, 31, 3, 149, 2, 1418,
+      49, 513, 54, 5, 49, 9, 0, 15, 0, 23, 4, 2, 14, 1361, 6, 2, 16, 3, 6, 2, 1,
+      2, 4, 101, 0, 161, 6, 10, 9, 357, 0, 62, 13, 499, 13, 245, 1, 2, 9, 233,
+      0, 3, 0, 8, 1, 6, 0, 475, 6, 110, 6, 6, 9, 4759, 9, 787719, 239
     ];
   function isInAstralSet(e, t) {
     let r = 65536;
@@ -6347,6 +6487,9 @@ var pffe = (function (exports, path$2, fs) {
     get allowDirectSuper() {
       return (32 & this.currentThisScopeFlags()) > 0;
     }
+    get allowNewTarget() {
+      return (512 & this.currentThisScopeFlags()) > 0;
+    }
     get inClass() {
       return (64 & this.currentThisScopeFlags()) > 0;
     }
@@ -6358,11 +6501,14 @@ var pffe = (function (exports, path$2, fs) {
       for (let e = this.scopeStack.length - 1; ; e--) {
         const { flags: t } = this.scopeStack[e];
         if (128 & t) return !0;
-        if (451 & t) return !1;
+        if (1731 & t) return !1;
       }
     }
     get inNonArrowFunction() {
       return (2 & this.currentThisScopeFlags()) > 0;
+    }
+    get inBareCaseStatement() {
+      return (256 & this.currentScope().flags) > 0;
     }
     get treatFunctionsAsVar() {
       return this.treatFunctionsAsVarInScope(this.currentScope());
@@ -6397,7 +6543,7 @@ var pffe = (function (exports, path$2, fs) {
           this.checkRedeclarationInScope(s, e, t, r),
           s.names.set(e, 1 | (s.names.get(e) || 0)),
           this.maybeExportDefined(s, e),
-          !(387 & s.flags));
+          !(1667 & s.flags));
           --i
         );
       this.parser.inModule && 1 & s.flags && this.undefinedExports.delete(e);
@@ -6412,7 +6558,7 @@ var pffe = (function (exports, path$2, fs) {
     isRedeclaredInScope(e, t, r) {
       if (!(1 & r)) return !1;
       if (8 & r) return e.names.has(t);
-      const s = e.names.get(t);
+      const s = e.names.get(t) || 0;
       return 16 & r
         ? (2 & s) > 0 || (!this.treatFunctionsAsVarInScope(e) && (1 & s) > 0)
         : ((2 & s) > 0 && !(8 & e.flags && e.firstLexicalName === t)) ||
@@ -6429,13 +6575,13 @@ var pffe = (function (exports, path$2, fs) {
     currentVarScopeFlags() {
       for (let e = this.scopeStack.length - 1; ; e--) {
         const { flags: t } = this.scopeStack[e];
-        if (387 & t) return t;
+        if (1667 & t) return t;
       }
     }
     currentThisScopeFlags() {
       for (let e = this.scopeStack.length - 1; ; e--) {
         const { flags: t } = this.scopeStack[e];
-        if (451 & t && !(4 & t)) return t;
+        if (1731 & t && !(4 & t)) return t;
       }
     }
   }
@@ -6469,1937 +6615,6 @@ var pffe = (function (exports, path$2, fs) {
     checkLocalExport(e) {
       this.scopeStack[0].declareFunctions.has(e.name) ||
         super.checkLocalExport(e);
-    }
-  }
-  class BaseParser {
-    constructor() {
-      (this.sawUnambiguousESM = !1), (this.ambiguousScriptDifferentAst = !1);
-    }
-    hasPlugin(e) {
-      if ('string' == typeof e) return this.plugins.has(e);
-      {
-        const [t, r] = e;
-        if (!this.hasPlugin(t)) return !1;
-        const s = this.plugins.get(t);
-        for (const e of Object.keys(r))
-          if ((null == s ? void 0 : s[e]) !== r[e]) return !1;
-        return !0;
-      }
-    }
-    getPluginOption(e, t) {
-      var r;
-      return null == (r = this.plugins.get(e)) ? void 0 : r[t];
-    }
-  }
-  function setTrailingComments(e, t) {
-    void 0 === e.trailingComments
-      ? (e.trailingComments = t)
-      : e.trailingComments.unshift(...t);
-  }
-  function setLeadingComments(e, t) {
-    void 0 === e.leadingComments
-      ? (e.leadingComments = t)
-      : e.leadingComments.unshift(...t);
-  }
-  function setInnerComments(e, t) {
-    void 0 === e.innerComments
-      ? (e.innerComments = t)
-      : e.innerComments.unshift(...t);
-  }
-  function adjustInnerComments(e, t, r) {
-    let s = null,
-      i = t.length;
-    for (; null === s && i > 0; ) s = t[--i];
-    null === s || s.start > r.start
-      ? setInnerComments(e, r.comments)
-      : setTrailingComments(s, r.comments);
-  }
-  class CommentsParser extends BaseParser {
-    addComment(e) {
-      this.filename && (e.loc.filename = this.filename);
-      const { commentsLen: t } = this.state;
-      this.comments.length !== t && (this.comments.length = t),
-        this.comments.push(e),
-        this.state.commentsLen++;
-    }
-    processComment(e) {
-      const { commentStack: t } = this.state,
-        r = t.length;
-      if (0 === r) return;
-      let s = r - 1;
-      const i = t[s];
-      i.start === e.end && ((i.leadingNode = e), s--);
-      const { start: n } = e;
-      for (; s >= 0; s--) {
-        const r = t[s],
-          i = r.end;
-        if (!(i > n)) {
-          i === n && (r.trailingNode = e);
-          break;
-        }
-        (r.containingNode = e), this.finalizeComment(r), t.splice(s, 1);
-      }
-    }
-    finalizeComment(e) {
-      const { comments: t } = e;
-      if (null !== e.leadingNode || null !== e.trailingNode)
-        null !== e.leadingNode && setTrailingComments(e.leadingNode, t),
-          null !== e.trailingNode && setLeadingComments(e.trailingNode, t);
-      else {
-        const { containingNode: r, start: s } = e;
-        if (44 === this.input.charCodeAt(s - 1))
-          switch (r.type) {
-            case 'ObjectExpression':
-            case 'ObjectPattern':
-            case 'RecordExpression':
-              adjustInnerComments(r, r.properties, e);
-              break;
-            case 'CallExpression':
-            case 'OptionalCallExpression':
-              adjustInnerComments(r, r.arguments, e);
-              break;
-            case 'FunctionDeclaration':
-            case 'FunctionExpression':
-            case 'ArrowFunctionExpression':
-            case 'ObjectMethod':
-            case 'ClassMethod':
-            case 'ClassPrivateMethod':
-              adjustInnerComments(r, r.params, e);
-              break;
-            case 'ArrayExpression':
-            case 'ArrayPattern':
-            case 'TupleExpression':
-              adjustInnerComments(r, r.elements, e);
-              break;
-            case 'ExportNamedDeclaration':
-            case 'ImportDeclaration':
-              adjustInnerComments(r, r.specifiers, e);
-              break;
-            default:
-              setInnerComments(r, t);
-          }
-        else setInnerComments(r, t);
-      }
-    }
-    finalizeRemainingComments() {
-      const { commentStack: e } = this.state;
-      for (let t = e.length - 1; t >= 0; t--) this.finalizeComment(e[t]);
-      this.state.commentStack = [];
-    }
-    resetPreviousNodeTrailingComments(e) {
-      const { commentStack: t } = this.state,
-        { length: r } = t;
-      if (0 === r) return;
-      const s = t[r - 1];
-      s.leadingNode === e && (s.leadingNode = null);
-    }
-    resetPreviousIdentifierLeadingComments(e) {
-      const { commentStack: t } = this.state,
-        { length: r } = t;
-      0 !== r &&
-        (t[r - 1].trailingNode === e
-          ? (t[r - 1].trailingNode = null)
-          : r >= 2 &&
-            t[r - 2].trailingNode === e &&
-            (t[r - 2].trailingNode = null));
-    }
-    takeSurroundingComments(e, t, r) {
-      const { commentStack: s } = this.state,
-        i = s.length;
-      if (0 === i) return;
-      let n = i - 1;
-      for (; n >= 0; n--) {
-        const i = s[n],
-          a = i.end;
-        if (i.start === r) i.leadingNode = e;
-        else if (a === t) i.trailingNode = e;
-        else if (a < t) break;
-      }
-    }
-  }
-  const lineBreak = /\r\n|[\r\n\u2028\u2029]/,
-    lineBreakG = new RegExp(lineBreak.source, 'g');
-  function isNewLine(e) {
-    switch (e) {
-      case 10:
-      case 13:
-      case 8232:
-      case 8233:
-        return !0;
-      default:
-        return !1;
-    }
-  }
-  function hasNewLine(e, t, r) {
-    for (let s = t; s < r; s++) if (isNewLine(e.charCodeAt(s))) return !0;
-    return !1;
-  }
-  const skipWhiteSpace = /(?:\s|\/\/.*|\/\*[^]*?\*\/)*/g,
-    skipWhiteSpaceInLine = /(?:[^\S\n\r\u2028\u2029]|\/\/.*|\/\*.*?\*\/)*/g;
-  function isWhitespace(e) {
-    switch (e) {
-      case 9:
-      case 11:
-      case 12:
-      case 32:
-      case 160:
-      case 5760:
-      case 8192:
-      case 8193:
-      case 8194:
-      case 8195:
-      case 8196:
-      case 8197:
-      case 8198:
-      case 8199:
-      case 8200:
-      case 8201:
-      case 8202:
-      case 8239:
-      case 8287:
-      case 12288:
-      case 65279:
-        return !0;
-      default:
-        return !1;
-    }
-  }
-  class State {
-    constructor() {
-      (this.flags = 1024),
-        (this.curLine = void 0),
-        (this.lineStart = void 0),
-        (this.startLoc = void 0),
-        (this.endLoc = void 0),
-        (this.errors = []),
-        (this.potentialArrowAt = -1),
-        (this.noArrowAt = []),
-        (this.noArrowParamsConversionAt = []),
-        (this.topicContext = {
-          maxNumOfResolvableTopics: 0,
-          maxTopicIndex: null
-        }),
-        (this.labels = []),
-        (this.commentsLen = 0),
-        (this.commentStack = []),
-        (this.pos = 0),
-        (this.type = 139),
-        (this.value = null),
-        (this.start = 0),
-        (this.end = 0),
-        (this.lastTokEndLoc = null),
-        (this.lastTokStartLoc = null),
-        (this.context = [types.brace]),
-        (this.firstInvalidTemplateEscapePos = null),
-        (this.strictErrors = new Map()),
-        (this.tokensLength = 0);
-    }
-    get strict() {
-      return (1 & this.flags) > 0;
-    }
-    set strict(e) {
-      e ? (this.flags |= 1) : (this.flags &= -2);
-    }
-    init({ strictMode: e, sourceType: t, startLine: r, startColumn: s }) {
-      (this.strict = !1 !== e && (!0 === e || 'module' === t)),
-        (this.curLine = r),
-        (this.lineStart = -s),
-        (this.startLoc = this.endLoc = new Position(r, s, 0));
-    }
-    get maybeInArrowParameters() {
-      return (2 & this.flags) > 0;
-    }
-    set maybeInArrowParameters(e) {
-      e ? (this.flags |= 2) : (this.flags &= -3);
-    }
-    get inType() {
-      return (4 & this.flags) > 0;
-    }
-    set inType(e) {
-      e ? (this.flags |= 4) : (this.flags &= -5);
-    }
-    get noAnonFunctionType() {
-      return (8 & this.flags) > 0;
-    }
-    set noAnonFunctionType(e) {
-      e ? (this.flags |= 8) : (this.flags &= -9);
-    }
-    get hasFlowComment() {
-      return (16 & this.flags) > 0;
-    }
-    set hasFlowComment(e) {
-      e ? (this.flags |= 16) : (this.flags &= -17);
-    }
-    get isAmbientContext() {
-      return (32 & this.flags) > 0;
-    }
-    set isAmbientContext(e) {
-      e ? (this.flags |= 32) : (this.flags &= -33);
-    }
-    get inAbstractClass() {
-      return (64 & this.flags) > 0;
-    }
-    set inAbstractClass(e) {
-      e ? (this.flags |= 64) : (this.flags &= -65);
-    }
-    get inDisallowConditionalTypesContext() {
-      return (128 & this.flags) > 0;
-    }
-    set inDisallowConditionalTypesContext(e) {
-      e ? (this.flags |= 128) : (this.flags &= -129);
-    }
-    get soloAwait() {
-      return (256 & this.flags) > 0;
-    }
-    set soloAwait(e) {
-      e ? (this.flags |= 256) : (this.flags &= -257);
-    }
-    get inFSharpPipelineDirectBody() {
-      return (512 & this.flags) > 0;
-    }
-    set inFSharpPipelineDirectBody(e) {
-      e ? (this.flags |= 512) : (this.flags &= -513);
-    }
-    get canStartJSXElement() {
-      return (1024 & this.flags) > 0;
-    }
-    set canStartJSXElement(e) {
-      e ? (this.flags |= 1024) : (this.flags &= -1025);
-    }
-    get containsEsc() {
-      return (2048 & this.flags) > 0;
-    }
-    set containsEsc(e) {
-      e ? (this.flags |= 2048) : (this.flags &= -2049);
-    }
-    get hasTopLevelAwait() {
-      return (4096 & this.flags) > 0;
-    }
-    set hasTopLevelAwait(e) {
-      e ? (this.flags |= 4096) : (this.flags &= -4097);
-    }
-    curPosition() {
-      return new Position(this.curLine, this.pos - this.lineStart, this.pos);
-    }
-    clone() {
-      const e = new State();
-      return (
-        (e.flags = this.flags),
-        (e.curLine = this.curLine),
-        (e.lineStart = this.lineStart),
-        (e.startLoc = this.startLoc),
-        (e.endLoc = this.endLoc),
-        (e.errors = this.errors.slice()),
-        (e.potentialArrowAt = this.potentialArrowAt),
-        (e.noArrowAt = this.noArrowAt.slice()),
-        (e.noArrowParamsConversionAt = this.noArrowParamsConversionAt.slice()),
-        (e.topicContext = this.topicContext),
-        (e.labels = this.labels.slice()),
-        (e.commentsLen = this.commentsLen),
-        (e.commentStack = this.commentStack.slice()),
-        (e.pos = this.pos),
-        (e.type = this.type),
-        (e.value = this.value),
-        (e.start = this.start),
-        (e.end = this.end),
-        (e.lastTokEndLoc = this.lastTokEndLoc),
-        (e.lastTokStartLoc = this.lastTokStartLoc),
-        (e.context = this.context.slice()),
-        (e.firstInvalidTemplateEscapePos = this.firstInvalidTemplateEscapePos),
-        (e.strictErrors = this.strictErrors),
-        (e.tokensLength = this.tokensLength),
-        e
-      );
-    }
-  }
-  var _isDigit = function (e) {
-    return e >= 48 && e <= 57;
-  };
-  const forbiddenNumericSeparatorSiblings = {
-      decBinOct: new Set([46, 66, 69, 79, 95, 98, 101, 111]),
-      hex: new Set([46, 88, 95, 120])
-    },
-    isAllowedNumericSeparatorSibling = {
-      bin: e => 48 === e || 49 === e,
-      oct: e => e >= 48 && e <= 55,
-      dec: e => e >= 48 && e <= 57,
-      hex: e =>
-        (e >= 48 && e <= 57) || (e >= 65 && e <= 70) || (e >= 97 && e <= 102)
-    };
-  function readStringContents(e, t, r, s, i, n) {
-    const a = r,
-      o = s,
-      c = i;
-    let u = '',
-      p = null,
-      l = r;
-    const { length: h } = t;
-    for (;;) {
-      if (r >= h) {
-        n.unterminated(a, o, c), (u += t.slice(l, r));
-        break;
-      }
-      const d = t.charCodeAt(r);
-      if (isStringEnd(e, d, t, r)) {
-        u += t.slice(l, r);
-        break;
-      }
-      if (92 === d) {
-        u += t.slice(l, r);
-        const a = readEscapedChar(t, r, s, i, 'template' === e, n);
-        null !== a.ch || p
-          ? (u += a.ch)
-          : (p = { pos: r, lineStart: s, curLine: i }),
-          ({ pos: r, lineStart: s, curLine: i } = a),
-          (l = r);
-      } else
-        8232 === d || 8233 === d
-          ? (++i, (s = ++r))
-          : 10 === d || 13 === d
-          ? 'template' === e
-            ? ((u += t.slice(l, r) + '\n'),
-              ++r,
-              13 === d && 10 === t.charCodeAt(r) && ++r,
-              ++i,
-              (l = s = r))
-            : n.unterminated(a, o, c)
-          : ++r;
-    }
-    return {
-      pos: r,
-      str: u,
-      firstInvalidLoc: p,
-      lineStart: s,
-      curLine: i,
-      containsInvalid: !!p
-    };
-  }
-  function isStringEnd(e, t, r, s) {
-    return 'template' === e
-      ? 96 === t || (36 === t && 123 === r.charCodeAt(s + 1))
-      : t === ('double' === e ? 34 : 39);
-  }
-  function readEscapedChar(e, t, r, s, i, n) {
-    const a = !i;
-    t++;
-    const o = e => ({ pos: t, ch: e, lineStart: r, curLine: s }),
-      c = e.charCodeAt(t++);
-    switch (c) {
-      case 110:
-        return o('\n');
-      case 114:
-        return o('\r');
-      case 120: {
-        let i;
-        return (
-          ({ code: i, pos: t } = readHexChar(e, t, r, s, 2, !1, a, n)),
-          o(null === i ? null : String.fromCharCode(i))
-        );
-      }
-      case 117: {
-        let i;
-        return (
-          ({ code: i, pos: t } = readCodePoint(e, t, r, s, a, n)),
-          o(null === i ? null : String.fromCodePoint(i))
-        );
-      }
-      case 116:
-        return o('\t');
-      case 98:
-        return o('\b');
-      case 118:
-        return o('\v');
-      case 102:
-        return o('\f');
-      case 13:
-        10 === e.charCodeAt(t) && ++t;
-      case 10:
-        (r = t), ++s;
-      case 8232:
-      case 8233:
-        return o('');
-      case 56:
-      case 57:
-        if (i) return o(null);
-        n.strictNumericEscape(t - 1, r, s);
-      default:
-        if (c >= 48 && c <= 55) {
-          const a = t - 1;
-          let c = /^[0-7]+/.exec(e.slice(a, t + 2))[0],
-            u = parseInt(c, 8);
-          u > 255 && ((c = c.slice(0, -1)), (u = parseInt(c, 8))),
-            (t += c.length - 1);
-          const p = e.charCodeAt(t);
-          if ('0' !== c || 56 === p || 57 === p) {
-            if (i) return o(null);
-            n.strictNumericEscape(a, r, s);
-          }
-          return o(String.fromCharCode(u));
-        }
-        return o(String.fromCharCode(c));
-    }
-  }
-  function readHexChar(e, t, r, s, i, n, a, o) {
-    const c = t;
-    let u;
-    return (
-      ({ n: u, pos: t } = readInt(e, t, r, s, 16, i, n, !1, o, !a)),
-      null === u && (a ? o.invalidEscapeSequence(c, r, s) : (t = c - 1)),
-      { code: u, pos: t }
-    );
-  }
-  function readInt(e, t, r, s, i, n, a, o, c, u) {
-    const p = t,
-      l =
-        16 === i
-          ? forbiddenNumericSeparatorSiblings.hex
-          : forbiddenNumericSeparatorSiblings.decBinOct,
-      h =
-        16 === i
-          ? isAllowedNumericSeparatorSibling.hex
-          : 10 === i
-          ? isAllowedNumericSeparatorSibling.dec
-          : 8 === i
-          ? isAllowedNumericSeparatorSibling.oct
-          : isAllowedNumericSeparatorSibling.bin;
-    let d = !1,
-      f = 0;
-    for (let p = 0, m = null == n ? 1 / 0 : n; p < m; ++p) {
-      const n = e.charCodeAt(t);
-      let p;
-      if (95 !== n || 'bail' === o) {
-        if (
-          ((p =
-            n >= 97
-              ? n - 97 + 10
-              : n >= 65
-              ? n - 65 + 10
-              : _isDigit(n)
-              ? n - 48
-              : 1 / 0),
-          p >= i)
-        ) {
-          if (p <= 9 && u) return { n: null, pos: t };
-          if (p <= 9 && c.invalidDigit(t, r, s, i)) p = 0;
-          else {
-            if (!a) break;
-            (p = 0), (d = !0);
-          }
-        }
-        ++t, (f = f * i + p);
-      } else {
-        const i = e.charCodeAt(t - 1),
-          n = e.charCodeAt(t + 1);
-        if (o) {
-          if (Number.isNaN(n) || !h(n) || l.has(i) || l.has(n)) {
-            if (u) return { n: null, pos: t };
-            c.unexpectedNumericSeparator(t, r, s);
-          }
-        } else {
-          if (u) return { n: null, pos: t };
-          c.numericSeparatorInEscapeSequence(t, r, s);
-        }
-        ++t;
-      }
-    }
-    return t === p || (null != n && t - p !== n) || d
-      ? { n: null, pos: t }
-      : { n: f, pos: t };
-  }
-  function readCodePoint(e, t, r, s, i, n) {
-    let a;
-    if (123 === e.charCodeAt(t)) {
-      if (
-        (++t,
-        ({ code: a, pos: t } = readHexChar(
-          e,
-          t,
-          r,
-          s,
-          e.indexOf('}', t) - t,
-          !0,
-          i,
-          n
-        )),
-        ++t,
-        null !== a && a > 1114111)
-      ) {
-        if (!i) return { code: null, pos: t };
-        n.invalidCodePoint(t, r, s);
-      }
-    } else ({ code: a, pos: t } = readHexChar(e, t, r, s, 4, !1, i, n));
-    return { code: a, pos: t };
-  }
-  function buildPosition(e, t, r) {
-    return new Position(r, e - t, e);
-  }
-  const VALID_REGEX_FLAGS = new Set([103, 109, 115, 105, 121, 117, 100, 118]);
-  class Token {
-    constructor(e) {
-      (this.type = e.type),
-        (this.value = e.value),
-        (this.start = e.start),
-        (this.end = e.end),
-        (this.loc = new SourceLocation(e.startLoc, e.endLoc));
-    }
-  }
-  class Tokenizer extends CommentsParser {
-    constructor(e, t) {
-      super(),
-        (this.isLookahead = void 0),
-        (this.tokens = []),
-        (this.errorHandlers_readInt = {
-          invalidDigit: (e, t, r, s) =>
-            !!this.options.errorRecovery &&
-            (this.raise(Errors.InvalidDigit, buildPosition(e, t, r), {
-              radix: s
-            }),
-            !0),
-          numericSeparatorInEscapeSequence: this.errorBuilder(
-            Errors.NumericSeparatorInEscapeSequence
-          ),
-          unexpectedNumericSeparator: this.errorBuilder(
-            Errors.UnexpectedNumericSeparator
-          )
-        }),
-        (this.errorHandlers_readCodePoint = Object.assign(
-          {},
-          this.errorHandlers_readInt,
-          {
-            invalidEscapeSequence: this.errorBuilder(
-              Errors.InvalidEscapeSequence
-            ),
-            invalidCodePoint: this.errorBuilder(Errors.InvalidCodePoint)
-          }
-        )),
-        (this.errorHandlers_readStringContents_string = Object.assign(
-          {},
-          this.errorHandlers_readCodePoint,
-          {
-            strictNumericEscape: (e, t, r) => {
-              this.recordStrictModeErrors(
-                Errors.StrictNumericEscape,
-                buildPosition(e, t, r)
-              );
-            },
-            unterminated: (e, t, r) => {
-              throw this.raise(
-                Errors.UnterminatedString,
-                buildPosition(e - 1, t, r)
-              );
-            }
-          }
-        )),
-        (this.errorHandlers_readStringContents_template = Object.assign(
-          {},
-          this.errorHandlers_readCodePoint,
-          {
-            strictNumericEscape: this.errorBuilder(Errors.StrictNumericEscape),
-            unterminated: (e, t, r) => {
-              throw this.raise(
-                Errors.UnterminatedTemplate,
-                buildPosition(e, t, r)
-              );
-            }
-          }
-        )),
-        (this.state = new State()),
-        this.state.init(e),
-        (this.input = t),
-        (this.length = t.length),
-        (this.comments = []),
-        (this.isLookahead = !1);
-    }
-    pushToken(e) {
-      (this.tokens.length = this.state.tokensLength),
-        this.tokens.push(e),
-        ++this.state.tokensLength;
-    }
-    next() {
-      this.checkKeywordEscapes(),
-        this.options.tokens && this.pushToken(new Token(this.state)),
-        (this.state.lastTokEndLoc = this.state.endLoc),
-        (this.state.lastTokStartLoc = this.state.startLoc),
-        this.nextToken();
-    }
-    eat(e) {
-      return !!this.match(e) && (this.next(), !0);
-    }
-    match(e) {
-      return this.state.type === e;
-    }
-    createLookaheadState(e) {
-      return {
-        pos: e.pos,
-        value: null,
-        type: e.type,
-        start: e.start,
-        end: e.end,
-        context: [this.curContext()],
-        inType: e.inType,
-        startLoc: e.startLoc,
-        lastTokEndLoc: e.lastTokEndLoc,
-        curLine: e.curLine,
-        lineStart: e.lineStart,
-        curPosition: e.curPosition
-      };
-    }
-    lookahead() {
-      const e = this.state;
-      (this.state = this.createLookaheadState(e)),
-        (this.isLookahead = !0),
-        this.nextToken(),
-        (this.isLookahead = !1);
-      const t = this.state;
-      return (this.state = e), t;
-    }
-    nextTokenStart() {
-      return this.nextTokenStartSince(this.state.pos);
-    }
-    nextTokenStartSince(e) {
-      return (
-        (skipWhiteSpace.lastIndex = e),
-        skipWhiteSpace.test(this.input) ? skipWhiteSpace.lastIndex : e
-      );
-    }
-    lookaheadCharCode() {
-      return this.input.charCodeAt(this.nextTokenStart());
-    }
-    nextTokenInLineStart() {
-      return this.nextTokenInLineStartSince(this.state.pos);
-    }
-    nextTokenInLineStartSince(e) {
-      return (
-        (skipWhiteSpaceInLine.lastIndex = e),
-        skipWhiteSpaceInLine.test(this.input)
-          ? skipWhiteSpaceInLine.lastIndex
-          : e
-      );
-    }
-    lookaheadInLineCharCode() {
-      return this.input.charCodeAt(this.nextTokenInLineStart());
-    }
-    codePointAtPos(e) {
-      let t = this.input.charCodeAt(e);
-      if (55296 == (64512 & t) && ++e < this.input.length) {
-        const r = this.input.charCodeAt(e);
-        56320 == (64512 & r) && (t = 65536 + ((1023 & t) << 10) + (1023 & r));
-      }
-      return t;
-    }
-    setStrict(e) {
-      (this.state.strict = e),
-        e &&
-          (this.state.strictErrors.forEach(([e, t]) => this.raise(e, t)),
-          this.state.strictErrors.clear());
-    }
-    curContext() {
-      return this.state.context[this.state.context.length - 1];
-    }
-    nextToken() {
-      this.skipSpace(),
-        (this.state.start = this.state.pos),
-        this.isLookahead || (this.state.startLoc = this.state.curPosition()),
-        this.state.pos >= this.length
-          ? this.finishToken(139)
-          : this.getTokenFromCode(this.codePointAtPos(this.state.pos));
-    }
-    skipBlockComment(e) {
-      let t;
-      this.isLookahead || (t = this.state.curPosition());
-      const r = this.state.pos,
-        s = this.input.indexOf(e, r + 2);
-      if (-1 === s)
-        throw this.raise(Errors.UnterminatedComment, this.state.curPosition());
-      for (
-        this.state.pos = s + e.length, lineBreakG.lastIndex = r + 2;
-        lineBreakG.test(this.input) && lineBreakG.lastIndex <= s;
-
-      )
-        ++this.state.curLine, (this.state.lineStart = lineBreakG.lastIndex);
-      if (this.isLookahead) return;
-      const i = {
-        type: 'CommentBlock',
-        value: this.input.slice(r + 2, s),
-        start: r,
-        end: s + e.length,
-        loc: new SourceLocation(t, this.state.curPosition())
-      };
-      return this.options.tokens && this.pushToken(i), i;
-    }
-    skipLineComment(e) {
-      const t = this.state.pos;
-      let r;
-      this.isLookahead || (r = this.state.curPosition());
-      let s = this.input.charCodeAt((this.state.pos += e));
-      if (this.state.pos < this.length)
-        for (; !isNewLine(s) && ++this.state.pos < this.length; )
-          s = this.input.charCodeAt(this.state.pos);
-      if (this.isLookahead) return;
-      const i = this.state.pos,
-        n = {
-          type: 'CommentLine',
-          value: this.input.slice(t + e, i),
-          start: t,
-          end: i,
-          loc: new SourceLocation(r, this.state.curPosition())
-        };
-      return this.options.tokens && this.pushToken(n), n;
-    }
-    skipSpace() {
-      const e = this.state.pos,
-        t = [];
-      e: for (; this.state.pos < this.length; ) {
-        const r = this.input.charCodeAt(this.state.pos);
-        switch (r) {
-          case 32:
-          case 160:
-          case 9:
-            ++this.state.pos;
-            break;
-          case 13:
-            10 === this.input.charCodeAt(this.state.pos + 1) &&
-              ++this.state.pos;
-          case 10:
-          case 8232:
-          case 8233:
-            ++this.state.pos,
-              ++this.state.curLine,
-              (this.state.lineStart = this.state.pos);
-            break;
-          case 47:
-            switch (this.input.charCodeAt(this.state.pos + 1)) {
-              case 42: {
-                const e = this.skipBlockComment('*/');
-                void 0 !== e &&
-                  (this.addComment(e), this.options.attachComment && t.push(e));
-                break;
-              }
-              case 47: {
-                const e = this.skipLineComment(2);
-                void 0 !== e &&
-                  (this.addComment(e), this.options.attachComment && t.push(e));
-                break;
-              }
-              default:
-                break e;
-            }
-            break;
-          default:
-            if (isWhitespace(r)) ++this.state.pos;
-            else if (45 === r && !this.inModule && this.options.annexB) {
-              const r = this.state.pos;
-              if (
-                45 !== this.input.charCodeAt(r + 1) ||
-                62 !== this.input.charCodeAt(r + 2) ||
-                !(0 === e || this.state.lineStart > e)
-              )
-                break e;
-              {
-                const e = this.skipLineComment(3);
-                void 0 !== e &&
-                  (this.addComment(e), this.options.attachComment && t.push(e));
-              }
-            } else {
-              if (60 !== r || this.inModule || !this.options.annexB) break e;
-              {
-                const e = this.state.pos;
-                if (
-                  33 !== this.input.charCodeAt(e + 1) ||
-                  45 !== this.input.charCodeAt(e + 2) ||
-                  45 !== this.input.charCodeAt(e + 3)
-                )
-                  break e;
-                {
-                  const e = this.skipLineComment(4);
-                  void 0 !== e &&
-                    (this.addComment(e),
-                    this.options.attachComment && t.push(e));
-                }
-              }
-            }
-        }
-      }
-      if (t.length > 0) {
-        const r = {
-          start: e,
-          end: this.state.pos,
-          comments: t,
-          leadingNode: null,
-          trailingNode: null,
-          containingNode: null
-        };
-        this.state.commentStack.push(r);
-      }
-    }
-    finishToken(e, t) {
-      (this.state.end = this.state.pos),
-        (this.state.endLoc = this.state.curPosition());
-      const r = this.state.type;
-      (this.state.type = e),
-        (this.state.value = t),
-        this.isLookahead || this.updateContext(r);
-    }
-    replaceToken(e) {
-      (this.state.type = e), this.updateContext();
-    }
-    readToken_numberSign() {
-      if (0 === this.state.pos && this.readToken_interpreter()) return;
-      const e = this.state.pos + 1,
-        t = this.codePointAtPos(e);
-      if (t >= 48 && t <= 57)
-        throw this.raise(
-          Errors.UnexpectedDigitAfterHash,
-          this.state.curPosition()
-        );
-      if (123 === t || (91 === t && this.hasPlugin('recordAndTuple'))) {
-        if (
-          (this.expectPlugin('recordAndTuple'),
-          'bar' === this.getPluginOption('recordAndTuple', 'syntaxType'))
-        )
-          throw this.raise(
-            123 === t
-              ? Errors.RecordExpressionHashIncorrectStartSyntaxType
-              : Errors.TupleExpressionHashIncorrectStartSyntaxType,
-            this.state.curPosition()
-          );
-        (this.state.pos += 2),
-          123 === t ? this.finishToken(7) : this.finishToken(1);
-      } else
-        isIdentifierStart(t)
-          ? (++this.state.pos, this.finishToken(138, this.readWord1(t)))
-          : 92 === t
-          ? (++this.state.pos, this.finishToken(138, this.readWord1()))
-          : this.finishOp(27, 1);
-    }
-    readToken_dot() {
-      const e = this.input.charCodeAt(this.state.pos + 1);
-      e >= 48 && e <= 57
-        ? this.readNumber(!0)
-        : 46 === e && 46 === this.input.charCodeAt(this.state.pos + 2)
-        ? ((this.state.pos += 3), this.finishToken(21))
-        : (++this.state.pos, this.finishToken(16));
-    }
-    readToken_slash() {
-      61 === this.input.charCodeAt(this.state.pos + 1)
-        ? this.finishOp(31, 2)
-        : this.finishOp(56, 1);
-    }
-    readToken_interpreter() {
-      if (0 !== this.state.pos || this.length < 2) return !1;
-      let e = this.input.charCodeAt(this.state.pos + 1);
-      if (33 !== e) return !1;
-      const t = this.state.pos;
-      for (
-        this.state.pos += 1;
-        !isNewLine(e) && ++this.state.pos < this.length;
-
-      )
-        e = this.input.charCodeAt(this.state.pos);
-      const r = this.input.slice(t + 2, this.state.pos);
-      return this.finishToken(28, r), !0;
-    }
-    readToken_mult_modulo(e) {
-      let t = 42 === e ? 55 : 54,
-        r = 1,
-        s = this.input.charCodeAt(this.state.pos + 1);
-      42 === e &&
-        42 === s &&
-        (r++, (s = this.input.charCodeAt(this.state.pos + 2)), (t = 57)),
-        61 !== s || this.state.inType || (r++, (t = 37 === e ? 33 : 30)),
-        this.finishOp(t, r);
-    }
-    readToken_pipe_amp(e) {
-      const t = this.input.charCodeAt(this.state.pos + 1);
-      if (t !== e) {
-        if (124 === e) {
-          if (62 === t) return void this.finishOp(39, 2);
-          if (this.hasPlugin('recordAndTuple') && 125 === t) {
-            if ('bar' !== this.getPluginOption('recordAndTuple', 'syntaxType'))
-              throw this.raise(
-                Errors.RecordExpressionBarIncorrectEndSyntaxType,
-                this.state.curPosition()
-              );
-            return (this.state.pos += 2), void this.finishToken(9);
-          }
-          if (this.hasPlugin('recordAndTuple') && 93 === t) {
-            if ('bar' !== this.getPluginOption('recordAndTuple', 'syntaxType'))
-              throw this.raise(
-                Errors.TupleExpressionBarIncorrectEndSyntaxType,
-                this.state.curPosition()
-              );
-            return (this.state.pos += 2), void this.finishToken(4);
-          }
-        }
-        61 !== t ? this.finishOp(124 === e ? 43 : 45, 1) : this.finishOp(30, 2);
-      } else
-        61 === this.input.charCodeAt(this.state.pos + 2)
-          ? this.finishOp(30, 3)
-          : this.finishOp(124 === e ? 41 : 42, 2);
-    }
-    readToken_caret() {
-      const e = this.input.charCodeAt(this.state.pos + 1);
-      if (61 !== e || this.state.inType)
-        if (
-          94 === e &&
-          this.hasPlugin([
-            'pipelineOperator',
-            { proposal: 'hack', topicToken: '^^' }
-          ])
-        ) {
-          this.finishOp(37, 2);
-          94 === this.input.codePointAt(this.state.pos) && this.unexpected();
-        } else this.finishOp(44, 1);
-      else this.finishOp(32, 2);
-    }
-    readToken_atSign() {
-      64 === this.input.charCodeAt(this.state.pos + 1) &&
-      this.hasPlugin([
-        'pipelineOperator',
-        { proposal: 'hack', topicToken: '@@' }
-      ])
-        ? this.finishOp(38, 2)
-        : this.finishOp(26, 1);
-    }
-    readToken_plus_min(e) {
-      const t = this.input.charCodeAt(this.state.pos + 1);
-      t !== e
-        ? 61 === t
-          ? this.finishOp(30, 2)
-          : this.finishOp(53, 1)
-        : this.finishOp(34, 2);
-    }
-    readToken_lt() {
-      const { pos: e } = this.state,
-        t = this.input.charCodeAt(e + 1);
-      if (60 === t)
-        return 61 === this.input.charCodeAt(e + 2)
-          ? void this.finishOp(30, 3)
-          : void this.finishOp(51, 2);
-      61 !== t ? this.finishOp(47, 1) : this.finishOp(49, 2);
-    }
-    readToken_gt() {
-      const { pos: e } = this.state,
-        t = this.input.charCodeAt(e + 1);
-      if (62 === t) {
-        const t = 62 === this.input.charCodeAt(e + 2) ? 3 : 2;
-        return 61 === this.input.charCodeAt(e + t)
-          ? void this.finishOp(30, t + 1)
-          : void this.finishOp(52, t);
-      }
-      61 !== t ? this.finishOp(48, 1) : this.finishOp(49, 2);
-    }
-    readToken_eq_excl(e) {
-      const t = this.input.charCodeAt(this.state.pos + 1);
-      if (61 !== t)
-        return 61 === e && 62 === t
-          ? ((this.state.pos += 2), void this.finishToken(19))
-          : void this.finishOp(61 === e ? 29 : 35, 1);
-      this.finishOp(
-        46,
-        61 === this.input.charCodeAt(this.state.pos + 2) ? 3 : 2
-      );
-    }
-    readToken_question() {
-      const e = this.input.charCodeAt(this.state.pos + 1),
-        t = this.input.charCodeAt(this.state.pos + 2);
-      63 === e
-        ? 61 === t
-          ? this.finishOp(30, 3)
-          : this.finishOp(40, 2)
-        : 46 !== e || (t >= 48 && t <= 57)
-        ? (++this.state.pos, this.finishToken(17))
-        : ((this.state.pos += 2), this.finishToken(18));
-    }
-    getTokenFromCode(e) {
-      switch (e) {
-        case 46:
-          return void this.readToken_dot();
-        case 40:
-          return ++this.state.pos, void this.finishToken(10);
-        case 41:
-          return ++this.state.pos, void this.finishToken(11);
-        case 59:
-          return ++this.state.pos, void this.finishToken(13);
-        case 44:
-          return ++this.state.pos, void this.finishToken(12);
-        case 91:
-          if (
-            this.hasPlugin('recordAndTuple') &&
-            124 === this.input.charCodeAt(this.state.pos + 1)
-          ) {
-            if ('bar' !== this.getPluginOption('recordAndTuple', 'syntaxType'))
-              throw this.raise(
-                Errors.TupleExpressionBarIncorrectStartSyntaxType,
-                this.state.curPosition()
-              );
-            (this.state.pos += 2), this.finishToken(2);
-          } else ++this.state.pos, this.finishToken(0);
-          return;
-        case 93:
-          return ++this.state.pos, void this.finishToken(3);
-        case 123:
-          if (
-            this.hasPlugin('recordAndTuple') &&
-            124 === this.input.charCodeAt(this.state.pos + 1)
-          ) {
-            if ('bar' !== this.getPluginOption('recordAndTuple', 'syntaxType'))
-              throw this.raise(
-                Errors.RecordExpressionBarIncorrectStartSyntaxType,
-                this.state.curPosition()
-              );
-            (this.state.pos += 2), this.finishToken(6);
-          } else ++this.state.pos, this.finishToken(5);
-          return;
-        case 125:
-          return ++this.state.pos, void this.finishToken(8);
-        case 58:
-          return void (this.hasPlugin('functionBind') &&
-          58 === this.input.charCodeAt(this.state.pos + 1)
-            ? this.finishOp(15, 2)
-            : (++this.state.pos, this.finishToken(14)));
-        case 63:
-          return void this.readToken_question();
-        case 96:
-          return void this.readTemplateToken();
-        case 48: {
-          const e = this.input.charCodeAt(this.state.pos + 1);
-          if (120 === e || 88 === e) return void this.readRadixNumber(16);
-          if (111 === e || 79 === e) return void this.readRadixNumber(8);
-          if (98 === e || 66 === e) return void this.readRadixNumber(2);
-        }
-        case 49:
-        case 50:
-        case 51:
-        case 52:
-        case 53:
-        case 54:
-        case 55:
-        case 56:
-        case 57:
-          return void this.readNumber(!1);
-        case 34:
-        case 39:
-          return void this.readString(e);
-        case 47:
-          return void this.readToken_slash();
-        case 37:
-        case 42:
-          return void this.readToken_mult_modulo(e);
-        case 124:
-        case 38:
-          return void this.readToken_pipe_amp(e);
-        case 94:
-          return void this.readToken_caret();
-        case 43:
-        case 45:
-          return void this.readToken_plus_min(e);
-        case 60:
-          return void this.readToken_lt();
-        case 62:
-          return void this.readToken_gt();
-        case 61:
-        case 33:
-          return void this.readToken_eq_excl(e);
-        case 126:
-          return void this.finishOp(36, 1);
-        case 64:
-          return void this.readToken_atSign();
-        case 35:
-          return void this.readToken_numberSign();
-        case 92:
-          return void this.readWord();
-        default:
-          if (isIdentifierStart(e)) return void this.readWord(e);
-      }
-      throw this.raise(
-        Errors.InvalidOrUnexpectedToken,
-        this.state.curPosition(),
-        { unexpected: String.fromCodePoint(e) }
-      );
-    }
-    finishOp(e, t) {
-      const r = this.input.slice(this.state.pos, this.state.pos + t);
-      (this.state.pos += t), this.finishToken(e, r);
-    }
-    readRegexp() {
-      const e = this.state.startLoc,
-        t = this.state.start + 1;
-      let r,
-        s,
-        { pos: i } = this.state;
-      for (; ; ++i) {
-        if (i >= this.length)
-          throw this.raise(
-            Errors.UnterminatedRegExp,
-            createPositionWithColumnOffset(e, 1)
-          );
-        const t = this.input.charCodeAt(i);
-        if (isNewLine(t))
-          throw this.raise(
-            Errors.UnterminatedRegExp,
-            createPositionWithColumnOffset(e, 1)
-          );
-        if (r) r = !1;
-        else {
-          if (91 === t) s = !0;
-          else if (93 === t && s) s = !1;
-          else if (47 === t && !s) break;
-          r = 92 === t;
-        }
-      }
-      const n = this.input.slice(t, i);
-      ++i;
-      let a = '';
-      const o = () => createPositionWithColumnOffset(e, i + 2 - t);
-      for (; i < this.length; ) {
-        const e = this.codePointAtPos(i),
-          t = String.fromCharCode(e);
-        if (VALID_REGEX_FLAGS.has(e))
-          118 === e
-            ? a.includes('u') &&
-              this.raise(Errors.IncompatibleRegExpUVFlags, o())
-            : 117 === e &&
-              a.includes('v') &&
-              this.raise(Errors.IncompatibleRegExpUVFlags, o()),
-            a.includes(t) && this.raise(Errors.DuplicateRegExpFlags, o());
-        else {
-          if (!isIdentifierChar(e) && 92 !== e) break;
-          this.raise(Errors.MalformedRegExpFlags, o());
-        }
-        ++i, (a += t);
-      }
-      (this.state.pos = i), this.finishToken(137, { pattern: n, flags: a });
-    }
-    readInt(e, t, r = !1, s = !0) {
-      const { n: i, pos: n } = readInt(
-        this.input,
-        this.state.pos,
-        this.state.lineStart,
-        this.state.curLine,
-        e,
-        t,
-        r,
-        s,
-        this.errorHandlers_readInt,
-        !1
-      );
-      return (this.state.pos = n), i;
-    }
-    readRadixNumber(e) {
-      const t = this.state.curPosition();
-      let r = !1;
-      this.state.pos += 2;
-      const s = this.readInt(e);
-      null == s &&
-        this.raise(Errors.InvalidDigit, createPositionWithColumnOffset(t, 2), {
-          radix: e
-        });
-      const i = this.input.charCodeAt(this.state.pos);
-      if (110 === i) ++this.state.pos, (r = !0);
-      else if (109 === i) throw this.raise(Errors.InvalidDecimal, t);
-      if (isIdentifierStart(this.codePointAtPos(this.state.pos)))
-        throw this.raise(Errors.NumberIdentifier, this.state.curPosition());
-      if (r) {
-        const e = this.input
-          .slice(t.index, this.state.pos)
-          .replace(/[_n]/g, '');
-        this.finishToken(135, e);
-      } else this.finishToken(134, s);
-    }
-    readNumber(e) {
-      const t = this.state.pos,
-        r = this.state.curPosition();
-      let s = !1,
-        i = !1,
-        n = !1,
-        a = !1,
-        o = !1;
-      e ||
-        null !== this.readInt(10) ||
-        this.raise(Errors.InvalidNumber, this.state.curPosition());
-      const c = this.state.pos - t >= 2 && 48 === this.input.charCodeAt(t);
-      if (c) {
-        const e = this.input.slice(t, this.state.pos);
-        if (
-          (this.recordStrictModeErrors(Errors.StrictOctalLiteral, r),
-          !this.state.strict)
-        ) {
-          const t = e.indexOf('_');
-          t > 0 &&
-            this.raise(
-              Errors.ZeroDigitNumericSeparator,
-              createPositionWithColumnOffset(r, t)
-            );
-        }
-        o = c && !/[89]/.test(e);
-      }
-      let u = this.input.charCodeAt(this.state.pos);
-      if (
-        (46 !== u ||
-          o ||
-          (++this.state.pos,
-          this.readInt(10),
-          (s = !0),
-          (u = this.input.charCodeAt(this.state.pos))),
-        (69 !== u && 101 !== u) ||
-          o ||
-          ((u = this.input.charCodeAt(++this.state.pos)),
-          (43 !== u && 45 !== u) || ++this.state.pos,
-          null === this.readInt(10) &&
-            this.raise(Errors.InvalidOrMissingExponent, r),
-          (s = !0),
-          (a = !0),
-          (u = this.input.charCodeAt(this.state.pos))),
-        110 === u &&
-          ((s || c) && this.raise(Errors.InvalidBigIntLiteral, r),
-          ++this.state.pos,
-          (i = !0)),
-        109 === u &&
-          (this.expectPlugin('decimal', this.state.curPosition()),
-          (a || c) && this.raise(Errors.InvalidDecimal, r),
-          ++this.state.pos,
-          (n = !0)),
-        isIdentifierStart(this.codePointAtPos(this.state.pos)))
-      )
-        throw this.raise(Errors.NumberIdentifier, this.state.curPosition());
-      const p = this.input.slice(t, this.state.pos).replace(/[_mn]/g, '');
-      if (i) return void this.finishToken(135, p);
-      if (n) return void this.finishToken(136, p);
-      const l = o ? parseInt(p, 8) : parseFloat(p);
-      this.finishToken(134, l);
-    }
-    readCodePoint(e) {
-      const { code: t, pos: r } = readCodePoint(
-        this.input,
-        this.state.pos,
-        this.state.lineStart,
-        this.state.curLine,
-        e,
-        this.errorHandlers_readCodePoint
-      );
-      return (this.state.pos = r), t;
-    }
-    readString(e) {
-      const {
-        str: t,
-        pos: r,
-        curLine: s,
-        lineStart: i
-      } = readStringContents(
-        34 === e ? 'double' : 'single',
-        this.input,
-        this.state.pos + 1,
-        this.state.lineStart,
-        this.state.curLine,
-        this.errorHandlers_readStringContents_string
-      );
-      (this.state.pos = r + 1),
-        (this.state.lineStart = i),
-        (this.state.curLine = s),
-        this.finishToken(133, t);
-    }
-    readTemplateContinuation() {
-      this.match(8) || this.unexpected(null, 8),
-        this.state.pos--,
-        this.readTemplateToken();
-    }
-    readTemplateToken() {
-      const e = this.input[this.state.pos],
-        {
-          str: t,
-          firstInvalidLoc: r,
-          pos: s,
-          curLine: i,
-          lineStart: n
-        } = readStringContents(
-          'template',
-          this.input,
-          this.state.pos + 1,
-          this.state.lineStart,
-          this.state.curLine,
-          this.errorHandlers_readStringContents_template
-        );
-      (this.state.pos = s + 1),
-        (this.state.lineStart = n),
-        (this.state.curLine = i),
-        r &&
-          (this.state.firstInvalidTemplateEscapePos = new Position(
-            r.curLine,
-            r.pos - r.lineStart,
-            r.pos
-          )),
-        96 === this.input.codePointAt(s)
-          ? this.finishToken(24, r ? null : e + t + '`')
-          : (this.state.pos++, this.finishToken(25, r ? null : e + t + '${'));
-    }
-    recordStrictModeErrors(e, t) {
-      const r = t.index;
-      this.state.strict && !this.state.strictErrors.has(r)
-        ? this.raise(e, t)
-        : this.state.strictErrors.set(r, [e, t]);
-    }
-    readWord1(e) {
-      this.state.containsEsc = !1;
-      let t = '';
-      const r = this.state.pos;
-      let s = this.state.pos;
-      for (
-        void 0 !== e && (this.state.pos += e <= 65535 ? 1 : 2);
-        this.state.pos < this.length;
-
-      ) {
-        const e = this.codePointAtPos(this.state.pos);
-        if (isIdentifierChar(e)) this.state.pos += e <= 65535 ? 1 : 2;
-        else {
-          if (92 !== e) break;
-          {
-            (this.state.containsEsc = !0),
-              (t += this.input.slice(s, this.state.pos));
-            const e = this.state.curPosition(),
-              i = this.state.pos === r ? isIdentifierStart : isIdentifierChar;
-            if (117 !== this.input.charCodeAt(++this.state.pos)) {
-              this.raise(Errors.MissingUnicodeEscape, this.state.curPosition()),
-                (s = this.state.pos - 1);
-              continue;
-            }
-            ++this.state.pos;
-            const n = this.readCodePoint(!0);
-            null !== n &&
-              (i(n) || this.raise(Errors.EscapedCharNotAnIdentifier, e),
-              (t += String.fromCodePoint(n))),
-              (s = this.state.pos);
-          }
-        }
-      }
-      return t + this.input.slice(s, this.state.pos);
-    }
-    readWord(e) {
-      const t = this.readWord1(e),
-        r = keywords$1.get(t);
-      void 0 !== r
-        ? this.finishToken(r, tokenLabelName(r))
-        : this.finishToken(132, t);
-    }
-    checkKeywordEscapes() {
-      const { type: e } = this.state;
-      tokenIsKeyword(e) &&
-        this.state.containsEsc &&
-        this.raise(Errors.InvalidEscapedReservedWord, this.state.startLoc, {
-          reservedWord: tokenLabelName(e)
-        });
-    }
-    raise(e, t, r = {}) {
-      const s = e(t instanceof Position ? t : t.loc.start, r);
-      if (!this.options.errorRecovery) throw s;
-      return this.isLookahead || this.state.errors.push(s), s;
-    }
-    raiseOverwrite(e, t, r = {}) {
-      const s = t instanceof Position ? t : t.loc.start,
-        i = s.index,
-        n = this.state.errors;
-      for (let t = n.length - 1; t >= 0; t--) {
-        const a = n[t];
-        if (a.loc.index === i) return (n[t] = e(s, r));
-        if (a.loc.index < i) break;
-      }
-      return this.raise(e, t, r);
-    }
-    updateContext(e) {}
-    unexpected(e, t) {
-      throw this.raise(
-        Errors.UnexpectedToken,
-        null != e ? e : this.state.startLoc,
-        { expected: t ? tokenLabelName(t) : null }
-      );
-    }
-    expectPlugin(e, t) {
-      if (this.hasPlugin(e)) return !0;
-      throw this.raise(
-        Errors.MissingPlugin,
-        null != t ? t : this.state.startLoc,
-        { missingPlugin: [e] }
-      );
-    }
-    expectOnePlugin(e) {
-      if (!e.some(e => this.hasPlugin(e)))
-        throw this.raise(Errors.MissingOneOfPlugins, this.state.startLoc, {
-          missingPlugin: e
-        });
-    }
-    errorBuilder(e) {
-      return (t, r, s) => {
-        this.raise(e, buildPosition(t, r, s));
-      };
-    }
-  }
-  class ClassScope {
-    constructor() {
-      (this.privateNames = new Set()),
-        (this.loneAccessors = new Map()),
-        (this.undefinedPrivateNames = new Map());
-    }
-  }
-  class ClassScopeHandler {
-    constructor(e) {
-      (this.parser = void 0),
-        (this.stack = []),
-        (this.undefinedPrivateNames = new Map()),
-        (this.parser = e);
-    }
-    current() {
-      return this.stack[this.stack.length - 1];
-    }
-    enter() {
-      this.stack.push(new ClassScope());
-    }
-    exit() {
-      const e = this.stack.pop(),
-        t = this.current();
-      for (const [r, s] of Array.from(e.undefinedPrivateNames))
-        t
-          ? t.undefinedPrivateNames.has(r) || t.undefinedPrivateNames.set(r, s)
-          : this.parser.raise(Errors.InvalidPrivateFieldResolution, s, {
-              identifierName: r
-            });
-    }
-    declarePrivateName(e, t, r) {
-      const {
-        privateNames: s,
-        loneAccessors: i,
-        undefinedPrivateNames: n
-      } = this.current();
-      let a = s.has(e);
-      if (3 & t) {
-        const r = a && i.get(e);
-        if (r) {
-          (a = (3 & r) === (3 & t) || (4 & r) !== (4 & t)), a || i.delete(e);
-        } else a || i.set(e, t);
-      }
-      a &&
-        this.parser.raise(Errors.PrivateNameRedeclaration, r, {
-          identifierName: e
-        }),
-        s.add(e),
-        n.delete(e);
-    }
-    usePrivateName(e, t) {
-      let r;
-      for (r of this.stack) if (r.privateNames.has(e)) return;
-      r
-        ? r.undefinedPrivateNames.set(e, t)
-        : this.parser.raise(Errors.InvalidPrivateFieldResolution, t, {
-            identifierName: e
-          });
-    }
-  }
-  class ExpressionScope {
-    constructor(e = 0) {
-      this.type = e;
-    }
-    canBeArrowParameterDeclaration() {
-      return 2 === this.type || 1 === this.type;
-    }
-    isCertainlyParameterDeclaration() {
-      return 3 === this.type;
-    }
-  }
-  class ArrowHeadParsingScope extends ExpressionScope {
-    constructor(e) {
-      super(e), (this.declarationErrors = new Map());
-    }
-    recordDeclarationError(e, t) {
-      const r = t.index;
-      this.declarationErrors.set(r, [e, t]);
-    }
-    clearDeclarationError(e) {
-      this.declarationErrors.delete(e);
-    }
-    iterateErrors(e) {
-      this.declarationErrors.forEach(e);
-    }
-  }
-  class ExpressionScopeHandler {
-    constructor(e) {
-      (this.parser = void 0),
-        (this.stack = [new ExpressionScope()]),
-        (this.parser = e);
-    }
-    enter(e) {
-      this.stack.push(e);
-    }
-    exit() {
-      this.stack.pop();
-    }
-    recordParameterInitializerError(e, t) {
-      const r = t.loc.start,
-        { stack: s } = this;
-      let i = s.length - 1,
-        n = s[i];
-      for (; !n.isCertainlyParameterDeclaration(); ) {
-        if (!n.canBeArrowParameterDeclaration()) return;
-        n.recordDeclarationError(e, r), (n = s[--i]);
-      }
-      this.parser.raise(e, r);
-    }
-    recordArrowParameterBindingError(e, t) {
-      const { stack: r } = this,
-        s = r[r.length - 1],
-        i = t.loc.start;
-      if (s.isCertainlyParameterDeclaration()) this.parser.raise(e, i);
-      else {
-        if (!s.canBeArrowParameterDeclaration()) return;
-        s.recordDeclarationError(e, i);
-      }
-    }
-    recordAsyncArrowParametersError(e) {
-      const { stack: t } = this;
-      let r = t.length - 1,
-        s = t[r];
-      for (; s.canBeArrowParameterDeclaration(); )
-        2 === s.type &&
-          s.recordDeclarationError(Errors.AwaitBindingIdentifier, e),
-          (s = t[--r]);
-    }
-    validateAsPattern() {
-      const { stack: e } = this,
-        t = e[e.length - 1];
-      t.canBeArrowParameterDeclaration() &&
-        t.iterateErrors(([t, r]) => {
-          this.parser.raise(t, r);
-          let s = e.length - 2,
-            i = e[s];
-          for (; i.canBeArrowParameterDeclaration(); )
-            i.clearDeclarationError(r.index), (i = e[--s]);
-        });
-    }
-  }
-  function newParameterDeclarationScope() {
-    return new ExpressionScope(3);
-  }
-  function newArrowHeadScope() {
-    return new ArrowHeadParsingScope(1);
-  }
-  function newAsyncArrowScope() {
-    return new ArrowHeadParsingScope(2);
-  }
-  function newExpressionScope() {
-    return new ExpressionScope();
-  }
-  class ProductionParameterHandler {
-    constructor() {
-      this.stacks = [];
-    }
-    enter(e) {
-      this.stacks.push(e);
-    }
-    exit() {
-      this.stacks.pop();
-    }
-    currentFlags() {
-      return this.stacks[this.stacks.length - 1];
-    }
-    get hasAwait() {
-      return (2 & this.currentFlags()) > 0;
-    }
-    get hasYield() {
-      return (1 & this.currentFlags()) > 0;
-    }
-    get hasReturn() {
-      return (4 & this.currentFlags()) > 0;
-    }
-    get hasIn() {
-      return (8 & this.currentFlags()) > 0;
-    }
-  }
-  function functionFlags(e, t) {
-    return (e ? 2 : 0) | (t ? 1 : 0);
-  }
-  class UtilParser extends Tokenizer {
-    addExtra(e, t, r, s = !0) {
-      if (!e) return;
-      let { extra: i } = e;
-      null == i && ((i = {}), (e.extra = i)),
-        s
-          ? (i[t] = r)
-          : Object.defineProperty(i, t, { enumerable: s, value: r });
-    }
-    isContextual(e) {
-      return this.state.type === e && !this.state.containsEsc;
-    }
-    isUnparsedContextual(e, t) {
-      const r = e + t.length;
-      if (this.input.slice(e, r) === t) {
-        const e = this.input.charCodeAt(r);
-        return !(isIdentifierChar(e) || 55296 == (64512 & e));
-      }
-      return !1;
-    }
-    isLookaheadContextual(e) {
-      const t = this.nextTokenStart();
-      return this.isUnparsedContextual(t, e);
-    }
-    eatContextual(e) {
-      return !!this.isContextual(e) && (this.next(), !0);
-    }
-    expectContextual(e, t) {
-      if (!this.eatContextual(e)) {
-        if (null != t) throw this.raise(t, this.state.startLoc);
-        this.unexpected(null, e);
-      }
-    }
-    canInsertSemicolon() {
-      return this.match(139) || this.match(8) || this.hasPrecedingLineBreak();
-    }
-    hasPrecedingLineBreak() {
-      return hasNewLine(
-        this.input,
-        this.state.lastTokEndLoc.index,
-        this.state.start
-      );
-    }
-    hasFollowingLineBreak() {
-      return hasNewLine(this.input, this.state.end, this.nextTokenStart());
-    }
-    isLineTerminator() {
-      return this.eat(13) || this.canInsertSemicolon();
-    }
-    semicolon(e = !0) {
-      (e ? this.isLineTerminator() : this.eat(13)) ||
-        this.raise(Errors.MissingSemicolon, this.state.lastTokEndLoc);
-    }
-    expect(e, t) {
-      this.eat(e) || this.unexpected(t, e);
-    }
-    tryParse(e, t = this.state.clone()) {
-      const r = { node: null };
-      try {
-        const s = e((e = null) => {
-          throw ((r.node = e), r);
-        });
-        if (this.state.errors.length > t.errors.length) {
-          const e = this.state;
-          return (
-            (this.state = t),
-            (this.state.tokensLength = e.tokensLength),
-            {
-              node: s,
-              error: e.errors[t.errors.length],
-              thrown: !1,
-              aborted: !1,
-              failState: e
-            }
-          );
-        }
-        return {
-          node: s,
-          error: null,
-          thrown: !1,
-          aborted: !1,
-          failState: null
-        };
-      } catch (e) {
-        const s = this.state;
-        if (((this.state = t), e instanceof SyntaxError))
-          return {
-            node: null,
-            error: e,
-            thrown: !0,
-            aborted: !1,
-            failState: s
-          };
-        if (e === r)
-          return {
-            node: r.node,
-            error: null,
-            thrown: !1,
-            aborted: !0,
-            failState: s
-          };
-        throw e;
-      }
-    }
-    checkExpressionErrors(e, t) {
-      if (!e) return !1;
-      const {
-        shorthandAssignLoc: r,
-        doubleProtoLoc: s,
-        privateKeyLoc: i,
-        optionalParametersLoc: n
-      } = e;
-      if (!t) return !!(r || s || n || i);
-      null != r && this.raise(Errors.InvalidCoverInitializedName, r),
-        null != s && this.raise(Errors.DuplicateProto, s),
-        null != i && this.raise(Errors.UnexpectedPrivateField, i),
-        null != n && this.unexpected(n);
-    }
-    isLiteralPropertyName() {
-      return tokenIsLiteralPropertyName(this.state.type);
-    }
-    isPrivateName(e) {
-      return 'PrivateName' === e.type;
-    }
-    getPrivateNameSV(e) {
-      return e.id.name;
-    }
-    hasPropertyAsPrivateName(e) {
-      return (
-        ('MemberExpression' === e.type ||
-          'OptionalMemberExpression' === e.type) &&
-        this.isPrivateName(e.property)
-      );
-    }
-    isObjectProperty(e) {
-      return 'ObjectProperty' === e.type;
-    }
-    isObjectMethod(e) {
-      return 'ObjectMethod' === e.type;
-    }
-    initializeScopes(e = 'module' === this.options.sourceType) {
-      const t = this.state.labels;
-      this.state.labels = [];
-      const r = this.exportedIdentifiers;
-      this.exportedIdentifiers = new Set();
-      const s = this.inModule;
-      this.inModule = e;
-      const i = this.scope,
-        n = this.getScopeHandler();
-      this.scope = new n(this, e);
-      const a = this.prodParam;
-      this.prodParam = new ProductionParameterHandler();
-      const o = this.classScope;
-      this.classScope = new ClassScopeHandler(this);
-      const c = this.expressionScope;
-      return (
-        (this.expressionScope = new ExpressionScopeHandler(this)),
-        () => {
-          (this.state.labels = t),
-            (this.exportedIdentifiers = r),
-            (this.inModule = s),
-            (this.scope = i),
-            (this.prodParam = a),
-            (this.classScope = o),
-            (this.expressionScope = c);
-        }
-      );
-    }
-    enterInitialScopes() {
-      let e = 0;
-      this.inModule && (e |= 2), this.scope.enter(1), this.prodParam.enter(e);
-    }
-    checkDestructuringPrivate(e) {
-      const { privateKeyLoc: t } = e;
-      null !== t && this.expectPlugin('destructuringPrivate', t);
-    }
-  }
-  class ExpressionErrors {
-    constructor() {
-      (this.shorthandAssignLoc = null),
-        (this.doubleProtoLoc = null),
-        (this.privateKeyLoc = null),
-        (this.optionalParametersLoc = null);
-    }
-  }
-  class Node {
-    constructor(e, t, r) {
-      (this.type = ''),
-        (this.start = t),
-        (this.end = 0),
-        (this.loc = new SourceLocation(r)),
-        null != e && e.options.ranges && (this.range = [t, 0]),
-        null != e && e.filename && (this.loc.filename = e.filename);
-    }
-  }
-  const NodePrototype = Node.prototype;
-  function clonePlaceholder(e) {
-    return cloneIdentifier(e);
-  }
-  function cloneIdentifier(e) {
-    const {
-        type: t,
-        start: r,
-        end: s,
-        loc: i,
-        range: n,
-        extra: a,
-        name: o
-      } = e,
-      c = Object.create(NodePrototype);
-    return (
-      (c.type = t),
-      (c.start = r),
-      (c.end = s),
-      (c.loc = i),
-      (c.range = n),
-      (c.extra = a),
-      (c.name = o),
-      'Placeholder' === t && (c.expectedNode = e.expectedNode),
-      c
-    );
-  }
-  function cloneStringLiteral(e) {
-    const { type: t, start: r, end: s, loc: i, range: n, extra: a } = e;
-    if ('Placeholder' === t) return clonePlaceholder(e);
-    const o = Object.create(NodePrototype);
-    return (
-      (o.type = t),
-      (o.start = r),
-      (o.end = s),
-      (o.loc = i),
-      (o.range = n),
-      void 0 !== e.raw ? (o.raw = e.raw) : (o.extra = a),
-      (o.value = e.value),
-      o
-    );
-  }
-  NodePrototype.__clone = function () {
-    const e = new Node(void 0, this.start, this.loc.start),
-      t = Object.keys(this);
-    for (let r = 0, s = t.length; r < s; r++) {
-      const s = t[r];
-      'leadingComments' !== s &&
-        'trailingComments' !== s &&
-        'innerComments' !== s &&
-        (e[s] = this[s]);
-    }
-    return e;
-  };
-  class NodeUtils extends UtilParser {
-    startNode() {
-      const e = this.state.startLoc;
-      return new Node(this, e.index, e);
-    }
-    startNodeAt(e) {
-      return new Node(this, e.index, e);
-    }
-    startNodeAtNode(e) {
-      return this.startNodeAt(e.loc.start);
-    }
-    finishNode(e, t) {
-      return this.finishNodeAt(e, t, this.state.lastTokEndLoc);
-    }
-    finishNodeAt(e, t, r) {
-      return (
-        (e.type = t),
-        (e.end = r.index),
-        (e.loc.end = r),
-        this.options.ranges && (e.range[1] = r.index),
-        this.options.attachComment && this.processComment(e),
-        e
-      );
-    }
-    resetStartLocation(e, t) {
-      (e.start = t.index),
-        (e.loc.start = t),
-        this.options.ranges && (e.range[0] = t.index);
-    }
-    resetEndLocation(e, t = this.state.lastTokEndLoc) {
-      (e.end = t.index),
-        (e.loc.end = t),
-        this.options.ranges && (e.range[1] = t.index);
-    }
-    resetStartLocationFromNode(e, t) {
-      this.resetStartLocation(e, t.loc.start);
     }
   }
   const reservedTypes = new Set([
@@ -8566,11 +6781,8 @@ var pffe = (function (exports, path$2, fs) {
           this.getPluginOption('flow', 'all') || 'flow' === this.flowPragma
         );
       }
-      shouldParseEnums() {
-        return !!this.getPluginOption('flow', 'enums');
-      }
       finishToken(e, t) {
-        133 !== e &&
+        134 !== e &&
           13 !== e &&
           28 !== e &&
           void 0 === this.flowPragma &&
@@ -8658,35 +6870,28 @@ var pffe = (function (exports, path$2, fs) {
         );
       }
       flowParseDeclare(e, t) {
-        return this.match(80)
-          ? this.flowParseDeclareClass(e)
-          : this.match(68)
-          ? this.flowParseDeclareFunction(e)
-          : this.match(74)
-          ? this.flowParseDeclareVariable(e)
-          : this.eatContextual(127)
-          ? this.match(16)
+        if (this.match(80)) return this.flowParseDeclareClass(e);
+        if (this.match(68)) return this.flowParseDeclareFunction(e);
+        if (this.match(74)) return this.flowParseDeclareVariable(e);
+        if (this.eatContextual(127))
+          return this.match(16)
             ? this.flowParseDeclareModuleExports(e)
             : (t &&
                 this.raise(
                   FlowErrors.NestedDeclareModule,
                   this.state.lastTokStartLoc
                 ),
-              this.flowParseDeclareModule(e))
-          : this.isContextual(130)
-          ? this.flowParseDeclareTypeAlias(e)
-          : this.isContextual(131)
-          ? this.flowParseDeclareOpaqueType(e)
-          : this.isContextual(129)
-          ? this.flowParseDeclareInterface(e)
-          : this.match(82)
-          ? this.flowParseDeclareExportDeclaration(e, t)
-          : void this.unexpected();
+              this.flowParseDeclareModule(e));
+        if (this.isContextual(130)) return this.flowParseDeclareTypeAlias(e);
+        if (this.isContextual(131)) return this.flowParseDeclareOpaqueType(e);
+        if (this.isContextual(129)) return this.flowParseDeclareInterface(e);
+        if (this.match(82)) return this.flowParseDeclareExportDeclaration(e, t);
+        throw this.unexpected();
       }
       flowParseDeclareVariable(e) {
         return (
           this.next(),
-          (e.id = this.flowParseTypeAnnotatableIdentifier(!0)),
+          (e.id = this.flowParseTypeAnnotatableIdentifier()),
           this.scope.declareName(e.id.name, 5, e.id.loc.start),
           this.semicolon(),
           this.finishNode(e, 'DeclareVariable')
@@ -8694,13 +6899,13 @@ var pffe = (function (exports, path$2, fs) {
       }
       flowParseDeclareModule(e) {
         this.scope.enter(0),
-          this.match(133)
+          this.match(134)
             ? (e.id = super.parseExprAtom())
             : (e.id = this.parseIdentifier());
         const t = (e.body = this.startNode()),
           r = (t.body = []);
         for (this.expect(5); !this.match(8); ) {
-          let e = this.startNode();
+          const e = this.startNode();
           this.match(83)
             ? (this.next(),
               this.isContextual(130) ||
@@ -8709,13 +6914,12 @@ var pffe = (function (exports, path$2, fs) {
                   FlowErrors.InvalidNonTypeImportInDeclareModule,
                   this.state.lastTokStartLoc
                 ),
-              super.parseImport(e))
+              r.push(super.parseImport(e)))
             : (this.expectContextual(
                 125,
                 FlowErrors.UnsupportedStatementInDeclareModule
               ),
-              (e = this.flowParseDeclare(e, !0))),
-            r.push(e);
+              r.push(this.flowParseDeclare(e, !0)));
         }
         this.scope.exit(), this.expect(8), this.finishNode(t, 'BlockStatement');
         let s = null,
@@ -8758,26 +6962,31 @@ var pffe = (function (exports, path$2, fs) {
             { unsupportedExportKind: e, suggestion: exportSuggestions[e] }
           );
         }
-        return this.match(74) ||
+        if (
+          this.match(74) ||
           this.match(68) ||
           this.match(80) ||
           this.isContextual(131)
-          ? ((e.declaration = this.flowParseDeclare(this.startNode())),
+        )
+          return (
+            (e.declaration = this.flowParseDeclare(this.startNode())),
             (e.default = !1),
-            this.finishNode(e, 'DeclareExportDeclaration'))
-          : this.match(55) ||
-            this.match(5) ||
-            this.isContextual(129) ||
-            this.isContextual(130) ||
-            this.isContextual(131)
-          ? ('ExportNamedDeclaration' ===
-              (e = this.parseExport(e, null)).type &&
-              ((e.type = 'ExportDeclaration'),
-              (e.default = !1),
-              delete e.exportKind),
-            (e.type = 'Declare' + e.type),
-            e)
-          : void this.unexpected();
+            this.finishNode(e, 'DeclareExportDeclaration')
+          );
+        if (
+          this.match(55) ||
+          this.match(5) ||
+          this.isContextual(129) ||
+          this.isContextual(130) ||
+          this.isContextual(131)
+        )
+          return 'ExportNamedDeclaration' ===
+            (e = this.parseExport(e, null)).type
+            ? ((e.default = !1),
+              delete e.exportKind,
+              this.castNodeTo(e, 'DeclareExportDeclaration'))
+            : this.castNodeTo(e, 'DeclareExportAllDeclaration');
+        throw this.unexpected();
       }
       flowParseDeclareModuleExports(e) {
         return (
@@ -8791,12 +7000,12 @@ var pffe = (function (exports, path$2, fs) {
       flowParseDeclareTypeAlias(e) {
         this.next();
         const t = this.flowParseTypeAlias(e);
-        return (t.type = 'DeclareTypeAlias'), t;
+        return this.castNodeTo(t, 'DeclareTypeAlias'), t;
       }
       flowParseDeclareOpaqueType(e) {
         this.next();
         const t = this.flowParseOpaqueType(e, !0);
-        return (t.type = 'DeclareOpaqueType'), t;
+        return this.castNodeTo(t, 'DeclareOpaqueType'), t;
       }
       flowParseDeclareInterface(e) {
         return (
@@ -8869,11 +7078,16 @@ var pffe = (function (exports, path$2, fs) {
             { reservedType: e }
           );
       }
-      flowParseRestrictedIdentifier(e, t) {
+      flowParseRestrictedIdentifierName(e, t) {
         return (
           this.checkReservedType(this.state.value, this.state.startLoc, t),
-          this.parseIdentifier(e)
+          this.parseIdentifierName(e)
         );
+      }
+      flowParseRestrictedIdentifier(e, t) {
+        const r = this.startNode(),
+          s = this.flowParseRestrictedIdentifierName(e, t);
+        return this.createIdentifier(r, s);
       }
       flowParseTypeAlias(e) {
         return (
@@ -8903,15 +7117,24 @@ var pffe = (function (exports, path$2, fs) {
           this.finishNode(e, 'OpaqueType')
         );
       }
+      flowParseTypeParameterBound() {
+        if (this.match(14) || this.isContextual(81)) {
+          const e = this.startNode();
+          return (
+            this.next(),
+            (e.typeAnnotation = this.flowParseType()),
+            this.finishNode(e, 'TypeAnnotation')
+          );
+        }
+      }
       flowParseTypeParameter(e = !1) {
         const t = this.state.startLoc,
           r = this.startNode(),
-          s = this.flowParseVariance(),
-          i = this.flowParseTypeAnnotatableIdentifier();
+          s = this.flowParseVariance();
         return (
-          (r.name = i.name),
+          (r.name = this.flowParseRestrictedIdentifierName()),
           (r.variance = s),
-          (r.bound = i.typeAnnotation),
+          (r.bound = this.flowParseTypeParameterBound()),
           this.match(29)
             ? (this.eat(29), (r.default = this.flowParseType()))
             : e && this.raise(FlowErrors.MissingTypeParamDefault, t),
@@ -8923,7 +7146,7 @@ var pffe = (function (exports, path$2, fs) {
           t = this.startNode();
         (t.params = []),
           (this.state.inType = !0),
-          this.match(47) || this.match(142) ? this.next() : this.unexpected();
+          this.match(47) || this.match(143) ? this.next() : this.unexpected();
         let r = !1;
         do {
           const e = this.flowParseTypeParameter(r);
@@ -8937,22 +7160,46 @@ var pffe = (function (exports, path$2, fs) {
           this.finishNode(t, 'TypeParameterDeclaration')
         );
       }
+      flowInTopLevelContext(e) {
+        if (this.curContext() === types.brace) return e();
+        {
+          const t = this.state.context;
+          this.state.context = [t[0]];
+          try {
+            return e();
+          } finally {
+            this.state.context = t;
+          }
+        }
+      }
+      flowParseTypeParameterInstantiationInExpression() {
+        if (47 === this.reScan_lt())
+          return this.flowParseTypeParameterInstantiation();
+      }
       flowParseTypeParameterInstantiation() {
         const e = this.startNode(),
           t = this.state.inType;
-        (e.params = []), (this.state.inType = !0), this.expect(47);
-        const r = this.state.noAnonFunctionType;
-        for (this.state.noAnonFunctionType = !1; !this.match(48); )
-          e.params.push(this.flowParseType()),
-            this.match(48) || this.expect(12);
         return (
-          (this.state.noAnonFunctionType = r),
-          this.expect(48),
+          (this.state.inType = !0),
+          (e.params = []),
+          this.flowInTopLevelContext(() => {
+            this.expect(47);
+            const t = this.state.noAnonFunctionType;
+            for (this.state.noAnonFunctionType = !1; !this.match(48); )
+              e.params.push(this.flowParseType()),
+                this.match(48) || this.expect(12);
+            this.state.noAnonFunctionType = t;
+          }),
           (this.state.inType = t),
+          this.state.inType ||
+            this.curContext() !== types.brace ||
+            this.reScan_lt_gt(),
+          this.expect(48),
           this.finishNode(e, 'TypeParameterInstantiation')
         );
       }
       flowParseTypeParameterInstantiationCallOrNew() {
+        if (47 !== this.reScan_lt()) return null;
         const e = this.startNode(),
           t = this.state.inType;
         for (
@@ -8986,7 +7233,7 @@ var pffe = (function (exports, path$2, fs) {
         );
       }
       flowParseObjectPropertyKey() {
-        return this.match(134) || this.match(133)
+        return this.match(135) || this.match(134)
           ? super.parseExprAtom()
           : this.parseIdentifier(!0);
       }
@@ -9417,7 +7664,7 @@ var pffe = (function (exports, path$2, fs) {
               this.finishNode(e, 'FunctionTypeAnnotation')
             );
           }
-          case 133:
+          case 134:
             return this.parseLiteral(
               this.state.value,
               'StringLiteralTypeAnnotation'
@@ -9431,13 +7678,13 @@ var pffe = (function (exports, path$2, fs) {
             );
           case 53:
             if ('-' === this.state.value) {
-              if ((this.next(), this.match(134)))
+              if ((this.next(), this.match(135)))
                 return this.parseLiteralAtNode(
                   -this.state.value,
                   'NumberLiteralTypeAnnotation',
                   t
                 );
-              if (this.match(135))
+              if (this.match(136))
                 return this.parseLiteralAtNode(
                   -this.state.value,
                   'BigIntLiteralTypeAnnotation',
@@ -9448,13 +7695,13 @@ var pffe = (function (exports, path$2, fs) {
                 this.state.startLoc
               );
             }
-            return void this.unexpected();
-          case 134:
+            throw this.unexpected();
+          case 135:
             return this.parseLiteral(
               this.state.value,
               'NumberLiteralTypeAnnotation'
             );
-          case 135:
+          case 136:
             return this.parseLiteral(
               this.state.value,
               'BigIntLiteralTypeAnnotation'
@@ -9479,7 +7726,7 @@ var pffe = (function (exports, path$2, fs) {
                 ? this.flowParseInterfaceType()
                 : this.flowIdentToTypeAnnotation(e, t, this.parseIdentifier());
         }
-        this.unexpected();
+        throw this.unexpected();
       }
       flowParsePostfixType() {
         const e = this.state.startLoc;
@@ -9571,15 +7818,12 @@ var pffe = (function (exports, path$2, fs) {
           this.finishNode(e, 'TypeAnnotation')
         );
       }
-      flowParseTypeAnnotatableIdentifier(e) {
-        const t = e
-          ? this.parseIdentifier()
-          : this.flowParseRestrictedIdentifier();
+      flowParseTypeAnnotatableIdentifier() {
+        const e = this.startNode(),
+          t = this.parseIdentifierName();
         return (
-          this.match(14) &&
-            ((t.typeAnnotation = this.flowParseTypeAnnotation()),
-            this.resetEndLocation(t)),
-          t
+          this.match(14) && (e.typeAnnotation = this.flowParseTypeAnnotation()),
+          this.createIdentifier(e, t)
         );
       }
       typeCastToParameter(e) {
@@ -9622,7 +7866,7 @@ var pffe = (function (exports, path$2, fs) {
             const e = this.startNode();
             return this.next(), this.flowParseInterface(e);
           }
-        } else if (this.shouldParseEnums() && this.isContextual(126)) {
+        } else if (this.isContextual(126)) {
           const e = this.startNode();
           return this.next(), this.flowParseEnumDeclaration(e);
         }
@@ -9654,20 +7898,18 @@ var pffe = (function (exports, path$2, fs) {
       }
       shouldParseExportDeclaration() {
         const { type: e } = this.state;
-        return tokenIsFlowInterfaceOrTypeOrOpaque(e) ||
-          (this.shouldParseEnums() && 126 === e)
+        return 126 === e || tokenIsFlowInterfaceOrTypeOrOpaque(e)
           ? !this.state.containsEsc
           : super.shouldParseExportDeclaration();
       }
       isExportDefaultSpecifier() {
         const { type: e } = this.state;
-        return tokenIsFlowInterfaceOrTypeOrOpaque(e) ||
-          (this.shouldParseEnums() && 126 === e)
+        return 126 === e || tokenIsFlowInterfaceOrTypeOrOpaque(e)
           ? this.state.containsEsc
           : super.isExportDefaultSpecifier();
       }
       parseExportDefaultExpression() {
-        if (this.shouldParseEnums() && this.isContextual(126)) {
+        if (this.isContextual(126)) {
           const e = this.startNode();
           return this.next(), this.flowParseEnumDeclaration(e);
         }
@@ -9752,14 +7994,16 @@ var pffe = (function (exports, path$2, fs) {
           null == (t = e.extra) ? void 0 : t.trailingCommaLoc,
           !1
         ),
-          this.scope.enter(6),
+          this.scope.enter(518),
           super.checkParams(e, !1, !0),
           this.scope.exit();
       }
       forwardNoArrowParamsConversionAt(e, t) {
         let r;
         return (
-          this.state.noArrowParamsConversionAt.includes(e.start)
+          this.state.noArrowParamsConversionAt.includes(
+            this.offsetToSourcePos(e.start)
+          )
             ? (this.state.noArrowParamsConversionAt.push(this.state.start),
               (r = t()),
               this.state.noArrowParamsConversionAt.pop())
@@ -9812,7 +8056,7 @@ var pffe = (function (exports, path$2, fs) {
           const t = this.startNode();
           return this.next(), this.flowParseInterface(t);
         }
-        if (this.shouldParseEnums() && this.isContextual(126)) {
+        if (this.isContextual(126)) {
           e.exportKind = 'value';
           const t = this.startNode();
           return this.next(), this.flowParseEnumDeclaration(t);
@@ -9909,17 +8153,17 @@ var pffe = (function (exports, path$2, fs) {
         }
         return e;
       }
-      parseArrayLike(e, t, r, s) {
-        const i = super.parseArrayLike(e, t, r, s);
+      parseArrayLike(e, t, r) {
+        const s = super.parseArrayLike(e, t, r);
         return (
-          t &&
-            !this.state.maybeInArrowParameters &&
-            this.toReferencedList(i.elements),
-          i
+          null == r ||
+            this.state.maybeInArrowParameters ||
+            this.toReferencedList(s.elements),
+          s
         );
       }
-      isValidLVal(e, t, r) {
-        return 'TypeCastExpression' === e || super.isValidLVal(e, t, r);
+      isValidLVal(e, t, r, s) {
+        return 'TypeCastExpression' === e || super.isValidLVal(e, t, r, s);
       }
       parseClassProperty(e) {
         return (
@@ -9973,9 +8217,9 @@ var pffe = (function (exports, path$2, fs) {
         if (
           (super.parseClassSuper(e),
           e.superClass &&
-            this.match(47) &&
+            (this.match(47) || this.match(51)) &&
             (e.superTypeParameters =
-              this.flowParseTypeParameterInstantiation()),
+              this.flowParseTypeParameterInstantiationInExpression()),
           this.isContextual(113))
         ) {
           this.next();
@@ -10016,7 +8260,7 @@ var pffe = (function (exports, path$2, fs) {
         const c = super.parseObjPropValue(e, t, r, s, i, n, a);
         return o && ((c.value || c).typeParameters = o), c;
       }
-      parseAssignableListItemTypes(e) {
+      parseFunctionParamType(e) {
         return (
           this.eat(17) &&
             ('Identifier' !== e.type &&
@@ -10093,7 +8337,7 @@ var pffe = (function (exports, path$2, fs) {
               (e.local = this.parseIdentifier()))
             : ((e.imported = t),
               (e.importKind = a),
-              (e.local = cloneIdentifier(t)));
+              (e.local = this.cloneIdentifier(t)));
         } else {
           if (null !== a && tokenIsKeywordOrIdentifier(this.state.type))
             (e.imported = this.parseIdentifier(!0)), (e.importKind = a);
@@ -10106,7 +8350,7 @@ var pffe = (function (exports, path$2, fs) {
           }
           this.eatContextual(93)
             ? (e.local = this.parseIdentifier())
-            : ((o = !0), (e.local = cloneIdentifier(e.imported)));
+            : ((o = !0), (e.local = this.cloneIdentifier(e.imported)));
         }
         const c = hasTypeImportKind(e);
         return (
@@ -10157,7 +8401,7 @@ var pffe = (function (exports, path$2, fs) {
         var r;
         let s,
           i = null;
-        if (this.hasPlugin('jsx') && (this.match(142) || this.match(47))) {
+        if (this.hasPlugin('jsx') && (this.match(143) || this.match(47))) {
           if (
             ((i = this.state.clone()),
             (s = this.tryParse(() => super.parseMaybeAssign(e, t), i)),
@@ -10241,12 +8485,19 @@ var pffe = (function (exports, path$2, fs) {
         return this.match(14) || super.shouldParseArrow(e);
       }
       setArrowFunctionParameters(e, t) {
-        this.state.noArrowParamsConversionAt.includes(e.start)
+        this.state.noArrowParamsConversionAt.includes(
+          this.offsetToSourcePos(e.start)
+        )
           ? (e.params = t)
           : super.setArrowFunctionParameters(e, t);
       }
       checkParams(e, t, r, s = !0) {
-        if (!r || !this.state.noArrowParamsConversionAt.includes(e.start)) {
+        if (
+          !r ||
+          !this.state.noArrowParamsConversionAt.includes(
+            this.offsetToSourcePos(e.start)
+          )
+        ) {
           for (let t = 0; t < e.params.length; t++)
             this.isThisParam(e.params[t]) &&
               t > 0 &&
@@ -10256,7 +8507,10 @@ var pffe = (function (exports, path$2, fs) {
       }
       parseParenAndDistinguishExpression(e) {
         return super.parseParenAndDistinguishExpression(
-          e && !this.state.noArrowAt.includes(this.state.start)
+          e &&
+            !this.state.noArrowAt.includes(
+              this.sourceToOffsetPos(this.state.start)
+            )
         );
       }
       parseSubscripts(e, t, r) {
@@ -10268,7 +8522,7 @@ var pffe = (function (exports, path$2, fs) {
           this.next();
           const r = this.startNodeAt(t);
           (r.callee = e),
-            (r.arguments = super.parseCallExpressionArguments(11, !1)),
+            (r.arguments = super.parseCallExpressionArguments()),
             (e = this.finishNode(r, 'CallExpression'));
         } else if (
           'Identifier' === e.type &&
@@ -10296,14 +8550,19 @@ var pffe = (function (exports, path$2, fs) {
           const i = this.startNodeAt(t);
           return (
             (i.callee = e),
-            (i.typeArguments = this.flowParseTypeParameterInstantiation()),
+            (i.typeArguments =
+              this.flowParseTypeParameterInstantiationInExpression()),
             this.expect(10),
-            (i.arguments = this.parseCallExpressionArguments(11, !1)),
+            (i.arguments = this.parseCallExpressionArguments()),
             (i.optional = !0),
             this.finishCallExpression(i, !0)
           );
         }
-        if (!r && this.shouldParseTypes() && this.match(47)) {
+        if (
+          !r &&
+          this.shouldParseTypes() &&
+          (this.match(47) || this.match(51))
+        ) {
           const r = this.startNodeAt(t);
           r.callee = e;
           const i = this.tryParse(
@@ -10311,7 +8570,7 @@ var pffe = (function (exports, path$2, fs) {
               (r.typeArguments =
                 this.flowParseTypeParameterInstantiationCallOrNew()),
               this.expect(10),
-              (r.arguments = super.parseCallExpressionArguments(11, !1)),
+              (r.arguments = super.parseCallExpressionArguments()),
               s.optionalChainMember && (r.optional = !1),
               this.finishCallExpression(r, s.optionalChainMember)
             )
@@ -10363,17 +8622,16 @@ var pffe = (function (exports, path$2, fs) {
         );
       }
       skipBlockComment() {
-        if (!this.hasPlugin('flowComments') || !this.skipFlowComment())
-          return super.skipBlockComment(
-            this.state.hasFlowComment ? '*-/' : '*/'
-          );
-        {
+        if (this.hasPlugin('flowComments') && this.skipFlowComment()) {
           if (this.state.hasFlowComment)
             throw this.raise(FlowErrors.NestedFlowComment, this.state.startLoc);
           this.hasFlowCommentCompletion();
           const e = this.skipFlowComment();
-          e && ((this.state.pos += e), (this.state.hasFlowComment = !0));
+          return void (
+            e && ((this.state.pos += e), (this.state.hasFlowComment = !0))
+          );
         }
+        return super.skipBlockComment(this.state.hasFlowComment ? '*-/' : '*/');
       }
       skipFlowComment() {
         const { pos: e } = this.state;
@@ -10424,13 +8682,13 @@ var pffe = (function (exports, path$2, fs) {
         const e = this.state.startLoc,
           t = () => this.match(12) || this.match(8);
         switch (this.state.type) {
-          case 134: {
+          case 135: {
             const r = this.parseNumericLiteral(this.state.value);
             return t()
               ? { type: 'number', loc: r.loc.start, value: r }
               : { type: 'invalid', loc: e };
           }
-          case 133: {
+          case 134: {
             const r = this.parseStringLiteral(this.state.value);
             return t()
               ? { type: 'string', loc: r.loc.start, value: r }
@@ -10675,6 +8933,15 @@ var pffe = (function (exports, path$2, fs) {
           this.finishNode(e, 'EnumDeclaration')
         );
       }
+      jsxParseOpeningElementAfterName(e) {
+        return (
+          this.shouldParseTypes() &&
+            (this.match(47) || this.match(51)) &&
+            (e.typeArguments =
+              this.flowParseTypeParameterInstantiationInExpression()),
+          super.jsxParseOpeningElementAfterName(e)
+        );
+      }
       isLookaheadToken_lt() {
         const e = this.nextTokenStart();
         if (60 === this.input.charCodeAt(e)) {
@@ -10682,6 +8949,16 @@ var pffe = (function (exports, path$2, fs) {
           return 60 !== t && 61 !== t;
         }
         return !1;
+      }
+      reScan_lt_gt() {
+        const { type: e } = this.state;
+        47 === e
+          ? ((this.state.pos -= 1), this.readToken_lt())
+          : 48 === e && ((this.state.pos -= 1), this.readToken_gt());
+      }
+      reScan_lt() {
+        const { type: e } = this.state;
+        return 51 === e ? ((this.state.pos -= 2), this.finishOp(47, 1), 47) : e;
       }
       maybeUnwrapTypeCastExpression(e) {
         return 'TypeCastExpression' === e.type ? e.expression : e;
@@ -10943,23 +9220,69 @@ var pffe = (function (exports, path$2, fs) {
       hearts: '♥',
       diams: '♦'
     },
-    JsxErrors = ParseErrorEnum`jsx`({
-      AttributeIsEmpty:
-        'JSX attributes must only be assigned a non-empty expression.',
-      MissingClosingTagElement: ({ openingTagName: e }) =>
-        `Expected corresponding JSX closing tag for <${e}>.`,
-      MissingClosingTagFragment:
-        'Expected corresponding JSX closing tag for <>.',
-      UnexpectedSequenceExpression:
-        'Sequence expressions cannot be directly nested inside JSX. Did you mean to wrap it in parentheses (...)?',
-      UnexpectedToken: ({ unexpected: e, HTMLEntity: t }) =>
-        `Unexpected token \`${e}\`. Did you mean \`${t}\` or \`{'${e}'}\`?`,
-      UnsupportedJsxValue:
-        'JSX value should be either an expression or a quoted JSX text.',
-      UnterminatedJsxContent: 'Unterminated JSX contents.',
-      UnwrappedAdjacentJSXElements:
-        'Adjacent JSX elements must be wrapped in an enclosing tag. Did you want a JSX fragment <>...</>?'
-    });
+    lineBreak = /\r\n|[\r\n\u2028\u2029]/,
+    lineBreakG = new RegExp(lineBreak.source, 'g');
+  function isNewLine(e) {
+    switch (e) {
+      case 10:
+      case 13:
+      case 8232:
+      case 8233:
+        return !0;
+      default:
+        return !1;
+    }
+  }
+  function hasNewLine(e, t, r) {
+    for (let s = t; s < r; s++) if (isNewLine(e.charCodeAt(s))) return !0;
+    return !1;
+  }
+  const skipWhiteSpace = /(?:\s|\/\/.*|\/\*[^]*?\*\/)*/g,
+    skipWhiteSpaceInLine = /(?:[^\S\n\r\u2028\u2029]|\/\/.*|\/\*.*?\*\/)*/g;
+  function isWhitespace(e) {
+    switch (e) {
+      case 9:
+      case 11:
+      case 12:
+      case 32:
+      case 160:
+      case 5760:
+      case 8192:
+      case 8193:
+      case 8194:
+      case 8195:
+      case 8196:
+      case 8197:
+      case 8198:
+      case 8199:
+      case 8200:
+      case 8201:
+      case 8202:
+      case 8239:
+      case 8287:
+      case 12288:
+      case 65279:
+        return !0;
+      default:
+        return !1;
+    }
+  }
+  const JsxErrors = ParseErrorEnum`jsx`({
+    AttributeIsEmpty:
+      'JSX attributes must only be assigned a non-empty expression.',
+    MissingClosingTagElement: ({ openingTagName: e }) =>
+      `Expected corresponding JSX closing tag for <${e}>.`,
+    MissingClosingTagFragment: 'Expected corresponding JSX closing tag for <>.',
+    UnexpectedSequenceExpression:
+      'Sequence expressions cannot be directly nested inside JSX. Did you mean to wrap it in parentheses (...)?',
+    UnexpectedToken: ({ unexpected: e, HTMLEntity: t }) =>
+      `Unexpected token \`${e}\`. Did you mean \`${t}\` or \`{'${e}'}\`?`,
+    UnsupportedJsxValue:
+      'JSX value should be either an expression or a quoted JSX text.',
+    UnterminatedJsxContent: 'Unterminated JSX contents.',
+    UnwrappedAdjacentJSXElements:
+      'Adjacent JSX elements must be wrapped in an enclosing tag. Did you want a JSX fragment <>...</>?'
+  });
   function isFragment(e) {
     return (
       !!e &&
@@ -10993,10 +9316,10 @@ var pffe = (function (exports, path$2, fs) {
             case 123:
               return this.state.pos === this.state.start
                 ? void (60 === r && this.state.canStartJSXElement
-                    ? (++this.state.pos, this.finishToken(142))
+                    ? (++this.state.pos, this.finishToken(143))
                     : super.getTokenFromCode(r))
                 : ((e += this.input.slice(t, this.state.pos)),
-                  void this.finishToken(141, e));
+                  void this.finishToken(142, e));
             case 38:
               (e += this.input.slice(t, this.state.pos)),
                 (e += this.jsxReadEntity()),
@@ -11042,7 +9365,7 @@ var pffe = (function (exports, path$2, fs) {
               (r = this.state.pos))
             : ++this.state.pos;
         }
-        (t += this.input.slice(r, this.state.pos++)), this.finishToken(133, t);
+        (t += this.input.slice(r, this.state.pos++)), this.finishToken(134, t);
       }
       jsxReadEntity() {
         const e = ++this.state.pos;
@@ -11079,12 +9402,12 @@ var pffe = (function (exports, path$2, fs) {
         do {
           e = this.input.charCodeAt(++this.state.pos);
         } while (isIdentifierChar(e) || 45 === e);
-        this.finishToken(140, this.input.slice(t, this.state.pos));
+        this.finishToken(141, this.input.slice(t, this.state.pos));
       }
       jsxParseIdentifier() {
         const e = this.startNode();
         return (
-          this.match(140)
+          this.match(141)
             ? (e.name = this.state.value)
             : tokenIsKeyword(this.state.type)
             ? (e.name = tokenLabelName(this.state.type))
@@ -11129,8 +9452,8 @@ var pffe = (function (exports, path$2, fs) {
                 this.raise(JsxErrors.AttributeIsEmpty, e),
               e
             );
-          case 142:
-          case 133:
+          case 143:
+          case 134:
             return this.parseExprAtom();
           default:
             throw this.raise(
@@ -11183,28 +9506,28 @@ var pffe = (function (exports, path$2, fs) {
       }
       jsxParseOpeningElementAt(e) {
         const t = this.startNodeAt(e);
-        return this.eat(143)
+        return this.eat(144)
           ? this.finishNode(t, 'JSXOpeningFragment')
           : ((t.name = this.jsxParseElementName()),
             this.jsxParseOpeningElementAfterName(t));
       }
       jsxParseOpeningElementAfterName(e) {
         const t = [];
-        for (; !this.match(56) && !this.match(143); )
+        for (; !this.match(56) && !this.match(144); )
           t.push(this.jsxParseAttribute());
         return (
           (e.attributes = t),
           (e.selfClosing = this.eat(56)),
-          this.expect(143),
+          this.expect(144),
           this.finishNode(e, 'JSXOpeningElement')
         );
       }
       jsxParseClosingElementAt(e) {
         const t = this.startNodeAt(e);
-        return this.eat(143)
+        return this.eat(144)
           ? this.finishNode(t, 'JSXClosingFragment')
           : ((t.name = this.jsxParseElementName()),
-            this.expect(143),
+            this.expect(144),
             this.finishNode(t, 'JSXClosingElement'));
       }
       jsxParseElementAt(e) {
@@ -11215,14 +9538,14 @@ var pffe = (function (exports, path$2, fs) {
         if (!s.selfClosing) {
           e: for (;;)
             switch (this.state.type) {
-              case 142:
+              case 143:
                 if (((e = this.state.startLoc), this.next(), this.eat(56))) {
                   i = this.jsxParseClosingElementAt(e);
                   break e;
                 }
                 r.push(this.jsxParseElementAt(e));
                 break;
-              case 141:
+              case 142:
                 r.push(this.parseLiteral(this.state.value, 'JSXText'));
                 break;
               case 5: {
@@ -11274,10 +9597,10 @@ var pffe = (function (exports, path$2, fs) {
         t[t.length - 1] = e;
       }
       parseExprAtom(e) {
-        return this.match(142)
+        return this.match(143)
           ? this.jsxParseElement()
           : this.match(47) && 33 !== this.input.charCodeAt(this.state.pos)
-          ? (this.replaceToken(142), this.jsxParseElement())
+          ? (this.replaceToken(143), this.jsxParseElement())
           : super.parseExprAtom(e);
       }
       skipSpace() {
@@ -11288,7 +9611,7 @@ var pffe = (function (exports, path$2, fs) {
         if (t !== types.j_expr) {
           if (t === types.j_oTag || t === types.j_cTag) {
             if (isIdentifierStart(e)) return void this.jsxReadWord();
-            if (62 === e) return ++this.state.pos, void this.finishToken(143);
+            if (62 === e) return ++this.state.pos, void this.finishToken(144);
             if ((34 === e || 39 === e) && t === types.j_oTag)
               return void this.jsxReadString(e);
           }
@@ -11297,16 +9620,16 @@ var pffe = (function (exports, path$2, fs) {
             this.state.canStartJSXElement &&
             33 !== this.input.charCodeAt(this.state.pos + 1)
           )
-            return ++this.state.pos, void this.finishToken(142);
+            return ++this.state.pos, void this.finishToken(143);
           super.getTokenFromCode(e);
         } else this.jsxReadToken();
       }
       updateContext(e) {
         const { context: t, type: r } = this.state;
-        if (56 === r && 142 === e)
+        if (56 === r && 143 === e)
           t.splice(-2, 2, types.j_cTag), (this.state.canStartJSXElement = !1);
-        else if (142 === r) t.push(types.j_oTag);
-        else if (143 === r) {
+        else if (143 === r) t.push(types.j_oTag);
+        else if (144 === r) {
           const r = t[t.length - 1];
           (r === types.j_oTag && 56 === e) || r === types.j_cTag
             ? (t.pop(),
@@ -11330,11 +9653,11 @@ var pffe = (function (exports, path$2, fs) {
       return this.importsStack.push(new Set()), new TypeScriptScope(e);
     }
     enter(e) {
-      256 === e && this.importsStack.push(new Set()), super.enter(e);
+      1024 === e && this.importsStack.push(new Set()), super.enter(e);
     }
     exit() {
       const e = super.exit();
-      return 256 === e && this.importsStack.pop(), e;
+      return 1024 === e && this.importsStack.pop(), e;
     }
     hasImport(e, t) {
       const r = this.importsStack.length;
@@ -11390,6 +9713,1921 @@ var pffe = (function (exports, path$2, fs) {
       super.checkLocalExport(e);
     }
   }
+  class ProductionParameterHandler {
+    constructor() {
+      this.stacks = [];
+    }
+    enter(e) {
+      this.stacks.push(e);
+    }
+    exit() {
+      this.stacks.pop();
+    }
+    currentFlags() {
+      return this.stacks[this.stacks.length - 1];
+    }
+    get hasAwait() {
+      return (2 & this.currentFlags()) > 0;
+    }
+    get hasYield() {
+      return (1 & this.currentFlags()) > 0;
+    }
+    get hasReturn() {
+      return (4 & this.currentFlags()) > 0;
+    }
+    get hasIn() {
+      return (8 & this.currentFlags()) > 0;
+    }
+  }
+  function functionFlags(e, t) {
+    return (e ? 2 : 0) | (t ? 1 : 0);
+  }
+  class BaseParser {
+    constructor() {
+      (this.sawUnambiguousESM = !1), (this.ambiguousScriptDifferentAst = !1);
+    }
+    sourceToOffsetPos(e) {
+      return e + this.startIndex;
+    }
+    offsetToSourcePos(e) {
+      return e - this.startIndex;
+    }
+    hasPlugin(e) {
+      if ('string' == typeof e) return this.plugins.has(e);
+      {
+        const [t, r] = e;
+        if (!this.hasPlugin(t)) return !1;
+        const s = this.plugins.get(t);
+        for (const e of Object.keys(r))
+          if ((null == s ? void 0 : s[e]) !== r[e]) return !1;
+        return !0;
+      }
+    }
+    getPluginOption(e, t) {
+      var r;
+      return null == (r = this.plugins.get(e)) ? void 0 : r[t];
+    }
+  }
+  function setTrailingComments(e, t) {
+    void 0 === e.trailingComments
+      ? (e.trailingComments = t)
+      : e.trailingComments.unshift(...t);
+  }
+  function setLeadingComments(e, t) {
+    void 0 === e.leadingComments
+      ? (e.leadingComments = t)
+      : e.leadingComments.unshift(...t);
+  }
+  function setInnerComments(e, t) {
+    void 0 === e.innerComments
+      ? (e.innerComments = t)
+      : e.innerComments.unshift(...t);
+  }
+  function adjustInnerComments(e, t, r) {
+    let s = null,
+      i = t.length;
+    for (; null === s && i > 0; ) s = t[--i];
+    null === s || s.start > r.start
+      ? setInnerComments(e, r.comments)
+      : setTrailingComments(s, r.comments);
+  }
+  class CommentsParser extends BaseParser {
+    addComment(e) {
+      this.filename && (e.loc.filename = this.filename);
+      const { commentsLen: t } = this.state;
+      this.comments.length !== t && (this.comments.length = t),
+        this.comments.push(e),
+        this.state.commentsLen++;
+    }
+    processComment(e) {
+      const { commentStack: t } = this.state,
+        r = t.length;
+      if (0 === r) return;
+      let s = r - 1;
+      const i = t[s];
+      i.start === e.end && ((i.leadingNode = e), s--);
+      const { start: n } = e;
+      for (; s >= 0; s--) {
+        const r = t[s],
+          i = r.end;
+        if (!(i > n)) {
+          i === n && (r.trailingNode = e);
+          break;
+        }
+        (r.containingNode = e), this.finalizeComment(r), t.splice(s, 1);
+      }
+    }
+    finalizeComment(e) {
+      var t;
+      const { comments: r } = e;
+      if (null !== e.leadingNode || null !== e.trailingNode)
+        null !== e.leadingNode && setTrailingComments(e.leadingNode, r),
+          null !== e.trailingNode && setLeadingComments(e.trailingNode, r);
+      else {
+        const s = e.containingNode,
+          i = e.start;
+        if (44 === this.input.charCodeAt(this.offsetToSourcePos(i) - 1))
+          switch (s.type) {
+            case 'ObjectExpression':
+            case 'ObjectPattern':
+              adjustInnerComments(s, s.properties, e);
+              break;
+            case 'CallExpression':
+            case 'NewExpression':
+            case 'OptionalCallExpression':
+              adjustInnerComments(s, s.arguments, e);
+              break;
+            case 'ImportExpression':
+              adjustInnerComments(
+                s,
+                [s.source, null != (t = s.options) ? t : null],
+                e
+              );
+              break;
+            case 'FunctionDeclaration':
+            case 'FunctionExpression':
+            case 'ArrowFunctionExpression':
+            case 'ObjectMethod':
+            case 'ClassMethod':
+            case 'ClassPrivateMethod':
+            case 'TSTypeParameterDeclaration':
+              adjustInnerComments(s, s.params, e);
+              break;
+            case 'ArrayExpression':
+            case 'ArrayPattern':
+              adjustInnerComments(s, s.elements, e);
+              break;
+            case 'ExportNamedDeclaration':
+            case 'ImportDeclaration':
+              adjustInnerComments(s, s.specifiers, e);
+              break;
+            case 'TSEnumDeclaration':
+            case 'TSEnumBody':
+              adjustInnerComments(s, s.members, e);
+              break;
+            case 'TSInterfaceBody':
+              adjustInnerComments(s, s.body, e);
+              break;
+            default:
+              if ('RecordExpression' === s.type) {
+                adjustInnerComments(s, s.properties, e);
+                break;
+              }
+              if ('TupleExpression' === s.type) {
+                adjustInnerComments(s, s.elements, e);
+                break;
+              }
+              setInnerComments(s, r);
+          }
+        else setInnerComments(s, r);
+      }
+    }
+    finalizeRemainingComments() {
+      const { commentStack: e } = this.state;
+      for (let t = e.length - 1; t >= 0; t--) this.finalizeComment(e[t]);
+      this.state.commentStack = [];
+    }
+    resetPreviousNodeTrailingComments(e) {
+      const { commentStack: t } = this.state,
+        { length: r } = t;
+      if (0 === r) return;
+      const s = t[r - 1];
+      s.leadingNode === e && (s.leadingNode = null);
+    }
+    takeSurroundingComments(e, t, r) {
+      const { commentStack: s } = this.state,
+        i = s.length;
+      if (0 === i) return;
+      let n = i - 1;
+      for (; n >= 0; n--) {
+        const i = s[n],
+          a = i.end;
+        if (i.start === r) i.leadingNode = e;
+        else if (a === t) i.trailingNode = e;
+        else if (a < t) break;
+      }
+    }
+  }
+  class State {
+    constructor() {
+      (this.flags = 1024),
+        (this.startIndex = void 0),
+        (this.curLine = void 0),
+        (this.lineStart = void 0),
+        (this.startLoc = void 0),
+        (this.endLoc = void 0),
+        (this.errors = []),
+        (this.potentialArrowAt = -1),
+        (this.noArrowAt = []),
+        (this.noArrowParamsConversionAt = []),
+        (this.topicContext = {
+          maxNumOfResolvableTopics: 0,
+          maxTopicIndex: null
+        }),
+        (this.labels = []),
+        (this.commentsLen = 0),
+        (this.commentStack = []),
+        (this.pos = 0),
+        (this.type = 140),
+        (this.value = null),
+        (this.start = 0),
+        (this.end = 0),
+        (this.lastTokEndLoc = null),
+        (this.lastTokStartLoc = null),
+        (this.context = [types.brace]),
+        (this.firstInvalidTemplateEscapePos = null),
+        (this.strictErrors = new Map()),
+        (this.tokensLength = 0);
+    }
+    get strict() {
+      return (1 & this.flags) > 0;
+    }
+    set strict(e) {
+      e ? (this.flags |= 1) : (this.flags &= -2);
+    }
+    init({
+      strictMode: e,
+      sourceType: t,
+      startIndex: r,
+      startLine: s,
+      startColumn: i
+    }) {
+      (this.strict = !1 !== e && (!0 === e || 'module' === t)),
+        (this.startIndex = r),
+        (this.curLine = s),
+        (this.lineStart = -i),
+        (this.startLoc = this.endLoc = new Position(s, i, r));
+    }
+    get maybeInArrowParameters() {
+      return (2 & this.flags) > 0;
+    }
+    set maybeInArrowParameters(e) {
+      e ? (this.flags |= 2) : (this.flags &= -3);
+    }
+    get inType() {
+      return (4 & this.flags) > 0;
+    }
+    set inType(e) {
+      e ? (this.flags |= 4) : (this.flags &= -5);
+    }
+    get noAnonFunctionType() {
+      return (8 & this.flags) > 0;
+    }
+    set noAnonFunctionType(e) {
+      e ? (this.flags |= 8) : (this.flags &= -9);
+    }
+    get hasFlowComment() {
+      return (16 & this.flags) > 0;
+    }
+    set hasFlowComment(e) {
+      e ? (this.flags |= 16) : (this.flags &= -17);
+    }
+    get isAmbientContext() {
+      return (32 & this.flags) > 0;
+    }
+    set isAmbientContext(e) {
+      e ? (this.flags |= 32) : (this.flags &= -33);
+    }
+    get inAbstractClass() {
+      return (64 & this.flags) > 0;
+    }
+    set inAbstractClass(e) {
+      e ? (this.flags |= 64) : (this.flags &= -65);
+    }
+    get inDisallowConditionalTypesContext() {
+      return (128 & this.flags) > 0;
+    }
+    set inDisallowConditionalTypesContext(e) {
+      e ? (this.flags |= 128) : (this.flags &= -129);
+    }
+    get soloAwait() {
+      return (256 & this.flags) > 0;
+    }
+    set soloAwait(e) {
+      e ? (this.flags |= 256) : (this.flags &= -257);
+    }
+    get inFSharpPipelineDirectBody() {
+      return (512 & this.flags) > 0;
+    }
+    set inFSharpPipelineDirectBody(e) {
+      e ? (this.flags |= 512) : (this.flags &= -513);
+    }
+    get canStartJSXElement() {
+      return (1024 & this.flags) > 0;
+    }
+    set canStartJSXElement(e) {
+      e ? (this.flags |= 1024) : (this.flags &= -1025);
+    }
+    get containsEsc() {
+      return (2048 & this.flags) > 0;
+    }
+    set containsEsc(e) {
+      e ? (this.flags |= 2048) : (this.flags &= -2049);
+    }
+    get hasTopLevelAwait() {
+      return (4096 & this.flags) > 0;
+    }
+    set hasTopLevelAwait(e) {
+      e ? (this.flags |= 4096) : (this.flags &= -4097);
+    }
+    curPosition() {
+      return new Position(
+        this.curLine,
+        this.pos - this.lineStart,
+        this.pos + this.startIndex
+      );
+    }
+    clone() {
+      const e = new State();
+      return (
+        (e.flags = this.flags),
+        (e.startIndex = this.startIndex),
+        (e.curLine = this.curLine),
+        (e.lineStart = this.lineStart),
+        (e.startLoc = this.startLoc),
+        (e.endLoc = this.endLoc),
+        (e.errors = this.errors.slice()),
+        (e.potentialArrowAt = this.potentialArrowAt),
+        (e.noArrowAt = this.noArrowAt.slice()),
+        (e.noArrowParamsConversionAt = this.noArrowParamsConversionAt.slice()),
+        (e.topicContext = this.topicContext),
+        (e.labels = this.labels.slice()),
+        (e.commentsLen = this.commentsLen),
+        (e.commentStack = this.commentStack.slice()),
+        (e.pos = this.pos),
+        (e.type = this.type),
+        (e.value = this.value),
+        (e.start = this.start),
+        (e.end = this.end),
+        (e.lastTokEndLoc = this.lastTokEndLoc),
+        (e.lastTokStartLoc = this.lastTokStartLoc),
+        (e.context = this.context.slice()),
+        (e.firstInvalidTemplateEscapePos = this.firstInvalidTemplateEscapePos),
+        (e.strictErrors = this.strictErrors),
+        (e.tokensLength = this.tokensLength),
+        e
+      );
+    }
+  }
+  var _isDigit = function (e) {
+    return e >= 48 && e <= 57;
+  };
+  const forbiddenNumericSeparatorSiblings = {
+      decBinOct: new Set([46, 66, 69, 79, 95, 98, 101, 111]),
+      hex: new Set([46, 88, 95, 120])
+    },
+    isAllowedNumericSeparatorSibling = {
+      bin: e => 48 === e || 49 === e,
+      oct: e => e >= 48 && e <= 55,
+      dec: e => e >= 48 && e <= 57,
+      hex: e =>
+        (e >= 48 && e <= 57) || (e >= 65 && e <= 70) || (e >= 97 && e <= 102)
+    };
+  function readStringContents(e, t, r, s, i, n) {
+    const a = r,
+      o = s,
+      c = i;
+    let u = '',
+      p = null,
+      l = r;
+    const { length: h } = t;
+    for (;;) {
+      if (r >= h) {
+        n.unterminated(a, o, c), (u += t.slice(l, r));
+        break;
+      }
+      const d = t.charCodeAt(r);
+      if (isStringEnd(e, d, t, r)) {
+        u += t.slice(l, r);
+        break;
+      }
+      if (92 === d) {
+        u += t.slice(l, r);
+        const a = readEscapedChar(t, r, s, i, 'template' === e, n);
+        null !== a.ch || p
+          ? (u += a.ch)
+          : (p = { pos: r, lineStart: s, curLine: i }),
+          ({ pos: r, lineStart: s, curLine: i } = a),
+          (l = r);
+      } else
+        8232 === d || 8233 === d
+          ? (++i, (s = ++r))
+          : 10 === d || 13 === d
+          ? 'template' === e
+            ? ((u += t.slice(l, r) + '\n'),
+              ++r,
+              13 === d && 10 === t.charCodeAt(r) && ++r,
+              ++i,
+              (l = s = r))
+            : n.unterminated(a, o, c)
+          : ++r;
+    }
+    return {
+      pos: r,
+      str: u,
+      firstInvalidLoc: p,
+      lineStart: s,
+      curLine: i,
+      containsInvalid: !!p
+    };
+  }
+  function isStringEnd(e, t, r, s) {
+    return 'template' === e
+      ? 96 === t || (36 === t && 123 === r.charCodeAt(s + 1))
+      : t === ('double' === e ? 34 : 39);
+  }
+  function readEscapedChar(e, t, r, s, i, n) {
+    const a = !i;
+    t++;
+    const o = e => ({ pos: t, ch: e, lineStart: r, curLine: s }),
+      c = e.charCodeAt(t++);
+    switch (c) {
+      case 110:
+        return o('\n');
+      case 114:
+        return o('\r');
+      case 120: {
+        let i;
+        return (
+          ({ code: i, pos: t } = readHexChar(e, t, r, s, 2, !1, a, n)),
+          o(null === i ? null : String.fromCharCode(i))
+        );
+      }
+      case 117: {
+        let i;
+        return (
+          ({ code: i, pos: t } = readCodePoint(e, t, r, s, a, n)),
+          o(null === i ? null : String.fromCodePoint(i))
+        );
+      }
+      case 116:
+        return o('\t');
+      case 98:
+        return o('\b');
+      case 118:
+        return o('\v');
+      case 102:
+        return o('\f');
+      case 13:
+        10 === e.charCodeAt(t) && ++t;
+      case 10:
+        (r = t), ++s;
+      case 8232:
+      case 8233:
+        return o('');
+      case 56:
+      case 57:
+        if (i) return o(null);
+        n.strictNumericEscape(t - 1, r, s);
+      default:
+        if (c >= 48 && c <= 55) {
+          const a = t - 1;
+          let c = /^[0-7]+/.exec(e.slice(a, t + 2))[0],
+            u = parseInt(c, 8);
+          u > 255 && ((c = c.slice(0, -1)), (u = parseInt(c, 8))),
+            (t += c.length - 1);
+          const p = e.charCodeAt(t);
+          if ('0' !== c || 56 === p || 57 === p) {
+            if (i) return o(null);
+            n.strictNumericEscape(a, r, s);
+          }
+          return o(String.fromCharCode(u));
+        }
+        return o(String.fromCharCode(c));
+    }
+  }
+  function readHexChar(e, t, r, s, i, n, a, o) {
+    const c = t;
+    let u;
+    return (
+      ({ n: u, pos: t } = readInt(e, t, r, s, 16, i, n, !1, o, !a)),
+      null === u && (a ? o.invalidEscapeSequence(c, r, s) : (t = c - 1)),
+      { code: u, pos: t }
+    );
+  }
+  function readInt(e, t, r, s, i, n, a, o, c, u) {
+    const p = t,
+      l =
+        16 === i
+          ? forbiddenNumericSeparatorSiblings.hex
+          : forbiddenNumericSeparatorSiblings.decBinOct,
+      h =
+        16 === i
+          ? isAllowedNumericSeparatorSibling.hex
+          : 10 === i
+          ? isAllowedNumericSeparatorSibling.dec
+          : 8 === i
+          ? isAllowedNumericSeparatorSibling.oct
+          : isAllowedNumericSeparatorSibling.bin;
+    let d = !1,
+      f = 0;
+    for (let p = 0, m = null == n ? 1 / 0 : n; p < m; ++p) {
+      const n = e.charCodeAt(t);
+      let p;
+      if (95 === n && 'bail' !== o) {
+        const i = e.charCodeAt(t - 1),
+          n = e.charCodeAt(t + 1);
+        if (o) {
+          if (Number.isNaN(n) || !h(n) || l.has(i) || l.has(n)) {
+            if (u) return { n: null, pos: t };
+            c.unexpectedNumericSeparator(t, r, s);
+          }
+        } else {
+          if (u) return { n: null, pos: t };
+          c.numericSeparatorInEscapeSequence(t, r, s);
+        }
+        ++t;
+        continue;
+      }
+      if (
+        ((p =
+          n >= 97
+            ? n - 97 + 10
+            : n >= 65
+            ? n - 65 + 10
+            : _isDigit(n)
+            ? n - 48
+            : 1 / 0),
+        p >= i)
+      ) {
+        if (p <= 9 && u) return { n: null, pos: t };
+        if (p <= 9 && c.invalidDigit(t, r, s, i)) p = 0;
+        else {
+          if (!a) break;
+          (p = 0), (d = !0);
+        }
+      }
+      ++t, (f = f * i + p);
+    }
+    return t === p || (null != n && t - p !== n) || d
+      ? { n: null, pos: t }
+      : { n: f, pos: t };
+  }
+  function readCodePoint(e, t, r, s, i, n) {
+    let a;
+    if (123 === e.charCodeAt(t)) {
+      if (
+        (++t,
+        ({ code: a, pos: t } = readHexChar(
+          e,
+          t,
+          r,
+          s,
+          e.indexOf('}', t) - t,
+          !0,
+          i,
+          n
+        )),
+        ++t,
+        null !== a && a > 1114111)
+      ) {
+        if (!i) return { code: null, pos: t };
+        n.invalidCodePoint(t, r, s);
+      }
+    } else ({ code: a, pos: t } = readHexChar(e, t, r, s, 4, !1, i, n));
+    return { code: a, pos: t };
+  }
+  function buildPosition(e, t, r) {
+    return new Position(r, e - t, e);
+  }
+  const VALID_REGEX_FLAGS = new Set([103, 109, 115, 105, 121, 117, 100, 118]);
+  class Token {
+    constructor(e) {
+      const t = e.startIndex || 0;
+      (this.type = e.type),
+        (this.value = e.value),
+        (this.start = t + e.start),
+        (this.end = t + e.end),
+        (this.loc = new SourceLocation(e.startLoc, e.endLoc));
+    }
+  }
+  class Tokenizer extends CommentsParser {
+    constructor(e, t) {
+      super(),
+        (this.isLookahead = void 0),
+        (this.tokens = []),
+        (this.errorHandlers_readInt = {
+          invalidDigit: (e, t, r, s) =>
+            !!(2048 & this.optionFlags) &&
+            (this.raise(Errors.InvalidDigit, buildPosition(e, t, r), {
+              radix: s
+            }),
+            !0),
+          numericSeparatorInEscapeSequence: this.errorBuilder(
+            Errors.NumericSeparatorInEscapeSequence
+          ),
+          unexpectedNumericSeparator: this.errorBuilder(
+            Errors.UnexpectedNumericSeparator
+          )
+        }),
+        (this.errorHandlers_readCodePoint = Object.assign(
+          {},
+          this.errorHandlers_readInt,
+          {
+            invalidEscapeSequence: this.errorBuilder(
+              Errors.InvalidEscapeSequence
+            ),
+            invalidCodePoint: this.errorBuilder(Errors.InvalidCodePoint)
+          }
+        )),
+        (this.errorHandlers_readStringContents_string = Object.assign(
+          {},
+          this.errorHandlers_readCodePoint,
+          {
+            strictNumericEscape: (e, t, r) => {
+              this.recordStrictModeErrors(
+                Errors.StrictNumericEscape,
+                buildPosition(e, t, r)
+              );
+            },
+            unterminated: (e, t, r) => {
+              throw this.raise(
+                Errors.UnterminatedString,
+                buildPosition(e - 1, t, r)
+              );
+            }
+          }
+        )),
+        (this.errorHandlers_readStringContents_template = Object.assign(
+          {},
+          this.errorHandlers_readCodePoint,
+          {
+            strictNumericEscape: this.errorBuilder(Errors.StrictNumericEscape),
+            unterminated: (e, t, r) => {
+              throw this.raise(
+                Errors.UnterminatedTemplate,
+                buildPosition(e, t, r)
+              );
+            }
+          }
+        )),
+        (this.state = new State()),
+        this.state.init(e),
+        (this.input = t),
+        (this.length = t.length),
+        (this.comments = []),
+        (this.isLookahead = !1);
+    }
+    pushToken(e) {
+      (this.tokens.length = this.state.tokensLength),
+        this.tokens.push(e),
+        ++this.state.tokensLength;
+    }
+    next() {
+      this.checkKeywordEscapes(),
+        256 & this.optionFlags && this.pushToken(new Token(this.state)),
+        (this.state.lastTokEndLoc = this.state.endLoc),
+        (this.state.lastTokStartLoc = this.state.startLoc),
+        this.nextToken();
+    }
+    eat(e) {
+      return !!this.match(e) && (this.next(), !0);
+    }
+    match(e) {
+      return this.state.type === e;
+    }
+    createLookaheadState(e) {
+      return {
+        pos: e.pos,
+        value: null,
+        type: e.type,
+        start: e.start,
+        end: e.end,
+        context: [this.curContext()],
+        inType: e.inType,
+        startLoc: e.startLoc,
+        lastTokEndLoc: e.lastTokEndLoc,
+        curLine: e.curLine,
+        lineStart: e.lineStart,
+        curPosition: e.curPosition
+      };
+    }
+    lookahead() {
+      const e = this.state;
+      (this.state = this.createLookaheadState(e)),
+        (this.isLookahead = !0),
+        this.nextToken(),
+        (this.isLookahead = !1);
+      const t = this.state;
+      return (this.state = e), t;
+    }
+    nextTokenStart() {
+      return this.nextTokenStartSince(this.state.pos);
+    }
+    nextTokenStartSince(e) {
+      return (
+        (skipWhiteSpace.lastIndex = e),
+        skipWhiteSpace.test(this.input) ? skipWhiteSpace.lastIndex : e
+      );
+    }
+    lookaheadCharCode() {
+      return this.lookaheadCharCodeSince(this.state.pos);
+    }
+    lookaheadCharCodeSince(e) {
+      return this.input.charCodeAt(this.nextTokenStartSince(e));
+    }
+    nextTokenInLineStart() {
+      return this.nextTokenInLineStartSince(this.state.pos);
+    }
+    nextTokenInLineStartSince(e) {
+      return (
+        (skipWhiteSpaceInLine.lastIndex = e),
+        skipWhiteSpaceInLine.test(this.input)
+          ? skipWhiteSpaceInLine.lastIndex
+          : e
+      );
+    }
+    lookaheadInLineCharCode() {
+      return this.input.charCodeAt(this.nextTokenInLineStart());
+    }
+    codePointAtPos(e) {
+      let t = this.input.charCodeAt(e);
+      if (55296 == (64512 & t) && ++e < this.input.length) {
+        const r = this.input.charCodeAt(e);
+        56320 == (64512 & r) && (t = 65536 + ((1023 & t) << 10) + (1023 & r));
+      }
+      return t;
+    }
+    setStrict(e) {
+      (this.state.strict = e),
+        e &&
+          (this.state.strictErrors.forEach(([e, t]) => this.raise(e, t)),
+          this.state.strictErrors.clear());
+    }
+    curContext() {
+      return this.state.context[this.state.context.length - 1];
+    }
+    nextToken() {
+      this.skipSpace(),
+        (this.state.start = this.state.pos),
+        this.isLookahead || (this.state.startLoc = this.state.curPosition()),
+        this.state.pos >= this.length
+          ? this.finishToken(140)
+          : this.getTokenFromCode(this.codePointAtPos(this.state.pos));
+    }
+    skipBlockComment(e) {
+      let t;
+      this.isLookahead || (t = this.state.curPosition());
+      const r = this.state.pos,
+        s = this.input.indexOf(e, r + 2);
+      if (-1 === s)
+        throw this.raise(Errors.UnterminatedComment, this.state.curPosition());
+      for (
+        this.state.pos = s + e.length, lineBreakG.lastIndex = r + 2;
+        lineBreakG.test(this.input) && lineBreakG.lastIndex <= s;
+
+      )
+        ++this.state.curLine, (this.state.lineStart = lineBreakG.lastIndex);
+      if (this.isLookahead) return;
+      const i = {
+        type: 'CommentBlock',
+        value: this.input.slice(r + 2, s),
+        start: this.sourceToOffsetPos(r),
+        end: this.sourceToOffsetPos(s + e.length),
+        loc: new SourceLocation(t, this.state.curPosition())
+      };
+      return 256 & this.optionFlags && this.pushToken(i), i;
+    }
+    skipLineComment(e) {
+      const t = this.state.pos;
+      let r;
+      this.isLookahead || (r = this.state.curPosition());
+      let s = this.input.charCodeAt((this.state.pos += e));
+      if (this.state.pos < this.length)
+        for (; !isNewLine(s) && ++this.state.pos < this.length; )
+          s = this.input.charCodeAt(this.state.pos);
+      if (this.isLookahead) return;
+      const i = this.state.pos,
+        n = {
+          type: 'CommentLine',
+          value: this.input.slice(t + e, i),
+          start: this.sourceToOffsetPos(t),
+          end: this.sourceToOffsetPos(i),
+          loc: new SourceLocation(r, this.state.curPosition())
+        };
+      return 256 & this.optionFlags && this.pushToken(n), n;
+    }
+    skipSpace() {
+      const e = this.state.pos,
+        t = 4096 & this.optionFlags ? [] : null;
+      e: for (; this.state.pos < this.length; ) {
+        const r = this.input.charCodeAt(this.state.pos);
+        switch (r) {
+          case 32:
+          case 160:
+          case 9:
+            ++this.state.pos;
+            break;
+          case 13:
+            10 === this.input.charCodeAt(this.state.pos + 1) &&
+              ++this.state.pos;
+          case 10:
+          case 8232:
+          case 8233:
+            ++this.state.pos,
+              ++this.state.curLine,
+              (this.state.lineStart = this.state.pos);
+            break;
+          case 47:
+            switch (this.input.charCodeAt(this.state.pos + 1)) {
+              case 42: {
+                const e = this.skipBlockComment('*/');
+                void 0 !== e && (this.addComment(e), null == t || t.push(e));
+                break;
+              }
+              case 47: {
+                const e = this.skipLineComment(2);
+                void 0 !== e && (this.addComment(e), null == t || t.push(e));
+                break;
+              }
+              default:
+                break e;
+            }
+            break;
+          default:
+            if (isWhitespace(r)) ++this.state.pos;
+            else if (45 === r && !this.inModule && 8192 & this.optionFlags) {
+              const r = this.state.pos;
+              if (
+                45 !== this.input.charCodeAt(r + 1) ||
+                62 !== this.input.charCodeAt(r + 2) ||
+                !(0 === e || this.state.lineStart > e)
+              )
+                break e;
+              {
+                const e = this.skipLineComment(3);
+                void 0 !== e && (this.addComment(e), null == t || t.push(e));
+              }
+            } else {
+              if (60 !== r || this.inModule || !(8192 & this.optionFlags))
+                break e;
+              {
+                const e = this.state.pos;
+                if (
+                  33 !== this.input.charCodeAt(e + 1) ||
+                  45 !== this.input.charCodeAt(e + 2) ||
+                  45 !== this.input.charCodeAt(e + 3)
+                )
+                  break e;
+                {
+                  const e = this.skipLineComment(4);
+                  void 0 !== e && (this.addComment(e), null == t || t.push(e));
+                }
+              }
+            }
+        }
+      }
+      if ((null == t ? void 0 : t.length) > 0) {
+        const r = this.state.pos,
+          s = {
+            start: this.sourceToOffsetPos(e),
+            end: this.sourceToOffsetPos(r),
+            comments: t,
+            leadingNode: null,
+            trailingNode: null,
+            containingNode: null
+          };
+        this.state.commentStack.push(s);
+      }
+    }
+    finishToken(e, t) {
+      (this.state.end = this.state.pos),
+        (this.state.endLoc = this.state.curPosition());
+      const r = this.state.type;
+      (this.state.type = e),
+        (this.state.value = t),
+        this.isLookahead || this.updateContext(r);
+    }
+    replaceToken(e) {
+      (this.state.type = e), this.updateContext();
+    }
+    readToken_numberSign() {
+      if (0 === this.state.pos && this.readToken_interpreter()) return;
+      const e = this.state.pos + 1,
+        t = this.codePointAtPos(e);
+      if (t >= 48 && t <= 57)
+        throw this.raise(
+          Errors.UnexpectedDigitAfterHash,
+          this.state.curPosition()
+        );
+      if (123 === t || (91 === t && this.hasPlugin('recordAndTuple'))) {
+        if (
+          (this.expectPlugin('recordAndTuple'),
+          'bar' === this.getPluginOption('recordAndTuple', 'syntaxType'))
+        )
+          throw this.raise(
+            123 === t
+              ? Errors.RecordExpressionHashIncorrectStartSyntaxType
+              : Errors.TupleExpressionHashIncorrectStartSyntaxType,
+            this.state.curPosition()
+          );
+        (this.state.pos += 2),
+          123 === t ? this.finishToken(7) : this.finishToken(1);
+      } else
+        isIdentifierStart(t)
+          ? (++this.state.pos, this.finishToken(139, this.readWord1(t)))
+          : 92 === t
+          ? (++this.state.pos, this.finishToken(139, this.readWord1()))
+          : this.finishOp(27, 1);
+    }
+    readToken_dot() {
+      const e = this.input.charCodeAt(this.state.pos + 1);
+      e >= 48 && e <= 57
+        ? this.readNumber(!0)
+        : 46 === e && 46 === this.input.charCodeAt(this.state.pos + 2)
+        ? ((this.state.pos += 3), this.finishToken(21))
+        : (++this.state.pos, this.finishToken(16));
+    }
+    readToken_slash() {
+      61 === this.input.charCodeAt(this.state.pos + 1)
+        ? this.finishOp(31, 2)
+        : this.finishOp(56, 1);
+    }
+    readToken_interpreter() {
+      if (0 !== this.state.pos || this.length < 2) return !1;
+      let e = this.input.charCodeAt(this.state.pos + 1);
+      if (33 !== e) return !1;
+      const t = this.state.pos;
+      for (
+        this.state.pos += 1;
+        !isNewLine(e) && ++this.state.pos < this.length;
+
+      )
+        e = this.input.charCodeAt(this.state.pos);
+      const r = this.input.slice(t + 2, this.state.pos);
+      return this.finishToken(28, r), !0;
+    }
+    readToken_mult_modulo(e) {
+      let t = 42 === e ? 55 : 54,
+        r = 1,
+        s = this.input.charCodeAt(this.state.pos + 1);
+      42 === e &&
+        42 === s &&
+        (r++, (s = this.input.charCodeAt(this.state.pos + 2)), (t = 57)),
+        61 !== s || this.state.inType || (r++, (t = 37 === e ? 33 : 30)),
+        this.finishOp(t, r);
+    }
+    readToken_pipe_amp(e) {
+      const t = this.input.charCodeAt(this.state.pos + 1);
+      if (t !== e) {
+        if (124 === e) {
+          if (62 === t) return void this.finishOp(39, 2);
+          if (this.hasPlugin('recordAndTuple') && 125 === t) {
+            if ('bar' !== this.getPluginOption('recordAndTuple', 'syntaxType'))
+              throw this.raise(
+                Errors.RecordExpressionBarIncorrectEndSyntaxType,
+                this.state.curPosition()
+              );
+            return (this.state.pos += 2), void this.finishToken(9);
+          }
+          if (this.hasPlugin('recordAndTuple') && 93 === t) {
+            if ('bar' !== this.getPluginOption('recordAndTuple', 'syntaxType'))
+              throw this.raise(
+                Errors.TupleExpressionBarIncorrectEndSyntaxType,
+                this.state.curPosition()
+              );
+            return (this.state.pos += 2), void this.finishToken(4);
+          }
+        }
+        61 !== t ? this.finishOp(124 === e ? 43 : 45, 1) : this.finishOp(30, 2);
+      } else
+        61 === this.input.charCodeAt(this.state.pos + 2)
+          ? this.finishOp(30, 3)
+          : this.finishOp(124 === e ? 41 : 42, 2);
+    }
+    readToken_caret() {
+      const e = this.input.charCodeAt(this.state.pos + 1);
+      if (61 !== e || this.state.inType)
+        if (
+          94 === e &&
+          this.hasPlugin([
+            'pipelineOperator',
+            { proposal: 'hack', topicToken: '^^' }
+          ])
+        ) {
+          this.finishOp(37, 2);
+          94 === this.input.codePointAt(this.state.pos) && this.unexpected();
+        } else this.finishOp(44, 1);
+      else this.finishOp(32, 2);
+    }
+    readToken_atSign() {
+      64 === this.input.charCodeAt(this.state.pos + 1) &&
+      this.hasPlugin([
+        'pipelineOperator',
+        { proposal: 'hack', topicToken: '@@' }
+      ])
+        ? this.finishOp(38, 2)
+        : this.finishOp(26, 1);
+    }
+    readToken_plus_min(e) {
+      const t = this.input.charCodeAt(this.state.pos + 1);
+      t !== e
+        ? 61 === t
+          ? this.finishOp(30, 2)
+          : this.finishOp(53, 1)
+        : this.finishOp(34, 2);
+    }
+    readToken_lt() {
+      const { pos: e } = this.state,
+        t = this.input.charCodeAt(e + 1);
+      if (60 === t)
+        return 61 === this.input.charCodeAt(e + 2)
+          ? void this.finishOp(30, 3)
+          : void this.finishOp(51, 2);
+      61 !== t ? this.finishOp(47, 1) : this.finishOp(49, 2);
+    }
+    readToken_gt() {
+      const { pos: e } = this.state,
+        t = this.input.charCodeAt(e + 1);
+      if (62 === t) {
+        const t = 62 === this.input.charCodeAt(e + 2) ? 3 : 2;
+        return 61 === this.input.charCodeAt(e + t)
+          ? void this.finishOp(30, t + 1)
+          : void this.finishOp(52, t);
+      }
+      61 !== t ? this.finishOp(48, 1) : this.finishOp(49, 2);
+    }
+    readToken_eq_excl(e) {
+      const t = this.input.charCodeAt(this.state.pos + 1);
+      if (61 !== t)
+        return 61 === e && 62 === t
+          ? ((this.state.pos += 2), void this.finishToken(19))
+          : void this.finishOp(61 === e ? 29 : 35, 1);
+      this.finishOp(
+        46,
+        61 === this.input.charCodeAt(this.state.pos + 2) ? 3 : 2
+      );
+    }
+    readToken_question() {
+      const e = this.input.charCodeAt(this.state.pos + 1),
+        t = this.input.charCodeAt(this.state.pos + 2);
+      63 === e
+        ? 61 === t
+          ? this.finishOp(30, 3)
+          : this.finishOp(40, 2)
+        : 46 !== e || (t >= 48 && t <= 57)
+        ? (++this.state.pos, this.finishToken(17))
+        : ((this.state.pos += 2), this.finishToken(18));
+    }
+    getTokenFromCode(e) {
+      switch (e) {
+        case 46:
+          return void this.readToken_dot();
+        case 40:
+          return ++this.state.pos, void this.finishToken(10);
+        case 41:
+          return ++this.state.pos, void this.finishToken(11);
+        case 59:
+          return ++this.state.pos, void this.finishToken(13);
+        case 44:
+          return ++this.state.pos, void this.finishToken(12);
+        case 91:
+          if (
+            this.hasPlugin('recordAndTuple') &&
+            124 === this.input.charCodeAt(this.state.pos + 1)
+          ) {
+            if ('bar' !== this.getPluginOption('recordAndTuple', 'syntaxType'))
+              throw this.raise(
+                Errors.TupleExpressionBarIncorrectStartSyntaxType,
+                this.state.curPosition()
+              );
+            (this.state.pos += 2), this.finishToken(2);
+          } else ++this.state.pos, this.finishToken(0);
+          return;
+        case 93:
+          return ++this.state.pos, void this.finishToken(3);
+        case 123:
+          if (
+            this.hasPlugin('recordAndTuple') &&
+            124 === this.input.charCodeAt(this.state.pos + 1)
+          ) {
+            if ('bar' !== this.getPluginOption('recordAndTuple', 'syntaxType'))
+              throw this.raise(
+                Errors.RecordExpressionBarIncorrectStartSyntaxType,
+                this.state.curPosition()
+              );
+            (this.state.pos += 2), this.finishToken(6);
+          } else ++this.state.pos, this.finishToken(5);
+          return;
+        case 125:
+          return ++this.state.pos, void this.finishToken(8);
+        case 58:
+          return void (this.hasPlugin('functionBind') &&
+          58 === this.input.charCodeAt(this.state.pos + 1)
+            ? this.finishOp(15, 2)
+            : (++this.state.pos, this.finishToken(14)));
+        case 63:
+          return void this.readToken_question();
+        case 96:
+          return void this.readTemplateToken();
+        case 48: {
+          const e = this.input.charCodeAt(this.state.pos + 1);
+          if (120 === e || 88 === e) return void this.readRadixNumber(16);
+          if (111 === e || 79 === e) return void this.readRadixNumber(8);
+          if (98 === e || 66 === e) return void this.readRadixNumber(2);
+        }
+        case 49:
+        case 50:
+        case 51:
+        case 52:
+        case 53:
+        case 54:
+        case 55:
+        case 56:
+        case 57:
+          return void this.readNumber(!1);
+        case 34:
+        case 39:
+          return void this.readString(e);
+        case 47:
+          return void this.readToken_slash();
+        case 37:
+        case 42:
+          return void this.readToken_mult_modulo(e);
+        case 124:
+        case 38:
+          return void this.readToken_pipe_amp(e);
+        case 94:
+          return void this.readToken_caret();
+        case 43:
+        case 45:
+          return void this.readToken_plus_min(e);
+        case 60:
+          return void this.readToken_lt();
+        case 62:
+          return void this.readToken_gt();
+        case 61:
+        case 33:
+          return void this.readToken_eq_excl(e);
+        case 126:
+          return void this.finishOp(36, 1);
+        case 64:
+          return void this.readToken_atSign();
+        case 35:
+          return void this.readToken_numberSign();
+        case 92:
+          return void this.readWord();
+        default:
+          if (isIdentifierStart(e)) return void this.readWord(e);
+      }
+      throw this.raise(
+        Errors.InvalidOrUnexpectedToken,
+        this.state.curPosition(),
+        { unexpected: String.fromCodePoint(e) }
+      );
+    }
+    finishOp(e, t) {
+      const r = this.input.slice(this.state.pos, this.state.pos + t);
+      (this.state.pos += t), this.finishToken(e, r);
+    }
+    readRegexp() {
+      const e = this.state.startLoc,
+        t = this.state.start + 1;
+      let r,
+        s,
+        { pos: i } = this.state;
+      for (; ; ++i) {
+        if (i >= this.length)
+          throw this.raise(
+            Errors.UnterminatedRegExp,
+            createPositionWithColumnOffset(e, 1)
+          );
+        const t = this.input.charCodeAt(i);
+        if (isNewLine(t))
+          throw this.raise(
+            Errors.UnterminatedRegExp,
+            createPositionWithColumnOffset(e, 1)
+          );
+        if (r) r = !1;
+        else {
+          if (91 === t) s = !0;
+          else if (93 === t && s) s = !1;
+          else if (47 === t && !s) break;
+          r = 92 === t;
+        }
+      }
+      const n = this.input.slice(t, i);
+      ++i;
+      let a = '';
+      const o = () => createPositionWithColumnOffset(e, i + 2 - t);
+      for (; i < this.length; ) {
+        const e = this.codePointAtPos(i),
+          t = String.fromCharCode(e);
+        if (VALID_REGEX_FLAGS.has(e))
+          118 === e
+            ? a.includes('u') &&
+              this.raise(Errors.IncompatibleRegExpUVFlags, o())
+            : 117 === e &&
+              a.includes('v') &&
+              this.raise(Errors.IncompatibleRegExpUVFlags, o()),
+            a.includes(t) && this.raise(Errors.DuplicateRegExpFlags, o());
+        else {
+          if (!isIdentifierChar(e) && 92 !== e) break;
+          this.raise(Errors.MalformedRegExpFlags, o());
+        }
+        ++i, (a += t);
+      }
+      (this.state.pos = i), this.finishToken(138, { pattern: n, flags: a });
+    }
+    readInt(e, t, r = !1, s = !0) {
+      const { n: i, pos: n } = readInt(
+        this.input,
+        this.state.pos,
+        this.state.lineStart,
+        this.state.curLine,
+        e,
+        t,
+        r,
+        s,
+        this.errorHandlers_readInt,
+        !1
+      );
+      return (this.state.pos = n), i;
+    }
+    readRadixNumber(e) {
+      const t = this.state.pos,
+        r = this.state.curPosition();
+      let s = !1;
+      this.state.pos += 2;
+      const i = this.readInt(e);
+      null == i &&
+        this.raise(Errors.InvalidDigit, createPositionWithColumnOffset(r, 2), {
+          radix: e
+        });
+      const n = this.input.charCodeAt(this.state.pos);
+      if (110 === n) ++this.state.pos, (s = !0);
+      else if (109 === n) throw this.raise(Errors.InvalidDecimal, r);
+      if (isIdentifierStart(this.codePointAtPos(this.state.pos)))
+        throw this.raise(Errors.NumberIdentifier, this.state.curPosition());
+      if (s) {
+        const e = this.input.slice(t, this.state.pos).replace(/[_n]/g, '');
+        return void this.finishToken(136, e);
+      }
+      this.finishToken(135, i);
+    }
+    readNumber(e) {
+      const t = this.state.pos,
+        r = this.state.curPosition();
+      let s = !1,
+        i = !1,
+        n = !1,
+        a = !1;
+      e ||
+        null !== this.readInt(10) ||
+        this.raise(Errors.InvalidNumber, this.state.curPosition());
+      const o = this.state.pos - t >= 2 && 48 === this.input.charCodeAt(t);
+      if (o) {
+        const e = this.input.slice(t, this.state.pos);
+        if (
+          (this.recordStrictModeErrors(Errors.StrictOctalLiteral, r),
+          !this.state.strict)
+        ) {
+          const t = e.indexOf('_');
+          t > 0 &&
+            this.raise(
+              Errors.ZeroDigitNumericSeparator,
+              createPositionWithColumnOffset(r, t)
+            );
+        }
+        a = o && !/[89]/.test(e);
+      }
+      let c = this.input.charCodeAt(this.state.pos);
+      if (
+        (46 !== c ||
+          a ||
+          (++this.state.pos,
+          this.readInt(10),
+          (s = !0),
+          (c = this.input.charCodeAt(this.state.pos))),
+        (69 !== c && 101 !== c) ||
+          a ||
+          ((c = this.input.charCodeAt(++this.state.pos)),
+          (43 !== c && 45 !== c) || ++this.state.pos,
+          null === this.readInt(10) &&
+            this.raise(Errors.InvalidOrMissingExponent, r),
+          (s = !0),
+          (n = !0),
+          (c = this.input.charCodeAt(this.state.pos))),
+        110 === c &&
+          ((s || o) && this.raise(Errors.InvalidBigIntLiteral, r),
+          ++this.state.pos,
+          (i = !0)),
+        109 === c)
+      ) {
+        this.expectPlugin('decimal', this.state.curPosition()),
+          (n || o) && this.raise(Errors.InvalidDecimal, r),
+          ++this.state.pos;
+        var u = !0;
+      }
+      if (isIdentifierStart(this.codePointAtPos(this.state.pos)))
+        throw this.raise(Errors.NumberIdentifier, this.state.curPosition());
+      const p = this.input.slice(t, this.state.pos).replace(/[_mn]/g, '');
+      if (i) return void this.finishToken(136, p);
+      if (u) return void this.finishToken(137, p);
+      const l = a ? parseInt(p, 8) : parseFloat(p);
+      this.finishToken(135, l);
+    }
+    readCodePoint(e) {
+      const { code: t, pos: r } = readCodePoint(
+        this.input,
+        this.state.pos,
+        this.state.lineStart,
+        this.state.curLine,
+        e,
+        this.errorHandlers_readCodePoint
+      );
+      return (this.state.pos = r), t;
+    }
+    readString(e) {
+      const {
+        str: t,
+        pos: r,
+        curLine: s,
+        lineStart: i
+      } = readStringContents(
+        34 === e ? 'double' : 'single',
+        this.input,
+        this.state.pos + 1,
+        this.state.lineStart,
+        this.state.curLine,
+        this.errorHandlers_readStringContents_string
+      );
+      (this.state.pos = r + 1),
+        (this.state.lineStart = i),
+        (this.state.curLine = s),
+        this.finishToken(134, t);
+    }
+    readTemplateContinuation() {
+      this.match(8) || this.unexpected(null, 8),
+        this.state.pos--,
+        this.readTemplateToken();
+    }
+    readTemplateToken() {
+      const e = this.input[this.state.pos],
+        {
+          str: t,
+          firstInvalidLoc: r,
+          pos: s,
+          curLine: i,
+          lineStart: n
+        } = readStringContents(
+          'template',
+          this.input,
+          this.state.pos + 1,
+          this.state.lineStart,
+          this.state.curLine,
+          this.errorHandlers_readStringContents_template
+        );
+      (this.state.pos = s + 1),
+        (this.state.lineStart = n),
+        (this.state.curLine = i),
+        r &&
+          (this.state.firstInvalidTemplateEscapePos = new Position(
+            r.curLine,
+            r.pos - r.lineStart,
+            this.sourceToOffsetPos(r.pos)
+          )),
+        96 === this.input.codePointAt(s)
+          ? this.finishToken(24, r ? null : e + t + '`')
+          : (this.state.pos++, this.finishToken(25, r ? null : e + t + '${'));
+    }
+    recordStrictModeErrors(e, t) {
+      const r = t.index;
+      this.state.strict && !this.state.strictErrors.has(r)
+        ? this.raise(e, t)
+        : this.state.strictErrors.set(r, [e, t]);
+    }
+    readWord1(e) {
+      this.state.containsEsc = !1;
+      let t = '';
+      const r = this.state.pos;
+      let s = this.state.pos;
+      for (
+        void 0 !== e && (this.state.pos += e <= 65535 ? 1 : 2);
+        this.state.pos < this.length;
+
+      ) {
+        const e = this.codePointAtPos(this.state.pos);
+        if (isIdentifierChar(e)) this.state.pos += e <= 65535 ? 1 : 2;
+        else {
+          if (92 !== e) break;
+          {
+            (this.state.containsEsc = !0),
+              (t += this.input.slice(s, this.state.pos));
+            const e = this.state.curPosition(),
+              i = this.state.pos === r ? isIdentifierStart : isIdentifierChar;
+            if (117 !== this.input.charCodeAt(++this.state.pos)) {
+              this.raise(Errors.MissingUnicodeEscape, this.state.curPosition()),
+                (s = this.state.pos - 1);
+              continue;
+            }
+            ++this.state.pos;
+            const n = this.readCodePoint(!0);
+            null !== n &&
+              (i(n) || this.raise(Errors.EscapedCharNotAnIdentifier, e),
+              (t += String.fromCodePoint(n))),
+              (s = this.state.pos);
+          }
+        }
+      }
+      return t + this.input.slice(s, this.state.pos);
+    }
+    readWord(e) {
+      const t = this.readWord1(e),
+        r = keywords$1.get(t);
+      void 0 !== r
+        ? this.finishToken(r, tokenLabelName(r))
+        : this.finishToken(132, t);
+    }
+    checkKeywordEscapes() {
+      const { type: e } = this.state;
+      tokenIsKeyword(e) &&
+        this.state.containsEsc &&
+        this.raise(Errors.InvalidEscapedReservedWord, this.state.startLoc, {
+          reservedWord: tokenLabelName(e)
+        });
+    }
+    raise(e, t, r = {}) {
+      const s = e(t instanceof Position ? t : t.loc.start, r);
+      if (!(2048 & this.optionFlags)) throw s;
+      return this.isLookahead || this.state.errors.push(s), s;
+    }
+    raiseOverwrite(e, t, r = {}) {
+      const s = t instanceof Position ? t : t.loc.start,
+        i = s.index,
+        n = this.state.errors;
+      for (let t = n.length - 1; t >= 0; t--) {
+        const a = n[t];
+        if (a.loc.index === i) return (n[t] = e(s, r));
+        if (a.loc.index < i) break;
+      }
+      return this.raise(e, t, r);
+    }
+    updateContext(e) {}
+    unexpected(e, t) {
+      throw this.raise(
+        Errors.UnexpectedToken,
+        null != e ? e : this.state.startLoc,
+        { expected: t ? tokenLabelName(t) : null }
+      );
+    }
+    expectPlugin(e, t) {
+      if (this.hasPlugin(e)) return !0;
+      throw this.raise(
+        Errors.MissingPlugin,
+        null != t ? t : this.state.startLoc,
+        { missingPlugin: [e] }
+      );
+    }
+    expectOnePlugin(e) {
+      if (!e.some(e => this.hasPlugin(e)))
+        throw this.raise(Errors.MissingOneOfPlugins, this.state.startLoc, {
+          missingPlugin: e
+        });
+    }
+    errorBuilder(e) {
+      return (t, r, s) => {
+        this.raise(e, buildPosition(t, r, s));
+      };
+    }
+  }
+  class ClassScope {
+    constructor() {
+      (this.privateNames = new Set()),
+        (this.loneAccessors = new Map()),
+        (this.undefinedPrivateNames = new Map());
+    }
+  }
+  class ClassScopeHandler {
+    constructor(e) {
+      (this.parser = void 0),
+        (this.stack = []),
+        (this.undefinedPrivateNames = new Map()),
+        (this.parser = e);
+    }
+    current() {
+      return this.stack[this.stack.length - 1];
+    }
+    enter() {
+      this.stack.push(new ClassScope());
+    }
+    exit() {
+      const e = this.stack.pop(),
+        t = this.current();
+      for (const [r, s] of Array.from(e.undefinedPrivateNames))
+        t
+          ? t.undefinedPrivateNames.has(r) || t.undefinedPrivateNames.set(r, s)
+          : this.parser.raise(Errors.InvalidPrivateFieldResolution, s, {
+              identifierName: r
+            });
+    }
+    declarePrivateName(e, t, r) {
+      const {
+        privateNames: s,
+        loneAccessors: i,
+        undefinedPrivateNames: n
+      } = this.current();
+      let a = s.has(e);
+      if (3 & t) {
+        const r = a && i.get(e);
+        if (r) {
+          (a = (3 & r) === (3 & t) || (4 & r) !== (4 & t)), a || i.delete(e);
+        } else a || i.set(e, t);
+      }
+      a &&
+        this.parser.raise(Errors.PrivateNameRedeclaration, r, {
+          identifierName: e
+        }),
+        s.add(e),
+        n.delete(e);
+    }
+    usePrivateName(e, t) {
+      let r;
+      for (r of this.stack) if (r.privateNames.has(e)) return;
+      r
+        ? r.undefinedPrivateNames.set(e, t)
+        : this.parser.raise(Errors.InvalidPrivateFieldResolution, t, {
+            identifierName: e
+          });
+    }
+  }
+  class ExpressionScope {
+    constructor(e = 0) {
+      this.type = e;
+    }
+    canBeArrowParameterDeclaration() {
+      return 2 === this.type || 1 === this.type;
+    }
+    isCertainlyParameterDeclaration() {
+      return 3 === this.type;
+    }
+  }
+  class ArrowHeadParsingScope extends ExpressionScope {
+    constructor(e) {
+      super(e), (this.declarationErrors = new Map());
+    }
+    recordDeclarationError(e, t) {
+      const r = t.index;
+      this.declarationErrors.set(r, [e, t]);
+    }
+    clearDeclarationError(e) {
+      this.declarationErrors.delete(e);
+    }
+    iterateErrors(e) {
+      this.declarationErrors.forEach(e);
+    }
+  }
+  class ExpressionScopeHandler {
+    constructor(e) {
+      (this.parser = void 0),
+        (this.stack = [new ExpressionScope()]),
+        (this.parser = e);
+    }
+    enter(e) {
+      this.stack.push(e);
+    }
+    exit() {
+      this.stack.pop();
+    }
+    recordParameterInitializerError(e, t) {
+      const r = t.loc.start,
+        { stack: s } = this;
+      let i = s.length - 1,
+        n = s[i];
+      for (; !n.isCertainlyParameterDeclaration(); ) {
+        if (!n.canBeArrowParameterDeclaration()) return;
+        n.recordDeclarationError(e, r), (n = s[--i]);
+      }
+      this.parser.raise(e, r);
+    }
+    recordArrowParameterBindingError(e, t) {
+      const { stack: r } = this,
+        s = r[r.length - 1],
+        i = t.loc.start;
+      if (s.isCertainlyParameterDeclaration()) this.parser.raise(e, i);
+      else {
+        if (!s.canBeArrowParameterDeclaration()) return;
+        s.recordDeclarationError(e, i);
+      }
+    }
+    recordAsyncArrowParametersError(e) {
+      const { stack: t } = this;
+      let r = t.length - 1,
+        s = t[r];
+      for (; s.canBeArrowParameterDeclaration(); )
+        2 === s.type &&
+          s.recordDeclarationError(Errors.AwaitBindingIdentifier, e),
+          (s = t[--r]);
+    }
+    validateAsPattern() {
+      const { stack: e } = this,
+        t = e[e.length - 1];
+      t.canBeArrowParameterDeclaration() &&
+        t.iterateErrors(([t, r]) => {
+          this.parser.raise(t, r);
+          let s = e.length - 2,
+            i = e[s];
+          for (; i.canBeArrowParameterDeclaration(); )
+            i.clearDeclarationError(r.index), (i = e[--s]);
+        });
+    }
+  }
+  function newParameterDeclarationScope() {
+    return new ExpressionScope(3);
+  }
+  function newArrowHeadScope() {
+    return new ArrowHeadParsingScope(1);
+  }
+  function newAsyncArrowScope() {
+    return new ArrowHeadParsingScope(2);
+  }
+  function newExpressionScope() {
+    return new ExpressionScope();
+  }
+  class UtilParser extends Tokenizer {
+    addExtra(e, t, r, s = !0) {
+      if (!e) return;
+      let { extra: i } = e;
+      null == i && ((i = {}), (e.extra = i)),
+        s
+          ? (i[t] = r)
+          : Object.defineProperty(i, t, { enumerable: s, value: r });
+    }
+    isContextual(e) {
+      return this.state.type === e && !this.state.containsEsc;
+    }
+    isUnparsedContextual(e, t) {
+      if (this.input.startsWith(t, e)) {
+        const r = this.input.charCodeAt(e + t.length);
+        return !(isIdentifierChar(r) || 55296 == (64512 & r));
+      }
+      return !1;
+    }
+    isLookaheadContextual(e) {
+      const t = this.nextTokenStart();
+      return this.isUnparsedContextual(t, e);
+    }
+    eatContextual(e) {
+      return !!this.isContextual(e) && (this.next(), !0);
+    }
+    expectContextual(e, t) {
+      if (!this.eatContextual(e)) {
+        if (null != t) throw this.raise(t, this.state.startLoc);
+        this.unexpected(null, e);
+      }
+    }
+    canInsertSemicolon() {
+      return this.match(140) || this.match(8) || this.hasPrecedingLineBreak();
+    }
+    hasPrecedingLineBreak() {
+      return hasNewLine(
+        this.input,
+        this.offsetToSourcePos(this.state.lastTokEndLoc.index),
+        this.state.start
+      );
+    }
+    hasFollowingLineBreak() {
+      return hasNewLine(this.input, this.state.end, this.nextTokenStart());
+    }
+    isLineTerminator() {
+      return this.eat(13) || this.canInsertSemicolon();
+    }
+    semicolon(e = !0) {
+      (e ? this.isLineTerminator() : this.eat(13)) ||
+        this.raise(Errors.MissingSemicolon, this.state.lastTokEndLoc);
+    }
+    expect(e, t) {
+      this.eat(e) || this.unexpected(t, e);
+    }
+    tryParse(e, t = this.state.clone()) {
+      const r = { node: null };
+      try {
+        const s = e((e = null) => {
+          throw ((r.node = e), r);
+        });
+        if (this.state.errors.length > t.errors.length) {
+          const e = this.state;
+          return (
+            (this.state = t),
+            (this.state.tokensLength = e.tokensLength),
+            {
+              node: s,
+              error: e.errors[t.errors.length],
+              thrown: !1,
+              aborted: !1,
+              failState: e
+            }
+          );
+        }
+        return {
+          node: s,
+          error: null,
+          thrown: !1,
+          aborted: !1,
+          failState: null
+        };
+      } catch (e) {
+        const s = this.state;
+        if (((this.state = t), e instanceof SyntaxError))
+          return {
+            node: null,
+            error: e,
+            thrown: !0,
+            aborted: !1,
+            failState: s
+          };
+        if (e === r)
+          return {
+            node: r.node,
+            error: null,
+            thrown: !1,
+            aborted: !0,
+            failState: s
+          };
+        throw e;
+      }
+    }
+    checkExpressionErrors(e, t) {
+      if (!e) return !1;
+      const {
+        shorthandAssignLoc: r,
+        doubleProtoLoc: s,
+        privateKeyLoc: i,
+        optionalParametersLoc: n,
+        voidPatternLoc: a
+      } = e;
+      if (!t) return !!(r || s || n || i || a);
+      null != r && this.raise(Errors.InvalidCoverInitializedName, r),
+        null != s && this.raise(Errors.DuplicateProto, s),
+        null != i && this.raise(Errors.UnexpectedPrivateField, i),
+        null != n && this.unexpected(n),
+        null != a && this.raise(Errors.InvalidCoverDiscardElement, a);
+    }
+    isLiteralPropertyName() {
+      return tokenIsLiteralPropertyName(this.state.type);
+    }
+    isPrivateName(e) {
+      return 'PrivateName' === e.type;
+    }
+    getPrivateNameSV(e) {
+      return e.id.name;
+    }
+    hasPropertyAsPrivateName(e) {
+      return (
+        ('MemberExpression' === e.type ||
+          'OptionalMemberExpression' === e.type) &&
+        this.isPrivateName(e.property)
+      );
+    }
+    isObjectProperty(e) {
+      return 'ObjectProperty' === e.type;
+    }
+    isObjectMethod(e) {
+      return 'ObjectMethod' === e.type;
+    }
+    initializeScopes(e = 'module' === this.options.sourceType) {
+      const t = this.state.labels;
+      this.state.labels = [];
+      const r = this.exportedIdentifiers;
+      this.exportedIdentifiers = new Set();
+      const s = this.inModule;
+      this.inModule = e;
+      const i = this.scope,
+        n = this.getScopeHandler();
+      this.scope = new n(this, e);
+      const a = this.prodParam;
+      this.prodParam = new ProductionParameterHandler();
+      const o = this.classScope;
+      this.classScope = new ClassScopeHandler(this);
+      const c = this.expressionScope;
+      return (
+        (this.expressionScope = new ExpressionScopeHandler(this)),
+        () => {
+          (this.state.labels = t),
+            (this.exportedIdentifiers = r),
+            (this.inModule = s),
+            (this.scope = i),
+            (this.prodParam = a),
+            (this.classScope = o),
+            (this.expressionScope = c);
+        }
+      );
+    }
+    enterInitialScopes() {
+      let e = 0;
+      (this.inModule || 1 & this.optionFlags) && (e |= 2),
+        32 & this.optionFlags && (e |= 1);
+      const t = !this.inModule && 'commonjs' === this.options.sourceType;
+      (t || 2 & this.optionFlags) && (e |= 4), this.prodParam.enter(e);
+      let r = t ? 514 : 1;
+      4 & this.optionFlags && (r |= 512), this.scope.enter(r);
+    }
+    checkDestructuringPrivate(e) {
+      const { privateKeyLoc: t } = e;
+      null !== t && this.expectPlugin('destructuringPrivate', t);
+    }
+  }
+  class ExpressionErrors {
+    constructor() {
+      (this.shorthandAssignLoc = null),
+        (this.doubleProtoLoc = null),
+        (this.privateKeyLoc = null),
+        (this.optionalParametersLoc = null),
+        (this.voidPatternLoc = null);
+    }
+  }
+  class Node {
+    constructor(e, t, r) {
+      (this.type = ''),
+        (this.start = t),
+        (this.end = 0),
+        (this.loc = new SourceLocation(r)),
+        128 & (null == e ? void 0 : e.optionFlags) && (this.range = [t, 0]),
+        null != e && e.filename && (this.loc.filename = e.filename);
+    }
+  }
+  const NodePrototype = Node.prototype;
+  NodePrototype.__clone = function () {
+    const e = new Node(void 0, this.start, this.loc.start),
+      t = Object.keys(this);
+    for (let r = 0, s = t.length; r < s; r++) {
+      const s = t[r];
+      'leadingComments' !== s &&
+        'trailingComments' !== s &&
+        'innerComments' !== s &&
+        (e[s] = this[s]);
+    }
+    return e;
+  };
+  class NodeUtils extends UtilParser {
+    startNode() {
+      const e = this.state.startLoc;
+      return new Node(this, e.index, e);
+    }
+    startNodeAt(e) {
+      return new Node(this, e.index, e);
+    }
+    startNodeAtNode(e) {
+      return this.startNodeAt(e.loc.start);
+    }
+    finishNode(e, t) {
+      return this.finishNodeAt(e, t, this.state.lastTokEndLoc);
+    }
+    finishNodeAt(e, t, r) {
+      return (
+        (e.type = t),
+        (e.end = r.index),
+        (e.loc.end = r),
+        128 & this.optionFlags && (e.range[1] = r.index),
+        4096 & this.optionFlags && this.processComment(e),
+        e
+      );
+    }
+    resetStartLocation(e, t) {
+      (e.start = t.index),
+        (e.loc.start = t),
+        128 & this.optionFlags && (e.range[0] = t.index);
+    }
+    resetEndLocation(e, t = this.state.lastTokEndLoc) {
+      (e.end = t.index),
+        (e.loc.end = t),
+        128 & this.optionFlags && (e.range[1] = t.index);
+    }
+    resetStartLocationFromNode(e, t) {
+      this.resetStartLocation(e, t.loc.start);
+    }
+    castNodeTo(e, t) {
+      return (e.type = t), e;
+    }
+    cloneIdentifier(e) {
+      const { type: t, start: r, end: s, loc: i, range: n, name: a } = e,
+        o = Object.create(NodePrototype);
+      return (
+        (o.type = t),
+        (o.start = r),
+        (o.end = s),
+        (o.loc = i),
+        (o.range = n),
+        (o.name = a),
+        e.extra && (o.extra = e.extra),
+        o
+      );
+    }
+    cloneStringLiteral(e) {
+      const { type: t, start: r, end: s, loc: i, range: n, extra: a } = e,
+        o = Object.create(NodePrototype);
+      return (
+        (o.type = t),
+        (o.start = r),
+        (o.end = s),
+        (o.loc = i),
+        (o.range = n),
+        (o.extra = a),
+        (o.value = e.value),
+        o
+      );
+    }
+  }
   const unwrapParenthesizedExpression = e =>
     'ParenthesizedExpression' === e.type
       ? unwrapParenthesizedExpression(e.expression)
@@ -11408,7 +11646,8 @@ var pffe = (function (exports, path$2, fs) {
                   Errors.InvalidParenthesizedAssignment,
                   e
                 )
-              : 'MemberExpression' === i.type ||
+              : 'CallExpression' === i.type ||
+                'MemberExpression' === i.type ||
                 this.isOptionalMemberExpression(i) ||
                 this.raise(Errors.InvalidParenthesizedAssignment, e)
             : this.raise(Errors.InvalidParenthesizedAssignment, e)),
@@ -11419,9 +11658,10 @@ var pffe = (function (exports, path$2, fs) {
         case 'ArrayPattern':
         case 'AssignmentPattern':
         case 'RestElement':
+        case 'VoidPattern':
           break;
         case 'ObjectExpression':
-          e.type = 'ObjectPattern';
+          this.castNodeTo(e, 'ObjectPattern');
           for (let r = 0, s = e.properties.length, i = s - 1; r < s; r++) {
             var n;
             const s = e.properties[r],
@@ -11449,7 +11689,7 @@ var pffe = (function (exports, path$2, fs) {
             "Internal @babel/parser error (this is a bug, please report it). SpreadElement should be converted by .toAssignable's caller."
           );
         case 'ArrayExpression':
-          (e.type = 'ArrayPattern'),
+          this.castNodeTo(e, 'ArrayPattern'),
             this.toAssignableList(
               e.elements,
               null == (s = e.extra) ? void 0 : s.trailingCommaLoc,
@@ -11459,8 +11699,10 @@ var pffe = (function (exports, path$2, fs) {
         case 'AssignmentExpression':
           '=' !== e.operator &&
             this.raise(Errors.MissingEqInAssignment, e.left.loc.end),
-            (e.type = 'AssignmentPattern'),
+            this.castNodeTo(e, 'AssignmentPattern'),
             delete e.operator,
+            'VoidPattern' === e.left.type &&
+              this.raise(Errors.VoidPatternInitializer, e.left),
             this.toAssignable(e.left, t);
           break;
         case 'ParenthesizedExpression':
@@ -11476,7 +11718,7 @@ var pffe = (function (exports, path$2, fs) {
           e.key
         );
       else if ('SpreadElement' === e.type) {
-        e.type = 'RestElement';
+        this.castNodeTo(e, 'RestElement');
         const s = e.argument;
         this.checkToRestConversion(s, !1),
           this.toAssignable(s, r),
@@ -11487,18 +11729,21 @@ var pffe = (function (exports, path$2, fs) {
       const s = e.length - 1;
       for (let i = 0; i <= s; i++) {
         const n = e[i];
-        if (n) {
-          if ('SpreadElement' === n.type) {
-            n.type = 'RestElement';
-            const e = n.argument;
-            this.checkToRestConversion(e, !0), this.toAssignable(e, r);
-          } else this.toAssignable(n, r);
+        n &&
+          (this.toAssignableListItem(e, i, r),
           'RestElement' === n.type &&
             (i < s
               ? this.raise(Errors.RestTrailingComma, n)
-              : t && this.raise(Errors.RestTrailingComma, t));
-        }
+              : t && this.raise(Errors.RestTrailingComma, t)));
       }
+    }
+    toAssignableListItem(e, t, r) {
+      const s = e[t];
+      if ('SpreadElement' === s.type) {
+        this.castNodeTo(s, 'RestElement');
+        const e = s.argument;
+        this.checkToRestConversion(e, !0), this.toAssignable(e, r);
+      } else this.toAssignable(s, r);
     }
     isAssignable(e, t) {
       switch (e.type) {
@@ -11507,6 +11752,7 @@ var pffe = (function (exports, path$2, fs) {
         case 'ArrayPattern':
         case 'AssignmentPattern':
         case 'RestElement':
+        case 'VoidPattern':
           return !0;
         case 'ObjectExpression': {
           const t = e.properties.length - 1;
@@ -11553,9 +11799,11 @@ var pffe = (function (exports, path$2, fs) {
     }
     parseRestBinding() {
       const e = this.startNode();
+      this.next();
+      const t = this.parseBindingAtom();
       return (
-        this.next(),
-        (e.argument = this.parseBindingAtom()),
+        'VoidPattern' === t.type && this.raise(Errors.UnexpectedVoidPattern, t),
+        (e.argument = t),
         this.finishNode(e, 'RestElement')
       );
     }
@@ -11571,6 +11819,8 @@ var pffe = (function (exports, path$2, fs) {
         }
         case 5:
           return this.parseObjectLike(8, !0);
+        case 88:
+          return this.parseVoidPattern(null);
       }
       return this.parseIdentifier();
     }
@@ -11583,10 +11833,11 @@ var pffe = (function (exports, path$2, fs) {
         else {
           if (this.eat(e)) break;
           if (this.match(21)) {
+            let s = this.parseRestBinding();
             if (
-              (i.push(
-                this.parseAssignableListItemTypes(this.parseRestBinding(), r)
-              ),
+              ((this.hasPlugin('flow') || 2 & r) &&
+                (s = this.parseFunctionParamType(s)),
+              i.push(s),
               !this.checkCommaAfterRest(t))
             ) {
               this.expect(e);
@@ -11594,18 +11845,19 @@ var pffe = (function (exports, path$2, fs) {
             }
           } else {
             const e = [];
-            for (
-              this.match(26) &&
-              this.hasPlugin('decorators') &&
-              this.raise(
-                Errors.UnsupportedParameterDecorator,
-                this.state.startLoc
-              );
-              this.match(26);
+            if (2 & r)
+              for (
+                this.match(26) &&
+                this.hasPlugin('decorators') &&
+                this.raise(
+                  Errors.UnsupportedParameterDecorator,
+                  this.state.startLoc
+                );
+                this.match(26);
 
-            )
-              e.push(this.parseDecorator());
-            i.push(this.parseAssignableListItem(r, e));
+              )
+                e.push(this.parseDecorator());
+            i.push(this.parseBindingElement(r, e));
           }
         }
       return i;
@@ -11613,7 +11865,10 @@ var pffe = (function (exports, path$2, fs) {
     parseBindingRestProperty(e) {
       return (
         this.next(),
-        (e.argument = this.parseIdentifier()),
+        this.hasPlugin('discardBinding') && this.match(88)
+          ? ((e.argument = this.parseVoidPattern(null)),
+            this.raise(Errors.UnexpectedVoidPattern, e.argument))
+          : (e.argument = this.parseIdentifier()),
         this.checkCommaAfterRest(125),
         this.finishNode(e, 'RestElement')
       );
@@ -11623,7 +11878,7 @@ var pffe = (function (exports, path$2, fs) {
       if (21 === e) return this.parseBindingRestProperty(this.startNode());
       const r = this.startNode();
       return (
-        138 === e
+        139 === e
           ? (this.expectPlugin('destructuringPrivate', t),
             this.classScope.usePrivateName(this.state.value, t),
             (r.key = this.parsePrivateName()))
@@ -11632,31 +11887,33 @@ var pffe = (function (exports, path$2, fs) {
         this.parseObjPropValue(r, t, !1, !1, !0, !1)
       );
     }
-    parseAssignableListItem(e, t) {
+    parseBindingElement(e, t) {
       const r = this.parseMaybeDefault();
-      this.parseAssignableListItemTypes(r, e);
-      const s = this.parseMaybeDefault(r.loc.start, r);
-      return t.length && (r.decorators = t), s;
+      (this.hasPlugin('flow') || 2 & e) && this.parseFunctionParamType(r),
+        t.length &&
+          ((r.decorators = t), this.resetStartLocationFromNode(r, t[0]));
+      return this.parseMaybeDefault(r.loc.start, r);
     }
-    parseAssignableListItemTypes(e, t) {
+    parseFunctionParamType(e) {
       return e;
     }
     parseMaybeDefault(e, t) {
-      var r;
       if (
         (null != e || (e = this.state.startLoc),
-        (t = null != (r = t) ? r : this.parseBindingAtom()),
+        (t = null != t ? t : this.parseBindingAtom()),
         !this.eat(29))
       )
         return t;
-      const s = this.startNodeAt(e);
+      const r = this.startNodeAt(e);
       return (
-        (s.left = t),
-        (s.right = this.parseMaybeAssignAllowIn()),
-        this.finishNode(s, 'AssignmentPattern')
+        'VoidPattern' === t.type &&
+          this.raise(Errors.VoidPatternInitializer, t),
+        (r.left = t),
+        (r.right = this.parseMaybeAssignAllowIn()),
+        this.finishNode(r, 'AssignmentPattern')
       );
     }
-    isValidLVal(e, t, r) {
+    isValidLVal(e, t, r, s) {
       switch (e) {
         case 'AssignmentPattern':
           return 'left';
@@ -11670,20 +11927,24 @@ var pffe = (function (exports, path$2, fs) {
           return 'elements';
         case 'ObjectPattern':
           return 'properties';
+        case 'VoidPattern':
+          return !0;
+        case 'CallExpression':
+          if (!t && !this.state.strict && 8192 & this.optionFlags) return !0;
       }
       return !1;
     }
     isOptionalMemberExpression(e) {
       return 'OptionalMemberExpression' === e.type;
     }
-    checkLVal(e, t, r = 64, s = !1, i = !1, n = !1) {
-      var a;
-      const o = e.type;
+    checkLVal(e, t, r = 64, s = !1, i = !1, n = !1, a = !1) {
+      var o;
+      const c = e.type;
       if (this.isObjectMethod(e)) return;
-      const c = this.isOptionalMemberExpression(e);
-      if (c || 'MemberExpression' === o)
+      const u = this.isOptionalMemberExpression(e);
+      if (u || 'MemberExpression' === c)
         return (
-          c &&
+          u &&
             (this.expectPlugin('optionalChainingAssign', e.loc.start),
             'AssignmentExpression' !== t.type &&
               this.raise(Errors.InvalidLhsOptionalChaining, e, {
@@ -11691,33 +11952,42 @@ var pffe = (function (exports, path$2, fs) {
               })),
           void (64 !== r && this.raise(Errors.InvalidPropertyBindingPattern, e))
         );
-      if ('Identifier' === o) {
+      if ('Identifier' === c) {
         this.checkIdentifier(e, r, i);
         const { name: t } = e;
         return void (
           s && (s.has(t) ? this.raise(Errors.ParamDupe, e) : s.add(t))
         );
       }
-      const u = this.isValidLVal(
-        o,
-        !(n || (null != (a = e.extra) && a.parenthesized)) &&
+      'VoidPattern' === c &&
+        'CatchClause' === t.type &&
+        this.raise(Errors.VoidPatternCatchClauseParam, e);
+      const p = unwrapParenthesizedExpression(e);
+      a ||
+        (a =
+          'CallExpression' === p.type &&
+          ('Import' === p.callee.type || 'Super' === p.callee.type));
+      const l = this.isValidLVal(
+        c,
+        a,
+        !(n || (null != (o = e.extra) && o.parenthesized)) &&
           'AssignmentExpression' === t.type,
         r
       );
-      if (!0 === u) return;
-      if (!1 === u) {
+      if (!0 === l) return;
+      if (!1 === l) {
         const s = 64 === r ? Errors.InvalidLhs : Errors.InvalidLhsBinding;
         return void this.raise(s, e, { ancestor: t });
       }
-      let p, l;
-      'string' == typeof u
-        ? ((p = u), (l = 'ParenthesizedExpression' === o))
-        : ([p, l] = u);
-      const h = 'ArrayPattern' === o || 'ObjectPattern' === o ? { type: o } : t,
-        d = e[p];
-      if (Array.isArray(d))
-        for (const e of d) e && this.checkLVal(e, h, r, s, i, l);
-      else d && this.checkLVal(d, h, r, s, i, l);
+      let h, d;
+      'string' == typeof l
+        ? ((h = l), (d = 'ParenthesizedExpression' === c))
+        : ([h, d] = l);
+      const f = 'ArrayPattern' === c || 'ObjectPattern' === c ? { type: c } : t,
+        m = e[h];
+      if (Array.isArray(m))
+        for (const e of m) e && this.checkLVal(e, f, r, s, i, d, !0);
+      else m && this.checkLVal(m, f, r, s, i, d, a);
     }
     checkIdentifier(e, t, r = !1) {
       this.state.strict &&
@@ -11765,6 +12035,7 @@ var pffe = (function (exports, path$2, fs) {
       );
     }
   }
+  const keywordAndTSRelationalOperator = /in(?:stanceof)?|as|satisfies/y;
   function nonNull(e) {
     if (null == e) throw new Error(`Unexpected ${e} value.`);
     return e;
@@ -11796,7 +12067,7 @@ var pffe = (function (exports, path$2, fs) {
     DeclareFunctionHasImplementation:
       'An implementation cannot be declared in ambient contexts.',
     DuplicateAccessibilityModifier: ({ modifier: e }) =>
-      'Accessibility modifier already seen.',
+      `Accessibility modifier already seen: '${e}'.`,
     DuplicateModifier: ({ modifier: e }) => `Duplicate modifier: '${e}'.`,
     EmptyHeritageClauseType: ({ token: e }) => `'${e}' list cannot be empty.`,
     EmptyTypeArguments: 'Type argument list cannot be empty.',
@@ -11820,12 +12091,18 @@ var pffe = (function (exports, path$2, fs) {
       "Index signatures cannot have the 'static' modifier.",
     InitializerNotAllowedInAmbientContext:
       'Initializers are not allowed in ambient contexts.',
+    InvalidHeritageClauseType: ({ token: e }) =>
+      `'${e}' list can only include identifiers or qualified-names with optional type arguments.`,
+    InvalidModifierOnAwaitUsingDeclaration: e =>
+      `'${e}' modifier cannot appear on an await using declaration.`,
     InvalidModifierOnTypeMember: ({ modifier: e }) =>
       `'${e}' modifier cannot appear on a type member.`,
     InvalidModifierOnTypeParameter: ({ modifier: e }) =>
       `'${e}' modifier cannot appear on a type parameter.`,
     InvalidModifierOnTypeParameterPositions: ({ modifier: e }) =>
       `'${e}' modifier can only appear on a type parameter of a class, interface or type alias.`,
+    InvalidModifierOnUsingDeclaration: e =>
+      `'${e}' modifier cannot appear on a using declaration.`,
     InvalidModifiersOrder: ({ orderedModifiers: e }) =>
       `'${e[0]}' modifier must precede '${e[1]}' modifier.`,
     InvalidPropertyAccessAfterInstantiationExpression:
@@ -11836,7 +12113,7 @@ var pffe = (function (exports, path$2, fs) {
       "'interface' declarations must be followed by an identifier.",
     NonAbstractClassHasAbstractMethod:
       'Abstract methods can only appear within an abstract class.',
-    NonClassMethodPropertyHasAbstractModifer:
+    NonClassMethodPropertyHasAbstractModifier:
       "'abstract' modifier can only appear on a class, method, or property declaration.",
     OptionalTypeBeforeRequired:
       'A required element cannot follow an optional element.',
@@ -11886,7 +12163,9 @@ var pffe = (function (exports, path$2, fs) {
     UnsupportedParameterPropertyKind:
       'A parameter property may not be declared using a binding pattern.',
     UnsupportedSignatureParameterKind: ({ type: e }) =>
-      `Name in a signature must be an Identifier, ObjectPattern or ArrayPattern, instead got ${e}.`
+      `Name in a signature must be an Identifier, ObjectPattern or ArrayPattern, instead got ${e}.`,
+    UsingDeclarationInAmbientContext: e =>
+      `'${e}' declarations are not allowed in ambient contexts.`
   });
   function keywordTypeFromName(e) {
     switch (e) {
@@ -11969,7 +12248,7 @@ var pffe = (function (exports, path$2, fs) {
           this.match(5) ||
           this.match(55) ||
           this.match(21) ||
-          this.match(138) ||
+          this.match(139) ||
           this.isLiteralPropertyName()
         );
       }
@@ -11984,18 +12263,19 @@ var pffe = (function (exports, path$2, fs) {
           ? (this.next(), this.tsTokenCanFollowModifier())
           : this.tsNextTokenOnSameLineAndCanFollowModifier();
       }
-      tsParseModifier(e, t) {
+      tsParseModifier(e, t, r) {
         if (
           !tokenIsIdentifier(this.state.type) &&
           58 !== this.state.type &&
           75 !== this.state.type
         )
           return;
-        const r = this.state.value;
-        if (e.includes(r)) {
+        const s = this.state.value;
+        if (e.includes(s)) {
+          if (r && this.match(106)) return;
           if (t && this.tsIsStartOfStaticBlocks()) return;
           if (this.tsTryParse(this.tsNextTokenCanFollowModifier.bind(this)))
-            return r;
+            return s;
         }
       }
       tsParseModifiers(
@@ -12022,7 +12302,7 @@ var pffe = (function (exports, path$2, fs) {
           };
         for (;;) {
           const { startLoc: o } = this.state,
-            c = this.tsParseModifier(e.concat(null != t ? t : []), r);
+            c = this.tsParseModifier(e.concat(null != t ? t : []), r, i.static);
           if (!c) break;
           tsIsAccessModifier(c)
             ? i.accessibility
@@ -12096,31 +12376,70 @@ var pffe = (function (exports, path$2, fs) {
         return (
           this.expect(83),
           this.expect(10),
-          this.match(133) ||
-            this.raise(
-              TSErrors.UnsupportedImportTypeArgument,
-              this.state.startLoc
-            ),
-          (e.argument = super.parseExprAtom()),
-          (this.hasPlugin('importAttributes') ||
-            this.hasPlugin('importAssertions')) &&
-            (e.options = null),
-          this.eat(12) &&
-            (this.expectImportAttributesPlugin(),
-            this.match(11) ||
-              ((e.options = super.parseMaybeAssignAllowIn()), this.eat(12))),
+          this.match(134)
+            ? (e.argument = this.parseStringLiteral(this.state.value))
+            : (this.raise(
+                TSErrors.UnsupportedImportTypeArgument,
+                this.state.startLoc
+              ),
+              (e.argument = super.parseExprAtom())),
+          this.eat(12)
+            ? (e.options = this.tsParseImportTypeOptions())
+            : (e.options = null),
           this.expect(11),
-          this.eat(16) && (e.qualifier = this.tsParseEntityName()),
+          this.eat(16) && (e.qualifier = this.tsParseEntityName(3)),
           this.match(47) && (e.typeParameters = this.tsParseTypeArguments()),
           this.finishNode(e, 'TSImportType')
         );
       }
-      tsParseEntityName(e = !0) {
-        let t = this.parseIdentifier(e);
+      tsParseImportTypeOptions() {
+        const e = this.startNode();
+        this.expect(5);
+        const t = this.startNode();
+        return (
+          this.isContextual(76)
+            ? ((t.method = !1),
+              (t.key = this.parseIdentifier(!0)),
+              (t.computed = !1),
+              (t.shorthand = !1))
+            : this.unexpected(null, 76),
+          this.expect(14),
+          (t.value = this.tsParseImportTypeWithPropertyValue()),
+          (e.properties = [this.finishObjectProperty(t)]),
+          this.eat(12),
+          this.expect(8),
+          this.finishNode(e, 'ObjectExpression')
+        );
+      }
+      tsParseImportTypeWithPropertyValue() {
+        const e = this.startNode(),
+          t = [];
+        for (this.expect(5); !this.match(8); ) {
+          const e = this.state.type;
+          tokenIsIdentifier(e) || 134 === e
+            ? t.push(super.parsePropertyDefinition(null))
+            : this.unexpected(),
+            this.eat(12);
+        }
+        return (
+          (e.properties = t),
+          this.next(),
+          this.finishNode(e, 'ObjectExpression')
+        );
+      }
+      tsParseEntityName(e) {
+        let t;
+        if (1 & e && this.match(78))
+          if (2 & e) t = this.parseIdentifier(!0);
+          else {
+            const e = this.startNode();
+            this.next(), (t = this.finishNode(e, 'ThisExpression'));
+          }
+        else t = this.parseIdentifier(!!(1 & e));
         for (; this.eat(16); ) {
           const r = this.startNodeAtNode(t);
           (r.left = t),
-            (r.right = this.parseIdentifier(e)),
+            (r.right = this.parseIdentifier(!!(1 & e))),
             (t = this.finishNode(r, 'TSQualifiedName'));
         }
         return t;
@@ -12128,7 +12447,7 @@ var pffe = (function (exports, path$2, fs) {
       tsParseTypeReference() {
         const e = this.startNode();
         return (
-          (e.typeName = this.tsParseEntityName()),
+          (e.typeName = this.tsParseEntityName(1)),
           !this.hasPrecedingLineBreak() &&
             this.match(47) &&
             (e.typeParameters = this.tsParseTypeArguments()),
@@ -12155,7 +12474,7 @@ var pffe = (function (exports, path$2, fs) {
           this.expect(87),
           this.match(83)
             ? (e.exprName = this.tsParseImportType())
-            : (e.exprName = this.tsParseEntityName()),
+            : (e.exprName = this.tsParseEntityName(3)),
           !this.hasPrecedingLineBreak() &&
             this.match(47) &&
             (e.typeParameters = this.tsParseTypeArguments()),
@@ -12177,7 +12496,7 @@ var pffe = (function (exports, path$2, fs) {
       }
       tsParseTypeParameters(e) {
         const t = this.startNode();
-        this.match(47) || this.match(142) ? this.next() : this.unexpected();
+        this.match(47) || this.match(143) ? this.next() : this.unexpected();
         const r = { value: -1 };
         return (
           (t.params = this.tsParseBracketedList(
@@ -12250,34 +12569,34 @@ var pffe = (function (exports, path$2, fs) {
         );
       }
       tsParsePropertyOrMethodSignature(e, t) {
-        this.eat(17) && (e.optional = !0);
-        const r = e;
-        if (this.match(10) || this.match(47)) {
+        if (
+          (this.eat(17) && (e.optional = !0), this.match(10) || this.match(47))
+        ) {
           t && this.raise(TSErrors.ReadonlyForMethodSignature, e);
-          const s = r;
-          s.kind &&
+          const r = e;
+          r.kind &&
             this.match(47) &&
             this.raise(
               TSErrors.AccessorCannotHaveTypeParameters,
               this.state.curPosition()
             ),
-            this.tsFillSignature(14, s),
+            this.tsFillSignature(14, r),
             this.tsParseTypeMemberSemicolon();
-          const i = 'parameters',
-            n = 'typeAnnotation';
-          if ('get' === s.kind)
-            s[i].length > 0 &&
+          const s = 'parameters',
+            i = 'typeAnnotation';
+          if ('get' === r.kind)
+            r[s].length > 0 &&
               (this.raise(Errors.BadGetterArity, this.state.curPosition()),
-              this.isThisParam(s[i][0]) &&
+              this.isThisParam(r[s][0]) &&
                 this.raise(
                   TSErrors.AccessorCannotDeclareThisParameter,
                   this.state.curPosition()
                 ));
-          else if ('set' === s.kind) {
-            if (1 !== s[i].length)
+          else if ('set' === r.kind) {
+            if (1 !== r[s].length)
               this.raise(Errors.BadSetterArity, this.state.curPosition());
             else {
-              const e = s[i][0];
+              const e = r[s][0];
               this.isThisParam(e) &&
                 this.raise(
                   TSErrors.AccessorCannotDeclareThisParameter,
@@ -12295,18 +12614,18 @@ var pffe = (function (exports, path$2, fs) {
                     this.state.curPosition()
                   );
             }
-            s[n] && this.raise(TSErrors.SetAccessorCannotHaveReturnType, s[n]);
-          } else s.kind = 'method';
-          return this.finishNode(s, 'TSMethodSignature');
+            r[i] && this.raise(TSErrors.SetAccessorCannotHaveReturnType, r[i]);
+          } else r.kind = 'method';
+          return this.finishNode(r, 'TSMethodSignature');
         }
         {
-          const e = r;
-          t && (e.readonly = !0);
+          const r = e;
+          t && (r.readonly = !0);
           const s = this.tsTryParseTypeAnnotation();
           return (
-            s && (e.typeAnnotation = s),
+            s && (r.typeAnnotation = s),
             this.tsParseTypeMemberSemicolon(),
-            this.finishNode(e, 'TSPropertySignature')
+            this.finishNode(r, 'TSPropertySignature')
           );
         }
       }
@@ -12350,7 +12669,9 @@ var pffe = (function (exports, path$2, fs) {
             'Identifier' !== e.key.type ||
             ('get' !== e.key.name && 'set' !== e.key.name) ||
             !this.tsTokenCanFollowModifier() ||
-            ((e.kind = e.key.name), super.parsePropertyName(e)),
+            ((e.kind = e.key.name),
+            super.parsePropertyName(e),
+            this.match(10) || this.match(47) || this.unexpected(null, 10)),
           this.tsParsePropertyOrMethodSignature(e, !!e.readonly))
         );
       }
@@ -12389,13 +12710,11 @@ var pffe = (function (exports, path$2, fs) {
               this.expectContextual(122))
             : this.eatContextual(122) && (e.readonly = !0),
           this.expect(0);
-        {
-          const t = this.startNode();
-          (t.name = this.tsParseTypeParameterName()),
-            (t.constraint = this.tsExpectThenParseType(58)),
-            (e.typeParameter = this.finishNode(t, 'TSTypeParameter'));
-        }
+        const t = this.startNode();
         return (
+          (t.name = this.tsParseTypeParameterName()),
+          (t.constraint = this.tsExpectThenParseType(58)),
+          (e.typeParameter = this.finishNode(t, 'TSTypeParameter')),
           (e.nameType = this.eatContextual(93) ? this.tsParseType() : null),
           this.expect(3),
           this.match(53)
@@ -12433,59 +12752,59 @@ var pffe = (function (exports, path$2, fs) {
         );
       }
       tsParseTupleElementType() {
-        const { startLoc: e } = this.state,
-          t = this.eat(21);
-        let r, s, i, n;
-        const a = tokenIsKeywordOrIdentifier(this.state.type)
+        const e = this.state.startLoc,
+          t = this.eat(21),
+          { startLoc: r } = this.state;
+        let s, i, n, a;
+        const o = tokenIsKeywordOrIdentifier(this.state.type)
           ? this.lookaheadCharCode()
           : null;
-        if (58 === a)
-          (r = !0),
-            (i = !1),
-            (s = this.parseIdentifier(!0)),
+        if (58 === o)
+          (s = !0),
+            (n = !1),
+            (i = this.parseIdentifier(!0)),
             this.expect(14),
-            (n = this.tsParseType());
-        else if (63 === a) {
-          i = !0;
-          const e = this.state.startLoc,
-            t = this.state.value,
-            a = this.tsParseNonArrayType();
+            (a = this.tsParseType());
+        else if (63 === o) {
+          n = !0;
+          const e = this.state.value,
+            t = this.tsParseNonArrayType();
           58 === this.lookaheadCharCode()
-            ? ((r = !0),
-              (s = this.createIdentifier(this.startNodeAt(e), t)),
+            ? ((s = !0),
+              (i = this.createIdentifier(this.startNodeAt(r), e)),
               this.expect(17),
               this.expect(14),
-              (n = this.tsParseType()))
-            : ((r = !1), (n = a), this.expect(17));
-        } else (n = this.tsParseType()), (i = this.eat(17)), (r = this.eat(14));
-        if (r) {
+              (a = this.tsParseType()))
+            : ((s = !1), (a = t), this.expect(17));
+        } else (a = this.tsParseType()), (n = this.eat(17)), (s = this.eat(14));
+        if (s) {
           let e;
-          s
-            ? ((e = this.startNodeAtNode(s)),
-              (e.optional = i),
-              (e.label = s),
-              (e.elementType = n),
+          i
+            ? ((e = this.startNodeAt(r)),
+              (e.optional = n),
+              (e.label = i),
+              (e.elementType = a),
               this.eat(17) &&
                 ((e.optional = !0),
                 this.raise(
                   TSErrors.TupleOptionalAfterType,
                   this.state.lastTokStartLoc
                 )))
-            : ((e = this.startNodeAtNode(n)),
-              (e.optional = i),
-              this.raise(TSErrors.InvalidTupleMemberLabel, n),
-              (e.label = n),
+            : ((e = this.startNodeAt(r)),
+              (e.optional = n),
+              this.raise(TSErrors.InvalidTupleMemberLabel, a),
+              (e.label = a),
               (e.elementType = this.tsParseType())),
-            (n = this.finishNode(e, 'TSNamedTupleMember'));
-        } else if (i) {
-          const e = this.startNodeAtNode(n);
-          (e.typeAnnotation = n), (n = this.finishNode(e, 'TSOptionalType'));
+            (a = this.finishNode(e, 'TSNamedTupleMember'));
+        } else if (n) {
+          const e = this.startNodeAt(r);
+          (e.typeAnnotation = a), (a = this.finishNode(e, 'TSOptionalType'));
         }
         if (t) {
           const t = this.startNodeAt(e);
-          (t.typeAnnotation = n), (n = this.finishNode(t, 'TSRestType'));
+          (t.typeAnnotation = a), (a = this.finishNode(t, 'TSRestType'));
         }
-        return n;
+        return a;
       }
       tsParseParenthesizedType() {
         const e = this.startNode();
@@ -12510,9 +12829,9 @@ var pffe = (function (exports, path$2, fs) {
       tsParseLiteralTypeNode() {
         const e = this.startNode();
         switch (this.state.type) {
-          case 134:
           case 135:
-          case 133:
+          case 136:
+          case 134:
           case 85:
           case 86:
             e.literal = super.parseExprAtom();
@@ -12542,9 +12861,9 @@ var pffe = (function (exports, path$2, fs) {
       }
       tsParseNonArrayType() {
         switch (this.state.type) {
-          case 133:
           case 134:
           case 135:
+          case 136:
           case 85:
           case 86:
             return this.tsParseLiteralTypeNode();
@@ -12553,7 +12872,7 @@ var pffe = (function (exports, path$2, fs) {
               const e = this.startNode(),
                 t = this.lookahead();
               return (
-                134 !== t.type && 135 !== t.type && this.unexpected(),
+                135 !== t.type && 136 !== t.type && this.unexpected(),
                 (e.literal = this.parseMaybeUnary()),
                 this.finishNode(e, 'TSLiteralType')
               );
@@ -12593,24 +12912,25 @@ var pffe = (function (exports, path$2, fs) {
             }
           }
         }
-        this.unexpected();
+        throw this.unexpected();
       }
       tsParseArrayTypeOrHigher() {
-        let e = this.tsParseNonArrayType();
+        const { startLoc: e } = this.state;
+        let t = this.tsParseNonArrayType();
         for (; !this.hasPrecedingLineBreak() && this.eat(0); )
           if (this.match(3)) {
-            const t = this.startNodeAtNode(e);
-            (t.elementType = e),
+            const r = this.startNodeAt(e);
+            (r.elementType = t),
               this.expect(3),
-              (e = this.finishNode(t, 'TSArrayType'));
+              (t = this.finishNode(r, 'TSArrayType'));
           } else {
-            const t = this.startNodeAtNode(e);
-            (t.objectType = e),
-              (t.indexType = this.tsParseType()),
+            const r = this.startNodeAt(e);
+            (r.objectType = t),
+              (r.indexType = this.tsParseType()),
               this.expect(3),
-              (e = this.finishNode(t, 'TSIndexedAccessType'));
+              (t = this.finishNode(r, 'TSIndexedAccessType'));
           }
-        return e;
+        return t;
       }
       tsParseTypeOperator() {
         const e = this.startNode(),
@@ -12840,7 +13160,7 @@ var pffe = (function (exports, path$2, fs) {
         );
       }
       isAbstractConstructorSignature() {
-        return this.isContextual(124) && 77 === this.lookahead().type;
+        return this.isContextual(124) && this.isLookaheadContextual('new');
       }
       tsParseNonConditionalType() {
         return this.tsIsStartOfFunctionType()
@@ -12872,7 +13192,7 @@ var pffe = (function (exports, path$2, fs) {
           r = this.tsParseDelimitedList('HeritageClauseElement', () => {
             const e = this.startNode();
             return (
-              (e.expression = this.tsParseEntityName()),
+              (e.expression = this.tsParseEntityName(3)),
               this.match(47) &&
                 (e.typeParameters = this.tsParseTypeArguments()),
               this.finishNode(e, 'TSExpressionWithTypeArguments')
@@ -12913,7 +13233,7 @@ var pffe = (function (exports, path$2, fs) {
                 this.tsParseInOutModifiers
               )),
               this.expect(29),
-              this.isContextual(114) && 16 !== this.lookahead().type)
+              this.isContextual(114) && 46 !== this.lookaheadCharCode())
             ) {
               const e = this.startNode();
               return this.next(), this.finishNode(e, 'TSIntrinsicKeyword');
@@ -12924,13 +13244,16 @@ var pffe = (function (exports, path$2, fs) {
           this.finishNode(e, 'TSTypeAliasDeclaration')
         );
       }
-      tsInNoContext(e) {
-        const t = this.state.context;
-        this.state.context = [t[0]];
-        try {
-          return e();
-        } finally {
-          this.state.context = t;
+      tsInTopLevelContext(e) {
+        if (this.curContext() === types.brace) return e();
+        {
+          const t = this.state.context;
+          this.state.context = [t[0]];
+          try {
+            return e();
+          } finally {
+            this.state.context = t;
+          }
         }
       }
       tsInType(e) {
@@ -12972,7 +13295,7 @@ var pffe = (function (exports, path$2, fs) {
       tsParseEnumMember() {
         const e = this.startNode();
         return (
-          (e.id = this.match(133)
+          (e.id = this.match(134)
             ? super.parseStringLiteral(this.state.value)
             : this.parseIdentifier(!0)),
           this.eat(29) && (e.initializer = super.parseMaybeAssignAllowIn()),
@@ -12995,6 +13318,18 @@ var pffe = (function (exports, path$2, fs) {
           this.finishNode(e, 'TSEnumDeclaration')
         );
       }
+      tsParseEnumBody() {
+        const e = this.startNode();
+        return (
+          this.expect(5),
+          (e.members = this.tsParseDelimitedList(
+            'EnumMembers',
+            this.tsParseEnumMember.bind(this)
+          )),
+          this.expect(8),
+          this.finishNode(e, 'TSEnumBody')
+        );
+      }
       tsParseModuleBlock() {
         const e = this.startNode();
         return (
@@ -13014,7 +13349,7 @@ var pffe = (function (exports, path$2, fs) {
           const t = this.startNode();
           this.tsParseModuleOrNamespaceDeclaration(t, !0), (e.body = t);
         } else
-          this.scope.enter(256),
+          this.scope.enter(1024),
             this.prodParam.enter(0),
             (e.body = this.tsParseModuleBlock()),
             this.prodParam.exit(),
@@ -13024,12 +13359,15 @@ var pffe = (function (exports, path$2, fs) {
       tsParseAmbientExternalModuleDeclaration(e) {
         return (
           this.isContextual(112)
-            ? ((e.global = !0), (e.id = this.parseIdentifier()))
-            : this.match(133)
-            ? (e.id = super.parseStringLiteral(this.state.value))
+            ? ((e.kind = 'global'),
+              (e.global = !0),
+              (e.id = this.parseIdentifier()))
+            : this.match(134)
+            ? ((e.kind = 'module'),
+              (e.id = super.parseStringLiteral(this.state.value)))
             : this.unexpected(),
           this.match(5)
-            ? (this.scope.enter(256),
+            ? (this.scope.enter(1024),
               this.prodParam.enter(0),
               (e.body = this.tsParseModuleBlock()),
               this.prodParam.exit(),
@@ -13059,14 +13397,14 @@ var pffe = (function (exports, path$2, fs) {
       tsParseModuleReference() {
         return this.tsIsExternalModuleReference()
           ? this.tsParseExternalModuleReference()
-          : this.tsParseEntityName(!1);
+          : this.tsParseEntityName(0);
       }
       tsParseExternalModuleReference() {
         const e = this.startNode();
         return (
           this.expectContextual(119),
           this.expect(10),
-          this.match(133) || this.unexpected(),
+          this.match(134) || this.unexpected(),
           (e.expression = super.parseExprAtom()),
           this.expect(11),
           (this.sawUnambiguousESM = !0),
@@ -13091,97 +13429,100 @@ var pffe = (function (exports, path$2, fs) {
       }
       tsTryParseDeclare(e) {
         if (this.isLineTerminator()) return;
-        let t,
-          r = this.state.type;
-        return (
-          this.isContextual(100) && ((r = 74), (t = 'let')),
-          this.tsInAmbientContext(() => {
-            switch (r) {
-              case 68:
+        const t = this.state.type;
+        return this.tsInAmbientContext(() => {
+          switch (t) {
+            case 68:
+              return (e.declare = !0), super.parseFunctionStatement(e, !1, !1);
+            case 80:
+              return (e.declare = !0), this.parseClass(e, !0, !1);
+            case 126:
+              return this.tsParseEnumDeclaration(e, { declare: !0 });
+            case 112:
+              return this.tsParseAmbientExternalModuleDeclaration(e);
+            case 100:
+              if (this.state.containsEsc) return;
+            case 75:
+            case 74:
+              return this.match(75) && this.isLookaheadContextual('enum')
+                ? (this.expect(75),
+                  this.tsParseEnumDeclaration(e, { const: !0, declare: !0 }))
+                : ((e.declare = !0),
+                  this.parseVarStatement(e, this.state.value, !0));
+            case 107:
+              if (this.isUsing())
                 return (
-                  (e.declare = !0), super.parseFunctionStatement(e, !1, !1)
+                  this.raise(
+                    TSErrors.InvalidModifierOnUsingDeclaration,
+                    this.state.startLoc,
+                    'declare'
+                  ),
+                  (e.declare = !0),
+                  this.parseVarStatement(e, 'using', !0)
                 );
-              case 80:
-                return (e.declare = !0), this.parseClass(e, !0, !1);
-              case 126:
-                return this.tsParseEnumDeclaration(e, { declare: !0 });
-              case 112:
-                return this.tsParseAmbientExternalModuleDeclaration(e);
-              case 75:
-              case 74:
-                return this.match(75) && this.isLookaheadContextual('enum')
-                  ? (this.expect(75),
-                    this.tsParseEnumDeclaration(e, { const: !0, declare: !0 }))
-                  : ((e.declare = !0),
-                    this.parseVarStatement(e, t || this.state.value, !0));
-              case 129: {
-                const t = this.tsParseInterfaceDeclaration(e, { declare: !0 });
-                if (t) return t;
-              }
-              default:
-                if (tokenIsIdentifier(r))
-                  return this.tsParseDeclaration(e, this.state.value, !0, null);
+              break;
+            case 96:
+              if (this.isAwaitUsing())
+                return (
+                  this.raise(
+                    TSErrors.InvalidModifierOnAwaitUsingDeclaration,
+                    this.state.startLoc,
+                    'declare'
+                  ),
+                  (e.declare = !0),
+                  this.next(),
+                  this.parseVarStatement(e, 'await using', !0)
+                );
+              break;
+            case 129: {
+              const t = this.tsParseInterfaceDeclaration(e, { declare: !0 });
+              if (t) return t;
             }
-          })
-        );
+            default:
+              if (tokenIsIdentifier(t))
+                return this.tsParseDeclaration(e, this.state.type, !0, null);
+          }
+        });
       }
       tsTryParseExportDeclaration() {
         return this.tsParseDeclaration(
           this.startNode(),
-          this.state.value,
+          this.state.type,
           !0,
           null
         );
       }
-      tsParseExpressionStatement(e, t, r) {
-        switch (t.name) {
-          case 'declare': {
-            const t = this.tsTryParseDeclare(e);
-            return t && (t.declare = !0), t;
-          }
-          case 'global':
-            if (this.match(5)) {
-              this.scope.enter(256), this.prodParam.enter(0);
-              const r = e;
-              return (
-                (r.global = !0),
-                (r.id = t),
-                (r.body = this.tsParseModuleBlock()),
-                this.scope.exit(),
-                this.prodParam.exit(),
-                this.finishNode(r, 'TSModuleDeclaration')
-              );
-            }
-            break;
-          default:
-            return this.tsParseDeclaration(e, t.name, !1, r);
-        }
-      }
       tsParseDeclaration(e, t, r, s) {
         switch (t) {
-          case 'abstract':
+          case 124:
             if (
               this.tsCheckLineTerminator(r) &&
               (this.match(80) || tokenIsIdentifier(this.state.type))
             )
               return this.tsParseAbstractDeclaration(e, s);
             break;
-          case 'module':
+          case 127:
             if (this.tsCheckLineTerminator(r)) {
-              if (this.match(133))
+              if (this.match(134))
                 return this.tsParseAmbientExternalModuleDeclaration(e);
               if (tokenIsIdentifier(this.state.type))
-                return this.tsParseModuleOrNamespaceDeclaration(e);
+                return (
+                  (e.kind = 'module'),
+                  this.tsParseModuleOrNamespaceDeclaration(e)
+                );
             }
             break;
-          case 'namespace':
+          case 128:
             if (
               this.tsCheckLineTerminator(r) &&
               tokenIsIdentifier(this.state.type)
             )
-              return this.tsParseModuleOrNamespaceDeclaration(e);
+              return (
+                (e.kind = 'namespace'),
+                this.tsParseModuleOrNamespaceDeclaration(e)
+              );
             break;
-          case 'type':
+          case 130:
             if (
               this.tsCheckLineTerminator(r) &&
               tokenIsIdentifier(this.state.type)
@@ -13222,7 +13563,7 @@ var pffe = (function (exports, path$2, fs) {
         const e = this.startNode();
         return (
           (e.params = this.tsInType(() =>
-            this.tsInNoContext(
+            this.tsInTopLevelContext(
               () => (
                 this.expect(47),
                 this.tsParseDelimitedList(
@@ -13247,8 +13588,8 @@ var pffe = (function (exports, path$2, fs) {
       isExportDefaultSpecifier() {
         return !this.tsIsDeclarationStart() && super.isExportDefaultSpecifier();
       }
-      parseAssignableListItem(e, t) {
-        const r = this.state.startLoc,
+      parseBindingElement(e, t) {
+        const r = t.length ? t[0].loc.start : this.state.startLoc,
           s = {};
         this.tsParseModifiers(
           {
@@ -13269,7 +13610,7 @@ var pffe = (function (exports, path$2, fs) {
           !(i || a || n) ||
           this.raise(TSErrors.UnexpectedParameterModifier, r);
         const o = this.parseMaybeDefault();
-        this.parseAssignableListItemTypes(o, e);
+        2 & e && this.parseFunctionParamType(o);
         const c = this.parseMaybeDefault(o.loc.start, o);
         if (i || a || n) {
           const e = this.startNodeAt(r);
@@ -13338,12 +13679,12 @@ var pffe = (function (exports, path$2, fs) {
       toReferencedList(e, t) {
         return this.tsCheckForInvalidTypeCasts(e), e;
       }
-      parseArrayLike(e, t, r, s) {
-        const i = super.parseArrayLike(e, t, r, s);
+      parseArrayLike(e, t, r) {
+        const s = super.parseArrayLike(e, t, r);
         return (
-          'ArrayExpression' === i.type &&
-            this.tsCheckForInvalidTypeCasts(i.elements),
-          i
+          'ArrayExpression' === s.type &&
+            this.tsCheckForInvalidTypeCasts(s.elements),
+          s
         );
       }
       parseSubscript(e, t, r, s) {
@@ -13362,7 +13703,7 @@ var pffe = (function (exports, path$2, fs) {
           const a = this.tsTryParseAndCatch(() => {
             if (!r && this.atPossibleAsyncArrow(e)) {
               const e = this.tsTryParseGenericAsyncArrowFunction(t);
-              if (e) return e;
+              if (e) return (s.stop = !0), e;
             }
             const a = this.tsParseTypeArgumentsInExpression();
             if (!a) return;
@@ -13376,7 +13717,7 @@ var pffe = (function (exports, path$2, fs) {
               const r = this.startNodeAt(t);
               return (
                 (r.callee = e),
-                (r.arguments = this.parseCallExpressionArguments(11, !1)),
+                (r.arguments = this.parseCallExpressionArguments()),
                 this.tsCheckForInvalidTypeCasts(r.arguments),
                 (r.typeParameters = a),
                 s.optionalChainMember && (r.optional = i),
@@ -13388,6 +13729,8 @@ var pffe = (function (exports, path$2, fs) {
               48 === o ||
               52 === o ||
               (10 !== o &&
+                93 !== o &&
+                120 !== o &&
                 tokenCanStartExpression(o) &&
                 !this.hasPrecedingLineBreak())
             )
@@ -13402,12 +13745,15 @@ var pffe = (function (exports, path$2, fs) {
           if ((n && this.unexpected(n, 10), a))
             return (
               'TSInstantiationExpression' === a.type &&
-                (this.match(16) ||
+                ((this.match(16) ||
                   (this.match(18) && 40 !== this.lookaheadCharCode())) &&
-                this.raise(
-                  TSErrors.InvalidPropertyAccessAfterInstantiationExpression,
-                  this.state.startLoc
-                ),
+                  this.raise(
+                    TSErrors.InvalidPropertyAccessAfterInstantiationExpression,
+                    this.state.startLoc
+                  ),
+                this.match(16) ||
+                  this.match(18) ||
+                  (a.expression = super.stopParseSubscript(e, s))),
               a
             );
         }
@@ -13480,7 +13826,7 @@ var pffe = (function (exports, path$2, fs) {
             : (e.importKind = 'type' === r || 'typeof' === r ? r : 'value');
       }
       parseImport(e) {
-        if (this.match(133))
+        if (this.match(134))
           return (e.importKind = 'value'), super.parseImport(e);
         let t;
         if (
@@ -13506,15 +13852,13 @@ var pffe = (function (exports, path$2, fs) {
       }
       parseExport(e, t) {
         if (this.match(83)) {
-          this.next();
           const t = e;
+          this.next();
           let r = null;
-          return (
-            this.isContextual(130) && this.isPotentialImportPhase(!1)
-              ? (r = this.parseMaybeImportPhase(t, !1))
-              : (t.importKind = 'value'),
-            this.tsParseImportEqualsDeclaration(t, r, !0)
-          );
+          this.isContextual(130) && this.isPotentialImportPhase(!1)
+            ? (r = this.parseMaybeImportPhase(t, !1))
+            : (t.importKind = 'value');
+          return this.tsParseImportEqualsDeclaration(t, r, !0);
         }
         if (this.eat(29)) {
           const t = e;
@@ -13537,7 +13881,7 @@ var pffe = (function (exports, path$2, fs) {
         return super.parseExport(e, t);
       }
       isAbstractClass() {
-        return this.isContextual(124) && 80 === this.lookahead().type;
+        return this.isContextual(124) && this.isLookaheadContextual('class');
       }
       parseExportDefaultExpression() {
         if (this.isAbstractClass()) {
@@ -13554,9 +13898,18 @@ var pffe = (function (exports, path$2, fs) {
         const { isAmbientContext: s } = this.state,
           i = super.parseVarStatement(e, t, r || s);
         if (!s) return i;
+        if (!e.declare && ('using' === t || 'await using' === t))
+          return (
+            this.raiseOverwrite(
+              TSErrors.UsingDeclarationInAmbientContext,
+              e,
+              t
+            ),
+            i
+          );
         for (const { id: e, init: r } of i.declarations)
           r &&
-            ('const' !== t || e.typeAnnotation
+            ('var' === t || 'let' === t || e.typeAnnotation
               ? this.raise(TSErrors.InitializerNotAllowedInAmbientContext, r)
               : isValidAmbientConstInitializer(r, this.hasPlugin('estree')) ||
                 this.raise(
@@ -13566,16 +13919,69 @@ var pffe = (function (exports, path$2, fs) {
         return i;
       }
       parseStatementContent(e, t) {
-        if (this.match(75) && this.isLookaheadContextual('enum')) {
-          const e = this.startNode();
-          return this.expect(75), this.tsParseEnumDeclaration(e, { const: !0 });
-        }
-        if (this.isContextual(126))
-          return this.tsParseEnumDeclaration(this.startNode());
-        if (this.isContextual(129)) {
-          const e = this.tsParseInterfaceDeclaration(this.startNode());
-          if (e) return e;
-        }
+        if (!this.state.containsEsc)
+          switch (this.state.type) {
+            case 75:
+              if (this.isLookaheadContextual('enum')) {
+                const e = this.startNode();
+                return (
+                  this.expect(75), this.tsParseEnumDeclaration(e, { const: !0 })
+                );
+              }
+              break;
+            case 124:
+            case 125:
+              if (
+                this.nextTokenIsIdentifierAndNotTSRelationalOperatorOnSameLine()
+              ) {
+                const e = this.state.type,
+                  r = this.startNode();
+                this.next();
+                const s =
+                  125 === e
+                    ? this.tsTryParseDeclare(r)
+                    : this.tsParseAbstractDeclaration(r, t);
+                return s
+                  ? (125 === e && (s.declare = !0), s)
+                  : ((r.expression = this.createIdentifier(
+                      this.startNodeAt(r.loc.start),
+                      125 === e ? 'declare' : 'abstract'
+                    )),
+                    this.semicolon(!1),
+                    this.finishNode(r, 'ExpressionStatement'));
+              }
+              break;
+            case 126:
+              return this.tsParseEnumDeclaration(this.startNode());
+            case 112:
+              if (123 === this.lookaheadCharCode()) {
+                const e = this.startNode();
+                return this.tsParseAmbientExternalModuleDeclaration(e);
+              }
+              break;
+            case 129: {
+              const e = this.tsParseInterfaceDeclaration(this.startNode());
+              if (e) return e;
+              break;
+            }
+            case 127:
+              if (this.nextTokenIsIdentifierOrStringLiteralOnSameLine()) {
+                const e = this.startNode();
+                return this.next(), this.tsParseDeclaration(e, 127, !1, t);
+              }
+              break;
+            case 128:
+              if (this.nextTokenIsIdentifierOnSameLine()) {
+                const e = this.startNode();
+                return this.next(), this.tsParseDeclaration(e, 128, !1, t);
+              }
+              break;
+            case 130:
+              if (this.nextTokenIsIdentifierOnSameLine()) {
+                const e = this.startNode();
+                return this.next(), this.tsParseTypeAliasDeclaration(e);
+              }
+          }
         return super.parseStatementContent(e, t);
       }
       parseAccessModifier() {
@@ -13654,25 +14060,19 @@ var pffe = (function (exports, path$2, fs) {
             this.match(10) &&
             this.raise(TSErrors.ClassMethodHasDeclare, e);
       }
-      parseExpressionStatement(e, t, r) {
-        return (
-          ('Identifier' === t.type
-            ? this.tsParseExpressionStatement(e, t, r)
-            : void 0) || super.parseExpressionStatement(e, t, r)
-        );
-      }
       shouldParseExportDeclaration() {
         return (
           !!this.tsIsDeclarationStart() || super.shouldParseExportDeclaration()
         );
       }
       parseConditional(e, t, r) {
-        if (!this.state.maybeInArrowParameters || !this.match(17))
-          return super.parseConditional(e, t, r);
-        const s = this.tryParse(() => super.parseConditional(e, t));
-        return s.node
-          ? (s.error && (this.state = s.failState), s.node)
-          : (s.error && super.setOptionalParametersError(r, s.error), e);
+        if (!this.match(17)) return e;
+        if (this.state.maybeInArrowParameters) {
+          const t = this.lookaheadCharCode();
+          if (44 === t || 61 === t || 58 === t || 41 === t)
+            return this.setOptionalParametersError(r), e;
+        }
+        return super.parseConditional(e, t, r);
       }
       parseParenItem(e, t) {
         const r = super.parseParenItem(e, t);
@@ -13711,7 +14111,9 @@ var pffe = (function (exports, path$2, fs) {
               'TSTypeAliasDeclaration' === s.type ||
               r) &&
               (e.exportKind = 'type'),
-            r && (this.resetStartLocation(s, t), (s.declare = !0)),
+            r &&
+              'TSImportEqualsDeclaration' !== s.type &&
+              (this.resetStartLocation(s, t), (s.declare = !0)),
             s)
           : null;
       }
@@ -13750,7 +14152,10 @@ var pffe = (function (exports, path$2, fs) {
             {
               propertyName:
                 'Identifier' !== t.type || e.computed
-                  ? `[${this.input.slice(t.start, t.end)}]`
+                  ? `[${this.input.slice(
+                      this.offsetToSourcePos(t.start),
+                      this.offsetToSourcePos(t.end)
+                    )}]`
                   : t.name
             }
           );
@@ -13791,17 +14196,24 @@ var pffe = (function (exports, path$2, fs) {
       }
       declareClassPrivateMethodInScope(e, t) {
         'TSDeclareMethod' !== e.type &&
-          ('MethodDefinition' !== e.type ||
-            hasOwnProperty.call(e.value, 'body')) &&
-          super.declareClassPrivateMethodInScope(e, t);
+          (('MethodDefinition' === e.type && null == e.value.body) ||
+            super.declareClassPrivateMethodInScope(e, t));
       }
       parseClassSuper(e) {
-        super.parseClassSuper(e),
-          e.superClass &&
+        if ((super.parseClassSuper(e), e.superClass))
+          if ('TSInstantiationExpression' === e.superClass.type) {
+            const t = e.superClass,
+              r = t.expression;
+            this.takeSurroundingComments(r, r.start, r.end);
+            const s = t.typeParameters;
+            this.takeSurroundingComments(s, s.start, s.end),
+              (e.superClass = r),
+              (e.superTypeParameters = s);
+          } else
             (this.match(47) || this.match(51)) &&
-            (e.superTypeParameters = this.tsParseTypeArgumentsInExpression()),
-          this.eatContextual(113) &&
-            (e.implements = this.tsParseHeritageClause('implements'));
+              (e.superTypeParameters = this.tsParseTypeArgumentsInExpression());
+        this.eatContextual(113) &&
+          (e.implements = this.tsParseHeritageClause('implements'));
       }
       parseObjPropValue(e, t, r, s, i, n, a) {
         const o = this.tsTryParseTypeParameters(this.tsParseConstModifier);
@@ -13832,7 +14244,7 @@ var pffe = (function (exports, path$2, fs) {
       parseMaybeAssign(e, t) {
         var r, s, i, n, a;
         let o, c, u, p;
-        if (this.hasPlugin('jsx') && (this.match(142) || this.match(47))) {
+        if (this.hasPlugin('jsx') && (this.match(143) || this.match(47))) {
           if (
             ((o = this.state.clone()),
             (c = this.tryParse(() => super.parseMaybeAssign(e, t), o)),
@@ -13910,11 +14322,10 @@ var pffe = (function (exports, path$2, fs) {
         }
         return super.parseArrow(e);
       }
-      parseAssignableListItemTypes(e, t) {
-        if (!(2 & t)) return e;
+      parseFunctionParamType(e) {
         this.eat(17) && (e.optional = !0);
-        const r = this.tsTryParseTypeAnnotation();
-        return r && (e.typeAnnotation = r), this.resetEndLocation(e), e;
+        const t = this.tsTryParseTypeAnnotation();
+        return t && (e.typeAnnotation = t), this.resetEndLocation(e), e;
       }
       isAssignable(e, t) {
         switch (e.type) {
@@ -13976,21 +14387,20 @@ var pffe = (function (exports, path$2, fs) {
             super.checkToRestConversion(e, t);
         }
       }
-      isValidLVal(e, t, r) {
+      isValidLVal(e, t, r, s) {
         switch (e) {
           case 'TSTypeCastExpression':
             return !0;
           case 'TSParameterProperty':
             return 'parameter';
           case 'TSNonNullExpression':
-          case 'TSInstantiationExpression':
             return 'expression';
           case 'TSAsExpression':
           case 'TSSatisfiesExpression':
           case 'TSTypeAssertion':
-            return (64 !== r || !t) && ['expression', !0];
+            return (64 !== s || !r) && ['expression', !0];
           default:
-            return super.isValidLVal(e, t, r);
+            return super.isValidLVal(e, t, r, s);
         }
       }
       parseBindingAtom() {
@@ -13998,16 +14408,16 @@ var pffe = (function (exports, path$2, fs) {
           ? this.parseIdentifier(!0)
           : super.parseBindingAtom();
       }
-      parseMaybeDecoratorArguments(e) {
+      parseMaybeDecoratorArguments(e, t) {
         if (this.match(47) || this.match(51)) {
-          const t = this.tsParseTypeArgumentsInExpression();
+          const r = this.tsParseTypeArgumentsInExpression();
           if (this.match(10)) {
-            const r = super.parseMaybeDecoratorArguments(e);
-            return (r.typeParameters = t), r;
+            const s = super.parseMaybeDecoratorArguments(e, t);
+            return (s.typeParameters = r), s;
           }
           this.unexpected(null, 10);
         }
-        return super.parseMaybeDecoratorArguments(e);
+        return super.parseMaybeDecoratorArguments(e, t);
       }
       checkCommaAfterRest(e) {
         return this.state.isAmbientContext &&
@@ -14049,13 +14459,11 @@ var pffe = (function (exports, path$2, fs) {
         const { type: e } = this.state;
         return 51 === e ? ((this.state.pos -= 2), this.finishOp(47, 1), 47) : e;
       }
-      toAssignableList(e, t, r) {
-        for (let t = 0; t < e.length; t++) {
-          const r = e[t];
-          'TSTypeCastExpression' === (null == r ? void 0 : r.type) &&
-            (e[t] = this.typeCastToParameter(r));
-        }
-        super.toAssignableList(e, t, r);
+      toAssignableListItem(e, t, r) {
+        const s = e[t];
+        'TSTypeCastExpression' === s.type &&
+          (e[t] = this.typeCastToParameter(s)),
+          super.toAssignableListItem(e, t, r);
       }
       typeCastToParameter(e) {
         return (
@@ -14118,24 +14526,26 @@ var pffe = (function (exports, path$2, fs) {
             (e.abstract = !0),
             this.maybeTakeDecorators(t, this.parseClass(e, !0, !1))
           );
-        if (this.isContextual(129)) {
-          if (!this.hasFollowingLineBreak())
-            return (
-              (e.abstract = !0),
-              this.raise(TSErrors.NonClassMethodPropertyHasAbstractModifer, e),
-              this.tsParseInterfaceDeclaration(e)
-            );
-        } else this.unexpected(null, 80);
+        if (this.isContextual(129))
+          return this.hasFollowingLineBreak()
+            ? null
+            : ((e.abstract = !0),
+              this.raise(TSErrors.NonClassMethodPropertyHasAbstractModifier, e),
+              this.tsParseInterfaceDeclaration(e));
+        throw this.unexpected(null, 80);
       }
       parseMethod(e, t, r, s, i, n, a) {
         const o = super.parseMethod(e, t, r, s, i, n, a);
-        if (o.abstract) {
-          if (this.hasPlugin('estree') ? !!o.value.body : !!o.body) {
+        if (o.abstract || 'TSAbstractMethodDefinition' === o.type) {
+          if ((this.hasPlugin('estree') ? o.value : o).body) {
             const { key: e } = o;
             this.raise(TSErrors.AbstractMethodHasImplementation, o, {
               methodName:
                 'Identifier' !== e.type || o.computed
-                  ? `[${this.input.slice(e.start, e.end)}]`
+                  ? `[${this.input.slice(
+                      this.offsetToSourcePos(e.start),
+                      this.offsetToSourcePos(e.end)
+                    )}]`
                   : e.name
             });
           }
@@ -14220,8 +14630,146 @@ var pffe = (function (exports, path$2, fs) {
           c &&
             this.eatContextual(93) &&
             (e[i] = t ? this.parseIdentifier() : this.parseModuleExportName()),
-          e[i] || (e[i] = cloneIdentifier(e[s])),
+          e[i] || (e[i] = this.cloneIdentifier(e[s])),
           t && this.checkIdentifier(e[i], o ? 4098 : 4096);
+      }
+      fillOptionalPropertiesForTSESLint(e) {
+        switch (e.type) {
+          case 'ExpressionStatement':
+            return void (null != e.directive || (e.directive = void 0));
+          case 'RestElement':
+            e.value = void 0;
+          case 'Identifier':
+          case 'ArrayPattern':
+          case 'AssignmentPattern':
+          case 'ObjectPattern':
+            return (
+              null != e.decorators || (e.decorators = []),
+              null != e.optional || (e.optional = !1),
+              void (null != e.typeAnnotation || (e.typeAnnotation = void 0))
+            );
+          case 'TSParameterProperty':
+            return (
+              null != e.accessibility || (e.accessibility = void 0),
+              null != e.decorators || (e.decorators = []),
+              null != e.override || (e.override = !1),
+              null != e.readonly || (e.readonly = !1),
+              void (null != e.static || (e.static = !1))
+            );
+          case 'TSEmptyBodyFunctionExpression':
+            e.body = null;
+          case 'TSDeclareFunction':
+          case 'FunctionDeclaration':
+          case 'FunctionExpression':
+          case 'ClassMethod':
+          case 'ClassPrivateMethod':
+            return (
+              null != e.declare || (e.declare = !1),
+              null != e.returnType || (e.returnType = void 0),
+              void (null != e.typeParameters || (e.typeParameters = void 0))
+            );
+          case 'Property':
+            return void (null != e.optional || (e.optional = !1));
+          case 'TSMethodSignature':
+          case 'TSPropertySignature':
+            null != e.optional || (e.optional = !1);
+          case 'TSIndexSignature':
+            return (
+              null != e.accessibility || (e.accessibility = void 0),
+              null != e.readonly || (e.readonly = !1),
+              void (null != e.static || (e.static = !1))
+            );
+          case 'TSAbstractPropertyDefinition':
+          case 'PropertyDefinition':
+          case 'TSAbstractAccessorProperty':
+          case 'AccessorProperty':
+            null != e.declare || (e.declare = !1),
+              null != e.definite || (e.definite = !1),
+              null != e.readonly || (e.readonly = !1),
+              null != e.typeAnnotation || (e.typeAnnotation = void 0);
+          case 'TSAbstractMethodDefinition':
+          case 'MethodDefinition':
+            return (
+              null != e.accessibility || (e.accessibility = void 0),
+              null != e.decorators || (e.decorators = []),
+              null != e.override || (e.override = !1),
+              void (null != e.optional || (e.optional = !1))
+            );
+          case 'ClassExpression':
+            null != e.id || (e.id = null);
+          case 'ClassDeclaration':
+            return (
+              null != e.abstract || (e.abstract = !1),
+              null != e.declare || (e.declare = !1),
+              null != e.decorators || (e.decorators = []),
+              null != e.implements || (e.implements = []),
+              null != e.superTypeArguments || (e.superTypeArguments = void 0),
+              void (null != e.typeParameters || (e.typeParameters = void 0))
+            );
+          case 'TSTypeAliasDeclaration':
+          case 'VariableDeclaration':
+            return void (null != e.declare || (e.declare = !1));
+          case 'VariableDeclarator':
+            return void (null != e.definite || (e.definite = !1));
+          case 'TSEnumDeclaration':
+            return (
+              null != e.const || (e.const = !1),
+              void (null != e.declare || (e.declare = !1))
+            );
+          case 'TSEnumMember':
+            return void (null != e.computed || (e.computed = !1));
+          case 'TSImportType':
+            return (
+              null != e.qualifier || (e.qualifier = null),
+              void (null != e.options || (e.options = null))
+            );
+          case 'TSInterfaceDeclaration':
+            return (
+              null != e.declare || (e.declare = !1),
+              void (null != e.extends || (e.extends = []))
+            );
+          case 'TSMappedType':
+            return (
+              null != e.optional || (e.optional = !1),
+              void (null != e.readonly || (e.readonly = void 0))
+            );
+          case 'TSModuleDeclaration':
+            return (
+              null != e.declare || (e.declare = !1),
+              void (null != e.global || (e.global = 'global' === e.kind))
+            );
+          case 'TSTypeParameter':
+            return (
+              null != e.const || (e.const = !1),
+              null != e.in || (e.in = !1),
+              void (null != e.out || (e.out = !1))
+            );
+        }
+      }
+      chStartsBindingIdentifierAndNotRelationalOperator(e, t) {
+        if (isIdentifierStart(e)) {
+          if (
+            ((keywordAndTSRelationalOperator.lastIndex = t),
+            keywordAndTSRelationalOperator.test(this.input))
+          ) {
+            const e = this.codePointAtPos(
+              keywordAndTSRelationalOperator.lastIndex
+            );
+            if (!isIdentifierChar(e) && 92 !== e) return !1;
+          }
+          return !0;
+        }
+        return 92 === e;
+      }
+      nextTokenIsIdentifierAndNotTSRelationalOperatorOnSameLine() {
+        const e = this.nextTokenInLineStart(),
+          t = this.codePointAtPos(e);
+        return this.chStartsBindingIdentifierAndNotRelationalOperator(t, e);
+      }
+      nextTokenIsIdentifierOrStringLiteralOnSameLine() {
+        const e = this.nextTokenInLineStart(),
+          t = this.codePointAtPos(e);
+        return this.chStartsBindingIdentifier(t, e) || 34 === t || 39 === t;
       }
     };
   function isPossiblyLiteralEnum(e) {
@@ -14277,14 +14825,14 @@ var pffe = (function (exports, path$2, fs) {
   var placeholders = e =>
       class extends e {
         parsePlaceholder(e) {
-          if (this.match(144)) {
+          if (this.match(133)) {
             const t = this.startNode();
             return (
               this.next(),
               this.assertNoSpace(),
               (t.name = super.parseIdentifier(!0)),
               this.assertNoSpace(),
-              this.expect(144),
+              this.expect(133),
               this.finishPlaceholder(t, e)
             );
           }
@@ -14300,7 +14848,7 @@ var pffe = (function (exports, path$2, fs) {
         }
         getTokenFromCode(e) {
           37 === e && 37 === this.input.charCodeAt(this.state.pos + 1)
-            ? this.finishOp(144, 2)
+            ? this.finishOp(133, 2)
             : super.getTokenFromCode(e);
         }
         parseExprAtom(e) {
@@ -14314,11 +14862,22 @@ var pffe = (function (exports, path$2, fs) {
         checkReservedWord(e, t, r, s) {
           void 0 !== e && super.checkReservedWord(e, t, r, s);
         }
+        cloneIdentifier(e) {
+          const t = super.cloneIdentifier(e);
+          return (
+            'Placeholder' === t.type && (t.expectedNode = e.expectedNode), t
+          );
+        }
+        cloneStringLiteral(e) {
+          return 'Placeholder' === e.type
+            ? this.cloneIdentifier(e)
+            : super.cloneStringLiteral(e);
+        }
         parseBindingAtom() {
           return this.parsePlaceholder('Pattern') || super.parseBindingAtom();
         }
-        isValidLVal(e, t, r) {
-          return 'Placeholder' === e || super.isValidLVal(e, t, r);
+        isValidLVal(e, t, r, s) {
+          return 'Placeholder' === e || super.isValidLVal(e, t, r, s);
         }
         toAssignable(e, t) {
           e && 'Placeholder' === e.type && 'Expression' === e.expectedNode
@@ -14327,10 +14886,15 @@ var pffe = (function (exports, path$2, fs) {
         }
         chStartsBindingIdentifier(e, t) {
           if (super.chStartsBindingIdentifier(e, t)) return !0;
-          return 144 === this.lookahead().type;
+          const r = this.nextTokenStart();
+          return (
+            37 === this.input.charCodeAt(r) &&
+            37 === this.input.charCodeAt(r + 1)
+          );
         }
         verifyBreakContinue(e, t) {
-          (e.label && 'Placeholder' === e.label.type) ||
+          var r;
+          'Placeholder' !== (null == (r = e.label) ? void 0 : r.type) &&
             super.verifyBreakContinue(e, t);
         }
         parseExpressionStatement(e, t) {
@@ -14370,7 +14934,7 @@ var pffe = (function (exports, path$2, fs) {
           const i = this.state.strict,
             n = this.parsePlaceholder('Identifier');
           if (n) {
-            if (!(this.match(81) || this.match(144) || this.match(5))) {
+            if (!(this.match(81) || this.match(133) || this.match(5))) {
               if (r || !t)
                 return (
                   (e.id = null),
@@ -14417,7 +14981,7 @@ var pffe = (function (exports, path$2, fs) {
             if (
               this.isUnparsedContextual(e, 'from') &&
               this.input.startsWith(
-                tokenLabelName(144),
+                tokenLabelName(133),
                 this.nextTokenStartSince(e + 4)
               )
             )
@@ -14471,7 +15035,8 @@ var pffe = (function (exports, path$2, fs) {
           );
         }
         assertNoSpace() {
-          this.state.start > this.state.lastTokEndLoc.index &&
+          this.state.start >
+            this.offsetToSourcePos(this.state.lastTokEndLoc.index) &&
             this.raise(
               PlaceholderErrors.UnexpectedSpace,
               this.state.lastTokEndLoc
@@ -14487,7 +15052,7 @@ var pffe = (function (exports, path$2, fs) {
             if ((this.next(), tokenIsIdentifier(this.state.type))) {
               const e = this.parseIdentifierName(),
                 r = this.createIdentifier(t, e);
-              if (((r.type = 'V8IntrinsicIdentifier'), this.match(10)))
+              if ((this.castNodeTo(r, 'V8IntrinsicIdentifier'), this.match(10)))
                 return r;
             }
             this.unexpected(e);
@@ -14520,17 +15085,15 @@ var pffe = (function (exports, path$2, fs) {
       throw new Error('Cannot combine placeholders and v8intrinsic plugins.');
     if (e.has('pipelineOperator')) {
       var t;
-      const r = e.get('pipelineOperator').proposal;
-      if (!PIPELINE_PROPOSALS.includes(r)) {
+      const s = e.get('pipelineOperator').proposal;
+      if (!PIPELINE_PROPOSALS.includes(s)) {
         const e = PIPELINE_PROPOSALS.map(e => `"${e}"`).join(', ');
         throw new Error(
           `"pipelineOperator" requires "proposal" option whose value must be one of: ${e}.`
         );
       }
-      const s =
-        'hash' ===
-        (null == (t = e.get('recordAndTuple')) ? void 0 : t.syntaxType);
-      if ('hack' === r) {
+      if ('hack' === s) {
+        var r;
         if (e.has('placeholders'))
           throw new Error(
             'Cannot combine placeholders plugin and Hack-style pipes.'
@@ -14546,13 +15109,21 @@ var pffe = (function (exports, path$2, fs) {
             `"pipelineOperator" in "proposal": "hack" mode also requires a "topicToken" option whose value must be one of: ${e}.`
           );
         }
-        if ('#' === t && s)
+        if (
+          '#' === t &&
+          'hash' ===
+            (null == (r = e.get('recordAndTuple')) ? void 0 : r.syntaxType)
+        )
           throw new Error(
             `Plugin conflict between \`["pipelineOperator", { proposal: "hack", topicToken: "#" }]\` and \`${JSON.stringify(
               ['recordAndTuple', e.get('recordAndTuple')]
             )}\`.`
           );
-      } else if ('smart' === r && s)
+      } else if (
+        'smart' === s &&
+        'hash' ===
+          (null == (t = e.get('recordAndTuple')) ? void 0 : t.syntaxType)
+      )
         throw new Error(
           `Plugin conflict between \`["pipelineOperator", { proposal: "smart" }]\` and \`${JSON.stringify(
             ['recordAndTuple', e.get('recordAndTuple')]
@@ -14560,20 +15131,26 @@ var pffe = (function (exports, path$2, fs) {
         );
     }
     if (e.has('moduleAttributes')) {
-      if (e.has('importAttributes') || e.has('importAssertions'))
+      if (e.has('deprecatedImportAssert') || e.has('importAssertions'))
         throw new Error(
-          'Cannot combine importAssertions, importAttributes and moduleAttributes plugins.'
+          'Cannot combine importAssertions, deprecatedImportAssert and moduleAttributes plugins.'
         );
       if ('may-2020' !== e.get('moduleAttributes').version)
         throw new Error(
           "The 'moduleAttributes' plugin requires a 'version' option, representing the last proposal update. Currently, the only supported value is 'may-2020'."
         );
     }
-    if (e.has('importAttributes') && e.has('importAssertions'))
+    if (e.has('importAssertions') && e.has('deprecatedImportAssert'))
       throw new Error(
-        'Cannot combine importAssertions and importAttributes plugins.'
+        'Cannot combine importAssertions and deprecatedImportAssert plugins.'
       );
-    if (e.has('recordAndTuple')) {
+    if (
+      (e.has('deprecatedImportAssert') ||
+        (e.has('importAttributes') &&
+          e.get('importAttributes').deprecatedAssertSyntax &&
+          e.set('deprecatedImportAssert', {})),
+      e.has('recordAndTuple'))
+    ) {
       const t = e.get('recordAndTuple').syntaxType;
       if (null != t) {
         const e = ['hash', 'bar'];
@@ -14597,6 +15174,13 @@ var pffe = (function (exports, path$2, fs) {
       throw new Error(
         "The 'optionalChainingAssign' plugin requires a 'version' option, representing the last proposal update. Currently, the only supported value is '2023-07'."
       );
+    if (
+      e.has('discardBinding') &&
+      'void' !== e.get('discardBinding').syntaxType
+    )
+      throw new Error(
+        "The 'discardBinding' plugin requires a 'syntaxType' option. Currently the only supported value is 'void'."
+      );
   }
   const mixinPlugins = {
       estree: estree,
@@ -14606,39 +15190,7 @@ var pffe = (function (exports, path$2, fs) {
       v8intrinsic: v8intrinsic,
       placeholders: placeholders
     },
-    mixinPluginNames = Object.keys(mixinPlugins),
-    defaultOptions = {
-      sourceType: 'script',
-      sourceFilename: void 0,
-      startColumn: 0,
-      startLine: 1,
-      allowAwaitOutsideFunction: !1,
-      allowReturnOutsideFunction: !1,
-      allowNewTargetOutsideFunction: !1,
-      allowImportExportEverywhere: !1,
-      allowSuperOutsideMethod: !1,
-      allowUndeclaredExports: !1,
-      plugins: [],
-      strictMode: null,
-      ranges: !1,
-      tokens: !1,
-      createImportExpressions: !1,
-      createParenthesizedExpressions: !1,
-      errorRecovery: !1,
-      attachComment: !0,
-      annexB: !0
-    };
-  function getOptions(e) {
-    if (null == e) return Object.assign({}, defaultOptions);
-    if (null != e.annexB && !1 !== e.annexB)
-      throw new Error('The `annexB` option can only be set to `false`.');
-    const t = {};
-    for (const s of Object.keys(defaultOptions)) {
-      var r;
-      t[s] = null != (r = e[s]) ? r : defaultOptions[s];
-    }
-    return t;
-  }
+    mixinPluginNames = Object.keys(mixinPlugins);
   class ExpressionParser extends LValParser {
     checkProto(e, t, r, s) {
       if (
@@ -14647,29 +15199,39 @@ var pffe = (function (exports, path$2, fs) {
         e.computed ||
         e.shorthand
       )
-        return;
+        return r;
       const i = e.key;
-      if ('__proto__' === ('Identifier' === i.type ? i.name : i.value)) {
-        if (t) return void this.raise(Errors.RecordNoProto, i);
-        r.used &&
-          (s
-            ? null === s.doubleProtoLoc && (s.doubleProtoLoc = i.loc.start)
-            : this.raise(Errors.DuplicateProto, i)),
-          (r.used = !0);
-      }
+      return '__proto__' === ('Identifier' === i.type ? i.name : i.value)
+        ? t
+          ? (this.raise(Errors.RecordNoProto, i), !0)
+          : (r &&
+              (s
+                ? null === s.doubleProtoLoc && (s.doubleProtoLoc = i.loc.start)
+                : this.raise(Errors.DuplicateProto, i)),
+            !0)
+        : r;
     }
     shouldExitDescending(e, t) {
-      return 'ArrowFunctionExpression' === e.type && e.start === t;
+      return (
+        'ArrowFunctionExpression' === e.type &&
+        this.offsetToSourcePos(e.start) === t
+      );
     }
     getExpression() {
-      this.enterInitialScopes(), this.nextToken();
+      if ((this.enterInitialScopes(), this.nextToken(), this.match(140)))
+        throw this.raise(Errors.ParseExpressionEmptyInput, this.state.startLoc);
       const e = this.parseExpression();
+      if (!this.match(140))
+        throw this.raise(
+          Errors.ParseExpressionExpectsEOF,
+          this.state.startLoc,
+          { unexpected: this.input.codePointAt(this.state.start) }
+        );
       return (
-        this.match(139) || this.unexpected(),
         this.finalizeRemainingComments(),
         (e.comments = this.comments),
         (e.errors = this.state.errors),
-        this.options.tokens && (e.tokens = this.tokens),
+        256 & this.optionFlags && (e.tokens = this.tokens),
         e
       );
     }
@@ -14698,28 +15260,28 @@ var pffe = (function (exports, path$2, fs) {
     parseMaybeAssignAllowIn(e, t) {
       return this.allowInAnd(() => this.parseMaybeAssign(e, t));
     }
-    setOptionalParametersError(e, t) {
-      var r;
-      e.optionalParametersLoc =
-        null != (r = null == t ? void 0 : t.loc) ? r : this.state.startLoc;
+    setOptionalParametersError(e) {
+      e.optionalParametersLoc = this.state.startLoc;
     }
     parseMaybeAssign(e, t) {
-      const r = this.state.startLoc;
-      if (this.isContextual(108) && this.prodParam.hasYield) {
-        let e = this.parseYield();
+      const r = this.state.startLoc,
+        s = this.isContextual(108);
+      if (s && this.prodParam.hasYield) {
+        this.next();
+        let e = this.parseYield(r);
         return t && (e = t.call(this, e, r)), e;
       }
-      let s;
-      e ? (s = !1) : ((e = new ExpressionErrors()), (s = !0));
-      const { type: i } = this.state;
-      (10 === i || tokenIsIdentifier(i)) &&
+      let i;
+      e ? (i = !1) : ((e = new ExpressionErrors()), (i = !0));
+      const { type: n } = this.state;
+      (10 === n || tokenIsIdentifier(n)) &&
         (this.state.potentialArrowAt = this.state.start);
-      let n = this.parseMaybeConditional(e);
-      if ((t && (n = t.call(this, n, r)), tokenIsAssignment(this.state.type))) {
+      let a = this.parseMaybeConditional(e);
+      if ((t && (a = t.call(this, a, r)), tokenIsAssignment(this.state.type))) {
         const t = this.startNodeAt(r),
           s = this.state.value;
         if (((t.operator = s), this.match(29))) {
-          this.toAssignable(n, !0), (t.left = n);
+          this.toAssignable(a, !0), (t.left = a);
           const s = r.index;
           null != e.doubleProtoLoc &&
             e.doubleProtoLoc.index >= s &&
@@ -14729,16 +15291,40 @@ var pffe = (function (exports, path$2, fs) {
               (e.shorthandAssignLoc = null),
             null != e.privateKeyLoc &&
               e.privateKeyLoc.index >= s &&
-              (this.checkDestructuringPrivate(e), (e.privateKeyLoc = null));
-        } else t.left = n;
+              (this.checkDestructuringPrivate(e), (e.privateKeyLoc = null)),
+            null != e.voidPatternLoc &&
+              e.voidPatternLoc.index >= s &&
+              (e.voidPatternLoc = null);
+        } else t.left = a;
         return (
           this.next(),
           (t.right = this.parseMaybeAssign()),
-          this.checkLVal(n, this.finishNode(t, 'AssignmentExpression')),
+          this.checkLVal(
+            a,
+            this.finishNode(t, 'AssignmentExpression'),
+            void 0,
+            void 0,
+            void 0,
+            void 0,
+            '||=' === s || '&&=' === s || '??=' === s
+          ),
           t
         );
       }
-      return s && this.checkExpressionErrors(e, !0), n;
+      if ((i && this.checkExpressionErrors(e, !0), s)) {
+        const { type: e } = this.state;
+        if (
+          (this.hasPlugin('v8intrinsic')
+            ? tokenCanStartExpression(e)
+            : tokenCanStartExpression(e) && !this.match(54)) &&
+          !this.isAmbiguousPrefixOrIdentifier()
+        )
+          return (
+            this.raiseOverwrite(Errors.YieldNotInGeneratorFunction, r),
+            this.parseYield(r)
+          );
+      }
+      return a;
     }
     parseMaybeConditional(e) {
       const t = this.state.startLoc,
@@ -14762,7 +15348,7 @@ var pffe = (function (exports, path$2, fs) {
       return e;
     }
     parseMaybeUnaryOrPrivate(e) {
-      return this.match(138)
+      return this.match(139)
         ? this.parsePrivateName()
         : this.parseMaybeUnary(e);
     }
@@ -14827,24 +15413,25 @@ var pffe = (function (exports, path$2, fs) {
     }
     parseExprOpRightExpr(e, t) {
       const r = this.state.startLoc;
-      if (39 === e)
+      if (39 === e) {
         switch (this.getPluginOption('pipelineOperator', 'proposal')) {
           case 'hack':
             return this.withTopicBindingContext(() => this.parseHackPipeBody());
-          case 'smart':
-            return this.withTopicBindingContext(() => {
-              if (this.prodParam.hasYield && this.isContextual(108))
-                throw this.raise(Errors.PipeBodyIsTighter, this.state.startLoc);
-              return this.parseSmartPipelineBodyInStyle(
-                this.parseExprOpBaseRightExpr(e, t),
-                r
-              );
-            });
           case 'fsharp':
             return this.withSoloAwaitPermittingContext(() =>
               this.parseFSharpPipelineBody(t)
             );
         }
+        if ('smart' === this.getPluginOption('pipelineOperator', 'proposal'))
+          return this.withTopicBindingContext(() => {
+            if (this.prodParam.hasYield && this.isContextual(108))
+              throw this.raise(Errors.PipeBodyIsTighter, this.state.startLoc);
+            return this.parseSmartPipelineBodyInStyle(
+              this.parseExprOpBaseRightExpr(e, t),
+              r
+            );
+          });
+      }
       return this.parseExprOpBaseRightExpr(e, t);
     }
     parseExprOpBaseRightExpr(e, t) {
@@ -14912,7 +15499,7 @@ var pffe = (function (exports, path$2, fs) {
           (this.hasPlugin('v8intrinsic')
             ? tokenCanStartExpression(e)
             : tokenCanStartExpression(e) && !this.match(54)) &&
-          !this.isAmbiguousAwait()
+          !this.isAmbiguousPrefixOrIdentifier()
         )
           return (
             this.raiseOverwrite(Errors.AwaitNotInAsyncContext, r),
@@ -14970,7 +15557,7 @@ var pffe = (function (exports, path$2, fs) {
           (this.raise(Errors.OptionalChainingNoNew, this.state.startLoc),
           40 === this.lookaheadCharCode())
         )
-          return (s.stop = !0), e;
+          return this.stopParseSubscript(e, s);
         (s.optionalChainMember = n = !0), this.next();
       }
       if (!r && this.match(10))
@@ -14979,8 +15566,11 @@ var pffe = (function (exports, path$2, fs) {
         const r = this.eat(0);
         return r || n || this.eat(16)
           ? this.parseMember(e, t, s, r, n)
-          : ((s.stop = !0), e);
+          : this.stopParseSubscript(e, s);
       }
+    }
+    stopParseSubscript(e, t) {
+      return (t.stop = !0), e;
     }
     parseMember(e, t, r, s, i) {
       const n = this.startNodeAt(t);
@@ -14989,7 +15579,7 @@ var pffe = (function (exports, path$2, fs) {
         (n.computed = s),
         s
           ? ((n.property = this.parseExpression()), this.expect(3))
-          : this.match(138)
+          : this.match(139)
           ? ('Super' === e.type && this.raise(Errors.SuperPrivateField, t),
             this.classScope.usePrivateName(
               this.state.value,
@@ -15024,14 +15614,8 @@ var pffe = (function (exports, path$2, fs) {
         (n = new ExpressionErrors())),
         c && (a.optional = s),
         (a.arguments = s
-          ? this.parseCallExpressionArguments(11)
-          : this.parseCallExpressionArguments(
-              11,
-              'Import' === e.type,
-              'Super' !== e.type,
-              a,
-              n
-            ));
+          ? this.parseCallExpressionArguments()
+          : this.parseCallExpressionArguments('Super' !== e.type, a, n));
       let u = this.finishCallExpression(a, c);
       return (
         o && this.shouldParseAsyncArrow() && !s
@@ -15069,30 +15653,14 @@ var pffe = (function (exports, path$2, fs) {
         'async' === e.name &&
         this.state.lastTokEndLoc.index === e.end &&
         !this.canInsertSemicolon() &&
-        e.end - e.start == 5 &&
-        e.start === this.state.potentialArrowAt
+        e.end - e.start === 5 &&
+        this.offsetToSourcePos(e.start) === this.state.potentialArrowAt
       );
-    }
-    expectImportAttributesPlugin() {
-      this.hasPlugin('importAssertions') ||
-        this.expectPlugin('importAttributes');
     }
     finishCallExpression(e, t) {
       if ('Import' === e.callee.type)
-        if (
-          (2 === e.arguments.length &&
-            (this.hasPlugin('moduleAttributes') ||
-              this.expectImportAttributesPlugin()),
-          0 === e.arguments.length || e.arguments.length > 2)
-        )
-          this.raise(Errors.ImportCallArity, e, {
-            maxArgumentCount:
-              this.hasPlugin('importAttributes') ||
-              this.hasPlugin('importAssertions') ||
-              this.hasPlugin('moduleAttributes')
-                ? 2
-                : 1
-          });
+        if (0 === e.arguments.length || e.arguments.length > 2)
+          this.raise(Errors.ImportCallArity, e);
         else
           for (const t of e.arguments)
             'SpreadElement' === t.type &&
@@ -15102,28 +15670,19 @@ var pffe = (function (exports, path$2, fs) {
         t ? 'OptionalCallExpression' : 'CallExpression'
       );
     }
-    parseCallExpressionArguments(e, t, r, s, i) {
-      const n = [];
-      let a = !0;
-      const o = this.state.inFSharpPipelineDirectBody;
-      for (this.state.inFSharpPipelineDirectBody = !1; !this.eat(e); ) {
-        if (a) a = !1;
-        else if ((this.expect(12), this.match(e))) {
-          !t ||
-            this.hasPlugin('importAttributes') ||
-            this.hasPlugin('importAssertions') ||
-            this.hasPlugin('moduleAttributes') ||
-            this.raise(
-              Errors.ImportCallArgumentTrailingComma,
-              this.state.lastTokStartLoc
-            ),
-            s && this.addTrailingCommaExtraToNode(s),
-            this.next();
+    parseCallExpressionArguments(e, t, r) {
+      const s = [];
+      let i = !0;
+      const n = this.state.inFSharpPipelineDirectBody;
+      for (this.state.inFSharpPipelineDirectBody = !1; !this.eat(11); ) {
+        if (i) i = !1;
+        else if ((this.expect(12), this.match(11))) {
+          t && this.addTrailingCommaExtraToNode(t), this.next();
           break;
         }
-        n.push(this.parseExprListItem(!1, i, r));
+        s.push(this.parseExprListItem(11, !1, r, e));
       }
-      return (this.state.inFSharpPipelineDirectBody = o), n;
+      return (this.state.inFSharpPipelineDirectBody = n), s;
     }
     shouldParseAsyncArrow() {
       return this.match(19) && !this.canInsertSemicolon();
@@ -15161,9 +15720,9 @@ var pffe = (function (exports, path$2, fs) {
             (t = this.startNode()),
             this.next(),
             this.match(16)
-              ? this.parseImportMetaProperty(t)
+              ? this.parseImportMetaPropertyOrPhaseCall(t)
               : this.match(10)
-              ? this.options.createImportExpressions
+              ? 512 & this.optionFlags
                 ? this.parseImportCall(t)
                 : this.finishNode(t, 'Import')
               : (this.raise(
@@ -15183,13 +15742,11 @@ var pffe = (function (exports, path$2, fs) {
         case 56:
         case 31:
           return this.readRegexp(), this.parseRegExpLiteral(this.state.value);
-        case 134:
-          return this.parseNumericLiteral(this.state.value);
         case 135:
-          return this.parseBigIntLiteral(this.state.value);
+          return this.parseNumericLiteral(this.state.value);
         case 136:
-          return this.parseDecimalLiteral(this.state.value);
-        case 133:
+          return this.parseBigIntLiteral(this.state.value);
+        case 134:
           return this.parseStringLiteral(this.state.value);
         case 84:
           return this.parseNullLiteral();
@@ -15201,14 +15758,8 @@ var pffe = (function (exports, path$2, fs) {
           const e = this.state.potentialArrowAt === this.state.start;
           return this.parseParenAndDistinguishExpression(e);
         }
-        case 2:
-        case 1:
-          return this.parseArrayLike(2 === this.state.type ? 4 : 3, !1, !0);
         case 0:
-          return this.parseArrayLike(3, !0, !1, e);
-        case 6:
-        case 7:
-          return this.parseObjectLike(6 === this.state.type ? 9 : 8, !1, !0);
+          return this.parseArrayLike(3, !1, e);
         case 5:
           return this.parseObjectLike(8, !1, !1, e);
         case 68:
@@ -15232,7 +15783,7 @@ var pffe = (function (exports, path$2, fs) {
             return this.finishNode(t, 'BindExpression');
           throw this.raise(Errors.UnsupportedBind, e);
         }
-        case 138:
+        case 139:
           return (
             this.raise(Errors.PrivateInExpectedIn, this.state.startLoc, {
               identifierName: this.state.value
@@ -15251,17 +15802,20 @@ var pffe = (function (exports, path$2, fs) {
         case 27: {
           const e = this.getPluginOption('pipelineOperator', 'proposal');
           if (e) return this.parseTopicReference(e);
-          this.unexpected();
-          break;
+          throw this.unexpected();
         }
         case 47: {
           const e = this.input.codePointAt(this.nextTokenStart());
-          isIdentifierStart(e) || 62 === e
-            ? this.expectOnePlugin(['jsx', 'flow', 'typescript'])
-            : this.unexpected();
-          break;
+          if (isIdentifierStart(e) || 62 === e)
+            throw this.expectOnePlugin(['jsx', 'flow', 'typescript']);
+          throw this.unexpected();
         }
         default:
+          if (137 === s) return this.parseDecimalLiteral(this.state.value);
+          if (2 === s || 1 === s)
+            return this.parseArrayLike(2 === this.state.type ? 4 : 3, !0);
+          if (6 === s || 7 === s)
+            return this.parseObjectLike(6 === this.state.type ? 9 : 8, !1, !0);
           if (tokenIsIdentifier(s)) {
             if (
               this.isContextual(127) &&
@@ -15272,18 +15826,18 @@ var pffe = (function (exports, path$2, fs) {
               t = this.state.containsEsc,
               r = this.parseIdentifier();
             if (!t && 'async' === r.name && !this.canInsertSemicolon()) {
-              const { type: e } = this.state;
-              if (68 === e)
+              const { type: t } = this.state;
+              if (68 === t)
                 return (
                   this.resetPreviousNodeTrailingComments(r),
                   this.next(),
                   this.parseAsyncFunctionExpression(this.startNodeAtNode(r))
                 );
-              if (tokenIsIdentifier(e))
-                return 61 === this.lookaheadCharCode()
+              if (tokenIsIdentifier(t))
+                return e && 61 === this.lookaheadCharCode()
                   ? this.parseAsyncArrowUnaryFunction(this.startNodeAtNode(r))
                   : r;
-              if (90 === e)
+              if (90 === t)
                 return (
                   this.resetPreviousNodeTrailingComments(r),
                   this.parseDo(this.startNodeAtNode(r), !0)
@@ -15294,7 +15848,7 @@ var pffe = (function (exports, path$2, fs) {
                 this.parseArrowExpression(this.startNodeAtNode(r), [r], !1))
               : r;
           }
-          this.unexpected();
+          throw this.unexpected();
       }
     }
     parseTopicReferenceThenEqualsSign(e, t) {
@@ -15311,7 +15865,7 @@ var pffe = (function (exports, path$2, fs) {
           )),
           this.parseTopicReference(r)
         );
-      this.unexpected();
+      throw this.unexpected();
     }
     parseTopicReference(e) {
       const t = this.startNode(),
@@ -15320,21 +15874,16 @@ var pffe = (function (exports, path$2, fs) {
       return this.next(), this.finishTopicReference(t, r, e, s);
     }
     finishTopicReference(e, t, r, s) {
-      if (this.testTopicReferenceConfiguration(r, t, s)) {
-        const s =
-          'smart' === r ? 'PipelinePrimaryTopicReference' : 'TopicReference';
-        return (
-          this.topicReferenceIsAllowedInCurrentContext() ||
-            this.raise(
-              'smart' === r
-                ? Errors.PrimaryTopicNotAllowed
-                : Errors.PipeTopicUnbound,
-              t
-            ),
-          this.registerTopicReference(),
-          this.finishNode(e, s)
-        );
-      }
+      if (this.testTopicReferenceConfiguration(r, t, s))
+        return 'hack' === r
+          ? (this.topicReferenceIsAllowedInCurrentContext() ||
+              this.raise(Errors.PipeTopicUnbound, t),
+            this.registerTopicReference(),
+            this.finishNode(e, 'TopicReference'))
+          : (this.topicReferenceIsAllowedInCurrentContext() ||
+              this.raise(Errors.PrimaryTopicNotAllowed, t),
+            this.registerTopicReference(),
+            this.finishNode(e, 'PipelinePrimaryTopicReference'));
       throw this.raise(Errors.PipeTopicUnconfiguredToken, t, {
         token: tokenLabelName(s)
       });
@@ -15387,13 +15936,11 @@ var pffe = (function (exports, path$2, fs) {
       const e = this.startNode();
       return (
         this.next(),
-        !this.match(10) ||
-        this.scope.allowDirectSuper ||
-        this.options.allowSuperOutsideMethod
-          ? this.scope.allowSuper ||
-            this.options.allowSuperOutsideMethod ||
-            this.raise(Errors.UnexpectedSuper, e)
-          : this.raise(Errors.SuperNotAllowed, e),
+        this.match(10) && !this.scope.allowDirectSuper
+          ? 16 & this.optionFlags || this.raise(Errors.SuperNotAllowed, e)
+          : this.scope.allowSuper ||
+            16 & this.optionFlags ||
+            this.raise(Errors.UnexpectedSuper, e),
         this.match(10) ||
           this.match(0) ||
           this.match(16) ||
@@ -15440,37 +15987,40 @@ var pffe = (function (exports, path$2, fs) {
         this.finishNode(e, 'MetaProperty')
       );
     }
-    parseImportMetaProperty(e) {
-      const t = this.createIdentifier(this.startNodeAtNode(e), 'import');
-      if ((this.next(), this.isContextual(101)))
-        this.inModule || this.raise(Errors.ImportMetaOutsideModule, t),
-          (this.sawUnambiguousESM = !0);
-      else if (this.isContextual(105) || this.isContextual(97)) {
+    parseImportMetaPropertyOrPhaseCall(e) {
+      if ((this.next(), this.isContextual(105) || this.isContextual(97))) {
         const t = this.isContextual(105);
-        if (
-          (t || this.unexpected(),
+        return (
           this.expectPlugin(
             t ? 'sourcePhaseImports' : 'deferredImportEvaluation'
           ),
-          !this.options.createImportExpressions)
-        )
-          throw this.raise(
-            Errors.DynamicImportPhaseRequiresImportExpressions,
-            this.state.startLoc,
-            { phase: this.state.value }
-          );
-        return (
           this.next(),
           (e.phase = t ? 'source' : 'defer'),
           this.parseImportCall(e)
         );
       }
-      return this.parseMetaProperty(e, t, 'meta');
+      {
+        const t = this.createIdentifierAt(
+          this.startNodeAtNode(e),
+          'import',
+          this.state.lastTokStartLoc
+        );
+        return (
+          this.isContextual(101) &&
+            (this.inModule || this.raise(Errors.ImportMetaOutsideModule, t),
+            (this.sawUnambiguousESM = !0)),
+          this.parseMetaProperty(e, t, 'meta')
+        );
+      }
     }
     parseLiteralAtNode(e, t, r) {
       return (
         this.addExtra(r, 'rawValue', e),
-        this.addExtra(r, 'raw', this.input.slice(r.start, this.state.end)),
+        this.addExtra(
+          r,
+          'raw',
+          this.input.slice(this.offsetToSourcePos(r.start), this.state.end)
+        ),
         (r.value = e),
         this.next(),
         this.finishNode(r, t)
@@ -15495,7 +16045,11 @@ var pffe = (function (exports, path$2, fs) {
     parseRegExpLiteral(e) {
       const t = this.startNode();
       return (
-        this.addExtra(t, 'raw', this.input.slice(t.start, this.state.end)),
+        this.addExtra(
+          t,
+          'raw',
+          this.input.slice(this.offsetToSourcePos(t.start), this.state.end)
+        ),
         (t.pattern = e.pattern),
         (t.flags = e.flags),
         this.next(),
@@ -15544,7 +16098,14 @@ var pffe = (function (exports, path$2, fs) {
             !this.checkCommaAfterRest(41))
           )
             break;
-        } else a.push(this.parseMaybeAssignAllowIn(o, this.parseParenItem));
+        } else
+          a.push(
+            this.parseMaybeAssignAllowInOrVoidPattern(
+              11,
+              o,
+              this.parseParenItem
+            )
+          );
       }
       const l = this.state.lastTokEndLoc;
       this.expect(11),
@@ -15572,7 +16133,7 @@ var pffe = (function (exports, path$2, fs) {
           this.wrapParenthesis(t, r));
     }
     wrapParenthesis(e, t) {
-      if (!this.options.createParenthesizedExpressions)
+      if (!(1024 & this.optionFlags))
         return (
           this.addExtra(t, 'parenthesized', !0),
           this.addExtra(t, 'parenStart', e.index),
@@ -15602,9 +16163,7 @@ var pffe = (function (exports, path$2, fs) {
         this.next();
         const r = this.parseMetaProperty(e, t, 'target');
         return (
-          this.scope.inNonArrowFunction ||
-            this.scope.inClass ||
-            this.options.allowNewTargetOutsideFunction ||
+          this.scope.allowNewTarget ||
             this.raise(Errors.UnexpectedNewTarget, r),
           r
         );
@@ -15679,8 +16238,8 @@ var pffe = (function (exports, path$2, fs) {
       r && this.expectPlugin('recordAndTuple');
       const i = this.state.inFSharpPipelineDirectBody;
       this.state.inFSharpPipelineDirectBody = !1;
-      const n = Object.create(null);
-      let a = !0;
+      let n = !1,
+        a = !0;
       const o = this.startNode();
       for (o.properties = [], this.next(); !this.match(e); ) {
         if (a) a = !1;
@@ -15692,7 +16251,7 @@ var pffe = (function (exports, path$2, fs) {
         t
           ? (i = this.parseBindingProperty())
           : ((i = this.parsePropertyDefinition(s)),
-            this.checkProto(i, r, n, s)),
+            (n = this.checkProto(i, r, n, s))),
           r &&
             !this.isObjectProperty(i) &&
             'SpreadElement' !== i.type &&
@@ -15803,21 +16362,24 @@ var pffe = (function (exports, path$2, fs) {
         return (
           (e.value = r
             ? this.parseMaybeDefault(this.state.startLoc)
-            : this.parseMaybeAssignAllowIn(s)),
-          this.finishNode(e, 'ObjectProperty')
+            : this.parseMaybeAssignAllowInOrVoidPattern(8, s)),
+          this.finishObjectProperty(e)
         );
       if (!e.computed && 'Identifier' === e.key.type) {
         if ((this.checkReservedWord(e.key.name, e.key.loc.start, !0, !1), r))
-          e.value = this.parseMaybeDefault(t, cloneIdentifier(e.key));
+          e.value = this.parseMaybeDefault(t, this.cloneIdentifier(e.key));
         else if (this.match(29)) {
           const r = this.state.startLoc;
           null != s
             ? null === s.shorthandAssignLoc && (s.shorthandAssignLoc = r)
             : this.raise(Errors.InvalidCoverInitializedName, r),
-            (e.value = this.parseMaybeDefault(t, cloneIdentifier(e.key)));
-        } else e.value = cloneIdentifier(e.key);
-        return (e.shorthand = !0), this.finishNode(e, 'ObjectProperty');
+            (e.value = this.parseMaybeDefault(t, this.cloneIdentifier(e.key)));
+        } else e.value = this.cloneIdentifier(e.key);
+        return (e.shorthand = !0), this.finishObjectProperty(e);
       }
+    }
+    finishObjectProperty(e) {
+      return this.finishNode(e, 'ObjectProperty');
     }
     parseObjPropValue(e, t, r, s, i, n, a) {
       const o =
@@ -15836,19 +16398,16 @@ var pffe = (function (exports, path$2, fs) {
         if (tokenIsKeywordOrIdentifier(r)) i = this.parseIdentifier(!0);
         else
           switch (r) {
-            case 134:
+            case 135:
               i = this.parseNumericLiteral(s);
               break;
-            case 133:
+            case 134:
               i = this.parseStringLiteral(s);
               break;
-            case 135:
+            case 136:
               i = this.parseBigIntLiteral(s);
               break;
-            case 136:
-              i = this.parseDecimalLiteral(s);
-              break;
-            case 138: {
+            case 139: {
               const e = this.state.startLoc;
               null != t
                 ? null === t.privateKeyLoc && (t.privateKeyLoc = e)
@@ -15857,9 +16416,13 @@ var pffe = (function (exports, path$2, fs) {
               break;
             }
             default:
+              if (137 === r) {
+                i = this.parseDecimalLiteral(s);
+                break;
+              }
               this.unexpected();
           }
-        (e.key = i), 138 !== r && (e.computed = !1);
+        (e.key = i), 139 !== r && (e.computed = !1);
       }
     }
     initFunction(e, t) {
@@ -15868,26 +16431,26 @@ var pffe = (function (exports, path$2, fs) {
     parseMethod(e, t, r, s, i, n, a = !1) {
       this.initFunction(e, r),
         (e.generator = t),
-        this.scope.enter(18 | (a ? 64 : 0) | (i ? 32 : 0)),
+        this.scope.enter(530 | (a ? 576 : 0) | (i ? 32 : 0)),
         this.prodParam.enter(functionFlags(r, e.generator)),
         this.parseFunctionParams(e, s);
       const o = this.parseFunctionBodyAndFinish(e, n, !0);
       return this.prodParam.exit(), this.scope.exit(), o;
     }
-    parseArrayLike(e, t, r, s) {
-      r && this.expectPlugin('recordAndTuple');
-      const i = this.state.inFSharpPipelineDirectBody;
+    parseArrayLike(e, t, r) {
+      t && this.expectPlugin('recordAndTuple');
+      const s = this.state.inFSharpPipelineDirectBody;
       this.state.inFSharpPipelineDirectBody = !1;
-      const n = this.startNode();
+      const i = this.startNode();
       return (
         this.next(),
-        (n.elements = this.parseExprList(e, !r, s, n)),
-        (this.state.inFSharpPipelineDirectBody = i),
-        this.finishNode(n, r ? 'TupleExpression' : 'ArrayExpression')
+        (i.elements = this.parseExprList(e, !t, r, i)),
+        (this.state.inFSharpPipelineDirectBody = s),
+        this.finishNode(i, t ? 'TupleExpression' : 'ArrayExpression')
       );
     }
     parseArrowExpression(e, t, r, s) {
-      this.scope.enter(6);
+      this.scope.enter(518);
       let i = functionFlags(r, !1);
       !this.match(5) && this.prodParam.hasIn && (i |= 8),
         this.prodParam.enter(i),
@@ -15961,32 +16524,37 @@ var pffe = (function (exports, path$2, fs) {
           s && this.addTrailingCommaExtraToNode(s), this.next();
           break;
         }
-        i.push(this.parseExprListItem(t, r));
+        i.push(this.parseExprListItem(e, t, r));
       }
       return i;
     }
-    parseExprListItem(e, t, r) {
-      let s;
+    parseExprListItem(e, t, r, s) {
+      let i;
       if (this.match(12))
-        e ||
+        t ||
           this.raise(Errors.UnexpectedToken, this.state.curPosition(), {
             unexpected: ','
           }),
-          (s = null);
+          (i = null);
       else if (this.match(21)) {
         const e = this.state.startLoc;
-        s = this.parseParenItem(this.parseSpread(t), e);
+        i = this.parseParenItem(this.parseSpread(r), e);
       } else if (this.match(17)) {
         this.expectPlugin('partialApplication'),
-          r ||
+          s ||
             this.raise(
               Errors.UnexpectedArgumentPlaceholder,
               this.state.startLoc
             );
         const e = this.startNode();
-        this.next(), (s = this.finishNode(e, 'ArgumentPlaceholder'));
-      } else s = this.parseMaybeAssignAllowIn(t, this.parseParenItem);
-      return s;
+        this.next(), (i = this.finishNode(e, 'ArgumentPlaceholder'));
+      } else
+        i = this.parseMaybeAssignAllowInOrVoidPattern(
+          e,
+          r,
+          this.parseParenItem
+        );
+      return i;
     }
     parseIdentifier(e) {
       const t = this.startNode(),
@@ -15998,6 +16566,13 @@ var pffe = (function (exports, path$2, fs) {
         (e.name = t),
         (e.loc.identifierName = t),
         this.finishNode(e, 'Identifier')
+      );
+    }
+    createIdentifierAt(e, t, r) {
+      return (
+        (e.name = t),
+        (e.loc.identifierName = t),
+        this.finishNodeAt(e, 'Identifier', r)
       );
     }
     parseIdentifierName(e) {
@@ -16042,9 +16617,7 @@ var pffe = (function (exports, path$2, fs) {
         return void this.raise(Errors.ArgumentsInClass, t);
     }
     recordAwaitIfAllowed() {
-      const e =
-        this.prodParam.hasAwait ||
-        (this.options.allowAwaitOutsideFunction && !this.scope.inFunction);
+      const e = this.prodParam.hasAwait;
       return (
         e && !this.scope.inFunction && (this.state.hasTopLevelAwait = !0), e
       );
@@ -16058,15 +16631,15 @@ var pffe = (function (exports, path$2, fs) {
         ),
         this.eat(55) && this.raise(Errors.ObsoleteAwaitStar, t),
         this.scope.inFunction ||
-          this.options.allowAwaitOutsideFunction ||
-          (this.isAmbiguousAwait()
+          1 & this.optionFlags ||
+          (this.isAmbiguousPrefixOrIdentifier()
             ? (this.ambiguousScriptDifferentAst = !0)
             : (this.sawUnambiguousESM = !0)),
         this.state.soloAwait || (t.argument = this.parseMaybeUnary(null, !0)),
         this.finishNode(t, 'AwaitExpression')
       );
     }
-    isAmbiguousAwait() {
+    isAmbiguousPrefixOrIdentifier() {
       if (this.hasPrecedingLineBreak()) return !0;
       const { type: e } = this.state;
       return (
@@ -16075,54 +16648,58 @@ var pffe = (function (exports, path$2, fs) {
         0 === e ||
         tokenIsTemplate(e) ||
         (102 === e && !this.state.containsEsc) ||
-        137 === e ||
+        138 === e ||
         56 === e ||
         (this.hasPlugin('v8intrinsic') && 54 === e)
       );
     }
-    parseYield() {
-      const e = this.startNode();
+    parseYield(e) {
+      const t = this.startNodeAt(e);
       this.expressionScope.recordParameterInitializerError(
         Errors.YieldInParameter,
-        e
-      ),
-        this.next();
-      let t = !1,
-        r = null;
+        t
+      );
+      let r = !1,
+        s = null;
       if (!this.hasPrecedingLineBreak())
-        switch (((t = this.eat(55)), this.state.type)) {
+        switch (((r = this.eat(55)), this.state.type)) {
           case 13:
-          case 139:
+          case 140:
           case 8:
           case 11:
           case 3:
           case 9:
           case 14:
           case 12:
-            if (!t) break;
+            if (!r) break;
           default:
-            r = this.parseMaybeAssign();
+            s = this.parseMaybeAssign();
         }
       return (
-        (e.delegate = t),
-        (e.argument = r),
-        this.finishNode(e, 'YieldExpression')
+        (t.delegate = r),
+        (t.argument = s),
+        this.finishNode(t, 'YieldExpression')
       );
     }
     parseImportCall(e) {
-      return (
-        this.next(),
+      if (
+        (this.next(),
         (e.source = this.parseMaybeAssignAllowIn()),
-        (this.hasPlugin('importAttributes') ||
-          this.hasPlugin('importAssertions')) &&
-          (e.options = null),
-        this.eat(12) &&
-          (this.expectImportAttributesPlugin(),
-          this.match(11) ||
-            ((e.options = this.parseMaybeAssignAllowIn()), this.eat(12))),
-        this.expect(11),
-        this.finishNode(e, 'ImportExpression')
-      );
+        (e.options = null),
+        this.eat(12))
+      )
+        if (this.match(11)) this.addTrailingCommaExtraToNode(e.source);
+        else if (
+          ((e.options = this.parseMaybeAssignAllowIn()),
+          this.eat(12) &&
+            (this.addTrailingCommaExtraToNode(e.options), !this.match(11)))
+        ) {
+          do {
+            this.parseMaybeAssignAllowIn();
+          } while (this.eat(12) && !this.match(11));
+          this.raise(Errors.ImportCallArity, e);
+        }
+      return this.expect(11), this.finishNode(e, 'ImportExpression');
     }
     checkPipelineAtInfixOperator(e, t) {
       this.hasPlugin(['pipelineOperator', { proposal: 'smart' }]) &&
@@ -16255,28 +16832,48 @@ var pffe = (function (exports, path$2, fs) {
       }
       return this.finishNode(e, 'ModuleExpression');
     }
+    parseVoidPattern(e) {
+      this.expectPlugin('discardBinding');
+      const t = this.startNode();
+      return (
+        null != e && (e.voidPatternLoc = this.state.startLoc),
+        this.next(),
+        this.finishNode(t, 'VoidPattern')
+      );
+    }
+    parseMaybeAssignAllowInOrVoidPattern(e, t, r) {
+      if (null != t && this.match(88)) {
+        const r = this.lookaheadCharCode();
+        if (44 === r || r === (3 === e ? 93 : 8 === e ? 125 : 41) || 61 === r)
+          return this.parseMaybeDefault(
+            this.state.startLoc,
+            this.parseVoidPattern(t)
+          );
+      }
+      return this.parseMaybeAssignAllowIn(t, r);
+    }
     parsePropertyNamePrefixOperator(e) {}
   }
   const loopLabel = { kind: 1 },
     switchLabel = { kind: 2 },
     loneSurrogate = /[\uD800-\uDFFF]/u,
     keywordRelationalOperator = /in(?:stanceof)?/y;
-  function babel7CompatTokens(e, t) {
-    for (let r = 0; r < e.length; r++) {
-      const s = e[r],
-        { type: i } = s;
-      if ('number' == typeof i) {
-        if (138 === i) {
-          const { loc: t, start: i, value: n, end: a } = s,
-            o = i + 1,
+  function babel7CompatTokens(e, t, r) {
+    for (let s = 0; s < e.length; s++) {
+      const i = e[s],
+        { type: n } = i;
+      if ('number' == typeof n) {
+        if (139 === n) {
+          const { loc: t, start: r, value: n, end: a } = i,
+            o = r + 1,
             c = createPositionWithColumnOffset(t.start, 1);
           e.splice(
-            r,
+            s,
             1,
             new Token({
               type: getExportedToken(27),
               value: '#',
-              start: i,
+              start: r,
               end: o,
               startLoc: t.start,
               endLoc: c
@@ -16290,73 +16887,73 @@ var pffe = (function (exports, path$2, fs) {
               endLoc: t.end
             })
           ),
-            r++;
+            s++;
           continue;
         }
-        if (tokenIsTemplate(i)) {
-          const { loc: n, start: a, value: o, end: c } = s,
-            u = a + 1,
-            p = createPositionWithColumnOffset(n.start, 1);
-          let l, h, d, f, m;
-          (l =
-            96 === t.charCodeAt(a)
+        if (tokenIsTemplate(n)) {
+          const { loc: a, start: o, value: c, end: u } = i,
+            p = o + 1,
+            l = createPositionWithColumnOffset(a.start, 1);
+          let h, d, f, m, y;
+          (h =
+            96 === t.charCodeAt(o - r)
               ? new Token({
                   type: getExportedToken(22),
                   value: '`',
-                  start: a,
-                  end: u,
-                  startLoc: n.start,
-                  endLoc: p
+                  start: o,
+                  end: p,
+                  startLoc: a.start,
+                  endLoc: l
                 })
               : new Token({
                   type: getExportedToken(8),
                   value: '}',
-                  start: a,
-                  end: u,
-                  startLoc: n.start,
-                  endLoc: p
+                  start: o,
+                  end: p,
+                  startLoc: a.start,
+                  endLoc: l
                 })),
-            24 === i
-              ? ((d = c - 1),
-                (f = createPositionWithColumnOffset(n.end, -1)),
-                (h = null === o ? null : o.slice(1, -1)),
-                (m = new Token({
+            24 === n
+              ? ((f = u - 1),
+                (m = createPositionWithColumnOffset(a.end, -1)),
+                (d = null === c ? null : c.slice(1, -1)),
+                (y = new Token({
                   type: getExportedToken(22),
                   value: '`',
-                  start: d,
-                  end: c,
-                  startLoc: f,
-                  endLoc: n.end
+                  start: f,
+                  end: u,
+                  startLoc: m,
+                  endLoc: a.end
                 })))
-              : ((d = c - 2),
-                (f = createPositionWithColumnOffset(n.end, -2)),
-                (h = null === o ? null : o.slice(1, -2)),
-                (m = new Token({
+              : ((f = u - 2),
+                (m = createPositionWithColumnOffset(a.end, -2)),
+                (d = null === c ? null : c.slice(1, -2)),
+                (y = new Token({
                   type: getExportedToken(23),
                   value: '${',
-                  start: d,
-                  end: c,
-                  startLoc: f,
-                  endLoc: n.end
+                  start: f,
+                  end: u,
+                  startLoc: m,
+                  endLoc: a.end
                 }))),
             e.splice(
-              r,
+              s,
               1,
-              l,
+              h,
               new Token({
                 type: getExportedToken(20),
-                value: h,
-                start: u,
-                end: d,
-                startLoc: p,
-                endLoc: f
+                value: d,
+                start: p,
+                end: f,
+                startLoc: l,
+                endLoc: m
               }),
-              m
+              y
             ),
-            (r += 2);
+            (s += 2);
           continue;
         }
-        s.type = getExportedToken(i);
+        i.type = getExportedToken(n);
       }
     }
     return e;
@@ -16364,24 +16961,29 @@ var pffe = (function (exports, path$2, fs) {
   class StatementParser extends ExpressionParser {
     parseTopLevel(e, t) {
       return (
-        (e.program = this.parseProgram(t)),
+        (e.program = this.parseProgram(
+          t,
+          140,
+          'module' === this.options.sourceType ? 'module' : 'script'
+        )),
         (e.comments = this.comments),
-        this.options.tokens &&
-          (e.tokens = babel7CompatTokens(this.tokens, this.input)),
+        256 & this.optionFlags &&
+          (e.tokens = babel7CompatTokens(
+            this.tokens,
+            this.input,
+            this.startIndex
+          )),
         this.finishNode(e, 'File')
       );
     }
-    parseProgram(e, t = 139, r = this.options.sourceType) {
+    parseProgram(e, t, r) {
       if (
         ((e.sourceType = r),
         (e.interpreter = this.parseInterpreterDirective()),
         this.parseBlockBody(e, !0, !0, t),
         this.inModule)
       ) {
-        if (
-          !this.options.allowUndeclaredExports &&
-          this.scope.undefinedExports.size > 0
-        )
+        if (!(64 & this.optionFlags) && this.scope.undefinedExports.size > 0)
           for (const [e, t] of Array.from(this.scope.undefinedExports))
             this.raise(Errors.ModuleExportUndefined, t, { localName: e });
         this.addExtra(e, 'topLevelAwait', this.state.hasTopLevelAwait);
@@ -16389,7 +16991,7 @@ var pffe = (function (exports, path$2, fs) {
       let s;
       return (
         (s =
-          139 === t
+          140 === t
             ? this.finishNode(e, 'Program')
             : this.finishNodeAt(
                 e,
@@ -16400,17 +17002,20 @@ var pffe = (function (exports, path$2, fs) {
       );
     }
     stmtToDirective(e) {
-      const t = e;
-      (t.type = 'Directive'), (t.value = t.expression), delete t.expression;
-      const r = t.value,
+      const t = this.castNodeTo(e, 'Directive'),
+        r = this.castNodeTo(e.expression, 'DirectiveLiteral'),
         s = r.value,
-        i = this.input.slice(r.start, r.end),
+        i = this.input.slice(
+          this.offsetToSourcePos(r.start),
+          this.offsetToSourcePos(r.end)
+        ),
         n = (r.value = i.slice(1, -1));
       return (
         this.addExtra(r, 'raw', i),
         this.addExtra(r, 'rawValue', n),
         this.addExtra(r, 'expressionValue', s),
-        (r.type = 'DirectiveLiteral'),
+        (t.value = r),
+        delete e.expression,
         t
       );
     }
@@ -16425,6 +17030,37 @@ var pffe = (function (exports, path$2, fs) {
     }
     isLet() {
       return !!this.isContextual(100) && this.hasFollowingBindingAtom();
+    }
+    isUsing() {
+      return !!this.isContextual(107) && this.nextTokenIsIdentifierOnSameLine();
+    }
+    isForUsing() {
+      if (!this.isContextual(107)) return !1;
+      const e = this.nextTokenInLineStart(),
+        t = this.codePointAtPos(e);
+      if (this.isUnparsedContextual(e, 'of')) {
+        const t = this.lookaheadCharCodeSince(e + 2);
+        if (61 !== t && 58 !== t && 59 !== t) return !1;
+      }
+      return !(
+        !this.chStartsBindingIdentifier(t, e) &&
+        !this.isUnparsedContextual(e, 'void')
+      );
+    }
+    nextTokenIsIdentifierOnSameLine() {
+      const e = this.nextTokenInLineStart(),
+        t = this.codePointAtPos(e);
+      return this.chStartsBindingIdentifier(t, e);
+    }
+    isAwaitUsing() {
+      if (!this.isContextual(96)) return !1;
+      let e = this.nextTokenInLineStart();
+      if (this.isUnparsedContextual(e, 'using')) {
+        e = this.nextTokenInLineStartSince(e + 5);
+        const t = this.codePointAtPos(e);
+        if (this.chStartsBindingIdentifier(t, e)) return !0;
+      }
+      return !1;
     }
     chStartsBindingIdentifier(e, t) {
       if (isIdentifierStart(e)) {
@@ -16454,24 +17090,11 @@ var pffe = (function (exports, path$2, fs) {
         t = this.codePointAtPos(e);
       return 123 === t || this.chStartsBindingIdentifier(t, e);
     }
-    startsUsingForOf() {
-      const { type: e, containsEsc: t } = this.lookahead();
+    allowsUsing() {
       return (
-        !(102 === e && !t) &&
-        (tokenIsIdentifier(e) && !this.hasFollowingLineBreak()
-          ? (this.expectPlugin('explicitResourceManagement'), !0)
-          : void 0)
+        (this.scope.inModule || !this.scope.inTopLevel) &&
+        !this.scope.inBareCaseStatement
       );
-    }
-    startsAwaitUsing() {
-      let e = this.nextTokenInLineStart();
-      if (this.isUnparsedContextual(e, 'using')) {
-        e = this.nextTokenInLineStartSince(e + 5);
-        const t = this.codePointAtPos(e);
-        if (this.chStartsBindingIdentifier(t, e))
-          return this.expectPlugin('explicitResourceManagement'), !0;
-      }
-      return !1;
     }
     parseModuleItem() {
       return this.parseStatementLike(15);
@@ -16545,11 +17168,14 @@ var pffe = (function (exports, path$2, fs) {
         case 73:
           return this.parseTryStatement(s);
         case 96:
-          if (!this.state.containsEsc && this.startsAwaitUsing())
+          if (this.isAwaitUsing())
             return (
-              this.recordAwaitIfAllowed()
-                ? i || this.raise(Errors.UnexpectedLexicalDeclaration, s)
-                : this.raise(Errors.AwaitUsingNotInAsyncContext, s),
+              this.allowsUsing()
+                ? i
+                  ? this.recordAwaitIfAllowed() ||
+                    this.raise(Errors.AwaitUsingNotInAsyncContext, s)
+                  : this.raise(Errors.UnexpectedLexicalDeclaration, s)
+                : this.raise(Errors.UnexpectedUsingDeclaration, s),
               this.next(),
               this.parseVarStatement(s, 'await using')
             );
@@ -16561,15 +17187,14 @@ var pffe = (function (exports, path$2, fs) {
           )
             break;
           return (
-            this.expectPlugin('explicitResourceManagement'),
-            !this.scope.inModule && this.scope.inTopLevel
-              ? this.raise(
-                  Errors.UnexpectedUsingDeclaration,
-                  this.state.startLoc
-                )
-              : i ||
+            this.allowsUsing()
+              ? i ||
                 this.raise(
                   Errors.UnexpectedLexicalDeclaration,
+                  this.state.startLoc
+                )
+              : this.raise(
+                  Errors.UnexpectedUsingDeclaration,
                   this.state.startLoc
                 ),
             this.parseVarStatement(s, 'using')
@@ -16608,22 +17233,11 @@ var pffe = (function (exports, path$2, fs) {
         case 82: {
           let e;
           return (
-            this.options.allowImportExportEverywhere ||
+            8 & this.optionFlags ||
               a ||
               this.raise(Errors.UnexpectedImportExport, this.state.startLoc),
             this.next(),
-            83 === r
-              ? ((e = this.parseImport(s)),
-                'ImportDeclaration' !== e.type ||
-                  (e.importKind && 'value' !== e.importKind) ||
-                  (this.sawUnambiguousESM = !0))
-              : ((e = this.parseExport(s, t)),
-                (('ExportNamedDeclaration' !== e.type ||
-                  (e.exportKind && 'value' !== e.exportKind)) &&
-                  ('ExportAllDeclaration' !== e.type ||
-                    (e.exportKind && 'value' !== e.exportKind)) &&
-                  'ExportDefaultDeclaration' !== e.type) ||
-                  (this.sawUnambiguousESM = !0)),
+            (e = 83 === r ? this.parseImport(s) : this.parseExport(s, t)),
             this.assertModuleNodeAllowed(e),
             e
           );
@@ -16647,7 +17261,7 @@ var pffe = (function (exports, path$2, fs) {
         : this.parseExpressionStatement(s, c, t);
     }
     assertModuleNodeAllowed(e) {
-      this.options.allowImportExportEverywhere ||
+      8 & this.optionFlags ||
         this.inModule ||
         this.raise(Errors.ImportOutsideModule, e);
     }
@@ -16659,21 +17273,20 @@ var pffe = (function (exports, path$2, fs) {
       );
     }
     maybeTakeDecorators(e, t, r) {
-      return (
-        e &&
-          (t.decorators && t.decorators.length > 0
-            ? ('boolean' !=
-                typeof this.getPluginOption(
-                  'decorators',
-                  'decoratorsBeforeExport'
-                ) &&
-                this.raise(Errors.DecoratorsBeforeAfterExport, t.decorators[0]),
-              t.decorators.unshift(...e))
-            : (t.decorators = e),
-          this.resetStartLocationFromNode(t, e[0]),
-          r && this.resetStartLocationFromNode(r, t)),
-        t
-      );
+      var s;
+      e &&
+        (null != (s = t.decorators) && s.length
+          ? ('boolean' !=
+              typeof this.getPluginOption(
+                'decorators',
+                'decoratorsBeforeExport'
+              ) &&
+              this.raise(Errors.DecoratorsBeforeAfterExport, t.decorators[0]),
+            t.decorators.unshift(...e))
+          : (t.decorators = e),
+        this.resetStartLocationFromNode(t, e[0]),
+        r && this.resetStartLocationFromNode(r, t));
+      return t;
     }
     canHaveLeadingDecorator() {
       return this.match(80);
@@ -16707,7 +17320,7 @@ var pffe = (function (exports, path$2, fs) {
             this.expect(11),
             (r = this.wrapParenthesis(t, r));
           const s = this.state.startLoc;
-          (e.expression = this.parseMaybeDecoratorArguments(r)),
+          (e.expression = this.parseMaybeDecoratorArguments(r, t)),
             !1 ===
               this.getPluginOption('decorators', 'allowCallParenthesized') &&
               e.expression !== r &&
@@ -16716,7 +17329,7 @@ var pffe = (function (exports, path$2, fs) {
           for (r = this.parseIdentifier(!1); this.eat(16); ) {
             const e = this.startNodeAt(t);
             (e.object = r),
-              this.match(138)
+              this.match(139)
                 ? (this.classScope.usePrivateName(
                     this.state.value,
                     this.state.startLoc
@@ -16726,19 +17339,19 @@ var pffe = (function (exports, path$2, fs) {
               (e.computed = !1),
               (r = this.finishNode(e, 'MemberExpression'));
           }
-          e.expression = this.parseMaybeDecoratorArguments(r);
+          e.expression = this.parseMaybeDecoratorArguments(r, t);
         }
       } else e.expression = this.parseExprSubscripts();
       return this.finishNode(e, 'Decorator');
     }
-    parseMaybeDecoratorArguments(e) {
+    parseMaybeDecoratorArguments(e, t) {
       if (this.eat(10)) {
-        const t = this.startNodeAtNode(e);
+        const r = this.startNodeAt(t);
         return (
-          (t.callee = e),
-          (t.arguments = this.parseCallExpressionArguments(11, !1)),
-          this.toReferencedList(t.arguments),
-          this.finishNode(t, 'CallExpression')
+          (r.callee = e),
+          (r.arguments = this.parseCallExpressionArguments()),
+          this.toReferencedList(r.arguments),
+          this.finishNode(r, 'CallExpression')
         );
       }
       return e;
@@ -16805,8 +17418,8 @@ var pffe = (function (exports, path$2, fs) {
         return null !== t && this.unexpected(t), this.parseFor(e, null);
       const r = this.isContextual(100);
       {
-        const s = this.isContextual(96) && this.startsAwaitUsing(),
-          i = s || (this.isContextual(107) && this.startsUsingForOf()),
+        const s = this.isAwaitUsing(),
+          i = s || this.isForUsing(),
           n = (r && this.hasFollowingBindingAtom()) || i;
         if (this.match(74) || this.match(75) || n) {
           const r = this.startNode();
@@ -16872,7 +17485,6 @@ var pffe = (function (exports, path$2, fs) {
     parseReturnStatement(e) {
       return (
         this.prodParam.hasReturn ||
-          this.options.allowReturnOutsideFunction ||
           this.raise(Errors.IllegalReturn, this.state.startLoc),
         this.next(),
         this.isLineTerminator()
@@ -16885,7 +17497,9 @@ var pffe = (function (exports, path$2, fs) {
       this.next(), (e.discriminant = this.parseHeaderExpression());
       const t = (e.cases = []);
       let r;
-      this.expect(5), this.state.labels.push(switchLabel), this.scope.enter(0);
+      this.expect(5),
+        this.state.labels.push(switchLabel),
+        this.scope.enter(256);
       for (let e; !this.match(8); )
         if (this.match(61) || this.match(65)) {
           const s = this.match(61);
@@ -17003,13 +17617,14 @@ var pffe = (function (exports, path$2, fs) {
       for (let t = this.state.labels.length - 1; t >= 0; t--) {
         const r = this.state.labels[t];
         if (r.statementStart !== e.start) break;
-        (r.statementStart = this.state.start), (r.kind = i);
+        (r.statementStart = this.sourceToOffsetPos(this.state.start)),
+          (r.kind = i);
       }
       return (
         this.state.labels.push({
           name: t,
           kind: i,
-          statementStart: this.state.start
+          statementStart: this.sourceToOffsetPos(this.state.start)
         }),
         (e.body =
           8 & s
@@ -17154,9 +17769,11 @@ var pffe = (function (exports, path$2, fs) {
     }
     parseVarId(e, t) {
       const r = this.parseBindingAtom();
-      ('using' !== t && 'await using' !== t) ||
-        ('ArrayPattern' !== r.type && 'ObjectPattern' !== r.type) ||
-        this.raise(Errors.UsingDeclarationHasBindingPattern, r.loc.start),
+      'using' === t || 'await using' === t
+        ? ('ArrayPattern' !== r.type && 'ObjectPattern' !== r.type) ||
+          this.raise(Errors.UsingDeclarationHasBindingPattern, r.loc.start)
+        : 'VoidPattern' === r.type &&
+          this.raise(Errors.UnexpectedVoidPattern, r.loc.start),
         this.checkLVal(
           r,
           { type: 'VariableDeclarator' },
@@ -17185,7 +17802,7 @@ var pffe = (function (exports, path$2, fs) {
       const a = this.state.maybeInArrowParameters;
       return (
         (this.state.maybeInArrowParameters = !1),
-        this.scope.enter(2),
+        this.scope.enter(514),
         this.prodParam.enter(functionFlags(n, e.generator)),
         s || (e.id = this.parseFunctionId()),
         this.parseFunctionParams(e, !1),
@@ -17337,9 +17954,10 @@ var pffe = (function (exports, path$2, fs) {
         ((t.static = s), this.parsePropertyNamePrefixOperator(t), this.eat(55))
       ) {
         u.kind = 'method';
-        const t = this.match(138);
+        const t = this.match(139);
         return (
           this.parseClassElementName(u),
+          this.parsePostMemberNameModifiers(u),
           t
             ? void this.pushClassPrivateMethod(e, n, !0, !1)
             : (this.isNonstaticConstructor(i) &&
@@ -17385,13 +18003,13 @@ var pffe = (function (exports, path$2, fs) {
           else {
             this.expectPlugin('decoratorAutoAccessors'),
               this.resetPreviousNodeTrailingComments(h);
-            const t = this.match(138);
+            const t = this.match(139);
             this.parseClassElementName(a),
               this.pushClassAccessorProperty(e, c, t);
           }
         else {
           this.resetPreviousNodeTrailingComments(h), (u.kind = d);
-          const t = this.match(138);
+          const t = this.match(139);
           this.parseClassElementName(i),
             t
               ? this.pushClassPrivateMethod(e, n, !1, !1)
@@ -17404,7 +18022,7 @@ var pffe = (function (exports, path$2, fs) {
         this.resetPreviousNodeTrailingComments(h);
         const t = this.eat(55);
         p.optional && this.unexpected(m), (u.kind = 'method');
-        const r = this.match(138);
+        const r = this.match(139);
         this.parseClassElementName(u),
           this.parsePostMemberNameModifiers(p),
           r
@@ -17417,11 +18035,11 @@ var pffe = (function (exports, path$2, fs) {
     parseClassElementName(e) {
       const { type: t, value: r } = this.state;
       if (
-        ((132 !== t && 133 !== t) ||
+        ((132 !== t && 134 !== t) ||
           !e.static ||
           'prototype' !== r ||
           this.raise(Errors.StaticPrototype, this.state.startLoc),
-        138 === t)
+        139 === t)
       ) {
         'constructor' === r &&
           this.raise(Errors.ConstructorClassPrivateField, this.state.startLoc);
@@ -17432,7 +18050,7 @@ var pffe = (function (exports, path$2, fs) {
     }
     parseClassStaticBlock(e, t) {
       var r;
-      this.scope.enter(208);
+      this.scope.enter(720);
       const s = this.state.labels;
       (this.state.labels = []), this.prodParam.enter(0);
       const i = (t.body = []);
@@ -17522,7 +18140,7 @@ var pffe = (function (exports, path$2, fs) {
       );
     }
     parseInitializer(e) {
-      this.scope.enter(80),
+      this.scope.enter(592),
         this.expressionScope.enter(newExpressionScope()),
         this.prodParam.enter(0),
         (e.value = this.eat(29) ? this.parseMaybeAssignAllowIn() : null),
@@ -17556,6 +18174,7 @@ var pffe = (function (exports, path$2, fs) {
           throw this.raise(Errors.UnsupportedDecoratorExport, e);
         return (
           this.parseExportFrom(e, !0),
+          (this.sawUnambiguousESM = !0),
           this.finishNode(e, 'ExportAllDeclaration')
         );
       }
@@ -17580,7 +18199,10 @@ var pffe = (function (exports, path$2, fs) {
         )
           this.maybeTakeDecorators(t, r.declaration, r);
         else if (t) throw this.raise(Errors.UnsupportedDecoratorExport, e);
-        return this.finishNode(r, 'ExportNamedDeclaration');
+        return (
+          (this.sawUnambiguousESM = !0),
+          this.finishNode(r, 'ExportNamedDeclaration')
+        );
       }
       if (this.eat(65)) {
         const r = e,
@@ -17590,10 +18212,11 @@ var pffe = (function (exports, path$2, fs) {
         else if (t) throw this.raise(Errors.UnsupportedDecoratorExport, e);
         return (
           this.checkExport(r, !0, !0),
+          (this.sawUnambiguousESM = !0),
           this.finishNode(r, 'ExportDefaultDeclaration')
         );
       }
-      this.unexpected(null, 5);
+      throw this.unexpected(null, 5);
     }
     eatExportStar(e) {
       return this.eat(55);
@@ -17636,8 +18259,10 @@ var pffe = (function (exports, path$2, fs) {
         return (
           t.specifiers.push(...this.parseExportSpecifiers(r)),
           (t.source = null),
+          this.hasPlugin('importAssertions')
+            ? (t.assertions = [])
+            : (t.attributes = []),
           (t.declaration = null),
-          this.hasPlugin('importAssertions') && (t.assertions = []),
           !0
         );
       }
@@ -17648,7 +18273,9 @@ var pffe = (function (exports, path$2, fs) {
         !!this.shouldParseExportDeclaration() &&
         ((e.specifiers = []),
         (e.source = null),
-        this.hasPlugin('importAssertions') && (e.assertions = []),
+        this.hasPlugin('importAssertions')
+          ? (e.assertions = [])
+          : (e.attributes = []),
         (e.declaration = this.parseExportDeclaration(e)),
         !0)
       );
@@ -17679,7 +18306,13 @@ var pffe = (function (exports, path$2, fs) {
             !0
           )
         );
-      if (this.match(75) || this.match(74) || this.isLet())
+      if (
+        this.match(75) ||
+        this.match(74) ||
+        this.isLet() ||
+        this.isUsing() ||
+        this.isAwaitUsing()
+      )
         throw this.raise(Errors.UnsupportedDefaultExport, this.state.startLoc);
       const t = this.parseMaybeAssignAllowIn();
       return this.semicolon(), t;
@@ -17695,8 +18328,13 @@ var pffe = (function (exports, path$2, fs) {
       if (tokenIsIdentifier(e)) {
         if ((95 === e && !this.state.containsEsc) || 100 === e) return !1;
         if ((130 === e || 129 === e) && !this.state.containsEsc) {
-          const { type: e } = this.lookahead();
-          if ((tokenIsIdentifier(e) && 98 !== e) || 5 === e)
+          const e = this.nextTokenStart(),
+            t = this.input.charCodeAt(e);
+          if (
+            123 === t ||
+            (this.chStartsBindingIdentifier(t, e) &&
+              !this.input.startsWith('from', e))
+          )
             return this.expectOnePlugin(['flow', 'typescript']), !1;
         }
       } else if (!this.match(65)) return !1;
@@ -17731,8 +18369,7 @@ var pffe = (function (exports, path$2, fs) {
             this.getPluginOption('decorators', 'decoratorsBeforeExport') &&
             this.raise(Errors.DecoratorBeforeExport, this.state.startLoc),
           !0)
-        : this.isContextual(107) ||
-          (this.isContextual(96) && this.startsAwaitUsing())
+        : this.isUsing() || this.isAwaitUsing()
         ? (this.raise(Errors.UsingDeclarationExport, this.state.startLoc), !0)
         : 74 === e ||
           75 === e ||
@@ -17753,7 +18390,7 @@ var pffe = (function (exports, path$2, fs) {
             const t = e.declaration;
             'Identifier' !== t.type ||
               'from' !== t.name ||
-              t.end - t.start != 4 ||
+              t.end - t.start !== 4 ||
               (null != (n = t.extra) && n.parenthesized) ||
               this.raise(Errors.ExportDefaultFromAsIdentifier, t);
           }
@@ -17812,7 +18449,7 @@ var pffe = (function (exports, path$2, fs) {
         if (r) r = !1;
         else if ((this.expect(12), this.eat(8))) break;
         const s = this.isContextual(130),
-          i = this.match(133),
+          i = this.match(134),
           n = this.startNode();
         (n.local = this.parseModuleExportName()),
           t.push(this.parseExportSpecifier(n, i, e, s));
@@ -17824,13 +18461,13 @@ var pffe = (function (exports, path$2, fs) {
         this.eatContextual(93)
           ? (e.exported = this.parseModuleExportName())
           : t
-          ? (e.exported = cloneStringLiteral(e.local))
-          : e.exported || (e.exported = cloneIdentifier(e.local)),
+          ? (e.exported = this.cloneStringLiteral(e.local))
+          : e.exported || (e.exported = this.cloneIdentifier(e.local)),
         this.finishNode(e, 'ExportSpecifier')
       );
     }
     parseModuleExportName() {
-      if (this.match(133)) {
+      if (this.match(134)) {
         const e = this.parseStringLiteral(this.state.value),
           t = loneSurrogate.exec(e.value);
         return (
@@ -17914,17 +18551,16 @@ var pffe = (function (exports, path$2, fs) {
     parseMaybeImportPhase(e, t) {
       if (!this.isPotentialImportPhase(t))
         return this.applyImportPhase(e, t, null), null;
-      const r = this.parseIdentifier(!0),
-        { type: s } = this.state;
+      const r = this.startNode(),
+        s = this.parseIdentifierName(!0),
+        { type: i } = this.state;
       return (
-        tokenIsKeywordOrIdentifier(s)
-          ? 98 !== s || 102 === this.lookaheadCharCode()
-          : 12 !== s
+        tokenIsKeywordOrIdentifier(i)
+          ? 98 !== i || 102 === this.lookaheadCharCode()
+          : 12 !== i
       )
-        ? (this.resetPreviousIdentifierLeadingComments(r),
-          this.applyImportPhase(e, t, r.name, r.loc.start),
-          null)
-        : (this.applyImportPhase(e, t, null), r);
+        ? (this.applyImportPhase(e, t, s, r.loc.start), null)
+        : (this.applyImportPhase(e, t, null), this.createIdentifier(r, s));
     }
     isPrecedingIdImportPhase(e) {
       const { type: t } = this.state;
@@ -17933,7 +18569,7 @@ var pffe = (function (exports, path$2, fs) {
         : 12 !== t;
     }
     parseImport(e) {
-      return this.match(133)
+      return this.match(134)
         ? this.parseImportSourceAndAttributes(e)
         : this.parseImportSpecifiersAndAfter(
             e,
@@ -17958,11 +18594,12 @@ var pffe = (function (exports, path$2, fs) {
         this.checkImportReflection(e),
         this.checkJSONModuleImport(e),
         this.semicolon(),
+        (this.sawUnambiguousESM = !0),
         this.finishNode(e, 'ImportDeclaration')
       );
     }
     parseImportSource() {
-      return this.match(133) || this.unexpected(), this.parseExprAtom();
+      return this.match(134) || this.unexpected(), this.parseExprAtom();
     }
     parseImportSpecifierLocal(e, t, r) {
       (t.local = this.parseIdentifier()),
@@ -17987,11 +18624,11 @@ var pffe = (function (exports, path$2, fs) {
               { key: s }
             ),
           t.add(s),
-          this.match(133)
+          this.match(134)
             ? (r.key = this.parseStringLiteral(s))
             : (r.key = this.parseIdentifier(!0)),
           this.expect(14),
-          !this.match(133))
+          !this.match(134))
         )
           throw this.raise(
             Errors.ModuleAttributeInvalidValue,
@@ -18017,7 +18654,7 @@ var pffe = (function (exports, path$2, fs) {
             }),
           t.add(r.key.name),
           this.expect(14),
-          !this.match(133))
+          !this.match(134))
         )
           throw this.raise(
             Errors.ModuleAttributeInvalidValue,
@@ -18029,38 +18666,27 @@ var pffe = (function (exports, path$2, fs) {
       return e;
     }
     maybeParseImportAttributes(e) {
-      let t,
-        r = !1;
+      let t;
+      var r = !1;
       if (this.match(76)) {
         if (this.hasPrecedingLineBreak() && 40 === this.lookaheadCharCode())
           return;
         this.next(),
           this.hasPlugin('moduleAttributes')
-            ? (t = this.parseModuleAttributes())
-            : (this.expectImportAttributesPlugin(),
-              (t = this.parseImportAttributes())),
+            ? ((t = this.parseModuleAttributes()),
+              this.addExtra(e, 'deprecatedWithLegacySyntax', !0))
+            : (t = this.parseImportAttributes()),
           (r = !0);
-      } else if (this.isContextual(94) && !this.hasPrecedingLineBreak())
-        this.hasPlugin('importAttributes')
-          ? (!0 !==
-              this.getPluginOption(
-                'importAttributes',
-                'deprecatedAssertSyntax'
-              ) &&
+      } else
+        this.isContextual(94) && !this.hasPrecedingLineBreak()
+          ? (this.hasPlugin('deprecatedImportAssert') ||
+              this.hasPlugin('importAssertions') ||
               this.raise(Errors.ImportAttributesUseAssert, this.state.startLoc),
-            this.addExtra(e, 'deprecatedAssertSyntax', !0))
-          : this.expectOnePlugin(['importAttributes', 'importAssertions']),
-          this.next(),
-          (t = this.parseImportAttributes());
-      else if (
-        this.hasPlugin('importAttributes') ||
-        this.hasPlugin('importAssertions')
-      )
-        t = [];
-      else {
-        if (!this.hasPlugin('moduleAttributes')) return;
-        t = [];
-      }
+            this.hasPlugin('importAssertions') ||
+              this.addExtra(e, 'deprecatedAssertSyntax', !0),
+            this.next(),
+            (t = this.parseImportAttributes()))
+          : (t = []);
       !r && this.hasPlugin('importAssertions')
         ? (e.assertions = t)
         : (e.attributes = t);
@@ -18111,7 +18737,7 @@ var pffe = (function (exports, path$2, fs) {
           if ((this.expect(12), this.eat(8))) break;
         }
         const r = this.startNode(),
-          s = this.match(133),
+          s = this.match(134),
           i = this.isContextual(130);
         r.imported = this.parseModuleExportName();
         const n = this.parseImportSpecifier(
@@ -18133,7 +18759,7 @@ var pffe = (function (exports, path$2, fs) {
             importName: r.value
           });
         this.checkReservedWord(r.name, e.loc.start, !0, !0),
-          e.local || (e.local = cloneIdentifier(r));
+          e.local || (e.local = this.cloneIdentifier(r));
       }
       return this.finishImportSpecifier(e, 'ImportSpecifier', i);
     }
@@ -18143,11 +18769,29 @@ var pffe = (function (exports, path$2, fs) {
   }
   class Parser extends StatementParser {
     constructor(e, t, r) {
-      super((e = getOptions(e)), t),
-        (this.options = e),
+      const s = getOptions(e);
+      super(s, t),
+        (this.options = s),
         this.initializeScopes(),
         (this.plugins = r),
-        (this.filename = e.sourceFilename);
+        (this.filename = s.sourceFilename),
+        (this.startIndex = s.startIndex);
+      let i = 0;
+      s.allowAwaitOutsideFunction && (i |= 1),
+        s.allowReturnOutsideFunction && (i |= 2),
+        s.allowImportExportEverywhere && (i |= 8),
+        s.allowSuperOutsideMethod && (i |= 16),
+        s.allowUndeclaredExports && (i |= 64),
+        s.allowNewTargetOutsideFunction && (i |= 4),
+        s.allowYieldOutsideFunction && (i |= 32),
+        s.ranges && (i |= 128),
+        s.tokens && (i |= 256),
+        s.createImportExpressions && (i |= 512),
+        s.createParenthesizedExpressions && (i |= 1024),
+        s.errorRecovery && (i |= 2048),
+        s.attachComment && (i |= 4096),
+        s.annexB && (i |= 8192),
+        (this.optionFlags = i);
     }
     getScopeHandler() {
       return ScopeHandler;
@@ -18156,13 +18800,12 @@ var pffe = (function (exports, path$2, fs) {
       this.enterInitialScopes();
       const e = this.startNode(),
         t = this.startNode();
+      this.nextToken(), (e.errors = null);
+      const r = this.parseTopLevel(e, t);
       return (
-        this.nextToken(),
-        (e.errors = null),
-        this.parseTopLevel(e, t),
-        (e.errors = this.state.errors),
-        (e.comments.length = this.state.commentsLen),
-        e
+        (r.errors = this.state.errors),
+        (r.comments.length = this.state.commentsLen),
+        r
       );
     }
   }
@@ -18228,11 +18871,10 @@ var pffe = (function (exports, path$2, fs) {
   (lib.parse = parse$3),
     (lib.parseExpression = parseExpression),
     (lib.tokTypes = tokTypes);
-  var picomatch$1 = { exports: {} },
-    utils$4 = {};
-  const path$1 = path__default.default,
-    WIN_SLASH = '\\\\/',
+  var utils$5 = {};
+  const WIN_SLASH = '\\\\/',
     WIN_NO_SLASH = `[^${WIN_SLASH}]`,
+    DEFAULT_MAX_EXTGLOB_RECURSION = 0,
     DOT_LITERAL = '\\.',
     PLUS_LITERAL = '\\+',
     QMARK_LITERAL = '\\?',
@@ -18248,6 +18890,7 @@ var pffe = (function (exports, path$2, fs) {
     NO_DOTS_SLASH = `(?!${DOTS_SLASH})`,
     QMARK_NO_DOT = `[^.${SLASH_LITERAL}]`,
     STAR = `${QMARK}*?`,
+    SEP = '/',
     POSIX_CHARS = {
       DOT_LITERAL: DOT_LITERAL,
       PLUS_LITERAL: PLUS_LITERAL,
@@ -18263,7 +18906,8 @@ var pffe = (function (exports, path$2, fs) {
       NO_DOTS_SLASH: NO_DOTS_SLASH,
       QMARK_NO_DOT: QMARK_NO_DOT,
       STAR: STAR,
-      START_ANCHOR: START_ANCHOR
+      START_ANCHOR: START_ANCHOR,
+      SEP: SEP
     },
     WINDOWS_CHARS = {
       ...POSIX_CHARS,
@@ -18277,9 +18921,11 @@ var pffe = (function (exports, path$2, fs) {
       NO_DOTS_SLASH: `(?!${DOT_LITERAL}{1,2}(?:[${WIN_SLASH}]|$))`,
       QMARK_NO_DOT: `[^.${WIN_SLASH}]`,
       START_ANCHOR: `(?:^|[${WIN_SLASH}])`,
-      END_ANCHOR: `(?:[${WIN_SLASH}]|$)`
+      END_ANCHOR: `(?:[${WIN_SLASH}]|$)`,
+      SEP: '\\'
     },
     POSIX_REGEX_SOURCE$1 = {
+      __proto__: null,
       alnum: 'a-zA-Z0-9',
       alpha: 'a-zA-Z',
       ascii: '\\x00-\\x7F',
@@ -18296,6 +18942,7 @@ var pffe = (function (exports, path$2, fs) {
       xdigit: 'A-Fa-f0-9'
     };
   var constants$2 = {
+    DEFAULT_MAX_EXTGLOB_RECURSION: DEFAULT_MAX_EXTGLOB_RECURSION,
     MAX_LENGTH: 65536,
     POSIX_REGEX_SOURCE: POSIX_REGEX_SOURCE$1,
     REGEX_BACKSLASH: /\\(?![*+?^${}(|)[\]])/g,
@@ -18304,7 +18951,12 @@ var pffe = (function (exports, path$2, fs) {
     REGEX_SPECIAL_CHARS_BACKREF: /(\\?)((\W)(\3*))/g,
     REGEX_SPECIAL_CHARS_GLOBAL: /([-*+?.^${}(|)[\]])/g,
     REGEX_REMOVE_BACKSLASH: /(?:\[.*?[^\\]\]|\\(?=.))/g,
-    REPLACEMENTS: { '***': '*', '**/**': '**', '**/**/**': '**' },
+    REPLACEMENTS: {
+      __proto__: null,
+      '***': '*',
+      '**/**': '**',
+      '**/**/**': '**'
+    },
     CHAR_0: 48,
     CHAR_9: 57,
     CHAR_UPPERCASE_A: 65,
@@ -18348,7 +19000,6 @@ var pffe = (function (exports, path$2, fs) {
     CHAR_UNDERSCORE: 95,
     CHAR_VERTICAL_LINE: 124,
     CHAR_ZERO_WIDTH_NOBREAK_SPACE: 65279,
-    SEP: path$1.sep,
     extglobChars: e => ({
       '!': { type: 'negate', open: '(?:(?!(?:', close: `))${e.STAR})` },
       '?': { type: 'qmark', open: '(?:', close: ')?' },
@@ -18359,28 +19010,28 @@ var pffe = (function (exports, path$2, fs) {
     globChars: e => (!0 === e ? WINDOWS_CHARS : POSIX_CHARS)
   };
   !(function (e) {
-    const t = path__default.default,
-      r = 'win32' === process.platform,
-      {
-        REGEX_BACKSLASH: s,
-        REGEX_REMOVE_BACKSLASH: i,
-        REGEX_SPECIAL_CHARS: n,
-        REGEX_SPECIAL_CHARS_GLOBAL: a
-      } = constants$2;
+    const {
+      REGEX_BACKSLASH: t,
+      REGEX_REMOVE_BACKSLASH: r,
+      REGEX_SPECIAL_CHARS: s,
+      REGEX_SPECIAL_CHARS_GLOBAL: i
+    } = constants$2;
     (e.isObject = e => null !== e && 'object' == typeof e && !Array.isArray(e)),
-      (e.hasRegexChars = e => n.test(e)),
+      (e.hasRegexChars = e => s.test(e)),
       (e.isRegexChar = t => 1 === t.length && e.hasRegexChars(t)),
-      (e.escapeRegex = e => e.replace(a, '\\$1')),
-      (e.toPosixSlashes = e => e.replace(s, '/')),
-      (e.removeBackslashes = e => e.replace(i, e => ('\\' === e ? '' : e))),
-      (e.supportsLookbehinds = () => {
-        const e = process.version.slice(1).split('.').map(Number);
-        return (3 === e.length && e[0] >= 9) || (8 === e[0] && e[1] >= 10);
+      (e.escapeRegex = e => e.replace(i, '\\$1')),
+      (e.toPosixSlashes = e => e.replace(t, '/')),
+      (e.isWindows = () => {
+        if ('undefined' != typeof navigator && navigator.platform) {
+          const e = navigator.platform.toLowerCase();
+          return 'win32' === e || 'windows' === e;
+        }
+        return (
+          !('undefined' == typeof process || !process.platform) &&
+          'win32' === process.platform
+        );
       }),
-      (e.isWindows = e =>
-        e && 'boolean' == typeof e.windows
-          ? e.windows
-          : !0 === r || '\\' === t.sep),
+      (e.removeBackslashes = e => e.replace(r, e => ('\\' === e ? '' : e))),
       (e.escapeLast = (t, r, s) => {
         const i = t.lastIndexOf(r, s);
         return -1 === i
@@ -18396,9 +19047,14 @@ var pffe = (function (exports, path$2, fs) {
       (e.wrapOutput = (e, t = {}, r = {}) => {
         let s = `${r.contains ? '' : '^'}(?:${e})${r.contains ? '' : '$'}`;
         return !0 === t.negated && (s = `(?:^(?!${s}).*$)`), s;
+      }),
+      (e.basename = (e, { windows: t } = {}) => {
+        const r = e.split(t ? /[\\/]/ : '/'),
+          s = r[r.length - 1];
+        return '' === s ? r[r.length - 2] : s;
       });
-  })(utils$4);
-  const utils$3 = utils$4,
+  })(utils$5);
+  const utils$4 = utils$5,
     {
       CHAR_ASTERISK: CHAR_ASTERISK,
       CHAR_AT: CHAR_AT,
@@ -18439,48 +19095,49 @@ var pffe = (function (exports, path$2, fs) {
         y = !1,
         g = !1,
         x = !1,
-        A = !1,
         E = !1,
+        A = !1,
         P = !1,
-        b = !1,
         v = !1,
-        S = 0,
+        S = !1,
+        b = 0,
         T = { value: '', depth: 0, isGlob: !1 };
       const C = () => l >= s,
-        w = () => ((c = u), p.charCodeAt(++l));
+        w = () => p.charCodeAt(l + 1),
+        I = () => ((c = u), p.charCodeAt(++l));
       for (; l < s; ) {
         let e;
-        if (((u = w()), u !== CHAR_BACKWARD_SLASH)) {
-          if (!0 === A || u === CHAR_LEFT_CURLY_BRACE) {
-            for (S++; !0 !== C() && (u = w()); )
+        if (((u = I()), u !== CHAR_BACKWARD_SLASH)) {
+          if (!0 === E || u === CHAR_LEFT_CURLY_BRACE) {
+            for (b++; !0 !== C() && (u = I()); )
               if (u !== CHAR_BACKWARD_SLASH)
                 if (u !== CHAR_LEFT_CURLY_BRACE) {
-                  if (!0 !== A && u === CHAR_DOT && (u = w()) === CHAR_DOT) {
+                  if (!0 !== E && u === CHAR_DOT && (u = I()) === CHAR_DOT) {
                     if (
                       ((f = T.isBrace = !0),
                       (y = T.isGlob = !0),
-                      (v = !0),
+                      (S = !0),
                       !0 === i)
                     )
                       continue;
                     break;
                   }
-                  if (!0 !== A && u === CHAR_COMMA) {
+                  if (!0 !== E && u === CHAR_COMMA) {
                     if (
                       ((f = T.isBrace = !0),
                       (y = T.isGlob = !0),
-                      (v = !0),
+                      (S = !0),
                       !0 === i)
                     )
                       continue;
                     break;
                   }
-                  if (u === CHAR_RIGHT_CURLY_BRACE && (S--, 0 === S)) {
-                    (A = !1), (f = T.isBrace = !0), (v = !0);
+                  if (u === CHAR_RIGHT_CURLY_BRACE && (b--, 0 === b)) {
+                    (E = !1), (f = T.isBrace = !0), (S = !0);
                     break;
                   }
-                } else S++;
-              else (E = T.backslashes = !0), w();
+                } else b++;
+              else (A = T.backslashes = !0), I();
             if (!0 === i) continue;
             break;
           }
@@ -18493,22 +19150,22 @@ var pffe = (function (exports, path$2, fs) {
                     u === CHAR_ASTERISK ||
                     u === CHAR_QUESTION_MARK ||
                     u === CHAR_EXCLAMATION_MARK) &&
-                p.charCodeAt(l + 1) === CHAR_LEFT_PARENTHESES
+                w() === CHAR_LEFT_PARENTHESES
               ) {
                 if (
                   ((y = T.isGlob = !0),
                   (g = T.isExtglob = !0),
-                  (v = !0),
-                  u === CHAR_EXCLAMATION_MARK && l === h && (b = !0),
+                  (S = !0),
+                  u === CHAR_EXCLAMATION_MARK && l === h && (v = !0),
                   !0 === i)
                 ) {
-                  for (; !0 !== C() && (u = w()); )
+                  for (; !0 !== C() && (u = I()); )
                     if (u !== CHAR_BACKWARD_SLASH) {
                       if (u === CHAR_RIGHT_PARENTHESES) {
-                        (y = T.isGlob = !0), (v = !0);
+                        (y = T.isGlob = !0), (S = !0);
                         break;
                       }
-                    } else (E = T.backslashes = !0), (u = w());
+                    } else (A = T.backslashes = !0), (u = I());
                   continue;
                 }
                 break;
@@ -18518,43 +19175,43 @@ var pffe = (function (exports, path$2, fs) {
               if (
                 (c === CHAR_ASTERISK && (x = T.isGlobstar = !0),
                 (y = T.isGlob = !0),
-                (v = !0),
+                (S = !0),
                 !0 === i)
               )
                 continue;
               break;
             }
             if (u === CHAR_QUESTION_MARK) {
-              if (((y = T.isGlob = !0), (v = !0), !0 === i)) continue;
+              if (((y = T.isGlob = !0), (S = !0), !0 === i)) continue;
               break;
             }
             if (u === CHAR_LEFT_SQUARE_BRACKET) {
-              for (; !0 !== C() && (e = w()); )
+              for (; !0 !== C() && (e = I()); )
                 if (e !== CHAR_BACKWARD_SLASH) {
                   if (e === CHAR_RIGHT_SQUARE_BRACKET) {
-                    (m = T.isBracket = !0), (y = T.isGlob = !0), (v = !0);
+                    (m = T.isBracket = !0), (y = T.isGlob = !0), (S = !0);
                     break;
                   }
-                } else (E = T.backslashes = !0), w();
+                } else (A = T.backslashes = !0), I();
               if (!0 === i) continue;
               break;
             }
             if (!0 === r.nonegate || u !== CHAR_EXCLAMATION_MARK || l !== h) {
               if (!0 !== r.noparen && u === CHAR_LEFT_PARENTHESES) {
                 if (((y = T.isGlob = !0), !0 === i)) {
-                  for (; !0 !== C() && (u = w()); )
+                  for (; !0 !== C() && (u = I()); )
                     if (u !== CHAR_LEFT_PARENTHESES) {
                       if (u === CHAR_RIGHT_PARENTHESES) {
-                        v = !0;
+                        S = !0;
                         break;
                       }
-                    } else (E = T.backslashes = !0), (u = w());
+                    } else (A = T.backslashes = !0), (u = I());
                   continue;
                 }
                 break;
               }
               if (!0 === y) {
-                if (((v = !0), !0 === i)) continue;
+                if (((S = !0), !0 === i)) continue;
                 break;
               }
             } else (P = T.negated = !0), h++;
@@ -18563,7 +19220,7 @@ var pffe = (function (exports, path$2, fs) {
               (n.push(l),
               a.push(T),
               (T = { value: '', depth: 0, isGlob: !1 }),
-              !0 === v)
+              !0 === S)
             )
               continue;
             if (c === CHAR_DOT && l === h + 1) {
@@ -18573,19 +19230,19 @@ var pffe = (function (exports, path$2, fs) {
             d = l + 1;
           }
         } else
-          (E = T.backslashes = !0),
-            (u = w()),
-            u === CHAR_LEFT_CURLY_BRACE && (A = !0);
+          (A = T.backslashes = !0),
+            (u = I()),
+            u === CHAR_LEFT_CURLY_BRACE && (E = !0);
       }
       !0 === r.noext && ((g = !1), (y = !1));
       let _ = p,
-        I = '',
-        k = '';
-      h > 0 && ((I = p.slice(0, h)), (p = p.slice(h)), (d -= h)),
+        k = '',
+        N = '';
+      h > 0 && ((k = p.slice(0, h)), (p = p.slice(h)), (d -= h)),
         _ && !0 === y && d > 0
-          ? ((_ = p.slice(0, d)), (k = p.slice(d)))
+          ? ((_ = p.slice(0, d)), (N = p.slice(d)))
           : !0 === y
-          ? ((_ = ''), (k = p))
+          ? ((_ = ''), (N = p))
           : (_ = p),
         _ &&
           '' !== _ &&
@@ -18594,25 +19251,25 @@ var pffe = (function (exports, path$2, fs) {
           isPathSeparator(_.charCodeAt(_.length - 1)) &&
           (_ = _.slice(0, -1)),
         !0 === r.unescape &&
-          (k && (k = utils$3.removeBackslashes(k)),
-          _ && !0 === E && (_ = utils$3.removeBackslashes(_)));
-      const N = {
-        prefix: I,
+          (N && (N = utils$4.removeBackslashes(N)),
+          _ && !0 === A && (_ = utils$4.removeBackslashes(_)));
+      const L = {
+        prefix: k,
         input: e,
         start: h,
         base: _,
-        glob: k,
+        glob: N,
         isBrace: f,
         isBracket: m,
         isGlob: y,
         isExtglob: g,
         isGlobstar: x,
         negated: P,
-        negatedExtglob: b
+        negatedExtglob: v
       };
       if (
         (!0 === r.tokens &&
-          ((N.maxDepth = 0), isPathSeparator(u) || a.push(T), (N.tokens = a)),
+          ((L.maxDepth = 0), isPathSeparator(u) || a.push(T), (L.tokens = a)),
         !0 === r.parts || !0 === r.tokens)
       ) {
         let t;
@@ -18622,10 +19279,10 @@ var pffe = (function (exports, path$2, fs) {
             u = e.slice(i, c);
           r.tokens &&
             (0 === s && 0 !== h
-              ? ((a[s].isPrefix = !0), (a[s].value = I))
+              ? ((a[s].isPrefix = !0), (a[s].value = k))
               : (a[s].value = u),
             depth(a[s]),
-            (N.maxDepth += a[s].depth)),
+            (L.maxDepth += a[s].depth)),
             (0 === s && '' === u) || o.push(u),
             (t = c);
         }
@@ -18635,15 +19292,15 @@ var pffe = (function (exports, path$2, fs) {
             r.tokens &&
               ((a[a.length - 1].value = s),
               depth(a[a.length - 1]),
-              (N.maxDepth += a[a.length - 1].depth));
+              (L.maxDepth += a[a.length - 1].depth));
         }
-        (N.slashes = n), (N.parts = o);
+        (L.slashes = n), (L.parts = o);
       }
-      return N;
+      return L;
     };
   var scan_1 = scan$1;
   const constants$1 = constants$2,
-    utils$2 = utils$4,
+    utils$3 = utils$5,
     {
       MAX_LENGTH: MAX_LENGTH,
       POSIX_REGEX_SOURCE: POSIX_REGEX_SOURCE,
@@ -18658,12 +19315,148 @@ var pffe = (function (exports, path$2, fs) {
       try {
         new RegExp(r);
       } catch (t) {
-        return e.map(e => utils$2.escapeRegex(e)).join('..');
+        return e.map(e => utils$3.escapeRegex(e)).join('..');
       }
       return r;
     },
     syntaxError = (e, t) =>
       `Missing ${e}: "${t}" - use "\\\\${t}" to match literal characters`,
+    splitTopLevel = e => {
+      const t = [];
+      let r = 0,
+        s = 0,
+        i = 0,
+        n = '',
+        a = !1;
+      for (const o of e)
+        if (!0 !== a)
+          if ('\\' !== o)
+            if ('"' !== o) {
+              if (0 === i)
+                if ('[' === o) r++;
+                else if (']' === o && r > 0) r--;
+                else if (0 === r)
+                  if ('(' === o) s++;
+                  else if (')' === o && s > 0) s--;
+                  else if ('|' === o && 0 === s) {
+                    t.push(n), (n = '');
+                    continue;
+                  }
+              n += o;
+            } else (i = 1 === i ? 0 : 1), (n += o);
+          else (n += o), (a = !0);
+        else (n += o), (a = !1);
+      return t.push(n), t;
+    },
+    isPlainBranch = e => {
+      let t = !1;
+      for (const r of e)
+        if (!0 !== t)
+          if ('\\' !== r) {
+            if (/[?*+@!()[\]{}]/.test(r)) return !1;
+          } else t = !0;
+        else t = !1;
+      return !0;
+    },
+    normalizeSimpleBranch = e => {
+      let t = e.trim(),
+        r = !0;
+      for (; !0 === r; )
+        (r = !1),
+          /^@\([^\\()[\]{}|]+\)$/.test(t) && ((t = t.slice(2, -1)), (r = !0));
+      if (isPlainBranch(t)) return t.replace(/\\(.)/g, '$1');
+    },
+    hasRepeatedCharPrefixOverlap = e => {
+      const t = e.map(normalizeSimpleBranch).filter(Boolean);
+      for (let e = 0; e < t.length; e++)
+        for (let r = e + 1; r < t.length; r++) {
+          const s = t[e],
+            i = t[r],
+            n = s[0];
+          if (
+            n &&
+            s === n.repeat(s.length) &&
+            i === n.repeat(i.length) &&
+            (s === i || s.startsWith(i) || i.startsWith(s))
+          )
+            return !0;
+        }
+      return !1;
+    },
+    parseRepeatedExtglob = (e, t = !0) => {
+      if (('+' !== e[0] && '*' !== e[0]) || '(' !== e[1]) return;
+      let r = 0,
+        s = 0,
+        i = 0,
+        n = !1;
+      for (let a = 1; a < e.length; a++) {
+        const o = e[a];
+        if (!0 !== n)
+          if ('\\' !== o)
+            if ('"' !== o) {
+              if (1 !== i)
+                if ('[' !== o) {
+                  if (']' === o && r > 0) r--;
+                  else if (!(r > 0))
+                    if ('(' !== o) {
+                      if (')' === o && (s--, 0 === s)) {
+                        if (!0 === t && a !== e.length - 1) return;
+                        return { type: e[0], body: e.slice(2, a), end: a };
+                      }
+                    } else s++;
+                } else r++;
+            } else i = 1 === i ? 0 : 1;
+          else n = !0;
+        else n = !1;
+      }
+    },
+    getStarExtglobSequenceOutput = e => {
+      let t = 0;
+      const r = [];
+      for (; t < e.length; ) {
+        const s = parseRepeatedExtglob(e.slice(t), !1);
+        if (!s || '*' !== s.type) return;
+        const i = splitTopLevel(s.body).map(e => e.trim());
+        if (1 !== i.length) return;
+        const n = normalizeSimpleBranch(i[0]);
+        if (!n || 1 !== n.length) return;
+        r.push(n), (t += s.end + 1);
+      }
+      if (r.length < 1) return;
+      return `${
+        1 === r.length
+          ? utils$3.escapeRegex(r[0])
+          : `[${r.map(e => utils$3.escapeRegex(e)).join('')}]`
+      }*`;
+    },
+    repeatedExtglobRecursion = e => {
+      let t = 0,
+        r = e.trim(),
+        s = parseRepeatedExtglob(r);
+      for (; s; ) t++, (r = s.body.trim()), (s = parseRepeatedExtglob(r));
+      return t;
+    },
+    analyzeRepeatedExtglob = (e, t) => {
+      if (!1 === t.maxExtglobRecursion) return { risky: !1 };
+      const r =
+          'number' == typeof t.maxExtglobRecursion
+            ? t.maxExtglobRecursion
+            : constants$1.DEFAULT_MAX_EXTGLOB_RECURSION,
+        s = splitTopLevel(e).map(e => e.trim());
+      if (
+        s.length > 1 &&
+        (s.some(e => '' === e) ||
+          s.some(e => /^[*?]+$/.test(e)) ||
+          hasRepeatedCharPrefixOverlap(s))
+      )
+        return { risky: !0 };
+      for (const e of s) {
+        const t = getStarExtglobSequenceOutput(e);
+        if (t) return { risky: !0, safeOutput: t };
+        if (repeatedExtglobRecursion(e) > r) return { risky: !0 };
+      }
+      return { risky: !1 };
+    },
     parse$2 = (e, t) => {
       if ('string' != typeof e) throw new TypeError('Expected a string');
       e = REPLACEMENTS[e] || e;
@@ -18680,30 +19473,29 @@ var pffe = (function (exports, path$2, fs) {
       const n = { type: 'bos', value: '', output: r.prepend || '' },
         a = [n],
         o = r.capture ? '' : '?:',
-        c = utils$2.isWindows(t),
-        u = constants$1.globChars(c),
-        p = constants$1.extglobChars(u),
+        c = constants$1.globChars(r.windows),
+        u = constants$1.extglobChars(c),
         {
-          DOT_LITERAL: l,
-          PLUS_LITERAL: h,
-          SLASH_LITERAL: d,
-          ONE_CHAR: f,
-          DOTS_SLASH: m,
-          NO_DOT: y,
-          NO_DOT_SLASH: g,
-          NO_DOTS_SLASH: x,
-          QMARK: A,
+          DOT_LITERAL: p,
+          PLUS_LITERAL: l,
+          SLASH_LITERAL: h,
+          ONE_CHAR: d,
+          DOTS_SLASH: f,
+          NO_DOT: m,
+          NO_DOT_SLASH: y,
+          NO_DOTS_SLASH: g,
+          QMARK: x,
           QMARK_NO_DOT: E,
-          STAR: P,
-          START_ANCHOR: b
-        } = u,
-        v = e => `(${o}(?:(?!${b}${e.dot ? m : l}).)*?)`,
-        S = r.dot ? '' : y,
-        T = r.dot ? A : E;
-      let C = !0 === r.bash ? v(r) : P;
-      r.capture && (C = `(${C})`),
+          STAR: A,
+          START_ANCHOR: P
+        } = c,
+        v = e => `(${o}(?:(?!${P}${e.dot ? f : p}).)*?)`,
+        S = r.dot ? '' : m,
+        b = r.dot ? x : E;
+      let T = !0 === r.bash ? v(r) : A;
+      r.capture && (T = `(${T})`),
         'boolean' == typeof r.noext && (r.noextglob = r.noext);
-      const w = {
+      const C = {
         input: e,
         index: -1,
         start: 0,
@@ -18720,92 +19512,118 @@ var pffe = (function (exports, path$2, fs) {
         globstar: !1,
         tokens: a
       };
-      (e = utils$2.removePrefix(e, w)), (i = e.length);
-      const _ = [],
+      (e = utils$3.removePrefix(e, C)), (i = e.length);
+      const w = [],
         I = [],
-        k = [];
-      let N,
-        L = n;
-      const O = () => w.index === i - 1,
-        R = (w.peek = (t = 1) => e[w.index + t]),
-        D = (w.advance = () => e[++w.index] || ''),
-        F = () => e.slice(w.index + 1),
-        M = (e = '', t = 0) => {
-          (w.consumed += e), (w.index += t);
+        _ = [];
+      let k,
+        N = n;
+      const L = () => C.index === i - 1,
+        O = (C.peek = (t = 1) => e[C.index + t]),
+        R = (C.advance = () => e[++C.index] || ''),
+        F = () => e.slice(C.index + 1),
+        D = (e = '', t = 0) => {
+          (C.consumed += e), (C.index += t);
         },
-        $ = e => {
-          (w.output += null != e.output ? e.output : e.value), M(e.value);
+        M = e => {
+          (C.output += null != e.output ? e.output : e.value), D(e.value);
         },
-        B = () => {
+        $ = () => {
           let e = 1;
-          for (; '!' === R() && ('(' !== R(2) || '?' === R(3)); )
-            D(), w.start++, e++;
-          return e % 2 != 0 && ((w.negated = !0), w.start++, !0);
+          for (; '!' === O() && ('(' !== O(2) || '?' === O(3)); )
+            R(), C.start++, e++;
+          return e % 2 != 0 && ((C.negated = !0), C.start++, !0);
+        },
+        B = e => {
+          C[e]++, _.push(e);
         },
         H = e => {
-          w[e]++, k.push(e);
+          C[e]--, _.pop();
         },
         U = e => {
-          w[e]--, k.pop();
-        },
-        j = e => {
-          if ('globstar' === L.type) {
+          if ('globstar' === N.type) {
             const t =
-                w.braces > 0 && ('comma' === e.type || 'brace' === e.type),
+                C.braces > 0 && ('comma' === e.type || 'brace' === e.type),
               r =
                 !0 === e.extglob ||
-                (_.length && ('pipe' === e.type || 'paren' === e.type));
+                (w.length && ('pipe' === e.type || 'paren' === e.type));
             'slash' === e.type ||
               'paren' === e.type ||
               t ||
               r ||
-              ((w.output = w.output.slice(0, -L.output.length)),
-              (L.type = 'star'),
-              (L.value = '*'),
-              (L.output = C),
-              (w.output += L.output));
+              ((C.output = C.output.slice(0, -N.output.length)),
+              (N.type = 'star'),
+              (N.value = '*'),
+              (N.output = T),
+              (C.output += N.output));
           }
           if (
-            (_.length &&
+            (w.length &&
               'paren' !== e.type &&
-              (_[_.length - 1].inner += e.value),
-            (e.value || e.output) && $(e),
-            L && 'text' === L.type && 'text' === e.type)
+              (w[w.length - 1].inner += e.value),
+            (e.value || e.output) && M(e),
+            N && 'text' === N.type && 'text' === e.type)
           )
             return (
-              (L.value += e.value), void (L.output = (L.output || '') + e.value)
+              (N.output = (N.output || N.value) + e.value),
+              void (N.value += e.value)
             );
-          (e.prev = L), a.push(e), (L = e);
+          (e.prev = N), a.push(e), (N = e);
         },
-        K = (e, t) => {
-          const s = { ...p[t], conditions: 1, inner: '' };
-          (s.prev = L), (s.parens = w.parens), (s.output = w.output);
+        j = (e, t) => {
+          const s = { ...u[t], conditions: 1, inner: '' };
+          (s.prev = N),
+            (s.parens = C.parens),
+            (s.output = C.output),
+            (s.startIndex = C.index),
+            (s.tokensIndex = a.length);
           const i = (r.capture ? '(' : '') + s.open;
-          H('parens'),
-            j({ type: e, value: t, output: w.output ? '' : f }),
-            j({ type: 'paren', extglob: !0, value: D(), output: i }),
-            _.push(s);
+          B('parens'),
+            U({ type: e, value: t, output: C.output ? '' : d }),
+            U({ type: 'paren', extglob: !0, value: R(), output: i }),
+            w.push(s);
         },
-        W = e => {
-          let s,
-            i = e.close + (r.capture ? ')' : '');
-          if ('negate' === e.type) {
-            let n = C;
-            if (
-              (e.inner &&
-                e.inner.length > 1 &&
-                e.inner.includes('/') &&
-                (n = v(r)),
-              (n !== C || O() || /^\)+$/.test(F())) &&
-                (i = e.close = `)$))${n}`),
-              e.inner.includes('*') && (s = F()) && /^\.[^\\/.]+$/.test(s))
-            ) {
-              const r = parse$2(s, { ...t, fastpaths: !1 }).output;
-              i = e.close = `)${r})${n})`;
-            }
-            'bos' === e.prev.type && (w.negatedExtglob = !0);
+        z = s => {
+          const i = e.slice(s.startIndex, C.index + 1),
+            n = e.slice(s.startIndex + 2, C.index),
+            o = analyzeRepeatedExtglob(n, r);
+          if (('plus' === s.type || 'star' === s.type) && o.risky) {
+            const e = o.safeOutput
+                ? (s.output ? '' : d) +
+                  (r.capture ? `(${o.safeOutput})` : o.safeOutput)
+                : void 0,
+              t = a[s.tokensIndex];
+            (t.type = 'text'),
+              (t.value = i),
+              (t.output = e || utils$3.escapeRegex(i));
+            for (let e = s.tokensIndex + 1; e < a.length; e++)
+              (a[e].value = ''), (a[e].output = ''), delete a[e].suffix;
+            return (
+              (C.output = s.output + t.output),
+              (C.backtrack = !0),
+              U({ type: 'paren', extglob: !0, value: k, output: '' }),
+              void H('parens')
+            );
           }
-          j({ type: 'paren', extglob: !0, value: N, output: i }), U('parens');
+          let c,
+            u = s.close + (r.capture ? ')' : '');
+          if ('negate' === s.type) {
+            let e = T;
+            if (
+              (s.inner &&
+                s.inner.length > 1 &&
+                s.inner.includes('/') &&
+                (e = v(r)),
+              (e !== T || L() || /^\)+$/.test(F())) &&
+                (u = s.close = `)$))${e}`),
+              s.inner.includes('*') && (c = F()) && /^\.[^\\/.]+$/.test(c))
+            ) {
+              const r = parse$2(c, { ...t, fastpaths: !1 }).output;
+              u = s.close = `)${r})${e})`;
+            }
+            'bos' === s.prev.type && (C.negatedExtglob = !0);
+          }
+          U({ type: 'paren', extglob: !0, value: k, output: u }), H('parens');
         };
       if (!1 !== r.fastpaths && !/(^[*!]|[/()[\]{}"])/.test(e)) {
         let s = !1,
@@ -18814,16 +19632,16 @@ var pffe = (function (exports, path$2, fs) {
               ? ((s = !0), e)
               : '?' === i
               ? t
-                ? t + i + (n ? A.repeat(n.length) : '')
+                ? t + i + (n ? x.repeat(n.length) : '')
                 : 0 === a
-                ? T + (n ? A.repeat(n.length) : '')
-                : A.repeat(r.length)
+                ? b + (n ? x.repeat(n.length) : '')
+                : x.repeat(r.length)
               : '.' === i
-              ? l.repeat(r.length)
+              ? p.repeat(r.length)
               : '*' === i
               ? t
-                ? t + i + (n ? C : '')
-                : C
+                ? t + i + (n ? T : '')
+                : T
               : t
               ? e
               : `\\${e}`
@@ -18837,18 +19655,18 @@ var pffe = (function (exports, path$2, fs) {
                     e.length % 2 == 0 ? '\\\\' : e ? '\\' : ''
                   )),
           i === e && !0 === r.contains
-            ? ((w.output = e), w)
-            : ((w.output = utils$2.wrapOutput(i, w, t)), w)
+            ? ((C.output = e), C)
+            : ((C.output = utils$3.wrapOutput(i, C, t)), C)
         );
       }
-      for (; !O(); ) {
-        if (((N = D()), '\0' === N)) continue;
-        if ('\\' === N) {
-          const e = R();
+      for (; !L(); ) {
+        if (((k = R()), '\0' === k)) continue;
+        if ('\\' === k) {
+          const e = O();
           if ('/' === e && !0 !== r.bash) continue;
           if ('.' === e || ';' === e) continue;
           if (!e) {
-            (N += '\\'), j({ type: 'text', value: N });
+            (k += '\\'), U({ type: 'text', value: k });
             continue;
           }
           const t = /^\\+/.exec(F());
@@ -18856,129 +19674,129 @@ var pffe = (function (exports, path$2, fs) {
           if (
             (t &&
               t[0].length > 2 &&
-              ((s = t[0].length), (w.index += s), s % 2 != 0 && (N += '\\')),
-            !0 === r.unescape ? (N = D()) : (N += D()),
-            0 === w.brackets)
+              ((s = t[0].length), (C.index += s), s % 2 != 0 && (k += '\\')),
+            !0 === r.unescape ? (k = R()) : (k += R()),
+            0 === C.brackets)
           ) {
-            j({ type: 'text', value: N });
+            U({ type: 'text', value: k });
             continue;
           }
         }
         if (
-          w.brackets > 0 &&
-          (']' !== N || '[' === L.value || '[^' === L.value)
+          C.brackets > 0 &&
+          (']' !== k || '[' === N.value || '[^' === N.value)
         ) {
-          if (!1 !== r.posix && ':' === N) {
-            const e = L.value.slice(1);
-            if (e.includes('[') && ((L.posix = !0), e.includes(':'))) {
-              const e = L.value.lastIndexOf('['),
-                t = L.value.slice(0, e),
-                r = L.value.slice(e + 2),
+          if (!1 !== r.posix && ':' === k) {
+            const e = N.value.slice(1);
+            if (e.includes('[') && ((N.posix = !0), e.includes(':'))) {
+              const e = N.value.lastIndexOf('['),
+                t = N.value.slice(0, e),
+                r = N.value.slice(e + 2),
                 s = POSIX_REGEX_SOURCE[r];
               if (s) {
-                (L.value = t + s),
-                  (w.backtrack = !0),
-                  D(),
-                  n.output || 1 !== a.indexOf(L) || (n.output = f);
+                (N.value = t + s),
+                  (C.backtrack = !0),
+                  R(),
+                  n.output || 1 !== a.indexOf(N) || (n.output = d);
                 continue;
               }
             }
           }
-          (('[' === N && ':' !== R()) || ('-' === N && ']' === R())) &&
-            (N = `\\${N}`),
-            ']' !== N ||
-              ('[' !== L.value && '[^' !== L.value) ||
-              (N = `\\${N}`),
-            !0 === r.posix && '!' === N && '[' === L.value && (N = '^'),
-            (L.value += N),
-            $({ value: N });
+          (('[' === k && ':' !== O()) || ('-' === k && ']' === O())) &&
+            (k = `\\${k}`),
+            ']' !== k ||
+              ('[' !== N.value && '[^' !== N.value) ||
+              (k = `\\${k}`),
+            !0 === r.posix && '!' === k && '[' === N.value && (k = '^'),
+            (N.value += k),
+            M({ value: k });
           continue;
         }
-        if (1 === w.quotes && '"' !== N) {
-          (N = utils$2.escapeRegex(N)), (L.value += N), $({ value: N });
+        if (1 === C.quotes && '"' !== k) {
+          (k = utils$3.escapeRegex(k)), (N.value += k), M({ value: k });
           continue;
         }
-        if ('"' === N) {
-          (w.quotes = 1 === w.quotes ? 0 : 1),
-            !0 === r.keepQuotes && j({ type: 'text', value: N });
+        if ('"' === k) {
+          (C.quotes = 1 === C.quotes ? 0 : 1),
+            !0 === r.keepQuotes && U({ type: 'text', value: k });
           continue;
         }
-        if ('(' === N) {
-          H('parens'), j({ type: 'paren', value: N });
+        if ('(' === k) {
+          B('parens'), U({ type: 'paren', value: k });
           continue;
         }
-        if (')' === N) {
-          if (0 === w.parens && !0 === r.strictBrackets)
+        if (')' === k) {
+          if (0 === C.parens && !0 === r.strictBrackets)
             throw new SyntaxError(syntaxError('opening', '('));
-          const e = _[_.length - 1];
-          if (e && w.parens === e.parens + 1) {
-            W(_.pop());
+          const e = w[w.length - 1];
+          if (e && C.parens === e.parens + 1) {
+            z(w.pop());
             continue;
           }
-          j({ type: 'paren', value: N, output: w.parens ? ')' : '\\)' }),
-            U('parens');
+          U({ type: 'paren', value: k, output: C.parens ? ')' : '\\)' }),
+            H('parens');
           continue;
         }
-        if ('[' === N) {
-          if (!0 !== r.nobracket && F().includes(']')) H('brackets');
+        if ('[' === k) {
+          if (!0 !== r.nobracket && F().includes(']')) B('brackets');
           else {
             if (!0 !== r.nobracket && !0 === r.strictBrackets)
               throw new SyntaxError(syntaxError('closing', ']'));
-            N = `\\${N}`;
+            k = `\\${k}`;
           }
-          j({ type: 'bracket', value: N });
+          U({ type: 'bracket', value: k });
           continue;
         }
-        if (']' === N) {
+        if (']' === k) {
           if (
             !0 === r.nobracket ||
-            (L && 'bracket' === L.type && 1 === L.value.length)
+            (N && 'bracket' === N.type && 1 === N.value.length)
           ) {
-            j({ type: 'text', value: N, output: `\\${N}` });
+            U({ type: 'text', value: k, output: `\\${k}` });
             continue;
           }
-          if (0 === w.brackets) {
+          if (0 === C.brackets) {
             if (!0 === r.strictBrackets)
               throw new SyntaxError(syntaxError('opening', '['));
-            j({ type: 'text', value: N, output: `\\${N}` });
+            U({ type: 'text', value: k, output: `\\${k}` });
             continue;
           }
-          U('brackets');
-          const e = L.value.slice(1);
+          H('brackets');
+          const e = N.value.slice(1);
           if (
-            (!0 === L.posix || '^' !== e[0] || e.includes('/') || (N = `/${N}`),
-            (L.value += N),
-            $({ value: N }),
-            !1 === r.literalBrackets || utils$2.hasRegexChars(e))
+            (!0 === N.posix || '^' !== e[0] || e.includes('/') || (k = `/${k}`),
+            (N.value += k),
+            M({ value: k }),
+            !1 === r.literalBrackets || utils$3.hasRegexChars(e))
           )
             continue;
-          const t = utils$2.escapeRegex(L.value);
+          const t = utils$3.escapeRegex(N.value);
           if (
-            ((w.output = w.output.slice(0, -L.value.length)),
+            ((C.output = C.output.slice(0, -N.value.length)),
             !0 === r.literalBrackets)
           ) {
-            (w.output += t), (L.value = t);
+            (C.output += t), (N.value = t);
             continue;
           }
-          (L.value = `(${o}${t}|${L.value})`), (w.output += L.value);
+          (N.value = `(${o}${t}|${N.value})`), (C.output += N.value);
           continue;
         }
-        if ('{' === N && !0 !== r.nobrace) {
-          H('braces');
+        if ('{' === k && !0 !== r.nobrace) {
+          B('braces');
           const e = {
             type: 'brace',
-            value: N,
+            value: k,
             output: '(',
-            outputIndex: w.output.length,
-            tokensIndex: w.tokens.length
+            outputIndex: C.output.length,
+            tokensIndex: C.tokens.length
           };
-          I.push(e), j(e);
+          I.push(e), U(e);
           continue;
         }
-        if ('}' === N) {
+        if ('}' === k) {
           const e = I[I.length - 1];
           if (!0 === r.nobrace || !e) {
-            j({ type: 'text', value: N, output: N });
+            U({ type: 'text', value: k, output: k });
             continue;
           }
           let t = ')';
@@ -18991,277 +19809,273 @@ var pffe = (function (exports, path$2, fs) {
               t--
             )
               'dots' !== e[t].type && s.unshift(e[t].value);
-            (t = expandRange(s, r)), (w.backtrack = !0);
+            (t = expandRange(s, r)), (C.backtrack = !0);
           }
           if (!0 !== e.comma && !0 !== e.dots) {
-            const r = w.output.slice(0, e.outputIndex),
-              s = w.tokens.slice(e.tokensIndex);
-            (e.value = e.output = '\\{'), (N = t = '\\}'), (w.output = r);
-            for (const e of s) w.output += e.output || e.value;
+            const r = C.output.slice(0, e.outputIndex),
+              s = C.tokens.slice(e.tokensIndex);
+            (e.value = e.output = '\\{'), (k = t = '\\}'), (C.output = r);
+            for (const e of s) C.output += e.output || e.value;
           }
-          j({ type: 'brace', value: N, output: t }), U('braces'), I.pop();
+          U({ type: 'brace', value: k, output: t }), H('braces'), I.pop();
           continue;
         }
-        if ('|' === N) {
-          _.length > 0 && _[_.length - 1].conditions++,
-            j({ type: 'text', value: N });
+        if ('|' === k) {
+          w.length > 0 && w[w.length - 1].conditions++,
+            U({ type: 'text', value: k });
           continue;
         }
-        if (',' === N) {
-          let e = N;
+        if (',' === k) {
+          let e = k;
           const t = I[I.length - 1];
-          t && 'braces' === k[k.length - 1] && ((t.comma = !0), (e = '|')),
-            j({ type: 'comma', value: N, output: e });
+          t && 'braces' === _[_.length - 1] && ((t.comma = !0), (e = '|')),
+            U({ type: 'comma', value: k, output: e });
           continue;
         }
-        if ('/' === N) {
-          if ('dot' === L.type && w.index === w.start + 1) {
-            (w.start = w.index + 1),
-              (w.consumed = ''),
-              (w.output = ''),
+        if ('/' === k) {
+          if ('dot' === N.type && C.index === C.start + 1) {
+            (C.start = C.index + 1),
+              (C.consumed = ''),
+              (C.output = ''),
               a.pop(),
-              (L = n);
+              (N = n);
             continue;
           }
-          j({ type: 'slash', value: N, output: d });
+          U({ type: 'slash', value: k, output: h });
           continue;
         }
-        if ('.' === N) {
-          if (w.braces > 0 && 'dot' === L.type) {
-            '.' === L.value && (L.output = l);
+        if ('.' === k) {
+          if (C.braces > 0 && 'dot' === N.type) {
+            '.' === N.value && (N.output = p);
             const e = I[I.length - 1];
-            (L.type = 'dots'), (L.output += N), (L.value += N), (e.dots = !0);
+            (N.type = 'dots'), (N.output += k), (N.value += k), (e.dots = !0);
             continue;
           }
           if (
-            w.braces + w.parens === 0 &&
-            'bos' !== L.type &&
-            'slash' !== L.type
+            C.braces + C.parens === 0 &&
+            'bos' !== N.type &&
+            'slash' !== N.type
           ) {
-            j({ type: 'text', value: N, output: l });
+            U({ type: 'text', value: k, output: p });
             continue;
           }
-          j({ type: 'dot', value: N, output: l });
+          U({ type: 'dot', value: k, output: p });
           continue;
         }
-        if ('?' === N) {
+        if ('?' === k) {
           if (
-            !(L && '(' === L.value) &&
+            !(N && '(' === N.value) &&
             !0 !== r.noextglob &&
-            '(' === R() &&
-            '?' !== R(2)
+            '(' === O() &&
+            '?' !== O(2)
           ) {
-            K('qmark', N);
+            j('qmark', k);
             continue;
           }
-          if (L && 'paren' === L.type) {
-            const e = R();
-            let t = N;
-            if ('<' === e && !utils$2.supportsLookbehinds())
-              throw new Error(
-                'Node.js v10 or higher is required for regex lookbehinds'
-              );
-            (('(' === L.value && !/[!=<:]/.test(e)) ||
+          if (N && 'paren' === N.type) {
+            const e = O();
+            let t = k;
+            (('(' === N.value && !/[!=<:]/.test(e)) ||
               ('<' === e && !/<([!=]|\w+>)/.test(F()))) &&
-              (t = `\\${N}`),
-              j({ type: 'text', value: N, output: t });
+              (t = `\\${k}`),
+              U({ type: 'text', value: k, output: t });
             continue;
           }
-          if (!0 !== r.dot && ('slash' === L.type || 'bos' === L.type)) {
-            j({ type: 'qmark', value: N, output: E });
+          if (!0 !== r.dot && ('slash' === N.type || 'bos' === N.type)) {
+            U({ type: 'qmark', value: k, output: E });
             continue;
           }
-          j({ type: 'qmark', value: N, output: A });
+          U({ type: 'qmark', value: k, output: x });
           continue;
         }
-        if ('!' === N) {
+        if ('!' === k) {
           if (
             !0 !== r.noextglob &&
-            '(' === R() &&
-            ('?' !== R(2) || !/[!=<:]/.test(R(3)))
+            '(' === O() &&
+            ('?' !== O(2) || !/[!=<:]/.test(O(3)))
           ) {
-            K('negate', N);
+            j('negate', k);
             continue;
           }
-          if (!0 !== r.nonegate && 0 === w.index) {
-            B();
+          if (!0 !== r.nonegate && 0 === C.index) {
+            $();
             continue;
           }
         }
-        if ('+' === N) {
-          if (!0 !== r.noextglob && '(' === R() && '?' !== R(2)) {
-            K('plus', N);
+        if ('+' === k) {
+          if (!0 !== r.noextglob && '(' === O() && '?' !== O(2)) {
+            j('plus', k);
             continue;
           }
-          if ((L && '(' === L.value) || !1 === r.regex) {
-            j({ type: 'plus', value: N, output: h });
+          if ((N && '(' === N.value) || !1 === r.regex) {
+            U({ type: 'plus', value: k, output: l });
             continue;
           }
           if (
-            (L &&
-              ('bracket' === L.type ||
-                'paren' === L.type ||
-                'brace' === L.type)) ||
-            w.parens > 0
+            (N &&
+              ('bracket' === N.type ||
+                'paren' === N.type ||
+                'brace' === N.type)) ||
+            C.parens > 0
           ) {
-            j({ type: 'plus', value: N });
+            U({ type: 'plus', value: k });
             continue;
           }
-          j({ type: 'plus', value: h });
+          U({ type: 'plus', value: l });
           continue;
         }
-        if ('@' === N) {
-          if (!0 !== r.noextglob && '(' === R() && '?' !== R(2)) {
-            j({ type: 'at', extglob: !0, value: N, output: '' });
+        if ('@' === k) {
+          if (!0 !== r.noextglob && '(' === O() && '?' !== O(2)) {
+            U({ type: 'at', extglob: !0, value: k, output: '' });
             continue;
           }
-          j({ type: 'text', value: N });
+          U({ type: 'text', value: k });
           continue;
         }
-        if ('*' !== N) {
-          ('$' !== N && '^' !== N) || (N = `\\${N}`);
+        if ('*' !== k) {
+          ('$' !== k && '^' !== k) || (k = `\\${k}`);
           const e = REGEX_NON_SPECIAL_CHARS.exec(F());
-          e && ((N += e[0]), (w.index += e[0].length)),
-            j({ type: 'text', value: N });
+          e && ((k += e[0]), (C.index += e[0].length)),
+            U({ type: 'text', value: k });
           continue;
         }
-        if (L && ('globstar' === L.type || !0 === L.star)) {
-          (L.type = 'star'),
-            (L.star = !0),
-            (L.value += N),
-            (L.output = C),
-            (w.backtrack = !0),
-            (w.globstar = !0),
-            M(N);
+        if (N && ('globstar' === N.type || !0 === N.star)) {
+          (N.type = 'star'),
+            (N.star = !0),
+            (N.value += k),
+            (N.output = T),
+            (C.backtrack = !0),
+            (C.globstar = !0),
+            D(k);
           continue;
         }
         let t = F();
         if (!0 !== r.noextglob && /^\([^?]/.test(t)) {
-          K('star', N);
+          j('star', k);
           continue;
         }
-        if ('star' === L.type) {
+        if ('star' === N.type) {
           if (!0 === r.noglobstar) {
-            M(N);
+            D(k);
             continue;
           }
-          const s = L.prev,
+          const s = N.prev,
             i = s.prev,
             n = 'slash' === s.type || 'bos' === s.type,
             a = i && ('star' === i.type || 'globstar' === i.type);
           if (!0 === r.bash && (!n || (t[0] && '/' !== t[0]))) {
-            j({ type: 'star', value: N, output: '' });
+            U({ type: 'star', value: k, output: '' });
             continue;
           }
-          const o = w.braces > 0 && ('comma' === s.type || 'brace' === s.type),
-            c = _.length && ('pipe' === s.type || 'paren' === s.type);
+          const o = C.braces > 0 && ('comma' === s.type || 'brace' === s.type),
+            c = w.length && ('pipe' === s.type || 'paren' === s.type);
           if (!n && 'paren' !== s.type && !o && !c) {
-            j({ type: 'star', value: N, output: '' });
+            U({ type: 'star', value: k, output: '' });
             continue;
           }
           for (; '/**' === t.slice(0, 3); ) {
-            const r = e[w.index + 4];
+            const r = e[C.index + 4];
             if (r && '/' !== r) break;
-            (t = t.slice(3)), M('/**', 3);
+            (t = t.slice(3)), D('/**', 3);
           }
-          if ('bos' === s.type && O()) {
-            (L.type = 'globstar'),
-              (L.value += N),
-              (L.output = v(r)),
-              (w.output = L.output),
-              (w.globstar = !0),
-              M(N);
+          if ('bos' === s.type && L()) {
+            (N.type = 'globstar'),
+              (N.value += k),
+              (N.output = v(r)),
+              (C.output = N.output),
+              (C.globstar = !0),
+              D(k);
             continue;
           }
-          if ('slash' === s.type && 'bos' !== s.prev.type && !a && O()) {
-            (w.output = w.output.slice(0, -(s.output + L.output).length)),
+          if ('slash' === s.type && 'bos' !== s.prev.type && !a && L()) {
+            (C.output = C.output.slice(0, -(s.output + N.output).length)),
               (s.output = `(?:${s.output}`),
-              (L.type = 'globstar'),
-              (L.output = v(r) + (r.strictSlashes ? ')' : '|$)')),
-              (L.value += N),
-              (w.globstar = !0),
-              (w.output += s.output + L.output),
-              M(N);
+              (N.type = 'globstar'),
+              (N.output = v(r) + (r.strictSlashes ? ')' : '|$)')),
+              (N.value += k),
+              (C.globstar = !0),
+              (C.output += s.output + N.output),
+              D(k);
             continue;
           }
           if ('slash' === s.type && 'bos' !== s.prev.type && '/' === t[0]) {
             const e = void 0 !== t[1] ? '|$' : '';
-            (w.output = w.output.slice(0, -(s.output + L.output).length)),
+            (C.output = C.output.slice(0, -(s.output + N.output).length)),
               (s.output = `(?:${s.output}`),
-              (L.type = 'globstar'),
-              (L.output = `${v(r)}${d}|${d}${e})`),
-              (L.value += N),
-              (w.output += s.output + L.output),
-              (w.globstar = !0),
-              M(N + D()),
-              j({ type: 'slash', value: '/', output: '' });
+              (N.type = 'globstar'),
+              (N.output = `${v(r)}${h}|${h}${e})`),
+              (N.value += k),
+              (C.output += s.output + N.output),
+              (C.globstar = !0),
+              D(k + R()),
+              U({ type: 'slash', value: '/', output: '' });
             continue;
           }
           if ('bos' === s.type && '/' === t[0]) {
-            (L.type = 'globstar'),
-              (L.value += N),
-              (L.output = `(?:^|${d}|${v(r)}${d})`),
-              (w.output = L.output),
-              (w.globstar = !0),
-              M(N + D()),
-              j({ type: 'slash', value: '/', output: '' });
+            (N.type = 'globstar'),
+              (N.value += k),
+              (N.output = `(?:^|${h}|${v(r)}${h})`),
+              (C.output = N.output),
+              (C.globstar = !0),
+              D(k + R()),
+              U({ type: 'slash', value: '/', output: '' });
             continue;
           }
-          (w.output = w.output.slice(0, -L.output.length)),
-            (L.type = 'globstar'),
-            (L.output = v(r)),
-            (L.value += N),
-            (w.output += L.output),
-            (w.globstar = !0),
-            M(N);
+          (C.output = C.output.slice(0, -N.output.length)),
+            (N.type = 'globstar'),
+            (N.output = v(r)),
+            (N.value += k),
+            (C.output += N.output),
+            (C.globstar = !0),
+            D(k);
           continue;
         }
-        const s = { type: 'star', value: N, output: C };
+        const s = { type: 'star', value: k, output: T };
         !0 !== r.bash
-          ? !L || ('bracket' !== L.type && 'paren' !== L.type) || !0 !== r.regex
-            ? ((w.index !== w.start &&
-                'slash' !== L.type &&
-                'dot' !== L.type) ||
-                ('dot' === L.type
-                  ? ((w.output += g), (L.output += g))
+          ? !N || ('bracket' !== N.type && 'paren' !== N.type) || !0 !== r.regex
+            ? ((C.index !== C.start &&
+                'slash' !== N.type &&
+                'dot' !== N.type) ||
+                ('dot' === N.type
+                  ? ((C.output += y), (N.output += y))
                   : !0 === r.dot
-                  ? ((w.output += x), (L.output += x))
-                  : ((w.output += S), (L.output += S)),
-                '*' !== R() && ((w.output += f), (L.output += f))),
-              j(s))
-            : ((s.output = N), j(s))
+                  ? ((C.output += g), (N.output += g))
+                  : ((C.output += S), (N.output += S)),
+                '*' !== O() && ((C.output += d), (N.output += d))),
+              U(s))
+            : ((s.output = k), U(s))
           : ((s.output = '.*?'),
-            ('bos' !== L.type && 'slash' !== L.type) ||
+            ('bos' !== N.type && 'slash' !== N.type) ||
               (s.output = S + s.output),
-            j(s));
+            U(s));
       }
-      for (; w.brackets > 0; ) {
+      for (; C.brackets > 0; ) {
         if (!0 === r.strictBrackets)
           throw new SyntaxError(syntaxError('closing', ']'));
-        (w.output = utils$2.escapeLast(w.output, '[')), U('brackets');
+        (C.output = utils$3.escapeLast(C.output, '[')), H('brackets');
       }
-      for (; w.parens > 0; ) {
+      for (; C.parens > 0; ) {
         if (!0 === r.strictBrackets)
           throw new SyntaxError(syntaxError('closing', ')'));
-        (w.output = utils$2.escapeLast(w.output, '(')), U('parens');
+        (C.output = utils$3.escapeLast(C.output, '(')), H('parens');
       }
-      for (; w.braces > 0; ) {
+      for (; C.braces > 0; ) {
         if (!0 === r.strictBrackets)
           throw new SyntaxError(syntaxError('closing', '}'));
-        (w.output = utils$2.escapeLast(w.output, '{')), U('braces');
+        (C.output = utils$3.escapeLast(C.output, '{')), H('braces');
       }
       if (
         (!0 === r.strictSlashes ||
-          ('star' !== L.type && 'bracket' !== L.type) ||
-          j({ type: 'maybe_slash', value: '', output: `${d}?` }),
-        !0 === w.backtrack)
+          ('star' !== N.type && 'bracket' !== N.type) ||
+          U({ type: 'maybe_slash', value: '', output: `${h}?` }),
+        !0 === C.backtrack)
       ) {
-        w.output = '';
-        for (const e of w.tokens)
-          (w.output += null != e.output ? e.output : e.value),
-            e.suffix && (w.output += e.suffix);
+        C.output = '';
+        for (const e of C.tokens)
+          (C.output += null != e.output ? e.output : e.value),
+            e.suffix && (C.output += e.suffix);
       }
-      return w;
+      return C;
     };
   parse$2.fastpaths = (e, t) => {
     const r = { ...t },
@@ -19275,66 +20089,64 @@ var pffe = (function (exports, path$2, fs) {
         `Input length: ${i}, exceeds maximum allowed length: ${s}`
       );
     e = REPLACEMENTS[e] || e;
-    const n = utils$2.isWindows(t),
-      {
-        DOT_LITERAL: a,
-        SLASH_LITERAL: o,
-        ONE_CHAR: c,
-        DOTS_SLASH: u,
-        NO_DOT: p,
-        NO_DOTS: l,
-        NO_DOTS_SLASH: h,
-        STAR: d,
-        START_ANCHOR: f
-      } = constants$1.globChars(n),
-      m = r.dot ? l : p,
-      y = r.dot ? h : p,
-      g = r.capture ? '' : '?:';
-    let x = !0 === r.bash ? '.*?' : d;
-    r.capture && (x = `(${x})`);
-    const A = e =>
-        !0 === e.noglobstar ? x : `(${g}(?:(?!${f}${e.dot ? u : a}).)*?)`,
+    const {
+        DOT_LITERAL: n,
+        SLASH_LITERAL: a,
+        ONE_CHAR: o,
+        DOTS_SLASH: c,
+        NO_DOT: u,
+        NO_DOTS: p,
+        NO_DOTS_SLASH: l,
+        STAR: h,
+        START_ANCHOR: d
+      } = constants$1.globChars(r.windows),
+      f = r.dot ? p : u,
+      m = r.dot ? l : u,
+      y = r.capture ? '' : '?:';
+    let g = !0 === r.bash ? '.*?' : h;
+    r.capture && (g = `(${g})`);
+    const x = e =>
+        !0 === e.noglobstar ? g : `(${y}(?:(?!${d}${e.dot ? c : n}).)*?)`,
       E = e => {
         switch (e) {
           case '*':
-            return `${m}${c}${x}`;
+            return `${f}${o}${g}`;
           case '.*':
-            return `${a}${c}${x}`;
+            return `${n}${o}${g}`;
           case '*.*':
-            return `${m}${x}${a}${c}${x}`;
+            return `${f}${g}${n}${o}${g}`;
           case '*/*':
-            return `${m}${x}${o}${c}${y}${x}`;
+            return `${f}${g}${a}${o}${m}${g}`;
           case '**':
-            return m + A(r);
+            return f + x(r);
           case '**/*':
-            return `(?:${m}${A(r)}${o})?${y}${c}${x}`;
+            return `(?:${f}${x(r)}${a})?${m}${o}${g}`;
           case '**/*.*':
-            return `(?:${m}${A(r)}${o})?${y}${x}${a}${c}${x}`;
+            return `(?:${f}${x(r)}${a})?${m}${g}${n}${o}${g}`;
           case '**/.*':
-            return `(?:${m}${A(r)}${o})?${a}${c}${x}`;
+            return `(?:${f}${x(r)}${a})?${n}${o}${g}`;
           default: {
             const t = /^(.*?)\.(\w+)$/.exec(e);
             if (!t) return;
             const r = E(t[1]);
             if (!r) return;
-            return r + a + t[2];
+            return r + n + t[2];
           }
         }
       },
-      P = utils$2.removePrefix(e, { negated: !1, prefix: '' });
-    let b = E(P);
-    return b && !0 !== r.strictSlashes && (b += `${o}?`), b;
+      A = utils$3.removePrefix(e, { negated: !1, prefix: '' });
+    let P = E(A);
+    return P && !0 !== r.strictSlashes && (P += `${a}?`), P;
   };
   var parse_1 = parse$2;
-  const path = path__default.default,
-    scan = scan_1,
+  const scan = scan_1,
     parse$1 = parse_1,
-    utils$1 = utils$4,
+    utils$2 = utils$5,
     constants = constants$2,
     isObject = e => e && 'object' == typeof e && !Array.isArray(e),
-    picomatch = (e, t, r = !1) => {
+    picomatch$1 = (e, t, r = !1) => {
       if (Array.isArray(e)) {
-        const s = e.map(e => picomatch(e, t, r)),
+        const s = e.map(e => picomatch$1(e, t, r)),
           i = e => {
             for (const t of s) {
               const r = t(e);
@@ -19348,21 +20160,21 @@ var pffe = (function (exports, path$2, fs) {
       if ('' === e || ('string' != typeof e && !s))
         throw new TypeError('Expected pattern to be a non-empty string');
       const i = t || {},
-        n = utils$1.isWindows(t),
-        a = s ? picomatch.compileRe(e, t) : picomatch.makeRe(e, t, !1, !0),
+        n = i.windows,
+        a = s ? picomatch$1.compileRe(e, t) : picomatch$1.makeRe(e, t, !1, !0),
         o = a.state;
       delete a.state;
       let c = () => !1;
       if (i.ignore) {
         const e = { ...t, ignore: null, onMatch: null, onResult: null };
-        c = picomatch(i.ignore, e, r);
+        c = picomatch$1(i.ignore, e, r);
       }
       const u = (r, s = !1) => {
         const {
             isMatch: u,
             match: p,
             output: l
-          } = picomatch.test(r, a, t, { glob: e, posix: n }),
+          } = picomatch$1.test(r, a, t, { glob: e, posix: n }),
           h = {
             glob: e,
             state: o,
@@ -19386,12 +20198,12 @@ var pffe = (function (exports, path$2, fs) {
       };
       return r && (u.state = o), u;
     };
-  (picomatch.test = (e, t, r, { glob: s, posix: i } = {}) => {
+  (picomatch$1.test = (e, t, r, { glob: s, posix: i } = {}) => {
     if ('string' != typeof e)
       throw new TypeError('Expected input to be a string');
     if ('' === e) return { isMatch: !1, output: '' };
     const n = r || {},
-      a = n.format || (i ? utils$1.toPosixSlashes : null);
+      a = n.format || (i ? utils$2.toPosixSlashes : null);
     let o = e === s,
       c = o && a ? a(e) : e;
     return (
@@ -19399,32 +20211,32 @@ var pffe = (function (exports, path$2, fs) {
       (!1 !== o && !0 !== n.capture) ||
         (o =
           !0 === n.matchBase || !0 === n.basename
-            ? picomatch.matchBase(e, t, r, i)
+            ? picomatch$1.matchBase(e, t, r, i)
             : t.exec(c)),
       { isMatch: Boolean(o), match: o, output: c }
     );
   }),
-    (picomatch.matchBase = (e, t, r, s = utils$1.isWindows(r)) =>
-      (t instanceof RegExp ? t : picomatch.makeRe(t, r)).test(
-        path.basename(e)
+    (picomatch$1.matchBase = (e, t, r) =>
+      (t instanceof RegExp ? t : picomatch$1.makeRe(t, r)).test(
+        utils$2.basename(e)
       )),
-    (picomatch.isMatch = (e, t, r) => picomatch(t, r)(e)),
-    (picomatch.parse = (e, t) =>
+    (picomatch$1.isMatch = (e, t, r) => picomatch$1(t, r)(e)),
+    (picomatch$1.parse = (e, t) =>
       Array.isArray(e)
-        ? e.map(e => picomatch.parse(e, t))
+        ? e.map(e => picomatch$1.parse(e, t))
         : parse$1(e, { ...t, fastpaths: !1 })),
-    (picomatch.scan = (e, t) => scan(e, t)),
-    (picomatch.compileRe = (e, t, r = !1, s = !1) => {
+    (picomatch$1.scan = (e, t) => scan(e, t)),
+    (picomatch$1.compileRe = (e, t, r = !1, s = !1) => {
       if (!0 === r) return e.output;
       const i = t || {},
         n = i.contains ? '' : '^',
         a = i.contains ? '' : '$';
       let o = `${n}(?:${e.output})${a}`;
       e && !0 === e.negated && (o = `^(?!${o}).*$`);
-      const c = picomatch.toRegex(o, t);
+      const c = picomatch$1.toRegex(o, t);
       return !0 === s && (c.state = e), c;
     }),
-    (picomatch.makeRe = (e, t = {}, r = !1, s = !1) => {
+    (picomatch$1.makeRe = (e, t = {}, r = !1, s = !1) => {
       if (!e || 'string' != typeof e)
         throw new TypeError('Expected a non-empty string');
       let i = { negated: !1, fastpaths: !0 };
@@ -19433,10 +20245,10 @@ var pffe = (function (exports, path$2, fs) {
           ('.' !== e[0] && '*' !== e[0]) ||
           (i.output = parse$1.fastpaths(e, t)),
         i.output || (i = parse$1(e, t)),
-        picomatch.compileRe(i, t, r, s)
+        picomatch$1.compileRe(i, t, r, s)
       );
     }),
-    (picomatch.toRegex = (e, t) => {
+    (picomatch$1.toRegex = (e, t) => {
       try {
         const r = t || {};
         return new RegExp(e, r.flags || (r.nocase ? 'i' : ''));
@@ -19445,26 +20257,30 @@ var pffe = (function (exports, path$2, fs) {
         return /$^/;
       }
     }),
-    (picomatch.constants = constants);
-  var picomatch_1 = picomatch;
-  !(function (e) {
-    e.exports = picomatch_1;
-  })(picomatch$1),
-    getDefaultExportFromCjs(picomatch$1.exports);
-  const normalizePath = function (e) {
-      return e.split(path$2.win32.sep).join(path$2.posix.sep);
+    (picomatch$1.constants = constants);
+  var picomatch_1 = picomatch$1;
+  const pico = picomatch_1,
+    utils$1 = utils$5;
+  function picomatch(e, t, r = !1) {
+    return (
+      !t ||
+        (null !== t.windows && void 0 !== t.windows) ||
+        (t = { ...t, windows: utils$1.isWindows() }),
+      pico(e, t, r)
+    );
+  }
+  Object.assign(picomatch, pico);
+  const normalizePathRegExp = new RegExp(`\\${path.win32.sep}`, 'g'),
+    normalizePath = function (e) {
+      return e.replace(normalizePathRegExp, path.posix.sep);
     },
     reservedWords =
       'break case class catch const continue debugger default delete do else export extends finally for function if import in instanceof let new return super switch this throw try typeof var void while with yield enum await implements package protected static interface private public',
     builtins =
       'arguments Infinity NaN undefined null true false eval uneval isFinite isNaN parseFloat parseInt decodeURI decodeURIComponent encodeURI encodeURIComponent escape unescape Object Function Boolean Symbol Error EvalError InternalError RangeError ReferenceError SyntaxError TypeError URIError Number Math Date String RegExp Array Int8Array Uint8Array Uint8ClampedArray Int16Array Uint16Array Int32Array Uint32Array Float32Array Float64Array Map Set WeakMap WeakSet SIMD ArrayBuffer DataView JSON Promise Generator GeneratorFunction Reflect Proxy Intl',
     forbiddenIdentifiers = new Set(`${reservedWords} ${builtins}`.split(' '));
-  // export type NormalizePath = (filename: string) => string;
-  // const normalizePath: NormalizePath = function normalizePath(filename: string) {
-  //   return filename.split(win32.sep).join(posix.sep);
-  // };
   function getAbsolutePath(e) {
-    return path$2.isAbsolute(e)
+    return path.isAbsolute(e)
       ? normalizePath(e)
       : normalizePath(path__default.default.resolve(process.cwd(), e));
   }
@@ -19489,7 +20305,7 @@ var pffe = (function (exports, path$2, fs) {
     try {
       throw new Error();
     } catch (e) {
-      console.log(e.stack());
+      return (e instanceof Error && e.stack) || '';
     }
   }
   function cleanResource(e) {
@@ -19508,20 +20324,6 @@ var pffe = (function (exports, path$2, fs) {
           .concat(printCallStack())
       );
     }
-  }
-  function extraSopeCode(e) {
-    // 提取所有动作部分
-    for (
-      var t, r = /\{([\s\S]*?)\}/g, s = '', i = 1;
-      null !== (t = r.exec(e));
-
-    ) {
-      var n = t[1];
-      (s += '// Action '.concat(i, '\n')),
-        (s += ''.concat(n.trim(), '\n\n')),
-        i++;
-    }
-    return s;
   }
   function createAssertMap(e) {
     var t = new Map();
@@ -19585,11 +20387,12 @@ var pffe = (function (exports, path$2, fs) {
     function a(e, t, r) {
       var s = e.dependencies,
         i = e.dependenciesMap;
-      s.length;
-      var n = i.get(t);
-      if (void 0 !== n) {
-        var a = s[n];
-        a && (a.moduleIndex = r);
+      if (s.length) {
+        var n = i.get(t);
+        if (void 0 !== n) {
+          var a = s[n];
+          a && (a.moduleIndex = r);
+        }
       }
     }
   }
@@ -20168,7 +20971,7 @@ var pffe = (function (exports, path$2, fs) {
       return l(
         [op$1.PUSH_CURR_POS],
         [op$1.SILENT_FAILS_ON],
-        A(e, { sp: r.sp + 1, env: p(r.env), action: null }),
+        E(e, { sp: r.sp + 1, env: p(r.env), action: null }),
         [op$1.SILENT_FAILS_OFF],
         h(
           t ? -s : s,
@@ -20242,10 +21045,10 @@ var pffe = (function (exports, path$2, fs) {
       }
       return e;
     }
-    const A =
-      ((E = {
+    const E =
+      ((A = {
         grammar(e) {
-          e.rules.forEach(A),
+          e.rules.forEach(E),
             (e.literals = r.items),
             (e.classes = s.items),
             (e.expectations = i.items),
@@ -20254,7 +21057,7 @@ var pffe = (function (exports, path$2, fs) {
             (e.locations = o);
         },
         rule(e) {
-          e.bytecode = A(e.expression, {
+          e.bytecode = E(e.expression, {
             sp: -1,
             env: {},
             pluck: [],
@@ -20266,7 +21069,7 @@ var pffe = (function (exports, path$2, fs) {
             s = r === NEVER_MATCH ? -1 : i.add({ type: 'rule', value: e.name });
           return l(
             [op$1.SILENT_FAILS_ON],
-            A(e.expression, t),
+            E(e.expression, t),
             [op$1.SILENT_FAILS_OFF],
             h(r, [op$1.IF_ERROR], [op$1.FAIL, s], [])
           );
@@ -20274,7 +21077,7 @@ var pffe = (function (exports, path$2, fs) {
         choice: (e, t) =>
           (function e(t, r) {
             const s = t[0].match || 0,
-              i = A(t[0], { sp: r.sp, env: p(r.env), action: null });
+              i = E(t[0], { sp: r.sp, env: p(r.env), action: null });
             return s === ALWAYS_MATCH
               ? i
               : l(
@@ -20294,7 +21097,7 @@ var pffe = (function (exports, path$2, fs) {
             s =
               'sequence' !== e.expression.type ||
               0 === e.expression.elements.length,
-            i = A(e.expression, { sp: t.sp + (s ? 1 : 0), env: r, action: e }),
+            i = E(e.expression, { sp: t.sp + (s ? 1 : 0), env: r, action: e }),
             n = e.expression.match || 0,
             a = s && n !== NEVER_MATCH ? c(!1, Object.keys(r), e) : -1;
           return s
@@ -20318,7 +21121,7 @@ var pffe = (function (exports, path$2, fs) {
               if (r.length > 0) {
                 const i = e.elements.length - r.length + 1;
                 return l(
-                  A(r[0], {
+                  E(r[0], {
                     sp: s.sp,
                     env: s.env,
                     pluck: s.pluck,
@@ -20366,7 +21169,7 @@ var pffe = (function (exports, path$2, fs) {
           const n = e.label,
             a = s.sp + 1;
           n && ((i = p(s.env)), (s.env[n] = a)), e.pick && s.pluck.push(a);
-          const o = A(e.expression, { sp: s.sp, env: i, action: null });
+          const o = E(e.expression, { sp: s.sp, env: i, action: null });
           return n && e.labelLocation && t && 'source-and-map' === t.output
             ? l(
                 [op$1.SOURCE_MAP_LABEL_PUSH, a, r.add(n), u(e.labelLocation)],
@@ -20378,7 +21181,7 @@ var pffe = (function (exports, path$2, fs) {
         text: (e, t) =>
           l(
             [op$1.PUSH_CURR_POS],
-            A(e.expression, { sp: t.sp + 1, env: p(t.env), action: null }),
+            E(e.expression, { sp: t.sp + 1, env: p(t.env), action: null }),
             h(e.match || 0, [op$1.IF_NOT_ERROR], l([op$1.POP], [op$1.TEXT]), [
               op$1.NIP
             ])
@@ -20387,7 +21190,7 @@ var pffe = (function (exports, path$2, fs) {
         simple_not: (e, t) => f(e.expression, !0, t),
         optional: (e, t) =>
           l(
-            A(e.expression, { sp: t.sp, env: p(t.env), action: null }),
+            E(e.expression, { sp: t.sp, env: p(t.env), action: null }),
             h(
               -(e.expression.match || 0),
               [op$1.IF_ERROR],
@@ -20396,7 +21199,7 @@ var pffe = (function (exports, path$2, fs) {
             )
           ),
         zero_or_more(e, t) {
-          const r = A(e.expression, {
+          const r = E(e.expression, {
             sp: t.sp + 1,
             env: p(t.env),
             action: null
@@ -20404,7 +21207,7 @@ var pffe = (function (exports, path$2, fs) {
           return l([op$1.PUSH_EMPTY_ARRAY], r, y(r), [op$1.POP]);
         },
         one_or_more(e, t) {
-          const r = A(e.expression, {
+          const r = E(e.expression, {
             sp: t.sp + 1,
             env: p(t.env),
             action: null
@@ -20429,10 +21232,10 @@ var pffe = (function (exports, path$2, fs) {
               ? g(e.min, t.env, t.sp, 2 + ('function' === e.max.type ? 1 : 0))
               : { pre: [], post: [], sp: t.sp },
             o = g(e.max, t.env, a.sp, n),
-            c = A(e.expression, { sp: o.sp + n, env: p(t.env), action: null }),
+            c = E(e.expression, { sp: o.sp + n, env: p(t.env), action: null }),
             u =
               null !== e.delimiter
-                ? A(e.expression, {
+                ? E(e.expression, {
                     sp: o.sp + n + 1,
                     env: p(t.env),
                     action: null
@@ -20442,7 +21245,7 @@ var pffe = (function (exports, path$2, fs) {
               return e
                 ? l(
                     [op$1.PUSH_CURR_POS],
-                    A(e, { sp: s.sp + i + 1, env: p(s.env), action: null }),
+                    E(e, { sp: s.sp + i + 1, env: p(s.env), action: null }),
                     h(
                       e.match || 0,
                       [op$1.IF_NOT_ERROR],
@@ -20463,7 +21266,7 @@ var pffe = (function (exports, path$2, fs) {
             })(e.delimiter, e.expression.match || 0, u, t, n),
             f = x(d, e.max),
             m = i ? x(c, e.max) : c,
-            E = l(
+            A = l(
               s ? [op$1.PUSH_CURR_POS] : [],
               [op$1.PUSH_EMPTY_ARRAY],
               m,
@@ -20488,14 +21291,14 @@ var pffe = (function (exports, path$2, fs) {
                       [op$1.NIP]
                     )
                   );
-                })(E, r)
-              : E,
+                })(A, r)
+              : A,
             o.post,
             a.post
           );
         },
         group: (e, t) =>
-          A(e.expression, { sp: t.sp, env: p(t.env), action: null }),
+          E(e.expression, { sp: t.sp, env: p(t.env), action: null }),
         semantic_and: (e, t) => m(e, !1, t),
         semantic_not: (e, t) => m(e, !0, t),
         rule_ref: t => [op$1.RULE, asts$6.indexOfRule(e, t.name)],
@@ -20553,9 +21356,9 @@ var pffe = (function (exports, path$2, fs) {
       }),
       t &&
         'source-and-map' === t.output &&
-        Object.keys(E).forEach(e => {
-          const t = E[e];
-          E[e] = function (e, ...r) {
+        Object.keys(A).forEach(e => {
+          const t = A[e];
+          A[e] = function (e, ...r) {
             const s = t(e, ...r);
             return void 0 !== s && e.location
               ? l([op$1.SOURCE_MAP_PUSH, u(e.location)], s, [
@@ -20564,9 +21367,9 @@ var pffe = (function (exports, path$2, fs) {
               : s;
           };
         }),
-      visitor$9.build(E));
-    var E;
-    A(e);
+      visitor$9.build(A));
+    var A;
+    E(e);
   }
   var generateBytecode_1 = generateBytecode$1,
     sourceMap = {},
@@ -21444,7 +22247,7 @@ var pffe = (function (exports, path$2, fs) {
     }
   }
   var stack = Stack$1,
-    version = '4.0.3',
+    version$1 = { version: '4.2.0' },
     utils = {};
   function hex(e) {
     return e.charCodeAt(0).toString(16).toUpperCase();
@@ -21553,13 +22356,13 @@ var pffe = (function (exports, path$2, fs) {
       s = {},
       i = (t = void 0 !== t ? t : {}).grammarSource,
       n = {
-        Grammar: Dr,
+        Grammar: Fr,
         ImportsAndSource: function () {
           var e, t, r;
-          return (e = Pr), (t = Mr()), (r = Fr()), (br = e), (e = At(t, r));
+          return (e = Pr), (t = Mr()), (r = Dr()), (vr = e), (e = Et(t, r));
         }
       },
-      a = Dr,
+      a = Fr,
       o = 'import',
       c = ';',
       u = ',',
@@ -21572,33 +22375,33 @@ var pffe = (function (exports, path$2, fs) {
       y = '/',
       g = '@',
       x = ':',
-      A = '|',
-      E = '..',
+      E = '|',
+      A = '..',
       P = '(',
-      b = ')',
-      v = '.',
-      S = '\n',
+      v = ')',
+      S = '.',
+      b = '\n',
       T = '\r\n',
       C = '/*',
       w = '*/',
-      _ = '//',
-      I = '\\',
+      I = '//',
+      _ = '\\',
       k = 'i',
       N = '"',
       L = "'",
       O = '[',
       R = '^',
-      D = ']',
-      F = '-',
+      F = ']',
+      D = '-',
       M = '0',
       $ = 'b',
       B = 'f',
       H = 'n',
       U = 'r',
       j = 't',
-      K = 'v',
+      z = 'v',
       W = 'x',
-      z = 'u',
+      K = 'u',
       V = /^[!$&]/,
       G = /^[*-+?]/,
       q = /^[!&]/,
@@ -21618,27 +22421,27 @@ var pffe = (function (exports, path$2, fs) {
       ae = /^[0-9a-f]/i,
       oe = /^[{}]/,
       ce = { type: 'any' },
-      ue = Ir('import', !1),
-      pe = Ir(';', !1),
-      le = Ir(',', !1),
-      he = Ir('*', !1),
-      de = Ir('as', !1),
-      fe = Ir('{', !1),
-      me = Ir('}', !1),
-      ye = Ir('from', !1),
-      ge = Ir('=', !1),
-      xe = Ir('/', !1),
-      Ae = Ir('@', !1),
-      Ee = Ir(':', !1),
+      ue = _r('import', !1),
+      pe = _r(';', !1),
+      le = _r(',', !1),
+      he = _r('*', !1),
+      de = _r('as', !1),
+      fe = _r('{', !1),
+      me = _r('}', !1),
+      ye = _r('from', !1),
+      ge = _r('=', !1),
+      xe = _r('/', !1),
+      Ee = _r('@', !1),
+      Ae = _r(':', !1),
       Pe = kr(['!', '$', '&'], !1, !1),
-      be = kr([['*', '+'], '?'], !1, !1),
-      ve = Ir('|', !1),
-      Se = Ir('..', !1),
-      Te = Ir('(', !1),
-      Ce = Ir(')', !1),
-      we = Ir('.', !1),
-      _e = kr(['!', '&'], !1, !1),
-      Ie = Nr('whitespace'),
+      ve = kr([['*', '+'], '?'], !1, !1),
+      Se = _r('|', !1),
+      be = _r('..', !1),
+      Te = _r('(', !1),
+      Ce = _r(')', !1),
+      we = _r('.', !1),
+      Ie = kr(['!', '&'], !1, !1),
+      _e = Nr('whitespace'),
       ke = kr(
         [
           '\t',
@@ -21657,13 +22460,13 @@ var pffe = (function (exports, path$2, fs) {
       ),
       Ne = kr(['\n', '\r', '\u2028', '\u2029'], !1, !1),
       Le = Nr('end of line'),
-      Oe = Ir('\n', !1),
-      Re = Ir('\r\n', !1),
-      De = kr(['\r', ['\u2028', '\u2029']], !1, !1),
-      Fe = Nr('comment'),
-      Me = Ir('/*', !1),
-      $e = Ir('*/', !1),
-      Be = Ir('//', !1),
+      Oe = _r('\n', !1),
+      Re = _r('\r\n', !1),
+      Fe = kr(['\r', ['\u2028', '\u2029']], !1, !1),
+      De = Nr('comment'),
+      Me = _r('/*', !1),
+      $e = _r('*/', !1),
+      Be = _r('//', !1),
       He = Nr('identifier'),
       Ue = kr(
         [
@@ -22049,8 +22852,8 @@ var pffe = (function (exports, path$2, fs) {
         !1,
         !1
       ),
-      je = Ir('\\', !1),
-      Ke = kr(
+      je = _r('\\', !1),
+      ze = kr(
         [
           '$',
           ['0', '9'],
@@ -22279,29 +23082,29 @@ var pffe = (function (exports, path$2, fs) {
         !1
       ),
       We = Nr('literal'),
-      ze = Ir('i', !1),
+      Ke = _r('i', !1),
       Ve = Nr('string'),
-      Ge = Ir('"', !1),
-      qe = Ir("'", !1),
+      Ge = _r('"', !1),
+      qe = _r("'", !1),
       Xe = kr(['\n', '\r', '"', '\\', ['\u2028', '\u2029']], !1, !1),
       Je = kr(['\n', '\r', "'", '\\', ['\u2028', '\u2029']], !1, !1),
       Ye = Nr('character class'),
-      Qe = Ir('[', !1),
-      Ze = Ir('^', !1),
-      et = Ir(']', !1),
-      tt = Ir('-', !1),
+      Qe = _r('[', !1),
+      Ze = _r('^', !1),
+      et = _r(']', !1),
+      tt = _r('-', !1),
       rt = kr(['\n', '\r', ['\\', ']'], ['\u2028', '\u2029']], !1, !1),
-      st = Ir('0', !1),
+      st = _r('0', !1),
       it = kr(['"', "'", '\\'], !1, !1),
-      nt = Ir('b', !1),
-      at = Ir('f', !1),
-      ot = Ir('n', !1),
-      ct = Ir('r', !1),
-      ut = Ir('t', !1),
-      pt = Ir('v', !1),
+      nt = _r('b', !1),
+      at = _r('f', !1),
+      ot = _r('n', !1),
+      ct = _r('r', !1),
+      ut = _r('t', !1),
+      pt = _r('v', !1),
       lt = kr([['0', '9'], 'u', 'x'], !1, !1),
-      ht = Ir('x', !1),
-      dt = Ir('u', !1),
+      ht = _r('x', !1),
+      dt = _r('u', !1),
       ft = kr([['0', '9']], !1, !1),
       mt = kr(
         [
@@ -22323,22 +23126,22 @@ var pffe = (function (exports, path$2, fs) {
           location: wr()
         };
       },
-      At = function (e, t) {
+      Et = function (e, t) {
         return [e, t];
       },
-      Et = function (e) {
+      At = function (e) {
         return { type: 'top_level_initializer', code: e, codeLocation: wr() };
       },
       Pt = function (e) {
         return { type: 'top_level_initializer', code: e, codeLocation: wr() };
       },
-      bt = function (e, t) {
+      vt = function (e, t) {
         return { type: 'grammar_import', what: e, from: t, location: wr() };
       },
-      vt = function (e) {
+      St = function (e) {
         return { type: 'grammar_import', what: [], from: e, location: wr() };
       },
-      St = function (e, t) {
+      bt = function (e, t) {
         return t ? (Array.isArray(t) ? (t.unshift(e), t) : [e, t]) : [e];
       },
       Tt = function (e) {
@@ -22354,7 +23157,7 @@ var pffe = (function (exports, path$2, fs) {
       wt = function () {
         return [];
       },
-      _t = function (e, t) {
+      It = function (e, t) {
         return {
           type: 'import_binding_rename',
           rename: e[0],
@@ -22363,7 +23166,7 @@ var pffe = (function (exports, path$2, fs) {
           location: t[1]
         };
       },
-      It = function (e) {
+      _t = function (e) {
         return { type: 'import_binding', binding: e[0], location: e[1] };
       },
       kt = function (e) {
@@ -22378,7 +23181,7 @@ var pffe = (function (exports, path$2, fs) {
       Ot = function (e) {
         return (
           Ts.indexOf(e[0]) >= 0 &&
-            _r(`Binding identifier can't be a reserved word "${e[0]}"`, e[1]),
+            Ir(`Binding identifier can't be a reserved word "${e[0]}"`, e[1]),
           e[0]
         );
       },
@@ -22390,7 +23193,7 @@ var pffe = (function (exports, path$2, fs) {
           location: wr()
         };
       },
-      Dt = function (e) {
+      Ft = function (e) {
         return {
           type: 'initializer',
           code: e[0],
@@ -22398,7 +23201,7 @@ var pffe = (function (exports, path$2, fs) {
           location: wr()
         };
       },
-      Ft = function (e, t, r) {
+      Dt = function (e, t, r) {
         return {
           type: 'rule',
           name: e[0],
@@ -22434,7 +23237,7 @@ var pffe = (function (exports, path$2, fs) {
       Ht = function (e, t, r) {
         return (
           r.type.startsWith('semantic_') &&
-            _r('"@" cannot be used on a semantic predicate', e),
+            Ir('"@" cannot be used on a semantic predicate', e),
           {
             type: 'labeled',
             label: null !== t ? t[0] : null,
@@ -22457,10 +23260,10 @@ var pffe = (function (exports, path$2, fs) {
       jt = function () {
         return wr();
       },
-      Kt = function (e) {
+      zt = function (e) {
         return (
           Ts.indexOf(e[0]) >= 0 &&
-            _r(`Label can't be a reserved word "${e[0]}"`, e[1]),
+            Ir(`Label can't be a reserved word "${e[0]}"`, e[1]),
           e
         );
       },
@@ -22471,7 +23274,7 @@ var pffe = (function (exports, path$2, fs) {
           location: wr()
         };
       },
-      zt = function (e, t) {
+      Kt = function (e, t) {
         return {
           type: OPS_TO_SUFFIXED_TYPES[t],
           expression: e,
@@ -22484,7 +23287,7 @@ var pffe = (function (exports, path$2, fs) {
         return (
           'constant' === i.type &&
             0 === i.value &&
-            _r(
+            Ir(
               'The maximum count of repetitions of the rule must be > 0',
               i.location
             ),
@@ -22575,7 +23378,7 @@ var pffe = (function (exports, path$2, fs) {
       or = function (t, r) {
         return (
           t.charCodeAt(0) > r.charCodeAt(0) &&
-            _r('Invalid character range: ' + e.substring(br, Pr) + '.'),
+            Ir('Invalid character range: ' + e.substring(vr, Pr) + '.'),
           [t, r]
         );
       },
@@ -22612,16 +23415,16 @@ var pffe = (function (exports, path$2, fs) {
       xr = function () {
         return { type: 'any', location: wr() };
       },
-      Ar = function (e) {
+      Er = function (e) {
         return [e, wr()];
       },
-      Er = function (e) {
+      Ar = function (e) {
         return parseInt(e, 10);
       },
       Pr = 0 | t.peg$currPos,
+      vr = Pr,
+      Sr = [{ line: 1, column: 1 }],
       br = Pr,
-      vr = [{ line: 1, column: 1 }],
-      Sr = Pr,
       Tr = t.peg$maxFailExpected || [],
       Cr = 0 | t.peg$silentFails;
     if (t.startRule) {
@@ -22632,14 +23435,14 @@ var pffe = (function (exports, path$2, fs) {
       a = n[t.startRule];
     }
     function wr() {
-      return Or(br, Pr);
-    }
-    function _r(e, t) {
-      throw (function (e, t) {
-        return new peg$SyntaxError(e, null, null, t);
-      })(e, (t = void 0 !== t ? t : Or(br, Pr)));
+      return Or(vr, Pr);
     }
     function Ir(e, t) {
+      throw (function (e, t) {
+        return new peg$SyntaxError(e, null, null, t);
+      })(e, (t = void 0 !== t ? t : Or(vr, Pr)));
+    }
+    function _r(e, t) {
       return { type: 'literal', text: e, ignoreCase: t };
     }
     function kr(e, t, r) {
@@ -22650,13 +23453,13 @@ var pffe = (function (exports, path$2, fs) {
     }
     function Lr(t) {
       var r,
-        s = vr[t];
+        s = Sr[t];
       if (s) return s;
-      if (t >= vr.length) r = vr.length - 1;
-      else for (r = t; !vr[--r]; );
-      for (s = { line: (s = vr[r]).line, column: s.column }; r < t; )
+      if (t >= Sr.length) r = Sr.length - 1;
+      else for (r = t; !Sr[--r]; );
+      for (s = { line: (s = Sr[r]).line, column: s.column }; r < t; )
         10 === e.charCodeAt(r) ? (s.line++, (s.column = 1)) : s.column++, r++;
-      return (vr[t] = s), s;
+      return (Sr[t] = s), s;
     }
     function Or(e, t, r) {
       var s = Lr(e),
@@ -22675,15 +23478,15 @@ var pffe = (function (exports, path$2, fs) {
       );
     }
     function Rr(e) {
-      Pr < Sr || (Pr > Sr && ((Sr = Pr), (Tr = [])), Tr.push(e));
+      Pr < br || (Pr > br && ((br = Pr), (Tr = [])), Tr.push(e));
     }
-    function Dr() {
+    function Fr() {
       var t, r, i, n, a, o, c, u;
       if (
         ((t = Pr),
         (r = $r()),
         (i = Pr),
-        (n = vs()),
+        (n = Ss()),
         (a = (function () {
           var t, r, i, n;
           (t = Pr),
@@ -22694,8 +23497,8 @@ var pffe = (function (exports, path$2, fs) {
             ? (125 === e.charCodeAt(Pr)
                 ? ((n = d), Pr++)
                 : ((n = s), 0 === Cr && Rr(me)),
-              n !== s && Ss() !== s
-                ? ((br = t), (t = Rt(i)))
+              n !== s && bs() !== s
+                ? ((vr = t), (t = Rt(i)))
                 : ((Pr = t), (t = s)))
             : ((Pr = t), (t = s));
           return t;
@@ -22703,34 +23506,34 @@ var pffe = (function (exports, path$2, fs) {
         a !== s ? (i = a) : ((Pr = i), (i = s)),
         i === s && (i = null),
         (n = Pr),
-        (a = vs()),
+        (a = Ss()),
         (o = (function () {
           var e, t;
           (e = Pr),
             (t = Ps()),
-            t !== s && Ss() !== s
-              ? ((br = e), (e = Dt(t)))
+            t !== s && bs() !== s
+              ? ((vr = e), (e = Ft(t)))
               : ((Pr = e), (e = s));
           return e;
         })()),
         o !== s ? (n = o) : ((Pr = n), (n = s)),
         n === s && (n = null),
-        (a = vs()),
+        (a = Ss()),
         (o = []),
         (c = Pr),
-        (u = zr()) !== s ? (vs(), (c = u)) : ((Pr = c), (c = s)),
+        (u = Kr()) !== s ? (Ss(), (c = u)) : ((Pr = c), (c = s)),
         c !== s)
       )
         for (; c !== s; )
           o.push(c),
             (c = Pr),
-            (u = zr()) !== s ? (vs(), (c = u)) : ((Pr = c), (c = s));
+            (u = Kr()) !== s ? (Ss(), (c = u)) : ((Pr = c), (c = s));
       else o = s;
       return (
-        o !== s ? ((br = t), (t = xt(r, i, n, o))) : ((Pr = t), (t = s)), t
+        o !== s ? ((vr = t), (t = xt(r, i, n, o))) : ((Pr = t), (t = s)), t
       );
     }
-    function Fr() {
+    function Dr() {
       var t, r, i, n;
       for (
         t = Pr,
@@ -22746,7 +23549,7 @@ var pffe = (function (exports, path$2, fs) {
           e.length > Pr
             ? ((n = e.charAt(Pr)), Pr++)
             : ((n = s), 0 === Cr && Rr(ce));
-      return (r = e.substring(r, Pr)), (br = t), (t = r = Et(r));
+      return (r = e.substring(r, Pr)), (vr = t), (t = r = At(r));
     }
     function Mr() {
       var t, r;
@@ -22755,7 +23558,7 @@ var pffe = (function (exports, path$2, fs) {
         (r = Pr),
         $r(),
         (r = e.substring(r, Pr)),
-        (br = t),
+        (vr = t),
         (t = r = Pt(r))
       );
     }
@@ -22768,12 +23571,12 @@ var pffe = (function (exports, path$2, fs) {
       var t, r, i, n, a, p, l, h;
       return (
         (t = Pr),
-        vs(),
+        Ss(),
         e.substr(Pr, 6) === o
           ? ((r = o), (Pr += 6))
           : ((r = s), 0 === Cr && Rr(ue)),
         r !== s
-          ? (vs(),
+          ? (Ss(),
             (i = (function () {
               var t, r, i, n, a;
               (t = Hr()),
@@ -22782,28 +23585,28 @@ var pffe = (function (exports, path$2, fs) {
                   ((t = Pr),
                   (r = (function () {
                     var e, t;
-                    (e = Pr), (t = Wr()), t !== s && ((br = e), (t = Tt(t)));
+                    (e = Pr), (t = Wr()), t !== s && ((vr = e), (t = Tt(t)));
                     return (e = t), e;
                   })()),
                   r !== s
                     ? ((i = Pr),
-                      vs(),
+                      Ss(),
                       44 === e.charCodeAt(Pr)
                         ? ((n = u), Pr++)
                         : ((n = s), 0 === Cr && Rr(le)),
                       n !== s
-                        ? (vs(),
+                        ? (Ss(),
                           (a = Hr()) === s && (a = Ur()),
                           a !== s ? (i = a) : ((Pr = i), (i = s)))
                         : ((Pr = i), (i = s)),
                       i === s && (i = null),
-                      (br = t),
-                      (t = St(r, i)))
+                      (vr = t),
+                      (t = bt(r, i)))
                     : ((Pr = t), (t = s)));
               return t;
             })()),
             i !== s
-              ? ((n = vs()),
+              ? ((n = Ss()),
                 (a = (function () {
                   var t, r, i;
                   (t = Pr),
@@ -22811,41 +23614,41 @@ var pffe = (function (exports, path$2, fs) {
                       ? ((r = f), (Pr += 4))
                       : ((r = s), 0 === Cr && Rr(ye));
                   r !== s
-                    ? (vs(), (i = Kr()) !== s ? (t = i) : ((Pr = t), (t = s)))
+                    ? (Ss(), (i = zr()) !== s ? (t = i) : ((Pr = t), (t = s)))
                     : ((Pr = t), (t = s));
                   return t;
                 })()),
                 a !== s
                   ? ((p = Pr),
-                    (l = vs()),
+                    (l = Ss()),
                     59 === e.charCodeAt(Pr)
                       ? ((h = c), Pr++)
                       : ((h = s), 0 === Cr && Rr(pe)),
                     h !== s ? (p = l = [l, h]) : ((Pr = p), (p = s)),
                     p === s && (p = null),
-                    (br = t),
-                    (t = bt(i, a)))
+                    (vr = t),
+                    (t = vt(i, a)))
                   : ((Pr = t), (t = s)))
               : ((Pr = t), (t = s)))
           : ((Pr = t), (t = s)),
         t === s &&
           ((t = Pr),
-          vs(),
+          Ss(),
           e.substr(Pr, 6) === o
             ? ((r = o), (Pr += 6))
             : ((r = s), 0 === Cr && Rr(ue)),
           r !== s
-            ? (vs(),
-              (i = Kr()) !== s
+            ? (Ss(),
+              (i = zr()) !== s
                 ? ((n = Pr),
-                  (a = vs()),
+                  (a = Ss()),
                   59 === e.charCodeAt(Pr)
                     ? ((p = c), Pr++)
                     : ((p = s), 0 === Cr && Rr(pe)),
                   p !== s ? (n = a = [a, p]) : ((Pr = n), (n = s)),
                   n === s && (n = null),
-                  (br = t),
-                  (t = vt(i)))
+                  (vr = t),
+                  (t = St(i)))
                 : ((Pr = t), (t = s)))
             : ((Pr = t), (t = s))),
         t
@@ -22859,14 +23662,14 @@ var pffe = (function (exports, path$2, fs) {
           ? ((r = p), Pr++)
           : ((r = s), 0 === Cr && Rr(he)),
         r !== s
-          ? (vs(),
+          ? (Ss(),
             e.substr(Pr, 2) === l
               ? ((i = l), (Pr += 2))
               : ((i = s), 0 === Cr && Rr(de)),
             i !== s
-              ? (vs(),
+              ? (Ss(),
                 (n = Wr()) !== s
-                  ? ((br = t), (t = Ct(n)))
+                  ? ((vr = t), (t = Ct(n)))
                   : ((Pr = t), (t = s)))
               : ((Pr = t), (t = s)))
           : ((Pr = t), (t = s)),
@@ -22881,11 +23684,11 @@ var pffe = (function (exports, path$2, fs) {
           ? ((r = h), Pr++)
           : ((r = s), 0 === Cr && Rr(fe)),
         r !== s
-          ? (vs(),
+          ? (Ss(),
             125 === e.charCodeAt(Pr)
               ? ((i = d), Pr++)
               : ((i = s), 0 === Cr && Rr(me)),
-            i !== s ? ((br = t), (t = wt())) : ((Pr = t), (t = s)))
+            i !== s ? ((vr = t), (t = wt())) : ((Pr = t), (t = s)))
           : ((Pr = t), (t = s)),
         t === s &&
           ((t = Pr),
@@ -22893,7 +23696,7 @@ var pffe = (function (exports, path$2, fs) {
             ? ((r = h), Pr++)
             : ((r = s), 0 === Cr && Rr(fe)),
           r !== s
-            ? (vs(),
+            ? (Ss(),
               (i = (function () {
                 var t, r, i, n, a, o;
                 (t = Pr), (r = []), (i = jr());
@@ -22901,22 +23704,22 @@ var pffe = (function (exports, path$2, fs) {
                   r.push(i),
                     (i = Pr),
                     (n = Pr),
-                    (a = vs()),
+                    (a = Ss()),
                     44 === e.charCodeAt(Pr)
                       ? ((o = u), Pr++)
                       : ((o = s), 0 === Cr && Rr(le)),
-                    o !== s ? (n = a = [a, o, vs()]) : ((Pr = n), (n = s)),
+                    o !== s ? (n = a = [a, o, Ss()]) : ((Pr = n), (n = s)),
                     n !== s && (n = jr()) === s ? ((Pr = i), (i = s)) : (i = n);
                 r.length < 1 ? ((Pr = t), (t = s)) : (t = r);
                 return t;
               })()),
               i !== s
-                ? (vs(),
+                ? (Ss(),
                   (n = Pr),
                   44 === e.charCodeAt(Pr)
                     ? ((a = u), Pr++)
                     : ((a = s), 0 === Cr && Rr(le)),
-                  a !== s ? (n = a = [a, vs()]) : ((Pr = n), (n = s)),
+                  a !== s ? (n = a = [a, Ss()]) : ((Pr = n), (n = s)),
                   n === s && (n = null),
                   125 === e.charCodeAt(Pr)
                     ? ((a = d), Pr++)
@@ -22935,29 +23738,29 @@ var pffe = (function (exports, path$2, fs) {
           var e, t;
           (e = os()),
             e === s &&
-              ((e = Pr), (t = ps()) !== s && ((br = e), (t = Lt(t))), (e = t));
+              ((e = Pr), (t = ps()) !== s && ((vr = e), (t = Lt(t))), (e = t));
           return e;
         })()),
         r !== s
-          ? (vs(),
+          ? (Ss(),
             e.substr(Pr, 2) === l
               ? ((i = l), (Pr += 2))
               : ((i = s), 0 === Cr && Rr(de)),
             i !== s
-              ? (vs(),
+              ? (Ss(),
                 (n = Wr()) !== s
-                  ? ((br = t), (t = _t(r, n)))
+                  ? ((vr = t), (t = It(r, n)))
                   : ((Pr = t), (t = s)))
               : ((Pr = t), (t = s)))
           : ((Pr = t), (t = s)),
         t === s &&
-          ((t = Pr), (r = Wr()) !== s && ((br = t), (r = It(r))), (t = r)),
+          ((t = Pr), (r = Wr()) !== s && ((vr = t), (r = _t(r))), (t = r)),
         t
       );
     }
-    function Kr() {
+    function zr() {
       var e, t;
-      return (e = Pr), (t = ps()) !== s && ((br = e), (t = kt(t))), (e = t);
+      return (e = Pr), (t = ps()) !== s && ((vr = e), (t = kt(t))), (e = t);
     }
     function Wr() {
       var e, t;
@@ -22965,29 +23768,29 @@ var pffe = (function (exports, path$2, fs) {
         (e = Pr),
         (t = (function () {
           var e, t;
-          (e = Pr), (t = os()), t !== s && ((br = e), (t = Ot(t)));
+          (e = Pr), (t = os()), t !== s && ((vr = e), (t = Ot(t)));
           return (e = t), e;
         })()),
-        t !== s && ((br = e), (t = Nt(t))),
+        t !== s && ((vr = e), (t = Nt(t))),
         (e = t)
       );
     }
-    function zr() {
+    function Kr() {
       var t, r, i, n, a;
       return (
         (t = Pr),
         (r = os()) !== s
-          ? (vs(),
+          ? (Ss(),
             (i = Pr),
-            (n = ps()) !== s ? (vs(), (i = n)) : ((Pr = i), (i = s)),
+            (n = ps()) !== s ? (Ss(), (i = n)) : ((Pr = i), (i = s)),
             i === s && (i = null),
             61 === e.charCodeAt(Pr)
               ? ((n = m), Pr++)
               : ((n = s), 0 === Cr && Rr(ge)),
             n !== s
-              ? (vs(),
-                (a = Vr()) !== s && Ss() !== s
-                  ? ((br = t), (t = Ft(r, i, a)))
+              ? (Ss(),
+                (a = Vr()) !== s && bs() !== s
+                  ? ((vr = t), (t = Dt(r, i, a)))
                   : ((Pr = t), (t = s)))
               : ((Pr = t), (t = s)))
           : ((Pr = t), (t = s)),
@@ -23000,26 +23803,26 @@ var pffe = (function (exports, path$2, fs) {
         for (
           i = [],
             n = Pr,
-            vs(),
+            Ss(),
             47 === e.charCodeAt(Pr)
               ? ((a = y), Pr++)
               : ((a = s), 0 === Cr && Rr(xe)),
             a !== s
-              ? (vs(), (o = Gr()) !== s ? (n = o) : ((Pr = n), (n = s)))
+              ? (Ss(), (o = Gr()) !== s ? (n = o) : ((Pr = n), (n = s)))
               : ((Pr = n), (n = s));
           n !== s;
 
         )
           i.push(n),
             (n = Pr),
-            vs(),
+            Ss(),
             47 === e.charCodeAt(Pr)
               ? ((a = y), Pr++)
               : ((a = s), 0 === Cr && Rr(xe)),
             a !== s
-              ? (vs(), (o = Gr()) !== s ? (n = o) : ((Pr = n), (n = s)))
+              ? (Ss(), (o = Gr()) !== s ? (n = o) : ((Pr = n), (n = s)))
               : ((Pr = n), (n = s));
-        (br = t), (t = Mt(r, i));
+        (vr = t), (t = Mt(r, i));
       } else (Pr = t), (t = s);
       return t;
     }
@@ -23033,25 +23836,25 @@ var pffe = (function (exports, path$2, fs) {
             for (
               r = [],
                 i = Pr,
-                vs(),
+                Ss(),
                 (n = qr()) !== s ? (i = n) : ((Pr = i), (i = s));
               i !== s;
 
             )
               r.push(i),
                 (i = Pr),
-                vs(),
+                Ss(),
                 (n = qr()) !== s ? (i = n) : ((Pr = i), (i = s));
-            (br = e), (e = Bt(t, r));
+            (vr = e), (e = Bt(t, r));
           } else (Pr = e), (e = s);
           return e;
         })()),
         t !== s
           ? ((r = Pr),
-            vs(),
+            Ss(),
             (i = Ps()) !== s ? (r = i) : ((Pr = r), (r = s)),
             r === s && (r = null),
-            (br = e),
+            (vr = e),
             (e = $t(t, r)))
           : ((Pr = e), (e = s)),
         e
@@ -23066,20 +23869,20 @@ var pffe = (function (exports, path$2, fs) {
           (t = Pr),
             64 === e.charCodeAt(Pr)
               ? ((r = g), Pr++)
-              : ((r = s), 0 === Cr && Rr(Ae));
-          r !== s && ((br = t), (r = jt()));
+              : ((r = s), 0 === Cr && Rr(Ee));
+          r !== s && ((vr = t), (r = jt()));
           return (t = r), t;
         })()),
         r !== s
           ? ((i = Xr()) === s && (i = null),
             (n = Jr()) !== s
-              ? ((br = t), (t = Ht(r, i, n)))
+              ? ((vr = t), (t = Ht(r, i, n)))
               : ((Pr = t), (t = s)))
           : ((Pr = t), (t = s)),
         t === s &&
           ((t = Pr),
           (r = Xr()) !== s && (i = Jr()) !== s
-            ? ((br = t), (t = Ut(r, i)))
+            ? ((vr = t), (t = Ut(r, i)))
             : ((Pr = t), (t = s)),
           t === s && (t = Jr())),
         t
@@ -23090,11 +23893,11 @@ var pffe = (function (exports, path$2, fs) {
       return (
         (t = Pr),
         (r = os()) !== s
-          ? (vs(),
+          ? (Ss(),
             58 === e.charCodeAt(Pr)
               ? ((i = x), Pr++)
-              : ((i = s), 0 === Cr && Rr(Ee)),
-            i !== s ? (vs(), (br = t), (t = Kt(r))) : ((Pr = t), (t = s)))
+              : ((i = s), 0 === Cr && Rr(Ae)),
+            i !== s ? (Ss(), (vr = t), (t = zt(r))) : ((Pr = t), (t = s)))
           : ((Pr = t), (t = s)),
         t
       );
@@ -23109,8 +23912,8 @@ var pffe = (function (exports, path$2, fs) {
           return t;
         })()),
         r !== s
-          ? (vs(),
-            (i = Yr()) !== s ? ((br = t), (t = Wt(r, i))) : ((Pr = t), (t = s)))
+          ? (Ss(),
+            (i = Yr()) !== s ? ((vr = t), (t = Wt(r, i))) : ((Pr = t), (t = s)))
           : ((Pr = t), (t = s)),
         t === s && (t = Yr()),
         t
@@ -23121,14 +23924,14 @@ var pffe = (function (exports, path$2, fs) {
       return (
         (t = Pr),
         (r = Zr()) !== s
-          ? (vs(),
+          ? (Ss(),
             (i = (function () {
               var t;
               (t = e.charAt(Pr)),
-                G.test(t) ? Pr++ : ((t = s), 0 === Cr && Rr(be));
+                G.test(t) ? Pr++ : ((t = s), 0 === Cr && Rr(ve));
               return t;
             })()),
-            i !== s ? ((br = t), (t = zt(r, i))) : ((Pr = t), (t = s)))
+            i !== s ? ((vr = t), (t = Kt(r, i))) : ((Pr = t), (t = s)))
           : ((Pr = t), (t = s)),
         t === s &&
           ((t = (function () {
@@ -23136,49 +23939,49 @@ var pffe = (function (exports, path$2, fs) {
             (t = Pr),
               (r = Zr()),
               r !== s
-                ? (vs(),
+                ? (Ss(),
                   124 === e.charCodeAt(Pr)
-                    ? ((i = A), Pr++)
-                    : ((i = s), 0 === Cr && Rr(ve)),
+                    ? ((i = E), Pr++)
+                    : ((i = s), 0 === Cr && Rr(Se)),
                   i !== s
-                    ? (vs(),
+                    ? (Ss(),
                       (n = (function () {
                         var t, r, i, n;
                         (t = Pr), (r = Qr()), r === s && (r = null);
-                        vs(),
-                          e.substr(Pr, 2) === E
-                            ? ((i = E), (Pr += 2))
-                            : ((i = s), 0 === Cr && Rr(Se));
+                        Ss(),
+                          e.substr(Pr, 2) === A
+                            ? ((i = A), (Pr += 2))
+                            : ((i = s), 0 === Cr && Rr(be));
                         i !== s
-                          ? (vs(),
+                          ? (Ss(),
                             (n = Qr()) === s && (n = null),
-                            (br = t),
+                            (vr = t),
                             (t = Gt(r, n)))
                           : ((Pr = t), (t = s));
                         t === s &&
                           ((t = Pr),
-                          (r = Qr()) !== s && ((br = t), (r = qt(r))),
+                          (r = Qr()) !== s && ((vr = t), (r = qt(r))),
                           (t = r));
                         return t;
                       })()),
                       n !== s
-                        ? (vs(),
+                        ? (Ss(),
                           (a = Pr),
                           44 === e.charCodeAt(Pr)
                             ? ((o = u), Pr++)
                             : ((o = s), 0 === Cr && Rr(le)),
                           o !== s
-                            ? (vs(),
+                            ? (Ss(),
                               (c = Vr()) !== s
-                                ? (vs(), (a = c))
+                                ? (Ss(), (a = c))
                                 : ((Pr = a), (a = s)))
                             : ((Pr = a), (a = s)),
                           a === s && (a = null),
                           124 === e.charCodeAt(Pr)
-                            ? ((o = A), Pr++)
-                            : ((o = s), 0 === Cr && Rr(ve)),
+                            ? ((o = E), Pr++)
+                            : ((o = s), 0 === Cr && Rr(Se)),
                           o !== s
-                            ? ((br = t), (t = Vt(r, n, a)))
+                            ? ((vr = t), (t = Vt(r, n, a)))
                             : ((Pr = t), (t = s)))
                         : ((Pr = t), (t = s)))
                     : ((Pr = t), (t = s)))
@@ -23195,19 +23998,19 @@ var pffe = (function (exports, path$2, fs) {
         (t = Pr),
         (r = (function () {
           var t, r, i, n;
-          if (((t = Pr), (r = Pr), (i = []), (n = As()) !== s))
-            for (; n !== s; ) i.push(n), (n = As());
+          if (((t = Pr), (r = Pr), (i = []), (n = Es()) !== s))
+            for (; n !== s; ) i.push(n), (n = Es());
           else i = s;
           r = i !== s ? e.substring(r, Pr) : i;
-          r !== s && ((br = t), (r = Er(r)));
+          r !== s && ((vr = t), (r = Ar(r)));
           return (t = r), t;
         })()),
-        r !== s && ((br = t), (r = Xt(r))),
+        r !== s && ((vr = t), (r = Xt(r))),
         (t = r) === s &&
           ((t = Pr),
-          (r = os()) !== s && ((br = t), (r = Jt(r))),
+          (r = os()) !== s && ((vr = t), (r = Jt(r))),
           (t = r) === s &&
-            ((t = Pr), (r = Ps()) !== s && ((br = t), (r = Yt(r))), (t = r))),
+            ((t = Pr), (r = Ps()) !== s && ((vr = t), (r = Yt(r))), (t = r))),
         t
       );
     }
@@ -23222,9 +24025,9 @@ var pffe = (function (exports, path$2, fs) {
             r !== s
               ? (105 === e.charCodeAt(Pr)
                   ? ((i = k), Pr++)
-                  : ((i = s), 0 === Cr && Rr(ze)),
+                  : ((i = s), 0 === Cr && Rr(Ke)),
                 i === s && (i = null),
-                (br = t),
+                (vr = t),
                 (t = sr(r, i)))
               : ((Pr = t), (t = s));
           Cr--, t === s && ((r = s), 0 === Cr && Rr(We));
@@ -23251,14 +24054,14 @@ var pffe = (function (exports, path$2, fs) {
               )
                 n.push(a), (a = ds()) === s && (a = fs());
               93 === e.charCodeAt(Pr)
-                ? ((a = D), Pr++)
+                ? ((a = F), Pr++)
                 : ((a = s), 0 === Cr && Rr(et)),
                 a !== s
                   ? (105 === e.charCodeAt(Pr)
                       ? ((o = k), Pr++)
-                      : ((o = s), 0 === Cr && Rr(ze)),
+                      : ((o = s), 0 === Cr && Rr(Ke)),
                     o === s && (o = null),
-                    (br = t),
+                    (vr = t),
                     (t = ar(i, n, o)))
                   : ((Pr = t), (t = s));
             } else (Pr = t), (t = s);
@@ -23270,9 +24073,9 @@ var pffe = (function (exports, path$2, fs) {
               var t, r;
               (t = Pr),
                 46 === e.charCodeAt(Pr)
-                  ? ((r = v), Pr++)
+                  ? ((r = S), Pr++)
                   : ((r = s), 0 === Cr && Rr(we));
-              r !== s && ((br = t), (r = xr()));
+              r !== s && ((vr = t), (r = xr()));
               return (t = r), t;
             })()),
             t === s &&
@@ -23282,10 +24085,10 @@ var pffe = (function (exports, path$2, fs) {
                   (r = os()),
                   r !== s
                     ? (46 === e.charCodeAt(Pr)
-                        ? ((i = v), Pr++)
+                        ? ((i = S), Pr++)
                         : ((i = s), 0 === Cr && Rr(we)),
                       i !== s && (n = os()) !== s
-                        ? ((br = t), (t = Zt(r, n)))
+                        ? ((vr = t), (t = Zt(r, n)))
                         : ((Pr = t), (t = s)))
                     : ((Pr = t), (t = s));
                 t === s &&
@@ -23294,10 +24097,10 @@ var pffe = (function (exports, path$2, fs) {
                     ? ((i = Pr),
                       Cr++,
                       (n = Pr),
-                      (a = vs()),
+                      (a = Ss()),
                       (o = Pr),
                       (c = ps()) !== s
-                        ? (o = c = [c, vs()])
+                        ? (o = c = [c, Ss()])
                         : ((Pr = o), (o = s)),
                       o === s && (o = null),
                       61 === e.charCodeAt(Pr)
@@ -23306,7 +24109,7 @@ var pffe = (function (exports, path$2, fs) {
                       c !== s ? (n = a = [a, o, c]) : ((Pr = n), (n = s)),
                       Cr--,
                       n === s ? (i = void 0) : ((Pr = i), (i = s)),
-                      i !== s ? ((br = t), (t = er(r))) : ((Pr = t), (t = s)))
+                      i !== s ? ((vr = t), (t = er(r))) : ((Pr = t), (t = s)))
                     : ((Pr = t), (t = s)));
                 return t;
               })()),
@@ -23317,13 +24120,13 @@ var pffe = (function (exports, path$2, fs) {
                     (r = (function () {
                       var t;
                       (t = e.charAt(Pr)),
-                        q.test(t) ? Pr++ : ((t = s), 0 === Cr && Rr(_e));
+                        q.test(t) ? Pr++ : ((t = s), 0 === Cr && Rr(Ie));
                       return t;
                     })()),
                     r !== s
-                      ? (vs(),
+                      ? (Ss(),
                         (i = Ps()) !== s
-                          ? ((br = t), (t = tr(r, i)))
+                          ? ((vr = t), (t = tr(r, i)))
                           : ((Pr = t), (t = s)))
                       : ((Pr = t), (t = s));
                   return t;
@@ -23334,14 +24137,14 @@ var pffe = (function (exports, path$2, fs) {
                     ? ((r = P), Pr++)
                     : ((r = s), 0 === Cr && Rr(Te)),
                   r !== s
-                    ? (vs(),
+                    ? (Ss(),
                       (i = Vr()) !== s
-                        ? (vs(),
+                        ? (Ss(),
                           41 === e.charCodeAt(Pr)
-                            ? ((n = b), Pr++)
+                            ? ((n = v), Pr++)
                             : ((n = s), 0 === Cr && Rr(Ce)),
                           n !== s
-                            ? ((br = t), (t = Qt(i)))
+                            ? ((vr = t), (t = Qt(i)))
                             : ((Pr = t), (t = s)))
                         : ((Pr = t), (t = s)))
                     : ((Pr = t), (t = s))))))),
@@ -23364,7 +24167,7 @@ var pffe = (function (exports, path$2, fs) {
         (t = e.charAt(Pr)),
         X.test(t) ? Pr++ : ((t = s), 0 === Cr && Rr(ke)),
         Cr--,
-        t === s && 0 === Cr && Rr(Ie),
+        t === s && 0 === Cr && Rr(_e),
         t
       );
     }
@@ -23379,7 +24182,7 @@ var pffe = (function (exports, path$2, fs) {
       return (
         Cr++,
         10 === e.charCodeAt(Pr)
-          ? ((t = S), Pr++)
+          ? ((t = b), Pr++)
           : ((t = s), 0 === Cr && Rr(Oe)),
         t === s &&
           (e.substr(Pr, 2) === T
@@ -23387,7 +24190,7 @@ var pffe = (function (exports, path$2, fs) {
             : ((t = s), 0 === Cr && Rr(Re)),
           t === s &&
             ((t = e.charAt(Pr)),
-            Y.test(t) ? Pr++ : ((t = s), 0 === Cr && Rr(De)))),
+            Y.test(t) ? Pr++ : ((t = s), 0 === Cr && Rr(Fe)))),
         Cr--,
         t === s && 0 === Cr && Rr(Le),
         t
@@ -23440,7 +24243,7 @@ var pffe = (function (exports, path$2, fs) {
           return t;
         })()) === s && (t = as()),
         Cr--,
-        t === s && 0 === Cr && Rr(Fe),
+        t === s && 0 === Cr && Rr(De),
         t
       );
     }
@@ -23494,8 +24297,8 @@ var pffe = (function (exports, path$2, fs) {
       var t, r, i, n, a, o;
       if (
         ((t = Pr),
-        e.substr(Pr, 2) === _
-          ? ((r = _), (Pr += 2))
+        e.substr(Pr, 2) === I
+          ? ((r = I), (Pr += 2))
           : ((r = s), 0 === Cr && Rr(Be)),
         r !== s)
       ) {
@@ -23531,7 +24334,7 @@ var pffe = (function (exports, path$2, fs) {
       var e, t, r, i;
       if ((Cr++, (e = Pr), (t = cs()) !== s)) {
         for (r = [], i = us(); i !== s; ) r.push(i), (i = us());
-        (br = e), (e = rr(t, r));
+        (vr = e), (e = rr(t, r));
       } else (Pr = e), (e = s);
       return Cr--, e === s && ((t = s), 0 === Cr && Rr(He)), e;
     }
@@ -23543,7 +24346,7 @@ var pffe = (function (exports, path$2, fs) {
         t === s &&
           ((t = Pr),
           92 === e.charCodeAt(Pr)
-            ? ((r = I), Pr++)
+            ? ((r = _), Pr++)
             : ((r = s), 0 === Cr && Rr(je)),
           r !== s && (i = xs()) !== s ? (t = i) : ((Pr = t), (t = s))),
         t
@@ -23554,7 +24357,7 @@ var pffe = (function (exports, path$2, fs) {
       return (
         (t = cs()) === s &&
           ((t = e.charAt(Pr)),
-          Z.test(t) ? Pr++ : ((t = s), 0 === Cr && Rr(Ke))),
+          Z.test(t) ? Pr++ : ((t = s), 0 === Cr && Rr(ze))),
         t
       );
     }
@@ -23572,7 +24375,7 @@ var pffe = (function (exports, path$2, fs) {
         34 === e.charCodeAt(Pr)
           ? ((n = N), Pr++)
           : ((n = s), 0 === Cr && Rr(Ge)),
-          n !== s ? ((br = t), (t = ir(i))) : ((Pr = t), (t = s));
+          n !== s ? ((vr = t), (t = ir(i))) : ((Pr = t), (t = s));
       } else (Pr = t), (t = s);
       if (t === s)
         if (
@@ -23586,7 +24389,7 @@ var pffe = (function (exports, path$2, fs) {
           39 === e.charCodeAt(Pr)
             ? ((n = L), Pr++)
             : ((n = s), 0 === Cr && Rr(qe)),
-            n !== s ? ((br = t), (t = nr(i))) : ((Pr = t), (t = s));
+            n !== s ? ((vr = t), (t = nr(i))) : ((Pr = t), (t = s));
         } else (Pr = t), (t = s);
       return Cr--, t === s && ((r = s), 0 === Cr && Rr(Ve)), t;
     }
@@ -23605,7 +24408,7 @@ var pffe = (function (exports, path$2, fs) {
         (t = r !== s ? e.substring(t, Pr) : r) === s &&
           ((t = Pr),
           92 === e.charCodeAt(Pr)
-            ? ((r = I), Pr++)
+            ? ((r = _), Pr++)
             : ((r = s), 0 === Cr && Rr(je)),
           r !== s && (i = ys()) !== s ? (t = i) : ((Pr = t), (t = s)),
           t === s && (t = ms())),
@@ -23627,7 +24430,7 @@ var pffe = (function (exports, path$2, fs) {
         (t = r !== s ? e.substring(t, Pr) : r) === s &&
           ((t = Pr),
           92 === e.charCodeAt(Pr)
-            ? ((r = I), Pr++)
+            ? ((r = _), Pr++)
             : ((r = s), 0 === Cr && Rr(je)),
           r !== s && (i = ys()) !== s ? (t = i) : ((Pr = t), (t = s)),
           t === s && (t = ms())),
@@ -23640,10 +24443,10 @@ var pffe = (function (exports, path$2, fs) {
         (t = Pr),
         (r = fs()) !== s
           ? (45 === e.charCodeAt(Pr)
-              ? ((i = F), Pr++)
+              ? ((i = D), Pr++)
               : ((i = s), 0 === Cr && Rr(tt)),
             i !== s && (n = fs()) !== s
-              ? ((br = t), (t = or(r, n)))
+              ? ((vr = t), (t = or(r, n)))
               : ((Pr = t), (t = s)))
           : ((Pr = t), (t = s)),
         t
@@ -23664,7 +24467,7 @@ var pffe = (function (exports, path$2, fs) {
         (t = r !== s ? e.substring(t, Pr) : r) === s &&
           ((t = Pr),
           92 === e.charCodeAt(Pr)
-            ? ((r = I), Pr++)
+            ? ((r = _), Pr++)
             : ((r = s), 0 === Cr && Rr(je)),
           r !== s && (i = ys()) !== s ? (t = i) : ((Pr = t), (t = s)),
           t === s && (t = ms())),
@@ -23676,9 +24479,9 @@ var pffe = (function (exports, path$2, fs) {
       return (
         (t = Pr),
         92 === e.charCodeAt(Pr)
-          ? ((r = I), Pr++)
+          ? ((r = _), Pr++)
           : ((r = s), 0 === Cr && Rr(je)),
-        r !== s && ss() !== s ? ((br = t), (t = cr())) : ((Pr = t), (t = s)),
+        r !== s && ss() !== s ? ((vr = t), (t = cr())) : ((Pr = t), (t = s)),
         t
       );
     }
@@ -23721,10 +24524,10 @@ var pffe = (function (exports, path$2, fs) {
           r !== s
             ? ((i = Pr),
               Cr++,
-              (n = As()),
+              (n = Es()),
               Cr--,
               n === s ? (i = void 0) : ((Pr = i), (i = s)),
-              i !== s ? ((br = t), (t = ur())) : ((Pr = t), (t = s)))
+              i !== s ? ((vr = t), (t = ur())) : ((Pr = t), (t = s)))
             : ((Pr = t), (t = s)),
           t === s &&
             ((t = (function () {
@@ -23736,11 +24539,11 @@ var pffe = (function (exports, path$2, fs) {
               r !== s
                 ? ((i = Pr),
                   (n = Pr),
-                  (a = Es()) !== s && (o = Es()) !== s
+                  (a = As()) !== s && (o = As()) !== s
                     ? (n = a = [a, o])
                     : ((Pr = n), (n = s)),
                   (i = n !== s ? e.substring(i, Pr) : n) !== s
-                    ? ((br = t), (t = yr(i)))
+                    ? ((vr = t), (t = yr(i)))
                     : ((Pr = t), (t = s)))
                 : ((Pr = t), (t = s));
               return t;
@@ -23759,37 +24562,37 @@ var pffe = (function (exports, path$2, fs) {
           98 === e.charCodeAt(Pr)
             ? ((r = $), Pr++)
             : ((r = s), 0 === Cr && Rr(nt)),
-          r !== s && ((br = t), (r = pr())),
+          r !== s && ((vr = t), (r = pr())),
           (t = r) === s &&
             ((t = Pr),
             102 === e.charCodeAt(Pr)
               ? ((r = B), Pr++)
               : ((r = s), 0 === Cr && Rr(at)),
-            r !== s && ((br = t), (r = lr())),
+            r !== s && ((vr = t), (r = lr())),
             (t = r) === s &&
               ((t = Pr),
               110 === e.charCodeAt(Pr)
                 ? ((r = H), Pr++)
                 : ((r = s), 0 === Cr && Rr(ot)),
-              r !== s && ((br = t), (r = hr())),
+              r !== s && ((vr = t), (r = hr())),
               (t = r) === s &&
                 ((t = Pr),
                 114 === e.charCodeAt(Pr)
                   ? ((r = U), Pr++)
                   : ((r = s), 0 === Cr && Rr(ct)),
-                r !== s && ((br = t), (r = dr())),
+                r !== s && ((vr = t), (r = dr())),
                 (t = r) === s &&
                   ((t = Pr),
                   116 === e.charCodeAt(Pr)
                     ? ((r = j), Pr++)
                     : ((r = s), 0 === Cr && Rr(ut)),
-                  r !== s && ((br = t), (r = fr())),
+                  r !== s && ((vr = t), (r = fr())),
                   (t = r) === s &&
                     ((t = Pr),
                     118 === e.charCodeAt(Pr)
-                      ? ((r = K), Pr++)
+                      ? ((r = z), Pr++)
                       : ((r = s), 0 === Cr && Rr(pt)),
-                    r !== s && ((br = t), (r = mr())),
+                    r !== s && ((vr = t), (r = mr())),
                     (t = r))))))),
         t
       );
@@ -23799,31 +24602,31 @@ var pffe = (function (exports, path$2, fs) {
       return (
         (t = Pr),
         117 === e.charCodeAt(Pr)
-          ? ((r = z), Pr++)
+          ? ((r = K), Pr++)
           : ((r = s), 0 === Cr && Rr(dt)),
         r !== s
           ? ((i = Pr),
             (n = Pr),
-            (a = Es()) !== s &&
-            (o = Es()) !== s &&
-            (c = Es()) !== s &&
-            (u = Es()) !== s
+            (a = As()) !== s &&
+            (o = As()) !== s &&
+            (c = As()) !== s &&
+            (u = As()) !== s
               ? (n = a = [a, o, c, u])
               : ((Pr = n), (n = s)),
             (i = n !== s ? e.substring(i, Pr) : n) !== s
-              ? ((br = t), (t = gr(i)))
+              ? ((vr = t), (t = gr(i)))
               : ((Pr = t), (t = s)))
           : ((Pr = t), (t = s)),
         t
       );
     }
-    function As() {
+    function Es() {
       var t;
       return (
         (t = e.charAt(Pr)), ne.test(t) ? Pr++ : ((t = s), 0 === Cr && Rr(ft)), t
       );
     }
-    function Es() {
+    function As() {
       var t;
       return (
         (t = e.charAt(Pr)), ae.test(t) ? Pr++ : ((t = s), 0 === Cr && Rr(mt)), t
@@ -23840,7 +24643,7 @@ var pffe = (function (exports, path$2, fs) {
         r !== s
           ? ((i = (function () {
               var e, t;
-              return (e = Pr), (t = bs()), (br = e), (t = Ar(t)), (e = t), e;
+              return (e = Pr), (t = vs()), (vr = e), (t = Er(t)), (e = t), e;
             })()),
             125 === e.charCodeAt(Pr)
               ? ((n = d), Pr++)
@@ -23852,7 +24655,7 @@ var pffe = (function (exports, path$2, fs) {
         t
       );
     }
-    function bs() {
+    function vs() {
       var t, r, i, n, a, o;
       if (
         ((t = Pr),
@@ -23888,7 +24691,7 @@ var pffe = (function (exports, path$2, fs) {
           ? ((n = h), Pr++)
           : ((n = s), 0 === Cr && Rr(fe)),
         n !== s
-          ? ((a = bs()),
+          ? ((a = vs()),
             125 === e.charCodeAt(Pr)
               ? ((o = d), Pr++)
               : ((o = s), 0 === Cr && Rr(me)),
@@ -23929,7 +24732,7 @@ var pffe = (function (exports, path$2, fs) {
             ? ((n = h), Pr++)
             : ((n = s), 0 === Cr && Rr(fe)),
           n !== s
-            ? ((a = bs()),
+            ? ((a = vs()),
               125 === e.charCodeAt(Pr)
                 ? ((o = d), Pr++)
                 : ((o = s), 0 === Cr && Rr(me)),
@@ -23938,7 +24741,7 @@ var pffe = (function (exports, path$2, fs) {
       }
       return (t = e.substring(t, Pr));
     }
-    function vs() {
+    function Ss() {
       var e, t;
       for (
         e = [], (t = ts()) === s && (t = ss()) === s && (t = is());
@@ -23948,12 +24751,12 @@ var pffe = (function (exports, path$2, fs) {
         e.push(t), (t = ts()) === s && (t = ss()) === s && (t = is());
       return e;
     }
-    function Ss() {
+    function bs() {
       var t, r, i, n;
       if (
         ((t = []),
         (r = Pr),
-        (i = vs()),
+        (i = Ss()),
         59 === e.charCodeAt(Pr)
           ? ((n = c), Pr++)
           : ((n = s), 0 === Cr && Rr(pe)),
@@ -23963,7 +24766,7 @@ var pffe = (function (exports, path$2, fs) {
         for (; r !== s; )
           t.push(r),
             (r = Pr),
-            (i = vs()),
+            (i = Ss()),
             59 === e.charCodeAt(Pr)
               ? ((n = c), Pr++)
               : ((n = s), 0 === Cr && Rr(pe)),
@@ -23982,7 +24785,7 @@ var pffe = (function (exports, path$2, fs) {
           (n = ss()) !== s ? (t = r = [r, i, n]) : ((Pr = t), (t = s)),
           t === s &&
             ((t = Pr),
-            (r = vs()),
+            (r = Ss()),
             (i = (function () {
               var t, r;
               (t = Pr),
@@ -24004,7 +24807,7 @@ var pffe = (function (exports, path$2, fs) {
         peg$currPos: Pr,
         peg$FAILED: s,
         peg$maxFailExpected: Tr,
-        peg$maxFailPos: Sr
+        peg$maxFailPos: br
       };
     if (r !== s && Pr === e.length) return r;
     throw (
@@ -24013,8 +24816,8 @@ var pffe = (function (exports, path$2, fs) {
         return new peg$SyntaxError(peg$SyntaxError.buildMessage(e, t), e, t, r);
       })(
         Tr,
-        Sr < e.length ? e.charAt(Sr) : null,
-        Sr < e.length ? Or(Sr, Sr + 1) : Or(Sr, Sr)
+        br < e.length ? e.charAt(br) : null,
+        br < e.length ? Or(br, br + 1) : Or(br, br)
       ))
     );
   }
@@ -24153,7 +24956,7 @@ var pffe = (function (exports, path$2, fs) {
   const asts$5 = asts_1,
     op = opcodes_1,
     Stack = stack,
-    VERSION$1 = version,
+    { version: version } = version$1,
     { stringEscape: stringEscape, regexpClassEscape: regexpClassEscape } =
       utils,
     { SourceNode: SourceNode } = sourceMap,
@@ -24368,7 +25171,7 @@ var pffe = (function (exports, path$2, fs) {
             l > 0 && (u.push('} else {'), u.push(...p(d))),
             u.push('}');
         }
-        function A(e, r, s) {
+        function E(e, r, s) {
           const a = r + 3;
           let o =
               1 === s
@@ -24391,7 +25194,7 @@ var pffe = (function (exports, path$2, fs) {
             })),
             x(e(o, null !== p), r, p);
         }
-        function E(e) {
+        function A(e) {
           const r = i[n + 2 - 1],
             s = c.checkedLoop(n, () => ((n += 2 + r), t(i.slice(n - r, n))));
           u.push('while (' + e + ') {'), u.push(...p(s)), u.push('}');
@@ -24486,7 +25289,7 @@ var pffe = (function (exports, path$2, fs) {
               x(c.top() + '.length >= (' + c.index(i[n + 1]) + '|0)', 1);
               break;
             case op.WHILE_NOT_ERROR:
-              E(c.top() + ' !== peg$FAILED');
+              A(c.top() + ' !== peg$FAILED');
               break;
             case op.MATCH_ANY:
               x('input.length > peg$currPos', 0);
@@ -24494,7 +25297,7 @@ var pffe = (function (exports, path$2, fs) {
             case op.MATCH_STRING: {
               const e = i[n + 1],
                 t = r[e];
-              A(
+              E(
                 (r, s) =>
                   t.length > 1
                     ? `${r} === ${l(e)}`
@@ -24510,12 +25313,12 @@ var pffe = (function (exports, path$2, fs) {
             }
             case op.MATCH_STRING_IC: {
               const e = i[n + 1];
-              A(t => `${t}.toLowerCase() === ${l(e)}`, 1, r[e].length);
+              E(t => `${t}.toLowerCase() === ${l(e)}`, 1, r[e].length);
               break;
             }
             case op.MATCH_CHAR_CLASS: {
               const e = i[n + 1];
-              A(t => `${h(e)}.test(${t})`, 1, 1);
+              E(t => `${h(e)}.test(${t})`, 1, 1);
               break;
             }
             case op.ACCEPT_N:
@@ -24705,7 +25508,7 @@ var pffe = (function (exports, path$2, fs) {
         n
       );
     }
-    function A(e) {
+    function E(e) {
       return e.codeLocation
         ? toSourceNode(e.code, e.codeLocation, '$' + e.type)
         : e.code;
@@ -24713,7 +25516,7 @@ var pffe = (function (exports, path$2, fs) {
     e.code = (function (r) {
       function s() {
         return [
-          `// @generated by Peggy ${VERSION$1}.`,
+          `// @generated by Peggy ${version}.`,
           '//',
           '// https://peggyjs.org/'
         ];
@@ -24837,7 +25640,10 @@ var pffe = (function (exports, path$2, fs) {
               throw new Error(
                 "Dependencies not supported in format 'globals'."
               );
-            if (!t.exportVar) throw new Error('No export variable defined');
+            if (!t.exportVar)
+              throw new Error(
+                "No export variable defined for format 'globals'."
+              );
             return [
               ...s(),
               '(function(root) {',
@@ -24915,8 +25721,8 @@ var pffe = (function (exports, path$2, fs) {
               s = t.concat(e);
             }
             const e = s.slice(0).reverse();
-            for (const t of e) r.push(A(t)), r.push('');
-          } else r.push(A(s)), r.push('');
+            for (const t of e) r.push(E(t)), r.push('');
+          } else r.push(E(s)), r.push('');
         r.push(
           'function peg$subclass(child, parent) {',
           '  function C() { this.constructor = child; }',
@@ -25361,8 +26167,8 @@ var pffe = (function (exports, path$2, fs) {
           e.initializer)
         )
           if (Array.isArray(e.initializer))
-            for (const t of e.initializer) r.push(A(t)), r.push('');
-          else r.push(A(e.initializer)), r.push('');
+            for (const t of e.initializer) r.push(E(t)), r.push('');
+          else r.push(E(e.initializer)), r.push('');
         return (
           r.push(
             '  peg$result = peg$startRuleFunction();',
@@ -25926,7 +26732,7 @@ var pffe = (function (exports, path$2, fs) {
     asts = asts_1,
     compiler = compiler_1,
     parser = parser$1,
-    VERSION = version,
+    { version: VERSION } = version$1,
     RESERVED_WORDS = [
       'break',
       'case',
@@ -26298,18 +27104,18 @@ var pffe = (function (exports, path$2, fs) {
     for (var r = 0, s = Array(t); r < t; r++) s[r] = e[r];
     return s;
   }
-  var parseFiledList = ['expression', 'alternatives', 'elements'],
-    parseFiledMap = new Map();
-  parseFiledList.forEach(function (e) {
-    return parseFiledMap.set(e, e);
+  var parseFieldList = ['expression', 'alternatives', 'elements'],
+    parseFieldMap = new Map();
+  parseFieldList.forEach(function (e) {
+    return parseFieldMap.set(e, e);
   });
   var ParseRuleTree = (function () {
     return _createClass(
       function e(t, r) {
         _classCallCheck(this, e),
-          (this.dependenceMap = new Map()),
-          (this.rules = []),
-          (this.ruleDependences = new Map()),
+          _defineProperty(this, 'dependenceMap', new Map()),
+          _defineProperty(this, 'rules', []),
+          _defineProperty(this, 'ruleDependences', new Map()),
           (this.assert = t),
           (this.needCodeMap = r);
       },
@@ -26436,15 +27242,7 @@ var pffe = (function (exports, path$2, fs) {
                     var s = _slicedToArray(t.value, 2),
                       i = s[0],
                       n = s[1];
-                    this.needCodeMap.has(i)
-                      ? // import的文件的方法和当前文件的方法冲突 ｜ dependence下引入重复的rule
-                        // todo... 后期加上路径提示
-                        console.warn(
-                          'The method of the imported file conflicts with the current file,rule name:'.concat(
-                            i
-                          )
-                        )
-                      : this.needCodeMap.set(i, n);
+                    this.needCodeMap.has(i) || this.needCodeMap.set(i, n);
                   }
                 } catch (e) {
                   r.e(e);
@@ -26455,7 +27253,7 @@ var pffe = (function (exports, path$2, fs) {
               function (e) {
                 if (e.isBaseType)
                   return this.needCodeMap.set(e.ruleName, e), !1;
-                var t = this.assert.grammer.rules
+                var t = this.assert.grammar.rules
                   .filter(function (t) {
                     return t.name === e.ruleName;
                   })
@@ -26595,57 +27393,83 @@ var pffe = (function (exports, path$2, fs) {
     return s;
   }
   function translate(e) {
-    // debugger;
-    for (var t = e.length - 1; t >= 0; t--) {
-      fetchParentDependenceCode(e[t], e);
+    for (var t = !0, r = 0; t && r < e.length; ) {
+      t = !1;
+      for (var s = e.length - 1; s >= 0; s--) {
+        fetchParentDependenceCode(e[s], e) && (t = !0);
+      }
+      r++;
     }
     return e;
   }
   function updateImportDepNeedCodeMap(e, t) {
     if (!t.size) return !1;
     var r,
-      s = _createForOfIteratorHelper$1(t);
+      s = !1,
+      i = _createForOfIteratorHelper$1(t);
+    try {
+      for (i.s(); !(r = i.n()).done; ) {
+        var n = _slicedToArray(r.value, 2),
+          a = n[0],
+          o = n[1];
+        isSameNeedCodeMap(e.get(a) || null, o || null) || (s = !0), e.set(a, o);
+      }
+    } catch (e) {
+      i.e(e);
+    } finally {
+      i.f();
+    }
+    return s;
+  }
+  function isSameNeedCodeMap(e, t) {
+    if (e === t) return !0;
+    if (!e || !t) return !1;
+    if (e.size !== t.size) return !1;
+    var r,
+      s = _createForOfIteratorHelper$1(t.keys());
     try {
       for (s.s(); !(r = s.n()).done; ) {
-        var i = _slicedToArray(r.value, 2),
-          n = i[0],
-          a = i[1];
-        e.set(n, a);
+        var i = r.value;
+        if (!e.has(i)) return !1;
       }
     } catch (e) {
       s.e(e);
     } finally {
       s.f();
     }
-    return e;
+    return !0;
   }
   function fetchParentDependenceCode(e, t) {
     if (!e.parent) return '';
     var r = e.parent;
-    if (r && r.length)
+    if (r && r.length) {
       // for (let index = 0; index < parents.length; index++) {
-      for (var s = r.length - 1; s >= 0; s--) {
-        var i = r[s],
-          n = o(i);
+      for (var s = !1, i = r.length - 1; i >= 0; i--) {
+        var n = r[i],
+          a = c(n);
         // parseParent(parentInfo);
-        n.needCode, a(n.importDepNeedCodeMap, i);
+        a.needCode, o(a.importDepNeedCodeMap, n) && (s = !0);
       }
-    function a(e, r) {
+      return s;
+    }
+    function o(e, r) {
       var s = t[r.index];
       if (!s)
         throw new Error(
           'In graph, the parent graph is not found '.concat(printCallStack())
         );
-      s.importDepNeedCodeMap || (s.importDepNeedCodeMap = new Map()),
-        updateImportDepNeedCodeMap(s.importDepNeedCodeMap, e);
+      return (
+        s.importDepNeedCodeMap || (s.importDepNeedCodeMap = new Map()),
+        updateImportDepNeedCodeMap(s.importDepNeedCodeMap, e)
+      );
     }
-    function o(t) {
+    function c(t) {
       for (var r = '', s = new Map(), i = t.import, n = 0; n < i.length; n++) {
         var a = i[n],
           o = new Map();
         if (
-          a.type !== exports.DependenceWhatType.DEFAULT &&
-          a.type === exports.DependenceWhatType.BINDING
+          a.type !== DependenceWhatType.DEFAULT &&
+          a.type === DependenceWhatType.BINDING
         ) {
           if (!e.ruleCode) continue;
           var c = e.ruleCode.get(a.binding);
@@ -26658,15 +27482,12 @@ var pffe = (function (exports, path$2, fs) {
           parseRuleDependence(e, a.binding, o), s.set(a.binding, o);
         }
       }
-      // if (assert.dependencies) {
-      //   // todo...
-      // }
       return { needCode: r, importDepNeedCodeMap: s };
     }
   }
   // 解析rule依赖的代码
   function parseRuleDependence(e, t, r) {
-    var s = e.grammer.rules;
+    var s = e.grammar.rules;
     if (!s || !s.length) return '';
     var i = s
       .filter(function (e) {
@@ -26756,8 +27577,8 @@ var pffe = (function (exports, path$2, fs) {
   }
   function deleteImport(e) {
     // const dependence = assert.dependencies;
-    // tip: 使用原始的grammer.imports. 因为dependencies可能被tree shake.
-    var t = e.grammer.imports,
+    // tip: 使用原始的grammar.imports. 因为dependencies可能被tree shake.
+    var t = e.grammar.imports,
       r = e.code;
     if (!t || !t.length) return !0;
     // tip: 理论上，所有的import都在最顶层
@@ -26877,7 +27698,10 @@ var pffe = (function (exports, path$2, fs) {
     return e;
   }
   var ID = 0,
-    DependenceWhatType;
+    DependenceWhatType = (function (e) {
+      return (e.DEFAULT = 'default'), (e.BINDING = 'binding'), e;
+    })({});
+  // 文件引入模块依赖
   function isBaseType(e) {
     return !!e && !!baseTypeMap.has(e);
   }
@@ -26886,11 +27710,11 @@ var pffe = (function (exports, path$2, fs) {
    * @param filePath 当前文件的路径
    * @returns 模块的绝对路径
    */ function createModuleAbsolutePath(e, t) {
-    if (path$2.isAbsolute(e)) return e;
+    if (path.isAbsolute(e)) return e;
     var r = path__default.default.dirname(t);
     return getAbsolutePath(path__default.default.resolve(r, e));
   }
-  function createGrammer(e, t) {
+  function createGrammar(e, t) {
     try {
       return peg_1.parser.parse(e, {
         grammarSource: t,
@@ -26903,7 +27727,7 @@ var pffe = (function (exports, path$2, fs) {
     }
   }
   function traverse(e, t, r, s) {
-    var i = createGrammer(t, e);
+    var i = createGrammar(t, e);
     return createVisitor(i, r, s), i;
   }
   function updateDependenceWhat(e, t) {
@@ -26934,8 +27758,8 @@ var pffe = (function (exports, path$2, fs) {
         i = s.binding,
         n =
           'import_binding_default' === s.type
-            ? exports.DependenceWhatType.DEFAULT
-            : exports.DependenceWhatType.BINDING;
+            ? DependenceWhatType.DEFAULT
+            : DependenceWhatType.BINDING;
       if (t.has(i)) {
         var a = t.get(i);
         a.push(n), t.set(i, Array.from(new Set(a)));
@@ -26953,11 +27777,8 @@ var pffe = (function (exports, path$2, fs) {
       u = new Map(),
       p = fs.readFileSync(o, { encoding: 'utf-8' }),
       l = {
-        initializer: function (e, t) {
-          // const codeGraph = parserJsCode(code);
-          // source.codeGraph = codeGraph;
-          // todo... 解析全局js. 创建函数graph
-          return e.code, e;
+        initializer: function (e) {
+          return e;
         },
         grammar_import:
           // eslint-disable-next-line camelcase
@@ -26970,8 +27791,8 @@ var pffe = (function (exports, path$2, fs) {
               p = a.map(function (e) {
                 var t =
                   'import_binding_default' === e.type
-                    ? exports.DependenceWhatType.DEFAULT
-                    : exports.DependenceWhatType.BINDING;
+                    ? DependenceWhatType.DEFAULT
+                    : DependenceWhatType.BINDING;
                 // importFieldMap.set(meta.binding, { path: moduleAbsolutePath });
                 return u.set(e.binding, !1), { binding: e.binding, type: t };
               });
@@ -26997,7 +27818,10 @@ var pffe = (function (exports, path$2, fs) {
           var i = new Map();
           e.dependenceRule = i;
           var n = e.location,
-            o = r.slice(n.start.offset, n.end.offset);
+            o = ('string' == typeof r ? r : '').slice(
+              n.start.offset,
+              n.end.offset
+            );
           e.code = o;
           var u = lodash.exports.get(e, 'expression.type', '');
           return (
@@ -27025,20 +27849,13 @@ var pffe = (function (exports, path$2, fs) {
             var r = e.name,
               s = t.rootRuleName,
               i = t.rootRuleDependenceMap;
-            s && i.set(r, r);
+            s && i && i.set(r, r);
             if (!u.has(r)) return;
             u.set(r, !0);
           },
         action: function (e, t) {
-          var r = t.visitor,
-            s = e.code;
-          return (
-            extraSopeCode(s),
-            // parserJsCode(extraCode);
-            // todo... 解析root rule的js代码。找到依赖的js方法
-            r(e.expression, t),
-            e
-          );
+          var r = t.visitor;
+          return r(e.expression, t), e;
         }
       },
       h = _objectSpread(_objectSpread({}, s), {}, { content: p }),
@@ -27048,7 +27865,8 @@ var pffe = (function (exports, path$2, fs) {
       dependencies: f.deps,
       dependenciesMap: f.depMap,
       code: p,
-      grammer: d,
+      grammar: d,
+      // grammar中的imports没有tree shake. 请使用dependencies
       parent: r ? [r] : null,
       filePath: o,
       path: t,
@@ -27139,31 +27957,23 @@ var pffe = (function (exports, path$2, fs) {
     if (lodash.exports.isArray(s) && s.length)
       for (var i = 0; i < s.length; i++) {
         var n = r[s[i].index];
-        n ||
-          console.warn(
-            'The parent node was not found,curPath:'.concat(e.filePath)
-          );
-        for (var a = n.dependencies, o = 0; o < a.length; o++) {
-          var c = a[o];
-          c.moduleAbsolutePath === e.filePath && (c.moduleIndex = t);
-        }
+        if (n)
+          for (var a = n.dependencies, o = 0; o < a.length; o++) {
+            var c = a[o];
+            c.moduleAbsolutePath === e.filePath && (c.moduleIndex = t);
+          }
       }
   }
   function pffe(e) {
     var t = normalizeOptions(e);
-    seal(translate(sortGraph(createGraph(t.inputFile))), t),
-      console.log('executed successfully!!');
+    seal(translate(sortGraph(createGraph(t.inputFile))), t);
   }
   // export default pffe;
   return (
-    (exports.DependenceWhatType = void 0),
-    (DependenceWhatType =
-      exports.DependenceWhatType || (exports.DependenceWhatType = {})),
-    (DependenceWhatType.DEFAULT = 'default'),
-    (DependenceWhatType.BINDING = 'binding'),
     (module.exports = pffe),
+    (exports.DependenceWhatType = DependenceWhatType),
     (exports.traverse = traverse),
     Object.defineProperty(exports, '__esModule', { value: !0 }),
     exports
   );
-})({}, path$2, fs);
+})({}, path, fs);

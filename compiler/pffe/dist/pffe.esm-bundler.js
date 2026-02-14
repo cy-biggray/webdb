@@ -1,5 +1,5 @@
 import { isObject as isObject$1, isString, isArray, has, get } from 'lodash';
-import path$2, { win32, posix, isAbsolute } from 'path';
+import path, { win32, posix, isAbsolute } from 'path';
 import fs, { rmSync, readFileSync } from 'fs';
 import '@babel/parser';
 import { compiler, parser, RESERVED_WORDS } from 'peggy';
@@ -107,13 +107,11 @@ var pffe_config = {
   treeshake: true
 };
 
-var picomatch$1 = { exports: {} };
+var utils$4 = {};
 
-var utils$3 = {};
-
-const path$1 = path$2;
 const WIN_SLASH = '\\\\/';
 const WIN_NO_SLASH = `[^${WIN_SLASH}]`;
+const DEFAULT_MAX_EXTGLOB_RECURSION = 0;
 const DOT_LITERAL = '\\.';
 const PLUS_LITERAL = '\\+';
 const QMARK_LITERAL = '\\?';
@@ -129,6 +127,7 @@ const NO_DOT_SLASH = `(?!${DOT_LITERAL}{0,1}${END_ANCHOR})`;
 const NO_DOTS_SLASH = `(?!${DOTS_SLASH})`;
 const QMARK_NO_DOT = `[^.${SLASH_LITERAL}]`;
 const STAR = `${QMARK}*?`;
+const SEP = '/';
 const POSIX_CHARS = {
   DOT_LITERAL,
   PLUS_LITERAL,
@@ -144,7 +143,8 @@ const POSIX_CHARS = {
   NO_DOTS_SLASH,
   QMARK_NO_DOT,
   STAR,
-  START_ANCHOR
+  START_ANCHOR,
+  SEP
 };
 const WINDOWS_CHARS = {
   ...POSIX_CHARS,
@@ -158,9 +158,11 @@ const WINDOWS_CHARS = {
   NO_DOTS_SLASH: `(?!${DOT_LITERAL}{1,2}(?:[${WIN_SLASH}]|$))`,
   QMARK_NO_DOT: `[^.${WIN_SLASH}]`,
   START_ANCHOR: `(?:^|[${WIN_SLASH}])`,
-  END_ANCHOR: `(?:[${WIN_SLASH}]|$)`
+  END_ANCHOR: `(?:[${WIN_SLASH}]|$)`,
+  SEP: '\\'
 };
 const POSIX_REGEX_SOURCE$1 = {
+  __proto__: null,
   alnum: 'a-zA-Z0-9',
   alpha: 'a-zA-Z',
   ascii: '\\x00-\\x7F',
@@ -177,6 +179,7 @@ const POSIX_REGEX_SOURCE$1 = {
   xdigit: 'A-Fa-f0-9'
 };
 var constants$2 = {
+  DEFAULT_MAX_EXTGLOB_RECURSION,
   MAX_LENGTH: 1024 * 64,
   POSIX_REGEX_SOURCE: POSIX_REGEX_SOURCE$1,
   REGEX_BACKSLASH: /\\(?![*+?^${}(|)[\]])/g,
@@ -186,6 +189,7 @@ var constants$2 = {
   REGEX_SPECIAL_CHARS_GLOBAL: /([-*+?.^${}(|)[\]])/g,
   REGEX_REMOVE_BACKSLASH: /(?:\[.*?[^\\]\]|\\(?=.))/g,
   REPLACEMENTS: {
+    __proto__: null,
     '***': '*',
     '**/**': '**',
     '**/**/**': '**'
@@ -233,7 +237,6 @@ var constants$2 = {
   CHAR_UNDERSCORE: 95,
   CHAR_VERTICAL_LINE: 124,
   CHAR_ZERO_WIDTH_NOBREAK_SPACE: 65279,
-  SEP: path$1.sep,
   extglobChars(chars) {
     return {
       '!': { type: 'negate', open: '(?:(?!(?:', close: `))${chars.STAR})` },
@@ -249,8 +252,6 @@ var constants$2 = {
 };
 
 (function (exports) {
-  const path = path$2;
-  const win32 = process.platform === 'win32';
   const {
     REGEX_BACKSLASH,
     REGEX_REMOVE_BACKSLASH,
@@ -263,26 +264,20 @@ var constants$2 = {
   exports.isRegexChar = str => str.length === 1 && exports.hasRegexChars(str);
   exports.escapeRegex = str => str.replace(REGEX_SPECIAL_CHARS_GLOBAL, '\\$1');
   exports.toPosixSlashes = str => str.replace(REGEX_BACKSLASH, '/');
+  exports.isWindows = () => {
+    if (typeof navigator !== 'undefined' && navigator.platform) {
+      const platform = navigator.platform.toLowerCase();
+      return platform === 'win32' || platform === 'windows';
+    }
+    if (typeof process !== 'undefined' && process.platform) {
+      return process.platform === 'win32';
+    }
+    return false;
+  };
   exports.removeBackslashes = str => {
     return str.replace(REGEX_REMOVE_BACKSLASH, match => {
       return match === '\\' ? '' : match;
     });
-  };
-  exports.supportsLookbehinds = () => {
-    const segs = process.version.slice(1).split('.').map(Number);
-    if (
-      (segs.length === 3 && segs[0] >= 9) ||
-      (segs[0] === 8 && segs[1] >= 10)
-    ) {
-      return true;
-    }
-    return false;
-  };
-  exports.isWindows = options => {
-    if (options && typeof options.windows === 'boolean') {
-      return options.windows;
-    }
-    return win32 === true || path.sep === '\\';
   };
   exports.escapeLast = (input, char, lastIdx) => {
     const idx = input.lastIndexOf(char, lastIdx);
@@ -308,9 +303,17 @@ var constants$2 = {
     }
     return output;
   };
-})(utils$3);
+  exports.basename = (path, { windows } = {}) => {
+    const segs = path.split(windows ? /[\\/]/ : '/');
+    const last = segs[segs.length - 1];
+    if (last === '') {
+      return segs[segs.length - 2];
+    }
+    return last;
+  };
+})(utils$4);
 
-const utils$2 = utils$3;
+const utils$3 = utils$4;
 const {
   CHAR_ASTERISK,
   CHAR_AT,
@@ -569,9 +572,9 @@ const scan$1 = (input, options) => {
     }
   }
   if (opts.unescape === true) {
-    if (glob) glob = utils$2.removeBackslashes(glob);
+    if (glob) glob = utils$3.removeBackslashes(glob);
     if (base && backslashes === true) {
-      base = utils$2.removeBackslashes(base);
+      base = utils$3.removeBackslashes(base);
     }
   }
   const state = {
@@ -633,7 +636,7 @@ const scan$1 = (input, options) => {
 var scan_1 = scan$1;
 
 const constants$1 = constants$2;
-const utils$1 = utils$3;
+const utils$2 = utils$4;
 const {
   MAX_LENGTH,
   POSIX_REGEX_SOURCE,
@@ -650,12 +653,229 @@ const expandRange = (args, options) => {
   try {
     new RegExp(value);
   } catch (ex) {
-    return args.map(v => utils$1.escapeRegex(v)).join('..');
+    return args.map(v => utils$2.escapeRegex(v)).join('..');
   }
   return value;
 };
 const syntaxError = (type, char) => {
   return `Missing ${type}: "${char}" - use "\\\\${char}" to match literal characters`;
+};
+const splitTopLevel = input => {
+  const parts = [];
+  let bracket = 0;
+  let paren = 0;
+  let quote = 0;
+  let value = '';
+  let escaped = false;
+  for (const ch of input) {
+    if (escaped === true) {
+      value += ch;
+      escaped = false;
+      continue;
+    }
+    if (ch === '\\') {
+      value += ch;
+      escaped = true;
+      continue;
+    }
+    if (ch === '"') {
+      quote = quote === 1 ? 0 : 1;
+      value += ch;
+      continue;
+    }
+    if (quote === 0) {
+      if (ch === '[') {
+        bracket++;
+      } else if (ch === ']' && bracket > 0) {
+        bracket--;
+      } else if (bracket === 0) {
+        if (ch === '(') {
+          paren++;
+        } else if (ch === ')' && paren > 0) {
+          paren--;
+        } else if (ch === '|' && paren === 0) {
+          parts.push(value);
+          value = '';
+          continue;
+        }
+      }
+    }
+    value += ch;
+  }
+  parts.push(value);
+  return parts;
+};
+const isPlainBranch = branch => {
+  let escaped = false;
+  for (const ch of branch) {
+    if (escaped === true) {
+      escaped = false;
+      continue;
+    }
+    if (ch === '\\') {
+      escaped = true;
+      continue;
+    }
+    if (/[?*+@!()[\]{}]/.test(ch)) {
+      return false;
+    }
+  }
+  return true;
+};
+const normalizeSimpleBranch = branch => {
+  let value = branch.trim();
+  let changed = true;
+  while (changed === true) {
+    changed = false;
+    if (/^@\([^\\()[\]{}|]+\)$/.test(value)) {
+      value = value.slice(2, -1);
+      changed = true;
+    }
+  }
+  if (!isPlainBranch(value)) {
+    return;
+  }
+  return value.replace(/\\(.)/g, '$1');
+};
+const hasRepeatedCharPrefixOverlap = branches => {
+  const values = branches.map(normalizeSimpleBranch).filter(Boolean);
+  for (let i = 0; i < values.length; i++) {
+    for (let j = i + 1; j < values.length; j++) {
+      const a = values[i];
+      const b = values[j];
+      const char = a[0];
+      if (!char || a !== char.repeat(a.length) || b !== char.repeat(b.length)) {
+        continue;
+      }
+      if (a === b || a.startsWith(b) || b.startsWith(a)) {
+        return true;
+      }
+    }
+  }
+  return false;
+};
+const parseRepeatedExtglob = (pattern, requireEnd = true) => {
+  if ((pattern[0] !== '+' && pattern[0] !== '*') || pattern[1] !== '(') {
+    return;
+  }
+  let bracket = 0;
+  let paren = 0;
+  let quote = 0;
+  let escaped = false;
+  for (let i = 1; i < pattern.length; i++) {
+    const ch = pattern[i];
+    if (escaped === true) {
+      escaped = false;
+      continue;
+    }
+    if (ch === '\\') {
+      escaped = true;
+      continue;
+    }
+    if (ch === '"') {
+      quote = quote === 1 ? 0 : 1;
+      continue;
+    }
+    if (quote === 1) {
+      continue;
+    }
+    if (ch === '[') {
+      bracket++;
+      continue;
+    }
+    if (ch === ']' && bracket > 0) {
+      bracket--;
+      continue;
+    }
+    if (bracket > 0) {
+      continue;
+    }
+    if (ch === '(') {
+      paren++;
+      continue;
+    }
+    if (ch === ')') {
+      paren--;
+      if (paren === 0) {
+        if (requireEnd === true && i !== pattern.length - 1) {
+          return;
+        }
+        return {
+          type: pattern[0],
+          body: pattern.slice(2, i),
+          end: i
+        };
+      }
+    }
+  }
+};
+const getStarExtglobSequenceOutput = pattern => {
+  let index = 0;
+  const chars = [];
+  while (index < pattern.length) {
+    const match = parseRepeatedExtglob(pattern.slice(index), false);
+    if (!match || match.type !== '*') {
+      return;
+    }
+    const branches = splitTopLevel(match.body).map(branch => branch.trim());
+    if (branches.length !== 1) {
+      return;
+    }
+    const branch = normalizeSimpleBranch(branches[0]);
+    if (!branch || branch.length !== 1) {
+      return;
+    }
+    chars.push(branch);
+    index += match.end + 1;
+  }
+  if (chars.length < 1) {
+    return;
+  }
+  const source =
+    chars.length === 1
+      ? utils$2.escapeRegex(chars[0])
+      : `[${chars.map(ch => utils$2.escapeRegex(ch)).join('')}]`;
+  return `${source}*`;
+};
+const repeatedExtglobRecursion = pattern => {
+  let depth = 0;
+  let value = pattern.trim();
+  let match = parseRepeatedExtglob(value);
+  while (match) {
+    depth++;
+    value = match.body.trim();
+    match = parseRepeatedExtglob(value);
+  }
+  return depth;
+};
+const analyzeRepeatedExtglob = (body, options) => {
+  if (options.maxExtglobRecursion === false) {
+    return { risky: false };
+  }
+  const max =
+    typeof options.maxExtglobRecursion === 'number'
+      ? options.maxExtglobRecursion
+      : constants$1.DEFAULT_MAX_EXTGLOB_RECURSION;
+  const branches = splitTopLevel(body).map(branch => branch.trim());
+  if (branches.length > 1) {
+    if (
+      branches.some(branch => branch === '') ||
+      branches.some(branch => /^[*?]+$/.test(branch)) ||
+      hasRepeatedCharPrefixOverlap(branches)
+    ) {
+      return { risky: true };
+    }
+  }
+  for (const branch of branches) {
+    const safeOutput = getStarExtglobSequenceOutput(branch);
+    if (safeOutput) {
+      return { risky: true, safeOutput };
+    }
+    if (repeatedExtglobRecursion(branch) > max) {
+      return { risky: true };
+    }
+  }
+  return { risky: false };
 };
 const parse$1 = (input, options) => {
   if (typeof input !== 'string') {
@@ -676,8 +896,7 @@ const parse$1 = (input, options) => {
   const bos = { type: 'bos', value: '', output: opts.prepend || '' };
   const tokens = [bos];
   const capture = opts.capture ? '' : '?:';
-  const win32 = utils$1.isWindows(options);
-  const PLATFORM_CHARS = constants$1.globChars(win32);
+  const PLATFORM_CHARS = constants$1.globChars(opts.windows);
   const EXTGLOB_CHARS = constants$1.extglobChars(PLATFORM_CHARS);
   const {
     DOT_LITERAL,
@@ -724,7 +943,7 @@ const parse$1 = (input, options) => {
     globstar: false,
     tokens
   };
-  input = utils$1.removePrefix(input, state);
+  input = utils$2.removePrefix(input, state);
   len = input.length;
   const extglobs = [];
   const braces = [];
@@ -790,8 +1009,8 @@ const parse$1 = (input, options) => {
     }
     if (tok.value || tok.output) append(tok);
     if (prev && prev.type === 'text' && tok.type === 'text') {
+      prev.output = (prev.output || prev.value) + tok.value;
       prev.value += tok.value;
-      prev.output = (prev.output || '') + tok.value;
       return;
     }
     tok.prev = prev;
@@ -803,6 +1022,8 @@ const parse$1 = (input, options) => {
     token.prev = prev;
     token.parens = state.parens;
     token.output = state.output;
+    token.startIndex = state.index;
+    token.tokensIndex = tokens.length;
     const output = (opts.capture ? '(' : '') + token.open;
     increment('parens');
     push({ type, value, output: state.output ? '' : ONE_CHAR });
@@ -810,6 +1031,29 @@ const parse$1 = (input, options) => {
     extglobs.push(token);
   };
   const extglobClose = token => {
+    const literal = input.slice(token.startIndex, state.index + 1);
+    const body = input.slice(token.startIndex + 2, state.index);
+    const analysis = analyzeRepeatedExtglob(body, opts);
+    if ((token.type === 'plus' || token.type === 'star') && analysis.risky) {
+      const safeOutput = analysis.safeOutput
+        ? (token.output ? '' : ONE_CHAR) +
+          (opts.capture ? `(${analysis.safeOutput})` : analysis.safeOutput)
+        : undefined;
+      const open = tokens[token.tokensIndex];
+      open.type = 'text';
+      open.value = literal;
+      open.output = safeOutput || utils$2.escapeRegex(literal);
+      for (let i = token.tokensIndex + 1; i < tokens.length; i++) {
+        tokens[i].value = '';
+        tokens[i].output = '';
+        delete tokens[i].suffix;
+      }
+      state.output = token.output + open.output;
+      state.backtrack = true;
+      push({ type: 'paren', extglob: true, value, output: '' });
+      decrement('parens');
+      return;
+    }
     let output = token.close + (opts.capture ? ')' : '');
     let rest;
     if (token.type === 'negate') {
@@ -881,7 +1125,7 @@ const parse$1 = (input, options) => {
       state.output = input;
       return state;
     }
-    state.output = utils$1.wrapOutput(output, state, options);
+    state.output = utils$2.wrapOutput(output, state, options);
     return state;
   }
   while (!eos()) {
@@ -963,7 +1207,7 @@ const parse$1 = (input, options) => {
       continue;
     }
     if (state.quotes === 1 && value !== '"') {
-      value = utils$1.escapeRegex(value);
+      value = utils$2.escapeRegex(value);
       prev.value += value;
       append({ value });
       continue;
@@ -1031,10 +1275,10 @@ const parse$1 = (input, options) => {
       }
       prev.value += value;
       append({ value });
-      if (opts.literalBrackets === false || utils$1.hasRegexChars(prevValue)) {
+      if (opts.literalBrackets === false || utils$2.hasRegexChars(prevValue)) {
         continue;
       }
-      const escaped = utils$1.escapeRegex(prev.value);
+      const escaped = utils$2.escapeRegex(prev.value);
       state.output = state.output.slice(0, -prev.value.length);
       if (opts.literalBrackets === true) {
         state.output += escaped;
@@ -1159,11 +1403,6 @@ const parse$1 = (input, options) => {
       if (prev && prev.type === 'paren') {
         const next = peek();
         let output = value;
-        if (next === '<' && !utils$1.supportsLookbehinds()) {
-          throw new Error(
-            'Node.js v10 or higher is required for regex lookbehinds'
-          );
-        }
         if (
           (prev.value === '(' && !/[!=<:]/.test(next)) ||
           (next === '<' && !/<([!=]|\w+>)/.test(remaining()))
@@ -1393,19 +1632,19 @@ const parse$1 = (input, options) => {
   while (state.brackets > 0) {
     if (opts.strictBrackets === true)
       throw new SyntaxError(syntaxError('closing', ']'));
-    state.output = utils$1.escapeLast(state.output, '[');
+    state.output = utils$2.escapeLast(state.output, '[');
     decrement('brackets');
   }
   while (state.parens > 0) {
     if (opts.strictBrackets === true)
       throw new SyntaxError(syntaxError('closing', ')'));
-    state.output = utils$1.escapeLast(state.output, '(');
+    state.output = utils$2.escapeLast(state.output, '(');
     decrement('parens');
   }
   while (state.braces > 0) {
     if (opts.strictBrackets === true)
       throw new SyntaxError(syntaxError('closing', '}'));
-    state.output = utils$1.escapeLast(state.output, '{');
+    state.output = utils$2.escapeLast(state.output, '{');
     decrement('braces');
   }
   if (
@@ -1438,7 +1677,6 @@ parse$1.fastpaths = (input, options) => {
     );
   }
   input = REPLACEMENTS[input] || input;
-  const win32 = utils$1.isWindows(options);
   const {
     DOT_LITERAL,
     SLASH_LITERAL,
@@ -1449,7 +1687,7 @@ parse$1.fastpaths = (input, options) => {
     NO_DOTS_SLASH,
     STAR,
     START_ANCHOR
-  } = constants$1.globChars(win32);
+  } = constants$1.globChars(opts.windows);
   const nodot = opts.dot ? NO_DOTS : NO_DOT;
   const slashDot = opts.dot ? NO_DOTS_SLASH : NO_DOT;
   const capture = opts.capture ? '' : '?:';
@@ -1497,7 +1735,7 @@ parse$1.fastpaths = (input, options) => {
       }
     }
   };
-  const output = utils$1.removePrefix(input, state);
+  const output = utils$2.removePrefix(input, state);
   let source = create(output);
   if (source && opts.strictSlashes !== true) {
     source += `${SLASH_LITERAL}?`;
@@ -1506,15 +1744,14 @@ parse$1.fastpaths = (input, options) => {
 };
 var parse_1 = parse$1;
 
-const path = path$2;
 const scan = scan_1;
 const parse = parse_1;
-const utils = utils$3;
+const utils$1 = utils$4;
 const constants = constants$2;
 const isObject = val => val && typeof val === 'object' && !Array.isArray(val);
-const picomatch = (glob, options, returnState = false) => {
+const picomatch$1 = (glob, options, returnState = false) => {
   if (Array.isArray(glob)) {
-    const fns = glob.map(input => picomatch(input, options, returnState));
+    const fns = glob.map(input => picomatch$1(input, options, returnState));
     const arrayMatcher = str => {
       for (const isMatch of fns) {
         const state = isMatch(str);
@@ -1529,10 +1766,10 @@ const picomatch = (glob, options, returnState = false) => {
     throw new TypeError('Expected pattern to be a non-empty string');
   }
   const opts = options || {};
-  const posix = utils.isWindows(options);
+  const posix = opts.windows;
   const regex = isState
-    ? picomatch.compileRe(glob, options)
-    : picomatch.makeRe(glob, options, false, true);
+    ? picomatch$1.compileRe(glob, options)
+    : picomatch$1.makeRe(glob, options, false, true);
   const state = regex.state;
   delete regex.state;
   let isIgnored = () => false;
@@ -1543,10 +1780,10 @@ const picomatch = (glob, options, returnState = false) => {
       onMatch: null,
       onResult: null
     };
-    isIgnored = picomatch(opts.ignore, ignoreOpts, returnState);
+    isIgnored = picomatch$1(opts.ignore, ignoreOpts, returnState);
   }
   const matcher = (input, returnObject = false) => {
-    const { isMatch, match, output } = picomatch.test(input, regex, options, {
+    const { isMatch, match, output } = picomatch$1.test(input, regex, options, {
       glob,
       posix
     });
@@ -1575,7 +1812,7 @@ const picomatch = (glob, options, returnState = false) => {
   }
   return matcher;
 };
-picomatch.test = (input, regex, options, { glob, posix } = {}) => {
+picomatch$1.test = (input, regex, options, { glob, posix } = {}) => {
   if (typeof input !== 'string') {
     throw new TypeError('Expected input to be a string');
   }
@@ -1583,7 +1820,7 @@ picomatch.test = (input, regex, options, { glob, posix } = {}) => {
     return { isMatch: false, output: '' };
   }
   const opts = options || {};
-  const format = opts.format || (posix ? utils.toPosixSlashes : null);
+  const format = opts.format || (posix ? utils$1.toPosixSlashes : null);
   let match = input === glob;
   let output = match && format ? format(input) : input;
   if (match === false) {
@@ -1592,31 +1829,27 @@ picomatch.test = (input, regex, options, { glob, posix } = {}) => {
   }
   if (match === false || opts.capture === true) {
     if (opts.matchBase === true || opts.basename === true) {
-      match = picomatch.matchBase(input, regex, options, posix);
+      match = picomatch$1.matchBase(input, regex, options, posix);
     } else {
       match = regex.exec(output);
     }
   }
   return { isMatch: Boolean(match), match, output };
 };
-picomatch.matchBase = (
-  input,
-  glob,
-  options,
-  posix = utils.isWindows(options)
-) => {
-  const regex = glob instanceof RegExp ? glob : picomatch.makeRe(glob, options);
-  return regex.test(path.basename(input));
+picomatch$1.matchBase = (input, glob, options) => {
+  const regex =
+    glob instanceof RegExp ? glob : picomatch$1.makeRe(glob, options);
+  return regex.test(utils$1.basename(input));
 };
-picomatch.isMatch = (str, patterns, options) =>
-  picomatch(patterns, options)(str);
-picomatch.parse = (pattern, options) => {
+picomatch$1.isMatch = (str, patterns, options) =>
+  picomatch$1(patterns, options)(str);
+picomatch$1.parse = (pattern, options) => {
   if (Array.isArray(pattern))
-    return pattern.map(p => picomatch.parse(p, options));
+    return pattern.map(p => picomatch$1.parse(p, options));
   return parse(pattern, { ...options, fastpaths: false });
 };
-picomatch.scan = (input, options) => scan(input, options);
-picomatch.compileRe = (
+picomatch$1.scan = (input, options) => scan(input, options);
+picomatch$1.compileRe = (
   state,
   options,
   returnOutput = false,
@@ -1632,13 +1865,13 @@ picomatch.compileRe = (
   if (state && state.negated === true) {
     source = `^(?!${source}).*$`;
   }
-  const regex = picomatch.toRegex(source, options);
+  const regex = picomatch$1.toRegex(source, options);
   if (returnState === true) {
     regex.state = state;
   }
   return regex;
 };
-picomatch.makeRe = (
+picomatch$1.makeRe = (
   input,
   options = {},
   returnOutput = false,
@@ -1654,9 +1887,9 @@ picomatch.makeRe = (
   if (!parsed.output) {
     parsed = parse(input, options);
   }
-  return picomatch.compileRe(parsed, options, returnOutput, returnState);
+  return picomatch$1.compileRe(parsed, options, returnOutput, returnState);
 };
-picomatch.toRegex = (source, options) => {
+picomatch$1.toRegex = (source, options) => {
   try {
     const opts = options || {};
     return new RegExp(source, opts.flags || (opts.nocase ? 'i' : ''));
@@ -1665,16 +1898,22 @@ picomatch.toRegex = (source, options) => {
     return /$^/;
   }
 };
-picomatch.constants = constants;
-var picomatch_1 = picomatch;
+picomatch$1.constants = constants;
+var picomatch_1 = picomatch$1;
 
-(function (module) {
-  module.exports = picomatch_1;
-})(picomatch$1);
-getDefaultExportFromCjs(picomatch$1.exports);
+const pico = picomatch_1;
+const utils = utils$4;
+function picomatch(glob, options, returnState = false) {
+  if (options && (options.windows === null || options.windows === undefined)) {
+    options = { ...options, windows: utils.isWindows() };
+  }
+  return pico(glob, options, returnState);
+}
+Object.assign(picomatch, pico);
 
+const normalizePathRegExp = new RegExp(`\\${win32.sep}`, 'g');
 const normalizePath = function normalizePath(filename) {
-  return filename.split(win32.sep).join(posix.sep);
+  return filename.replace(normalizePathRegExp, posix.sep);
 };
 const reservedWords =
   'break case class catch const continue debugger default delete do else export extends finally for function if import in instanceof let new return super switch this throw try typeof var void while with yield enum await implements package protected static interface private public';
@@ -1683,13 +1922,9 @@ const builtins =
 const forbiddenIdentifiers = new Set(`${reservedWords} ${builtins}`.split(' '));
 forbiddenIdentifiers.add('');
 
-// export type NormalizePath = (filename: string) => string;
-// const normalizePath: NormalizePath = function normalizePath(filename: string) {
-//   return filename.split(win32.sep).join(posix.sep);
-// };
 function getAbsolutePath(filePath) {
   if (isAbsolute(filePath)) return normalizePath(filePath);
-  return normalizePath(path$2.resolve(process.cwd(), filePath));
+  return normalizePath(path.resolve(process.cwd(), filePath));
 }
 function writeFileSync(directory, filename, data) {
   if (!fs.existsSync(directory)) {
@@ -1697,7 +1932,7 @@ function writeFileSync(directory, filename, data) {
       recursive: true
     });
   }
-  var filePath = path$2.join(directory, filename);
+  var filePath = path.join(directory, filename);
   fs.writeFileSync(filePath, data);
 }
 function mergeWhat(fromWhat, toWhat) {
@@ -1717,8 +1952,11 @@ function mergeWhat(fromWhat, toWhat) {
 function printCallStack() {
   try {
     throw new Error();
-  } catch (e) {
-    console.log(e.stack());
+  } catch (error) {
+    if (error instanceof Error) {
+      return error.stack || '';
+    }
+    return '';
   }
 }
 function cleanResource(filePath) {
@@ -1746,20 +1984,6 @@ function cleanResource(filePath) {
   } else {
     return true;
   }
-}
-function extraSopeCode(code) {
-  var reg = /\{([\s\S]*?)\}/g;
-  var match;
-  var jsCode = '';
-  var codeIndex = 1;
-  // 提取所有动作部分
-  while ((match = reg.exec(code)) !== null) {
-    var actionCode = match[1];
-    jsCode += '// Action '.concat(codeIndex, '\n');
-    jsCode += ''.concat(actionCode.trim(), '\n\n');
-    codeIndex++;
-  }
-  return jsCode;
 }
 function createAssertMap(graphs) {
   var map = new Map();
@@ -1855,10 +2079,11 @@ function sortDependence(asserts) {
   ) {
     var deps = parentAssert.dependencies;
     var depsMap = parentAssert.dependenciesMap;
-    if (!deps.length);
+    if (!deps.length) {
+      return;
+    }
     var depIndex = depsMap.get(childAssertFilePath);
     if (depIndex === undefined) {
-      // todo... add log
       return;
     }
     var dep = deps[depIndex];
@@ -1974,7 +2199,7 @@ var DEFAULT_VISITOR_NONE = {
   class: consumesTrue,
   any: consumesTrue
 };
-function createVisitor(grammer) {
+function createVisitor(grammar) {
   var options =
     arguments.length > 1 && arguments[1] !== undefined
       ? arguments[1]
@@ -1983,7 +2208,7 @@ function createVisitor(grammer) {
     arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : {};
   var consumes = compiler.visitor.build(options);
   return consumes(
-    grammer,
+    grammar,
     _objectSpread$1(
       _objectSpread$1({}, args),
       {},
@@ -2242,17 +2467,17 @@ function _arrayLikeToArray$2(r, a) {
   for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e];
   return n;
 }
-var parseFiledList = ['expression', 'alternatives', 'elements'];
-var parseFiledMap = new Map();
-parseFiledList.forEach(function (field) {
-  return parseFiledMap.set(field, field);
+var parseFieldList = ['expression', 'alternatives', 'elements'];
+var parseFieldMap = new Map();
+parseFieldList.forEach(function (field) {
+  return parseFieldMap.set(field, field);
 });
 var ParseRuleTree = /*#__PURE__*/ (function () {
   function ParseRuleTree(assert, needCodeMap) {
     _classCallCheck(this, ParseRuleTree);
-    this.dependenceMap = new Map();
-    this.rules = [];
-    this.ruleDependences = new Map();
+    _defineProperty(this, 'dependenceMap', new Map());
+    _defineProperty(this, 'rules', []);
+    _defineProperty(this, 'ruleDependences', new Map());
     this.assert = assert;
     this.needCodeMap = needCodeMap;
   }
@@ -2367,6 +2592,7 @@ var ParseRuleTree = /*#__PURE__*/ (function () {
         }
         this.classificationAnalysis(expression);
       }
+
       /**
        * 1. 检查依赖的rule是否是一个复合规则rule
        * 2. 将rule加入到needCodeMap中
@@ -2395,13 +2621,8 @@ var ParseRuleTree = /*#__PURE__*/ (function () {
                   _ruleName = _step$value[0],
                   value = _step$value[1];
                 if (this.needCodeMap.has(_ruleName)) {
-                  // import的文件的方法和当前文件的方法冲突 ｜ dependence下引入重复的rule
-                  // todo... 后期加上路径提示
-                  console.warn(
-                    'The method of the imported file conflicts with the current file,rule name:'.concat(
-                      _ruleName
-                    )
-                  );
+                  // import的文件的方法和当前文件的方法冲突 | dependence下引入重复的rule
+                  // 跳过冲突的规则
                   continue;
                 }
                 this.needCodeMap.set(_ruleName, value);
@@ -2417,7 +2638,7 @@ var ParseRuleTree = /*#__PURE__*/ (function () {
               this.needCodeMap.set(ruleInfo.ruleName, ruleInfo);
               return false;
             }
-            var rules = this.assert.grammer.rules;
+            var rules = this.assert.grammar.rules;
             var rule = rules
               .filter(function (rule) {
                 return rule.name === ruleInfo.ruleName;
@@ -2445,13 +2666,14 @@ var ParseRuleTree = /*#__PURE__*/ (function () {
         }
         // 正常的graphQueue 排序.
         if (importDepNeedCodeMap) {
-          var ruleInfo = importDepNeedCodeMap.get(ruleName);
-          if (ruleInfo) {
-            return ruleInfo;
+          var _ruleInfo = importDepNeedCodeMap.get(ruleName);
+          if (_ruleInfo) {
+            return _ruleInfo;
           }
         }
         return map;
       }
+
       // findRule方法的数据处理方法
     },
     {
@@ -2567,15 +2789,23 @@ function _arrayLikeToArray$1(r, a) {
   return n;
 }
 function translate(graph) {
-  // debugger;
-  for (var index = graph.length - 1; index >= 0; index--) {
-    var assert = graph[index];
-    fetchParentDependenceCode(assert, graph);
+  var updated = true;
+  var count = 0;
+  while (updated && count < graph.length) {
+    updated = false;
+    for (var index = graph.length - 1; index >= 0; index--) {
+      var assert = graph[index];
+      if (fetchParentDependenceCode(assert, graph)) {
+        updated = true;
+      }
+    }
+    count++;
   }
   return graph;
 }
 function updateImportDepNeedCodeMap(leftCodeMap, rightCodeMap) {
   if (!rightCodeMap.size) return false;
+  var updated = false;
   var _iterator = _createForOfIteratorHelper$1(rightCodeMap),
     _step;
   try {
@@ -2583,6 +2813,9 @@ function updateImportDepNeedCodeMap(leftCodeMap, rightCodeMap) {
       var _step$value = _slicedToArray(_step.value, 2),
         key = _step$value[0],
         value = _step$value[1];
+      if (!isSameNeedCodeMap(leftCodeMap.get(key) || null, value || null)) {
+        updated = true;
+      }
       leftCodeMap.set(key, value);
     }
   } catch (err) {
@@ -2590,13 +2823,32 @@ function updateImportDepNeedCodeMap(leftCodeMap, rightCodeMap) {
   } finally {
     _iterator.f();
   }
-  return leftCodeMap;
+  return updated;
+}
+function isSameNeedCodeMap(leftMap, rightMap) {
+  if (leftMap === rightMap) return true;
+  if (!leftMap || !rightMap) return false;
+  if (leftMap.size !== rightMap.size) return false;
+  var _iterator2 = _createForOfIteratorHelper$1(rightMap.keys()),
+    _step2;
+  try {
+    for (_iterator2.s(); !(_step2 = _iterator2.n()).done; ) {
+      var key = _step2.value;
+      if (!leftMap.has(key)) return false;
+    }
+  } catch (err) {
+    _iterator2.e(err);
+  } finally {
+    _iterator2.f();
+  }
+  return true;
 }
 function fetchParentDependenceCode(assert, graph) {
   var code = '';
   if (!assert.parent) return code;
   var parents = assert.parent;
   if (!parents || !parents.length) return;
+  var updated = false;
   // for (let index = 0; index < parents.length; index++) {
   for (var index = parents.length - 1; index >= 0; index--) {
     var parentInfo = parents[index];
@@ -2604,8 +2856,11 @@ function fetchParentDependenceCode(assert, graph) {
     var _parseParentImportFie = parseParentImportField(parentInfo);
     _parseParentImportFie.needCode;
     var importDepNeedCodeMap = _parseParentImportFie.importDepNeedCodeMap;
-    updateParentNeedCode(importDepNeedCodeMap, parentInfo);
+    if (updateParentNeedCode(importDepNeedCodeMap, parentInfo)) {
+      updated = true;
+    }
   }
+  return updated;
   function updateParentNeedCode(importDepNeedCodeMap, parentInfo) {
     var findParentAssert = graph[parentInfo.index];
     if (!findParentAssert) {
@@ -2616,7 +2871,7 @@ function fetchParentDependenceCode(assert, graph) {
     if (!findParentAssert.importDepNeedCodeMap) {
       findParentAssert.importDepNeedCodeMap = new Map();
     }
-    updateImportDepNeedCodeMap(
+    return updateImportDepNeedCodeMap(
       findParentAssert.importDepNeedCodeMap,
       importDepNeedCodeMap
     );
@@ -2647,18 +2902,16 @@ function fetchParentDependenceCode(assert, graph) {
         importDepNeedCodeMap.set(pIm.binding, needCodeMap);
       }
     }
-    // if (assert.dependencies) {
-    //   // todo...
-    // }
     return {
       needCode: needCode,
       importDepNeedCodeMap: importDepNeedCodeMap
     };
   }
 }
+
 // 解析rule依赖的代码
 function parseRuleDependence(assert, ruleName, needCodeMap) {
-  var rules = assert.grammer.rules;
+  var rules = assert.grammar.rules;
   if (!rules || !rules.length) return '';
   var ruleInfo = rules
     .filter(function (rule) {
@@ -2754,8 +3007,8 @@ function seal(graph, options) {
 }
 function deleteImport(assert) {
   // const dependence = assert.dependencies;
-  // tip: 使用原始的grammer.imports. 因为dependencies可能被tree shake.
-  var imports = assert.grammer.imports;
+  // tip: 使用原始的grammar.imports. 因为dependencies可能被tree shake.
+  var imports = assert.grammar.imports;
   var code = assert.code;
   if (!imports || !imports.length) return true;
   // tip: 理论上，所有的import都在最顶层
@@ -2906,11 +3159,14 @@ function _objectSpread(e) {
   return e;
 }
 var ID = 0;
-var DependenceWhatType;
-(function (DependenceWhatType) {
+var DependenceWhatType = /*#__PURE__*/ (function (DependenceWhatType) {
   DependenceWhatType['DEFAULT'] = 'default';
   DependenceWhatType['BINDING'] = 'binding';
-})(DependenceWhatType || (DependenceWhatType = {}));
+  return DependenceWhatType;
+})({});
+
+// 文件引入模块依赖
+
 function isBaseType(type) {
   if (!type) return false;
   return !!baseTypeMap.has(type);
@@ -2922,16 +3178,16 @@ function isBaseType(type) {
  */
 function createModuleAbsolutePath(modulePath, filePath) {
   if (isAbsolute(modulePath)) return modulePath;
-  var dirname = path$2.dirname(filePath);
-  return getAbsolutePath(path$2.resolve(dirname, modulePath));
+  var dirname = path.dirname(filePath);
+  return getAbsolutePath(path.resolve(dirname, modulePath));
 }
-function createGrammer(code, filePath) {
+function createGrammar(code, filePath) {
   try {
-    var grammer = parser.parse(code, {
+    var grammar = parser.parse(code, {
       grammarSource: filePath,
       reservedWords: RESERVED_WORDS.slice()
     });
-    return grammer;
+    return grammar;
   } catch (error) {
     throw new Error(
       'parse file fail: path: '.concat(filePath, ', error:').concat(error)
@@ -2939,9 +3195,9 @@ function createGrammer(code, filePath) {
   }
 }
 function traverse(filePath, code, options, args) {
-  var grammer = createGrammer(code, filePath);
-  createVisitor(grammer, options, args);
-  return grammer;
+  var grammar = createGrammar(code, filePath);
+  createVisitor(grammar, options, args);
+  return grammar;
 }
 function updateDependenceWhat(dep, newWhats) {
   var what = dep.what;
@@ -3017,29 +3273,22 @@ function createAssert(assertPath, enterFile, parent, args) {
       content: code
     }
   );
-  var grammer = traverse(absolutepath, code, ruleVisitor, params);
-  function initializer(source, args) {
-    source.code;
-    // const codeGraph = parserJsCode(code);
-    // source.codeGraph = codeGraph;
-    // todo... 解析全局js. 创建函数graph
+  var grammar = traverse(absolutepath, code, ruleVisitor, params);
+  function initializer(source) {
     return source;
   }
   function action(source, args) {
     var visitor = args.visitor;
-    var code = source.code;
-    extraSopeCode(code);
-    // parserJsCode(extraCode);
-    // todo... 解析root rule的js代码。找到依赖的js方法
     visitor(source.expression, args);
     return source;
   }
+
   // eslint-disable-next-line camelcase
   function rule_ref(_ref, args) {
     var name = _ref.name;
     var rootRuleName = args.rootRuleName,
       rootRuleDependenceMap = args.rootRuleDependenceMap;
-    if (rootRuleName) {
+    if (rootRuleName && rootRuleDependenceMap) {
       rootRuleDependenceMap.set(name, name);
     }
     if (!importFieldMap.has(name)) {
@@ -3047,6 +3296,7 @@ function createAssert(assertPath, enterFile, parent, args) {
     }
     importFieldMap.set(name, true);
   }
+
   // eslint-disable-next-line camelcase
   function grammar_import(source) {
     var from = source.from,
@@ -3100,7 +3350,8 @@ function createAssert(assertPath, enterFile, parent, args) {
     var depMap = new Map();
     source.dependenceRule = depMap;
     var location = source.location;
-    var code = content.slice(location.start.offset, location.end.offset);
+    var contentValue = typeof content === 'string' ? content : '';
+    var code = contentValue.slice(location.start.offset, location.end.offset);
     source.code = code;
     var type = get(source, 'expression.type', '');
     source.isBaseType = isBaseType(type);
@@ -3130,7 +3381,8 @@ function createAssert(assertPath, enterFile, parent, args) {
     dependencies: deps,
     dependenciesMap: depMap,
     code: code,
-    grammer: grammer,
+    grammar: grammar,
+    // grammar中的imports没有tree shake. 请使用dependencies
     parent: parent ? [parent] : null,
     filePath: absolutepath,
     path: enterFile,
@@ -3218,8 +3470,9 @@ function createGraph(enterFile) {
     if (!dependenceAssert.length) return 1; // continue
     for (var _index = 0; _index < dependenceAssert.length; _index++) {
       var assertInfo = dependenceAssert[_index];
-      var depAssert = assertInfo.assert,
-        updateQueue = assertInfo.updateQueue;
+      var _ref2 = assertInfo,
+        depAssert = _ref2.assert,
+        updateQueue = _ref2.updateQueue;
       updateParentInfo(depAssert, graphQueue.length - 1, graphQueue);
       if (updateQueue) {
         graphQueue.push(depAssert);
@@ -3242,9 +3495,8 @@ function updateParentInfo(assert, curIndex, graphQueue) {
     var parentInfo = parents[index];
     var parentAssert = graphQueue[parentInfo.index];
     if (!parentAssert) {
-      console.warn(
-        'The parent node was not found,curPath:'.concat(assert.filePath)
-      );
+      // 父节点未找到，跳过
+      continue;
     }
     var parentDep = parentAssert.dependencies;
     for (var _index2 = 0; _index2 < parentDep.length; _index2++) {
@@ -3261,8 +3513,9 @@ function pffe(enterOptions) {
   var graph = createGraph(inputFile);
   var bundle = translate(sortGraph(graph));
   seal(bundle, options);
-  console.log('executed successfully!!');
+  // 构建完成
 }
+
 // export default pffe;
 module.exports = pffe;
 

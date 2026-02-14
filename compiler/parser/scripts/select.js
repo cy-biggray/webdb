@@ -1,10 +1,12 @@
-const { message, message } = require('@dswda/service-utils');
+const { message } = require('@dswda/service-utils');
 const { cli } = require('../bin/parser-cli');
 
-(() => {
+(async () => {
   try {
-    cli().finally(() => message('\n update success!!'));
+    await cli();
+    message('\n update success!!');
   } catch (error) {
     message('\n update fail, error:' + error);
+    process.exit(1);
   }
 })();

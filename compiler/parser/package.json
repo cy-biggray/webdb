@@ -28,7 +28,7 @@
     "pffe-test": "node ./test/release.js",
     "compiler-file": "node ./scripts/compiler.js",
     "compiler-file:select": "node ./scripts/select.js",
-    "compiler-engine": "pffe",
+    "compiler-engine": "node ../pffe/bin/pffe.js",
     "compiler-parser": "node ./scripts/build.js",
     "t": "tsc",
     "update-worker": "shared-cli --remove"

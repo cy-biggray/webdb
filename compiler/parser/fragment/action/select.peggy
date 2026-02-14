@@ -1,7 +1,20 @@
 
 import { order_by_clause } from '../resource/order-by.peggy';
 import { limit_clause } from '../resource/limit.peggy';
-import { __, KW_SELECT, ___, KW_DISTINCT } from '../common.peggy';
+import {
+  __,
+  KW_SELECT,
+  ___,
+  KW_DISTINCT,
+  KW_GROUP,
+  KW_BY,
+  KW_HAVING,
+  COMMA,
+  column_ref,
+  KW_ORDER,
+  KW_LIMIT,
+  RPAREN
+} from '../common.peggy';
 import { column_clause } from '../resource/column-clause.peggy';
 import { from_clause } from '../resource/from.peggy';
 import { where_clause } from '../resource/where.peggy'
@@ -27,8 +40,8 @@ select_stmt_nake
     c:column_clause     __
     f:from_clause?      __
     w:where_clause?     __
-    // g:group_by_clause?  __  // todo...暂不支持group by语法。
-    // h:having_clause?    __
+    g:group_by_clause?  __
+    h:having_clause?    __
     o:order_by_clause?  __
     l:limit_clause?  {
 
@@ -37,7 +50,28 @@ select_stmt_nake
         fields: c,
         join: f.joins || [],
         where: w,
+        groupBy: g,
+        having: h,
         order: o,
         limit: l
       }
   }
+
+group_by_clause
+  = KW_GROUP __ KW_BY __ head:column_ref tail:(__ COMMA __ column_ref)* {
+    let groups = [head];
+    if (tail) {
+      groups = groups.concat(tail.map(item => item[3]));
+    }
+    return groups.join(',');
+  }
+
+having_clause
+  = KW_HAVING __ h:$((!having_clause_stop .)+) {
+    return h.trim();
+  }
+
+having_clause_stop
+  = __ KW_ORDER __ KW_BY
+  / __ KW_LIMIT
+  / __ RPAREN
