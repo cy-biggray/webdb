@@ -3,7 +3,7 @@ import { API, OrderType, QueryOptions } from '@dswda/types';
 
 import ChainStore from '../chain-store';
 
-import { Node } from '../material/Node';
+import { Node, readNodeSource } from '../material/Node';
 import {
   ABOVE,
   ABOVE_OR_EQ,
@@ -37,7 +37,7 @@ export const whereMethods = [
   LIKE,
   BETWEEN,
   AND
-];
+] as const;
 const selectMethods = [
   FIELD,
   FIELDS,
@@ -53,21 +53,21 @@ const selectMethods = [
   AVG,
 
   ...whereMethods
-];
+] as const;
 
 export interface WhereChain {
-  eq(field: string, value: any): this;
-  above(field: string, value: any): this;
-  aboveOrEq(field: string, value: any): this;
-  below(field: string, value: any): this;
-  belowOrEq(field: string, value: any): this;
-  like(field: string, value: any): this;
-  between(left: any, right: any): this;
-  and(field: string, value: any): this;
+  eq(field: string, value: unknown): this;
+  above(field: string, value: unknown): this;
+  aboveOrEq(field: string, value: unknown): this;
+  below(field: string, value: unknown): this;
+  belowOrEq(field: string, value: unknown): this;
+  like(field: string, value: unknown): this;
+  between(left: unknown, right: unknown): this;
+  and(field: string, value: unknown): this;
 }
 
 interface SelectChain extends WhereChain {
-  field(field: string, as?: any): this;
+  field(field: string, as?: string): this;
   fields(...args: Array<string>): this;
   join(table: string): this;
   on(field: string): this;
@@ -91,11 +91,12 @@ class SelectChain extends ChainStore {
   }
 
   normalizeOptions(): QueryOptions {
-    const normalizeOption = normalizeSelectOptions(this.rootNode.source);
+    const rootSource = readNodeSource<QueryOptions>(this.rootNode);
+    const normalizeOption = normalizeSelectOptions(rootSource);
     if (returnAbnormalParameters(normalizeOption)) {
-      return this.rootNode.source;
+      return rootSource;
     }
-    return normalizeOption.data ?? this.rootNode.source;
+    return normalizeOption.data ?? rootSource;
   }
 
   async end() {

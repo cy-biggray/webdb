@@ -8,7 +8,7 @@ export interface TableFieldMeta {
   name: string;
   unique?: boolean;
   type?: TableFieldType;
-  default?: any;
+  default?: unknown;
   auto?: boolean;
   autoIncrement?: boolean;
   notNull?: boolean;
@@ -150,8 +150,7 @@ export type KVSetResult = boolean;
 
 /** @public */
 export abstract class API extends AbstractDatabaseOptional {
-  // [key: string]: any;
-  abstract get(name: string): Promise<ResultData<QueryResult>>;
+  abstract get<R = unknown>(name: string): Promise<ResultData<QueryResult<R>>>;
   abstract set(
     name: string,
     v: InsertTypeMeta

@@ -1,10 +1,5 @@
 import { normalizeOptions } from './utils/options';
-import {
-  extraSopeCode,
-  getAbsolutePath,
-  mergeWhat,
-  sortGraph
-} from './utils/utils';
+import { getAbsolutePath, mergeWhat, sortGraph } from './utils/utils';
 import { ast, Location, parser, RESERVED_WORDS } from 'peggy';
 import { baseTypeMap } from './utils/constants';
 import { createVisitor } from './utils/visitor';
@@ -14,7 +9,7 @@ import translate from './translate';
 import { isArray, get } from 'lodash';
 import { seal } from './seal';
 import { treeshakeImport } from './parser/TreeShake';
-import { parserJsCode, CodeGraph } from './parser/ParserJsCode';
+import { CodeGraph } from './parser/ParserJsCode';
 
 export type Options = {
   inputFile: string;
@@ -80,6 +75,10 @@ export interface VisitorRule extends ast.Rule {
 export type AssertNeedCodeMap = Map<string, AssertyRuleCode>;
 
 export type ImportDepNeedCodeMapType = Map<string, AssertNeedCodeMap | null>;
+type AssertMappingMeta = {
+  modulePath: string;
+  what: Array<DependenceWhat>;
+};
 
 export type Assert = {
   dependencies: Array<Dependence>;
@@ -89,7 +88,7 @@ export type Assert = {
   filePath: string; // 原始路径的绝对路径
   path: string; // 原始路径
   parent: Array<DependenceParent> | null;
-  mapping?: Map<string, any>;
+  mapping?: Map<string, AssertMappingMeta>;
   ruleCode: Map<string, AssertyRuleCode> | null;
   importDepNeedCodeMap?: ImportDepNeedCodeMapType;
 };
@@ -102,6 +101,20 @@ type RecursionDependenceReturn =
       updateQueue: boolean;
     }
   | undefined;
+
+type VisitorHandler = (...args: Array<unknown>) => unknown;
+type TraverseOptions = Parameters<typeof createVisitor>[1];
+type TraverseArgs = Record<string, unknown>;
+type ImportWhatMeta = {
+  binding: string;
+  type: string;
+};
+type RuleVisitorArgs = TraverseArgs & {
+  visitor: VisitorHandler;
+  rootRuleName?: string;
+  rootRuleDependenceMap?: Map<string, string>;
+  content?: string;
+};
 
 function isBaseType(type: string): boolean {
   if (!type) return false;
@@ -133,8 +146,8 @@ function createGrammar(code: string, filePath: string): ast.Grammar {
 export function traverse(
   filePath: string,
   code: string,
-  options: Record<string, Function>,
-  args?: Record<string, any>
+  options: TraverseOptions,
+  args?: TraverseArgs
 ): ast.Grammar {
   const grammar = createGrammar(code, filePath);
   createVisitor(grammar, options, args);
@@ -170,7 +183,7 @@ function updateDependenceWhat(
 }
 
 function createDependenceWhat(
-  what: Array<Record<string, any>> | null
+  what: Array<ImportWhatMeta> | null
 ): DependenceWhatMap {
   const whatMap = new Map();
   if (!what) return whatMap;
@@ -196,7 +209,7 @@ function createAssert(
   assertPath: string | undefined,
   enterFile: string,
   parent: DependenceParent | null,
-  args?: Record<string, any>
+  args?: TraverseArgs
 ): Assert {
   if (!assertPath) {
     assertPath = process.cwd();
@@ -225,20 +238,20 @@ function createAssert(
   type Initializer = ast.Initializer & {
     codeGraph?: CodeGraph;
   };
-  function initializer(source: Initializer, args: Record<string, any>) {
+  function initializer(source: Initializer) {
     return source;
   }
 
-  function action(source: ast.Action, args: Record<string, any>) {
+  function action(source: ast.Action, args: RuleVisitorArgs) {
     const { visitor } = args;
     visitor(source.expression, args);
     return source;
   }
 
   // eslint-disable-next-line camelcase
-  function rule_ref({ name }: ast.Rule, args: Record<string, any>) {
+  function rule_ref({ name }: ast.RuleReference, args: RuleVisitorArgs) {
     const { rootRuleName, rootRuleDependenceMap } = args;
-    if (rootRuleName) {
+    if (rootRuleName && rootRuleDependenceMap) {
       rootRuleDependenceMap.set(name, name);
     }
     if (!importFieldMap.has(name)) {
@@ -288,13 +301,14 @@ function createAssert(
     dependencies.push(dep);
     dependenciesMap.set(moduleAbsolutePath, dependencies.length - 1);
   }
-  function rule(source: VisitorRule, args: Record<string, any>) {
+  function rule(source: VisitorRule, args: RuleVisitorArgs) {
     const { content, visitor } = args;
     ruleMap.set(source.name, {});
     const depMap = new Map();
     source.dependenceRule = depMap;
     const { location } = source;
-    const code = content.slice(location.start.offset, location.end.offset);
+    const contentValue = typeof content === 'string' ? content : '';
+    const code = contentValue.slice(location.start.offset, location.end.offset);
     source.code = code;
     const type = get(source, 'expression.type', '');
     source.isBaseType = isBaseType(type);

@@ -8,6 +8,20 @@ const parseFieldMap = new Map();
 
 parseFieldList.forEach(field => parseFieldMap.set(field, field));
 
+type ParseRuleTreeContext = {
+  needCodeMap: AssertNeedCodeMap;
+  rules: Array<VisitorRule>;
+  assert: Assert;
+};
+type NeedCodeMapHandler = (
+  this: ParseRuleTreeContext,
+  ruleMap: AssertNeedCodeMap
+) => unknown;
+type RuleCodeHandler = (
+  this: ParseRuleTreeContext,
+  ruleInfo: AssertyRuleCode
+) => unknown;
+
 class ParseRuleTree {
   dependenceMap: Map<string, string> = new Map();
   rules: Array<VisitorRule> = [];
@@ -125,7 +139,10 @@ class ParseRuleTree {
   checkRuleType(ruleName: string) {
     this.handleFindRuleData(
       this.findRule(ruleName),
-      function handleMap(this: ParseRuleTree, ruleMap: AssertNeedCodeMap) {
+      function handleMap(
+        this: ParseRuleTreeContext,
+        ruleMap: AssertNeedCodeMap
+      ) {
         /**
          * 1. 没有找到
          *    eg:
@@ -144,7 +161,10 @@ class ParseRuleTree {
           this.needCodeMap.set(ruleName, value);
         }
       },
-      function handleRule(this: ParseRuleTree, ruleInfo: AssertyRuleCode) {
+      function handleRule(
+        this: ParseRuleTreeContext,
+        ruleInfo: AssertyRuleCode
+      ) {
         if (ruleInfo.isBaseType) {
           this.needCodeMap.set(ruleInfo.ruleName, ruleInfo);
           return false;
@@ -184,8 +204,8 @@ class ParseRuleTree {
   // findRule方法的数据处理方法
   handleFindRuleData(
     data: AssertNeedCodeMap | AssertyRuleCode,
-    mapHandler?: Function,
-    ruleHandler?: Function
+    mapHandler?: NeedCodeMapHandler,
+    ruleHandler?: RuleCodeHandler
   ) {
     if (data instanceof Map) {
       mapHandler && mapHandler.call(this, data as AssertNeedCodeMap);
@@ -198,13 +218,13 @@ class ParseRuleTree {
     if (this.needCodeMap.has(ruleName)) return false;
     this.handleFindRuleData(
       this.findRule(ruleName),
-      function mapHandler(this: ParseRuleTree, data: AssertNeedCodeMap) {
+      function mapHandler(this: ParseRuleTreeContext, data: AssertNeedCodeMap) {
         if (!data.size) return false;
         for (const [ruleName, value] of data) {
           this.needCodeMap.set(ruleName, value);
         }
       },
-      function ruleHandler(this: ParseRuleTree, data: AssertyRuleCode) {
+      function ruleHandler(this: ParseRuleTreeContext, data: AssertyRuleCode) {
         this.needCodeMap.set(data.ruleName, data);
       }
     );

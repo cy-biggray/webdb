@@ -1,38 +1,42 @@
 import { arrayToMap, hasOwn, isObject, isString } from '@dswda/shared';
 import { Field } from '@dswda/types';
 
+type QueryRecord = Record<string, unknown>;
+type FieldMap = Record<string, Field>;
+
 export function processFields(
   queryData: Array<object>,
   fields: Array<Field | string>
-) {
+): Array<object> {
   if (!queryData.length) {
     return queryData;
   }
-  const fieldObject: Record<string, Field> = arrayToMap(
-    fields,
-    function (meta: Field | string) {
-      if (isString(meta)) {
-        return { meta: { name: meta, as: meta } };
-      }
-      if (isObject(meta)) {
-        const { name, as = '' } = meta as Field;
-        return { [(meta as Field).name]: { name, as: as || name } };
-      }
-      return undefined;
+  const fieldObject = arrayToMap<Field | string, FieldMap>(fields, meta => {
+    if (isString(meta)) {
+      return { [meta]: { name: meta, as: meta } };
     }
-  );
+    if (isFieldMeta(meta)) {
+      const { name, as = '' } = meta;
+      return { [name]: { name, as: as || name } };
+    }
+    return undefined;
+  });
 
-  return queryData.map(meta => fielterData(meta)).filter(Boolean);
-  function fielterData(meta: Record<string, any>) {
-    const result: Record<string, any> = {};
+  return queryData.map(meta => filterData(meta as QueryRecord));
+  function filterData(meta: QueryRecord): QueryRecord {
+    const result: QueryRecord = {};
     for (const key in fieldObject) {
       if (!hasOwn(fieldObject, key)) {
         continue;
       }
       if (hasOwn(meta, key)) {
-        result[fieldObject[key].as!] = meta[key];
+        result[fieldObject[key].as || fieldObject[key].name] = meta[key];
       }
     }
     return result;
   }
+}
+
+function isFieldMeta(meta: Field | string): meta is Field {
+  return isObject(meta) && isString(meta.name);
 }

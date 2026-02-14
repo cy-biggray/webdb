@@ -1,4 +1,4 @@
-import { MaterialReturn, Operator, RSA, WhereUple } from '@dswda/types';
+import { MaterialReturn, Operator, WhereUple } from '@dswda/types';
 import {
   ABOVE,
   ABOVE_OR_EQ,
@@ -11,24 +11,26 @@ import {
   OR,
   WHERE
 } from './constants';
-import { normalizeConditionOptions } from './utils';
+import {
+  ConditionArgs,
+  ConditionMap,
+  ConditionValue,
+  normalizeConditionOptions
+} from './utils';
 import { assign } from '@dswda/shared';
-import { Node } from './Node';
+import { Node, readNodeSource } from './Node';
 
-export function where(field: string, value: any): MaterialReturn;
+export function where(field: string, value: ConditionValue): MaterialReturn;
 export function where(
   field: string,
   operator: Operator,
-  value: any
+  value: ConditionValue
 ): MaterialReturn;
-export function where(condition: {
-  [key in string]: any | [Operator, any];
-}): MaterialReturn;
-// export function where(arg1: any, arg2: any, arg3: any): MaterialReturn {
-export function where(...args: Array<any>): MaterialReturn {
+export function where(condition: ConditionMap): MaterialReturn;
+export function where(...args: ConditionArgs): MaterialReturn {
   const options: WhereUple | undefined = normalizeConditionOptions(...args);
-  function push(this: RSA, node: Node) {
-    assign(this, node.source);
+  function push(this: WhereUple, node: Node) {
+    assign(this, readNodeSource<WhereUple>(node));
   }
   return {
     push,
@@ -40,7 +42,7 @@ export function where(...args: Array<any>): MaterialReturn {
 }
 
 // 等于
-export function eq(field: string, value: any): MaterialReturn {
+export function eq(field: string, value: ConditionValue): MaterialReturn {
   return {
     node: EQ,
     source: {
@@ -53,7 +55,7 @@ export function eq(field: string, value: any): MaterialReturn {
 }
 
 // 大于
-export function above(field: string, value: any): MaterialReturn {
+export function above(field: string, value: ConditionValue): MaterialReturn {
   return {
     node: ABOVE,
     source: {
@@ -66,7 +68,10 @@ export function above(field: string, value: any): MaterialReturn {
 }
 
 // 大于等于
-export function aboveOrEq(field: string, value: any): MaterialReturn {
+export function aboveOrEq(
+  field: string,
+  value: ConditionValue
+): MaterialReturn {
   return {
     node: ABOVE_OR_EQ,
     source: {
@@ -79,7 +84,7 @@ export function aboveOrEq(field: string, value: any): MaterialReturn {
 }
 
 // 小于
-export function below(field: string, value: any): MaterialReturn {
+export function below(field: string, value: ConditionValue): MaterialReturn {
   return {
     node: BELOW,
     source: {
@@ -92,7 +97,10 @@ export function below(field: string, value: any): MaterialReturn {
 }
 
 // 小于等于
-export function belowOrEq(field: string, value: any): MaterialReturn {
+export function belowOrEq(
+  field: string,
+  value: ConditionValue
+): MaterialReturn {
   return {
     node: BELOW_OR_EQ,
     source: {
@@ -105,7 +113,7 @@ export function belowOrEq(field: string, value: any): MaterialReturn {
   };
 }
 
-export function like(field: string, value: any): MaterialReturn {
+export function like(field: string, value: ConditionValue): MaterialReturn {
   return {
     node: LIKE,
     source: {
@@ -117,7 +125,10 @@ export function like(field: string, value: any): MaterialReturn {
   };
 }
 
-export function between(left: any, right: any): MaterialReturn {
+export function between(
+  left: ConditionValue,
+  right: ConditionValue
+): MaterialReturn {
   return {
     node: BETWEEN,
     source: {
@@ -127,17 +138,14 @@ export function between(left: any, right: any): MaterialReturn {
   };
 }
 
-export function or(field: string, value: any): MaterialReturn;
+export function or(field: string, value: ConditionValue): MaterialReturn;
 export function or(
   field: string,
   operator: Operator,
-  value: any
+  value: ConditionValue
 ): MaterialReturn;
-export function or(condition: {
-  [key in string]: any | [Operator, any];
-}): MaterialReturn;
-// export function or(arg1: any, arg2: any, arg3: any): MaterialReturn {
-export function or(...args: Array<any>): MaterialReturn {
+export function or(condition: ConditionMap): MaterialReturn;
+export function or(...args: ConditionArgs): MaterialReturn {
   const options = normalizeConditionOptions(...args);
   return {
     node: OR,
@@ -146,17 +154,14 @@ export function or(...args: Array<any>): MaterialReturn {
   };
 }
 
-export function and(field: string, value: any): MaterialReturn;
+export function and(field: string, value: ConditionValue): MaterialReturn;
 export function and(
   field: string,
   operator: Operator,
-  value: any
+  value: ConditionValue
 ): MaterialReturn;
-export function and(condition: {
-  [key in string]: any | [Operator, any];
-}): MaterialReturn;
-// export function and(arg1: any, arg2: any, arg3: any): MaterialReturn {
-export function and(...args: Array<any>): MaterialReturn {
+export function and(condition: ConditionMap): MaterialReturn;
+export function and(...args: ConditionArgs): MaterialReturn {
   const options = normalizeConditionOptions(...args);
   return {
     node: AND,

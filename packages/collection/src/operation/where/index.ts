@@ -8,8 +8,12 @@ import {
 } from '@dswda/shared';
 import {
   CustomCursor,
+  CursorRecord,
+  CursorResult,
   IDBCursorDirection,
   IDBCursorDirectionType,
+  hasCursorValue,
+  isCursorRecord,
   openCursor,
   openIndex
 } from '../../definition/store';
@@ -24,7 +28,7 @@ export class WhereManager {
     cursor: CustomCursor,
     whereRaw: Array<WhereRaw>,
     JoinType: JoinType
-  ) => Promise<Array<object>> = async (...args: any[]) => [];
+  ) => Promise<CursorResult> = async () => [];
 
   constructor(
     public whereList: Where,
@@ -35,7 +39,7 @@ export class WhereManager {
       cursor: CustomCursor,
       whereRaw: Array<WhereRaw>,
       joinType: JoinType
-    ) => Promise<Array<object>>
+    ) => Promise<CursorResult>
   ) {
     this.scheduler = scheduler.bind(this);
   }
@@ -44,10 +48,10 @@ export class WhereManager {
     return this.executeWhereListLogic(this.whereList);
   }
 
-  executeWhereListLogic(whereList: Where): Promise<Array<any>> {
-    const promises: Array<any> = [];
+  executeWhereListLogic(whereList: Where): Promise<CursorResult> {
+    const promises: Array<Promise<CursorResult>> = [];
 
-    function mergeTableData(tableData: Array<any>) {
+    function mergeTableData(tableData: Array<CursorResult>): CursorResult {
       // 合并数据
       if (isArray(tableData) && getLength(tableData)) {
         if (tableData.length === 1) {
@@ -55,7 +59,7 @@ export class WhereManager {
           return tableData[0];
         }
 
-        const data: Array<any> = tableData.reduce(
+        const data: CursorResult = tableData.reduce(
           (pre, current) => pre.concat(current),
           []
         );
@@ -114,7 +118,7 @@ export class WhereManager {
     where: WhereUple,
     direction: IDBCursorDirection = IDBCursorDirectionType.NEXT
   ) {
-    return promise<Array<object>>((res, rej) => {
+    return promise<CursorResult>((res, rej) => {
       let range: IDBKeyRange | null = null;
 
       let whereRawList = WhereUpleToRaw(where, this.store.name);
@@ -166,8 +170,12 @@ export class WhereManager {
   private async validateCursorData(
     whereRawList: Array<WhereRaw>,
     cursor: CustomCursor
-  ): Promise<Array<object>> {
+  ): Promise<CursorResult> {
     let status = true;
+    if (!hasCursorValue(cursor)) {
+      const result = await this.scheduler(cursor, [], this.joinType);
+      return result;
+    }
     const value = cursor.cursorValue;
 
     if (!getLength(whereRawList)) {
@@ -190,7 +198,7 @@ export class WhereManager {
     if (normalWhere.length) {
       for (const key in normalWhere) {
         const whereRaw = normalWhere[key];
-        if (isArray(value)) {
+        if (Array.isArray(value)) {
           // 从后往前遍历，包含第一个元素 (index >= 0)
           for (let index = value.length - 1; index >= 0; index--) {
             const meta = value[index];
@@ -206,6 +214,10 @@ export class WhereManager {
           status = true;
           continue;
         }
+        if (!isCursorRecord(value)) {
+          status = false;
+          break;
+        }
         status = this.compareConditionValues(whereRaw, value);
         if (!status) {
           break;
@@ -214,8 +226,9 @@ export class WhereManager {
     }
 
     if (!status) {
+      const nextCursor: CustomCursor = { ...cursor };
       if (isRightJoin(this.joinType)) {
-        cursor.violatingValue = cursor.cursorValue;
+        nextCursor.violatingValue = cursor.cursorValue;
       }
 
       /**
@@ -223,8 +236,8 @@ export class WhereManager {
        * 如果不存在，删除属性
        */
       // cursor.cursorValue = '';
-      delete cursor.cursorValue;
-      const result = await this.scheduler(cursor, [], this.joinType);
+      delete nextCursor.cursorValue;
+      const result = await this.scheduler(nextCursor, [], this.joinType);
       return result;
     }
 
@@ -237,29 +250,49 @@ export class WhereManager {
     return result;
   }
 
-  private compareConditionValues(meta: WhereRaw, cursorMetaData: any): boolean {
+  private compareConditionValues(
+    meta: WhereRaw,
+    cursorMetaData: CursorRecord
+  ): boolean {
     const key = meta.k;
     if (!isObject(cursorMetaData) || !hasOwn(cursorMetaData, key)) {
       return false;
     }
     const cursorData = cursorMetaData[key];
     const { attr, originValue: value } = meta;
+    const leftComparable = toComparableValue(cursorData);
     // 修复：比较逻辑应该是 cursorData 与 value 比较，而不是反过来
     // 例如：WHERE age > 18 应该是 cursorData(数据库中的age) > value(18)
     switch (attr) {
       case WhereField.GREATER_THAN: // >
-        return cursorData > value;
+        return compareComparable(leftComparable, value, (left, right) => {
+          return left > right;
+        });
       case WhereField.GREATER_THAN_EQUAL_TO: // >=
-        return cursorData >= value;
+        return compareComparable(leftComparable, value, (left, right) => {
+          return left >= right;
+        });
       case WhereField.LESS_THAN: // <
-        return cursorData < value;
+        return compareComparable(leftComparable, value, (left, right) => {
+          return left < right;
+        });
       case WhereField.LESS_THAN_EQUAL_TO: // <=
-        return cursorData <= value;
+        return compareComparable(leftComparable, value, (left, right) => {
+          return left <= right;
+        });
       case WhereField.EQUAL: // =
         return cursorData === value;
       case WhereField.BETWEEN: // between
         if (isArray(value) && value.length === 2) {
-          return cursorData >= value[0] && cursorData <= value[1];
+          const [start, end] = value;
+          return (
+            compareComparable(leftComparable, start, (left, right) => {
+              return left >= right;
+            }) &&
+            compareComparable(leftComparable, end, (left, right) => {
+              return left <= right;
+            })
+          );
         }
         return false;
       case WhereField.NOT_EQUAL_TO: // !=
@@ -273,12 +306,35 @@ export class WhereManager {
     }
   }
 
-  private processCursorDataLike(value: any, cursorData: any) {
+  private processCursorDataLike(value: unknown, cursorData: unknown) {
     return String(cursorData).indexOf(String(value)) > -1;
   }
 
-  private processCursorDataIn(value: any, cursorData: any) {
-    if (!isArray(value)) return false;
-    return !!(value as Array<any>).filter(item => item === cursorData).length;
+  private processCursorDataIn(value: unknown, cursorData: unknown) {
+    if (!Array.isArray(value)) return false;
+    return !!(value as Array<unknown>).filter(item => item === cursorData)
+      .length;
   }
+}
+
+function toComparableValue(value: unknown): string | number | undefined {
+  if (typeof value === 'string' || typeof value === 'number') {
+    return value;
+  }
+  if (value instanceof Date) {
+    return value.getTime();
+  }
+  return undefined;
+}
+
+function compareComparable(
+  left: string | number | undefined,
+  right: unknown,
+  compare: (left: string | number, right: string | number) => boolean
+) {
+  const rightComparable = toComparableValue(right);
+  if (typeof left === 'undefined' || typeof rightComparable === 'undefined') {
+    return false;
+  }
+  return compare(left, rightComparable);
 }

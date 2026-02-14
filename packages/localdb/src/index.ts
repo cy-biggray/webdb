@@ -425,8 +425,12 @@ class LocalStore implements AbstractDB {
     );
   }
 
-  select(options: QueryOptions): Promise<ResultData<QueryResult>> {
-    return select(this.core, options as QueryOptions);
+  select<R = unknown>(
+    options: QueryOptions
+  ): Promise<ResultData<QueryResult<R>>> {
+    return select(this.core, options as QueryOptions) as Promise<
+      ResultData<QueryResult<R>>
+    >;
   }
 
   insert(options: InsertType): Promise<ResultData<InsertResult>> {
@@ -437,8 +441,10 @@ class LocalStore implements AbstractDB {
     return del(this.core, options);
   }
 
-  update(options: UpdateType): Promise<ResultData<UpdateResult>> {
-    return update(this.core, options);
+  update<R = unknown>(
+    options: UpdateType
+  ): Promise<ResultData<UpdateResult<R>>> {
+    return update(this.core, options) as Promise<ResultData<UpdateResult<R>>>;
   }
 
   isSupportMethod(methodName: string): boolean {
@@ -458,9 +464,9 @@ class LocalStore implements AbstractDB {
     });
   }
 
-  set(k: string, v: any) {
+  set(k: string, v: unknown) {
     try {
-      localStorage.setItem(k, v);
+      localStorage.setItem(k, String(v));
       return promiseResolve(true);
     } catch (error) {
       throw new Error(error as string);

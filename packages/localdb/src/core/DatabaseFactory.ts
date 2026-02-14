@@ -12,13 +12,14 @@ import { createStore } from './store';
 import DatabaseFactoryInterface from './DatabaseFactoryInterface';
 
 export type CursorCallBackValue = {
-  result: Record<string, any>;
+  result: Record<string, unknown>;
   delete: () => void;
-  update: (value: any) => void;
+  update: (value: Record<string, unknown>) => void;
   break: () => void;
 };
 
 export type CursorCallBack = (value: CursorCallBackValue) => Promise<boolean>;
+type DatabaseRow = Record<string, unknown>;
 
 class DatabaseFactory implements DatabaseFactoryInterface {
   storeNameMap: Map<string, CoreDataTablesStore> = new Map();
@@ -29,7 +30,7 @@ class DatabaseFactory implements DatabaseFactoryInterface {
   cursor!: (
     tableName: string,
     cb: (value: CursorCallBackValue) => Promise<boolean>
-  ) => Promise<any>;
+  ) => Promise<unknown>;
 
   constructor(databaseName?: string, value?: CoreData | null) {
     if (databaseName) {
@@ -185,7 +186,7 @@ class DatabaseFactory implements DatabaseFactoryInterface {
     });
   }
 
-  insert(tableName: string, values: Array<Record<string, any>>) {
+  insert(tableName: string, values: Array<DatabaseRow>) {
     if (!this.storeNameMap.has(tableName)) {
       error('No store found, name:' + tableName);
       return false;
@@ -209,7 +210,7 @@ class DatabaseFactory implements DatabaseFactoryInterface {
   }
 
   select(tableName: string) {
-    const datas: Array<Record<string, any>> = [];
+    const datas: Array<DatabaseRow> = [];
     this.cursor(tableName, async value => {
       datas.push(value.result);
       return false;
@@ -279,7 +280,7 @@ function cursor(
     }
 
     function updateRow(key: string) {
-      return function (value: any) {
+      return function (value: DatabaseRow) {
         data[key] = value;
       };
     }

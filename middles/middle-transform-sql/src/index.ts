@@ -1,15 +1,17 @@
 import { Context, isRequestContext, MiddleContext } from '@dswda/shared';
 
+type MiddlewareNext = () => unknown;
+
 function processRequest(context: MiddleContext) {
   return context;
 }
 
 export type TransformSQLOption = {
   type: string;
-  parm: any;
+  parm: unknown;
 };
 
-function setup(context: Context, next: Function) {
+function setup(context: Context, next: MiddlewareNext) {
   const { request } = context;
   if (!request || !isRequestContext(request)) {
     return next();

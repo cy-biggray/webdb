@@ -2,9 +2,9 @@ import { Field } from './field';
 import { Join } from './join';
 import { Where } from './where';
 
-// Having 条件类型（预留，暂未实现）
+// Having 当前沿用字符串表达，和 groupBy 一样由上层直接透传。
 /** @public */
-export type Having = Record<string, unknown>;
+export type Having = string;
 /** @public */
 export type GroupBy = string; // table1 | table1,table2...table<n>
 

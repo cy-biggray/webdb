@@ -5,18 +5,24 @@ export interface TableInfo {
   fields: Array<string>;
 }
 
+type TempTableRecord = Record<string, unknown>;
+type TempTableOptions = {
+  _tables?: Array<unknown>;
+};
+type FieldNameModifier = (field: string) => string;
+
 // 临时表数据 | 入参 | 查询结果
 
 class TempTable {
   intermediateTableName = '';
   intermediateFields: Array<string> = [];
   intermediateTables: Array<string> = [];
-  result: Array<object> = [];
-  options: any | undefined;
+  result: Array<TempTableRecord> = [];
+  options: TempTableOptions | undefined;
 
-  intermediateTableMap = new Map<string, object>();
+  intermediateTableMap = new Map<string, Record<string, string>>();
 
-  setResult(result: Array<object>) {
+  setResult(result: Array<TempTableRecord>) {
     this.result = result;
     return this;
   }
@@ -26,12 +32,12 @@ class TempTable {
   }
 
   setOptions<T>(options: T) {
-    this.options = options;
+    this.options = options as TempTableOptions;
     return this;
   }
 
-  getOptions() {
-    return this.options;
+  getOptions<T = TempTableOptions>() {
+    return this.options as T | undefined;
   }
 
   tableSize(): number {
@@ -50,7 +56,7 @@ class TempTable {
     }
     this.intermediateTables.push(name);
     if (!fields.length) return this;
-    const intermediateTableFields: Record<string, any> = {};
+    const intermediateTableFields: Record<string, string> = {};
     for (let index = 0; index < fields.length; index++) {
       const field = fields[index];
       if (hasOwn(intermediateTableFields, field)) {
@@ -86,10 +92,10 @@ class TempTable {
   }
 
   generateEmptyObjectsBaseedOnFields(
-    modifyFieldFn: Function = (field: string) => field
-  ): object {
+    modifyFieldFn: FieldNameModifier = (field: string) => field
+  ): TempTableRecord {
     if (!this.fields()) return {};
-    const emptyObject: Record<string, any> = {};
+    const emptyObject: TempTableRecord = {};
     this.fields().forEach(field => {
       emptyObject[modifyFieldFn(field)] = undefined;
     });

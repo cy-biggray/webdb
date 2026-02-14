@@ -1,7 +1,12 @@
 import { Constructor } from '@dswda/core';
 import { ExtractValue, collectionMethod, API } from '@dswda/types';
 import type { DswdaChain } from '.';
-import { ChainMethod, startMethod, updateStartMethods } from './registry';
+import {
+  ChainConstructorArgs,
+  ChainMethod,
+  startMethod,
+  updateStartMethods
+} from './registry';
 import { def, hasOwn, warnHandle } from '@dswda/shared';
 
 /** @internal */
@@ -27,18 +32,24 @@ type ChainMemberConfigValue = {
   memberType: ChainMemberConfigMember;
 };
 
+type RootChainConstructor = Constructor<DswdaChain, [api: API]>;
+type PluginChainConstructor = Constructor<
+  unknown,
+  [api: API, ...args: ChainConstructorArgs]
+>;
+
 class Proxy {
-  private Control: Constructor;
+  private Control: RootChainConstructor;
   private chain: DswdaChain | null = null;
   chainMember: Map<string, ChainMemberConfigValue> = new Map();
-  constructor(Control: Constructor, public options = {}) {
+  constructor(Control: RootChainConstructor, public options = {}) {
     this.Control = Control;
   }
 
   loadControl(api: API, plugins: ChainMethod) {
     // if (!this.Control) return this.chain;
     updateStartMethods(plugins);
-    this.chain = new this.Control(api) as DswdaChain;
+    this.chain = new this.Control(api);
     return this.chain;
   }
 
@@ -76,7 +87,7 @@ class Proxy {
     return this;
   }
 
-  initNormalMember(Control: Constructor) {
+  initNormalMember(Control: RootChainConstructor) {
     for (const memberName of Object.getOwnPropertyNames(Control.prototype)) {
       if (nativeAttributeMap.has(memberName)) continue;
       const desc = Object.getOwnPropertyDescriptor(
@@ -100,7 +111,7 @@ class Proxy {
     }
   }
 
-  initStaticMember(Control: Constructor) {
+  initStaticMember(Control: RootChainConstructor) {
     for (const memberName of Object.getOwnPropertyNames(Control)) {
       if (nativeAttributeMap.has(memberName)) continue;
       const desc = Object.getOwnPropertyDescriptor(Control, memberName);
@@ -123,11 +134,11 @@ class Proxy {
 }
 
 /** @public */
-export function createProxy(Chain: Constructor) {
+export function createProxy(Chain: RootChainConstructor) {
   let plugins: ChainMethod = {};
 
   class ProxyInstance {
-    static useChain(name: string, plugin: Constructor) {
+    static useChain(name: string, plugin: PluginChainConstructor) {
       plugins[name] = plugin;
       return ProxyInstance;
     }

@@ -9,7 +9,7 @@ import DeleteChain from './chain/delete-chain';
 import { hasOwn } from '@dswda/shared';
 import { API, DataBase } from '@dswda/types';
 import CreateChain from './chain/create-chain';
-import { ChainPlugin, startMethod } from './registry';
+import { ChainConstructorArgs, ChainPlugin, startMethod } from './registry';
 
 /** @public */
 export type ConnectorMethods = 'select' | 'insert' | 'update' | 'del';
@@ -23,9 +23,14 @@ interface DswdaChain extends Omit<API, ConnectorMethods> {
   create(table: string): CreateChain;
 }
 
+type MethodChainConstructor = Constructor<
+  unknown,
+  [api: API, ...args: ChainConstructorArgs]
+>;
+
 /** @public */
 class DswdaChain {
-  initialValue: any;
+  initialValue: unknown;
   public plugins: ChainPlugin = [];
   api: API;
   constructor(api: API) {
@@ -39,10 +44,10 @@ class DswdaChain {
     }
   }
 
-  loadMethodChain(method: string, ChainApi: Constructor) {
+  loadMethodChain(method: string, ChainApi: MethodChainConstructor) {
     Object.defineProperty(this, method, {
       // 重写方法的参数由 interface 中定义。根据组合的方法定义。
-      value: (...args: Array<any>) => {
+      value: (...args: ChainConstructorArgs) => {
         return new ChainApi(this.api, ...args);
       },
       configurable: false,

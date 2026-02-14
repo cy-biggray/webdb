@@ -46,10 +46,12 @@ function mergeWhat(
 function printCallStack(): string {
   try {
     throw new Error();
-  } catch (e: any) {
-    return e.stack || '';
+  } catch (error: unknown) {
+    if (error instanceof Error) {
+      return error.stack || '';
+    }
+    return '';
   }
-  return '';
 }
 
 function cleanResource(filePath: string, recursive = true) {

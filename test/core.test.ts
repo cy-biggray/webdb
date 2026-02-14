@@ -2,8 +2,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   AbstractDB,
   AcceptType,
+  JoinType,
   ResultCode,
+  ReturnType,
   SupportCapacity,
+  WhereField,
   type AlterTable,
   type DataBase,
   type DatabaseDeleteResult,
@@ -28,12 +31,14 @@ import {
   type Middle,
   type Next
 } from '../packages/shared/src';
+import type { OperationArgs } from '../packages/core/src/common';
 
 class MemoryCoreStore extends AbstractDB {
   name = 'memory-core';
   accept = AcceptType.STORE;
-  calls: Array<{ type: string; args: unknown[] }> = [];
+  calls: Array<{ type: string; args: OperationArgs }> = [];
   supported = new Set<string>([
+    SupportCapacity.CREATE_DB,
     SupportCapacity.INIT_DB,
     SupportCapacity.SELECT,
     SupportCapacity.INSERT,
@@ -45,7 +50,7 @@ class MemoryCoreStore extends AbstractDB {
 
   private resolve<R = unknown>(
     type: string,
-    args: unknown[]
+    args: OperationArgs
   ): Promise<ResultData<R>> {
     this.calls.push({ type, args });
     return Promise.resolve({
@@ -290,5 +295,349 @@ describe('core app', () => {
         args: ['demo-db']
       }
     ]);
+  });
+
+  it('narrows core helper guards for store, plugin and return results', async () => {
+    const {
+      checkPlugin,
+      checkStore,
+      returnAbnormalParameters,
+      returnNormalParameters
+    } = await import('../packages/core/src/help');
+    const validStore: unknown = new MemoryCoreStore();
+    const invalidStore: unknown = { name: 'fake-store' };
+    const validPlugin: unknown = {
+      name: 'plugin-a',
+      type: 1,
+      instance: () => ({})
+    };
+    const invalidPlugin: unknown = {
+      name: '',
+      type: 1,
+      instance: () => ({})
+    };
+    const normalResult = {
+      type: 1,
+      data: { from: 'users' }
+    };
+    const errorResult = {
+      type: 2,
+      message: 'invalid'
+    };
+
+    expect(checkStore(validStore)).toBe(true);
+    expect(checkStore(invalidStore)).toBe(false);
+    expect(checkPlugin(validPlugin)).toBe(true);
+    expect(checkPlugin(invalidPlugin)).toBe(false);
+    expect(returnNormalParameters(normalResult)).toBe(true);
+    expect(returnAbnormalParameters(errorResult)).toBe(true);
+
+    if (checkStore(validStore)) {
+      const narrowedStore: AbstractDB = validStore;
+      expect(narrowedStore.name).toBe('memory-core');
+    }
+    if (checkPlugin(validPlugin)) {
+      const pluginName: string = validPlugin.name;
+      expect(pluginName).toBe('plugin-a');
+    }
+    if (returnNormalParameters(normalResult)) {
+      expect(normalResult.data).toEqual({ from: 'users' });
+    }
+    if (returnAbnormalParameters(errorResult)) {
+      expect(errorResult.message).toBe('invalid');
+    }
+  });
+
+  it('normalizes where, join and field options with stable edge cases', async () => {
+    const {
+      normalizeOptionField,
+      normalizeOptionFields,
+      normalizeOptionJoin,
+      normalizeOptionJoinMeta,
+      normalizeOptionWhere,
+      normalizeOptionWhereMeta
+    } = await import('../packages/core/src/help');
+
+    expect(
+      normalizeOptionWhereMeta({
+        age: { attr: WhereField.GREATER_THAN, value: 0 },
+        enabled: { attr: WhereField.EQUAL, value: false },
+        nickname: { attr: WhereField.EQUAL, value: '' },
+        missing: { attr: WhereField.EQUAL, value: undefined }
+      })
+    ).toEqual({
+      age: { attr: WhereField.GREATER_THAN, value: 0 },
+      enabled: { attr: WhereField.EQUAL, value: false },
+      nickname: { attr: WhereField.EQUAL, value: '' }
+    });
+
+    expect(
+      normalizeOptionWhere([
+        { age: { attr: WhereField.GREATER_THAN, value: 0 } },
+        { invalid: { attr: 'bad', value: 1 } }
+      ])
+    ).toEqual([{ age: { attr: WhereField.GREATER_THAN, value: 0 } }, {}]);
+
+    expect(
+      normalizeOptionJoinMeta({
+        name: 'profiles',
+        on: [{ userId: { attr: WhereField.EQUAL, value: 0 } }]
+      })
+    ).toEqual({
+      name: 'profiles',
+      as: undefined,
+      type: JoinType.INNER_JOIN,
+      on: [{ userId: { attr: WhereField.EQUAL, value: 0 } }]
+    });
+
+    expect(
+      normalizeOptionJoin([
+        {
+          name: 'profiles',
+          on: [{ userId: { attr: WhereField.EQUAL, value: false } }]
+        },
+        { name: '', type: JoinType.LEFT_JOIN }
+      ])
+    ).toEqual([
+      {
+        name: 'profiles',
+        as: undefined,
+        type: JoinType.INNER_JOIN,
+        on: [{ userId: { attr: WhereField.EQUAL, value: false } }]
+      }
+    ]);
+
+    expect(normalizeOptionField('id')).toEqual({ name: 'id', as: '' });
+    expect(normalizeOptionField({ name: 'user.name', as: 'name' })).toEqual({
+      name: 'user.name',
+      as: 'name'
+    });
+    expect(normalizeOptionField({ name: '' })).toBeUndefined();
+
+    expect(
+      normalizeOptionFields([
+        { name: 'id' },
+        { name: 'nickname', as: 'name' },
+        '*',
+        { name: '' }
+      ])
+    ).toEqual([{ name: '*', as: '' }]);
+
+    const normalResult = {
+      type: ReturnType.PARAM as const,
+      data: {
+        where: normalizeOptionWhere([
+          { age: { attr: WhereField.GREATER_THAN, value: 0 } }
+        ])
+      }
+    };
+    expect(normalResult.data.where).toEqual([
+      { age: { attr: WhereField.GREATER_THAN, value: 0 } }
+    ]);
+  });
+
+  it('normalizes main query entrypoints without mutating caller input', async () => {
+    const {
+      normalizeDeleteOptions,
+      normalizeInsertOptions,
+      normalizeOptionHaving,
+      normalizeSelectOptions,
+      normalizeUpdateOptions
+    } = await import('../packages/core/src/help');
+
+    const rawSelect = {
+      from: 'users',
+      fields: ['id', { name: 'nickname', as: 'name' }, { bad: true }],
+      join: [
+        {
+          name: 'profiles',
+          on: [{ userId: { attr: WhereField.EQUAL, value: 0 } }]
+        }
+      ],
+      where: [{ enabled: { attr: WhereField.EQUAL, value: false } }],
+      order: 'id',
+      limit: '1, 2'
+    };
+    const selectResult = normalizeSelectOptions(rawSelect);
+    expect(selectResult).toEqual({
+      type: ReturnType.PARAM,
+      data: {
+        from: 'users',
+        fields: [
+          { name: 'id', as: '' },
+          { name: 'nickname', as: 'name' }
+        ],
+        join: [
+          {
+            name: 'profiles',
+            as: undefined,
+            type: JoinType.INNER_JOIN,
+            on: [{ userId: { attr: WhereField.EQUAL, value: 0 } }]
+          }
+        ],
+        where: [{ enabled: { attr: WhereField.EQUAL, value: false } }],
+        order: { field: 'id', sequence: 'asc' },
+        limit: '1, 2'
+      }
+    });
+    expect(selectResult.data).not.toBe(rawSelect);
+    expect(rawSelect).toEqual({
+      from: 'users',
+      fields: ['id', { name: 'nickname', as: 'name' }, { bad: true }],
+      join: [
+        {
+          name: 'profiles',
+          on: [{ userId: { attr: WhereField.EQUAL, value: 0 } }]
+        }
+      ],
+      where: [{ enabled: { attr: WhereField.EQUAL, value: false } }],
+      order: 'id',
+      limit: '1, 2'
+    });
+
+    expect(normalizeOptionHaving('count(id) > 1')).toBe('count(id) > 1');
+    expect(normalizeOptionHaving({ count: 1 })).toBeUndefined();
+
+    const rawUpdate = {
+      from: 'users',
+      set: { enabled: false },
+      where: [{ enabled: { attr: WhereField.EQUAL, value: false } }]
+    };
+    const updateResult = normalizeUpdateOptions(rawUpdate);
+    expect(updateResult).toEqual({
+      type: ReturnType.PARAM,
+      data: {
+        from: 'users',
+        set: { enabled: false },
+        where: [{ enabled: { attr: WhereField.EQUAL, value: false } }]
+      }
+    });
+    expect(updateResult.data).not.toBe(rawUpdate);
+    expect(rawUpdate).toEqual({
+      from: 'users',
+      set: { enabled: false },
+      where: [{ enabled: { attr: WhereField.EQUAL, value: false } }]
+    });
+
+    expect(normalizeDeleteOptions('users')).toEqual({
+      type: ReturnType.NONE,
+      data: { from: 'users' }
+    });
+
+    const rawInsert = {
+      into: 'users',
+      values: [{ id: 1 }, null, { name: 'alice' }]
+    };
+    const insertResult = normalizeInsertOptions(rawInsert);
+    expect(insertResult).toEqual({
+      type: ReturnType.PARAM,
+      data: {
+        into: 'users',
+        values: [{ id: 1 }, { name: 'alice' }]
+      }
+    });
+    expect(insertResult.data).not.toBe(rawInsert);
+    expect(rawInsert).toEqual({
+      into: 'users',
+      values: [{ id: 1 }, null, { name: 'alice' }]
+    });
+  });
+
+  it('normalizes database entrypoint args without mutating source options', async () => {
+    const { appStart, createAPP } = await import('../packages/core/src');
+    const { normalizeDatabaseOptions } = await import(
+      '../packages/core/src/help'
+    );
+
+    const rawOptions = {
+      dname: 'demo_db',
+      version: 2,
+      tables: {
+        users: '++id,name'
+      }
+    };
+
+    const normalizedFromObject = normalizeDatabaseOptions([rawOptions]);
+    expect(normalizedFromObject).toEqual({
+      dname: 'demo_db',
+      version: 2,
+      tables: [
+        {
+          name: 'users',
+          auto: true,
+          primaryKey: 'id',
+          fields: [{ name: 'id' }, { name: 'name' }]
+        }
+      ]
+    });
+    expect(rawOptions).toEqual({
+      dname: 'demo_db',
+      version: 2,
+      tables: {
+        users: '++id,name'
+      }
+    });
+
+    expect(
+      normalizeDatabaseOptions(['demo_db', { users: '++id,name' }, 3])
+    ).toEqual({
+      dname: 'demo_db',
+      version: 3,
+      tables: [
+        {
+          name: 'users',
+          auto: true,
+          primaryKey: 'id',
+          fields: [{ name: 'id' }, { name: 'name' }]
+        }
+      ]
+    });
+
+    const app = createAPP();
+    const store = new MemoryCoreStore();
+    app.useStore(store);
+    app.setStore(store.name);
+    const db = appStart(app);
+
+    await expect(
+      db.createDB('demo_db', { users: '++id,name' })
+    ).resolves.toMatchObject({ type: ResultCode.SUCCESS });
+    await expect(db.initDB(rawOptions)).resolves.toMatchObject({
+      type: ResultCode.SUCCESS
+    });
+
+    expect(store.calls[0]).toMatchObject({
+      type: SupportCapacity.CREATE_DB,
+      args: [
+        {
+          dname: 'demo_db',
+          tables: [
+            {
+              name: 'users',
+              auto: true,
+              primaryKey: 'id',
+              fields: [{ name: 'id' }, { name: 'name' }]
+            }
+          ]
+        }
+      ]
+    });
+    expect(store.calls[1]).toMatchObject({
+      type: SupportCapacity.INIT_DB,
+      args: [
+        {
+          dname: 'demo_db',
+          version: 2,
+          tables: [
+            {
+              name: 'users',
+              auto: true,
+              primaryKey: 'id',
+              fields: [{ name: 'id' }, { name: 'name' }]
+            }
+          ]
+        }
+      ]
+    });
   });
 });

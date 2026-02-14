@@ -1,7 +1,7 @@
 import { hasOwn, promise, promiseResolve } from '@dswda/shared';
 import { WhereManager } from './where';
 import { JoinType, DeleteType } from '@dswda/types';
-import { CustomCursor } from '../definition/store';
+import { CustomCursor, CursorResult } from '../definition/store';
 import { WhereRaw } from './where/help';
 
 export function deleteAll(store: IDBObjectStore) {
@@ -22,7 +22,7 @@ export async function processDeleteLogic(
   const deleteScheduler = async function (
     cursor: CustomCursor,
     whereRawList: WhereRaw[]
-  ): Promise<Array<object>> {
+  ): Promise<CursorResult> {
     const innerCursor = cursor.cursor;
     if (!(innerCursor instanceof IDBCursorWithValue)) {
       return [];

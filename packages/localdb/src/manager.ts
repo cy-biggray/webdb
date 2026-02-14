@@ -121,9 +121,17 @@ function getTableFieldType(fields: Array<TableFieldMeta> | null | undefined) {
 }
 
 function createInnerTable(databaseName: string, tables: Array<Table>) {
-  const tms: Array<Record<string, any>> = [];
+  const tms: Array<{
+    databaseName: string;
+    tableName?: string;
+    fields?: Record<string, TableFieldType>;
+  }> = [];
   for (let index = 0; index < tables.length; index++) {
-    const tm: Record<string, any> = {
+    const tm: {
+      databaseName: string;
+      tableName?: string;
+      fields?: Record<string, TableFieldType>;
+    } = {
       databaseName
     };
     const tableStru = tables[index];

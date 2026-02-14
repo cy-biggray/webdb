@@ -10,7 +10,7 @@ import {
 import { checkDeleteOption } from '../help';
 import TempTable from './TempTable';
 import Core from '../core';
-import { CustomCursor, WhereManager } from './where';
+import { CursorResult, CustomCursor, WhereManager } from './where';
 import { WhereRaw } from './where/help';
 
 export function del(core: Core, options?: DeleteType | string) {
@@ -62,7 +62,7 @@ export function processDeleteLogic(core: Core, option?: DeleteType) {
   const deleteScheduler = async function (
     cursor: CustomCursor,
     WhereRaw: WhereRaw[]
-  ): Promise<Array<object>> {
+  ): Promise<CursorResult> {
     const innerCursor = cursor.cursor!;
 
     if (!WhereRaw.length) {

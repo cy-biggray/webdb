@@ -2,13 +2,13 @@ import { AbstractDatabaseOptional, AbstractDB } from './implement';
 
 /** @public */
 export type ExtractKValueType<T> = {
-  [K in keyof T as T[K] extends (...args: any[]) => any
+  [K in keyof T as T[K] extends (...args: Array<never>) => unknown
     ? K
-    : never]: T[K] extends (...args: any[]) => infer R ? R : never;
+    : never]: T[K] extends (...args: Array<never>) => infer R ? R : never;
 };
 /** @public */
 export type ExtractAllKValueType<T> = {
-  [K in keyof T as T[K] extends any ? K : never]: T[K] extends any
+  [K in keyof T as T[K] extends unknown ? K : never]: T[K] extends unknown
     ? T[K]
     : never;
 };
@@ -29,7 +29,7 @@ export type ExtractValue<T> = T extends { [K in keyof T]: infer R } ? R : never;
 export type ExtractValueType<T> = ExtractValue<ExtractKValueType<T>>;
 /** @public */
 export type UnionToIntersection<U> = (
-  U extends any ? (k: U) => void : never
+  U extends unknown ? (k: U) => void : never
 ) extends (k: infer I) => void
   ? I
   : never;
@@ -42,7 +42,9 @@ export type CamelCaseToSnakeCase<S extends string> =
     : '';
 /** @public */
 export type extraKeyAsKey<T> = {
-  [K in keyof T as T[K] extends (...args: any[]) => any ? K : never]: K;
+  [K in keyof T as T[K] extends (...args: Array<never>) => unknown
+    ? K
+    : never]: K;
 };
 
 /** @public */

@@ -2,7 +2,6 @@ import {
   customObject,
   getLength,
   hasOwn,
-  isArray,
   mergeObject,
   MultiValueQueryIndex,
   promise,
@@ -20,14 +19,26 @@ import {
 import { checkSelectOptions } from '../help';
 import TempTable from './TempTable';
 import Core from '../core';
-import { CursorCallBackValue } from '../core/DatabaseFactory';
 import { WhereRaw } from './where/help';
-import { CustomCursor, WhereManager } from './where';
+import {
+  CursorRecord,
+  CursorResult,
+  CustomCursor,
+  hasCursorValue,
+  isCursorRecord,
+  WhereManager
+} from './where';
 import { diffTypesOfJoin } from './join';
 import { processFields } from './datascraps';
 
-export function collectionResult(result: Array<any>) {
-  const queryData: Array<any> = [];
+type QueryRecord = object;
+type FlattenableQueryData = Array<QueryRecord | Array<QueryRecord>>;
+
+// join/where 组合阶段可能返回嵌套数组，这里先统一拍平成单层结果再继续投影。
+export function collectionResult(
+  result: FlattenableQueryData
+): Array<QueryRecord> {
+  const queryData: Array<QueryRecord> = [];
   if (!getLength(result)) {
     return queryData;
   }
@@ -35,7 +46,7 @@ export function collectionResult(result: Array<any>) {
   // process select
   for (let i = 0; i < result.length; i++) {
     const item = result[i];
-    if (isArray(item)) {
+    if (Array.isArray(item)) {
       queryData.push(...item);
       continue;
     }
@@ -50,8 +61,8 @@ export async function select(core: Core, options: QueryOptions) {
     if (!queryOptions) {
       return callBackOptions.error('Parameter error');
     }
-    let result: Array<any> = [];
-    let tableIndex: MultiValueQueryIndex;
+    let result: CursorResult = [];
+    let tableIndex: MultiValueQueryIndex<object>;
     const tempTable = new TempTable();
 
     tempTable.setResult(result).setOptions<SelectOption>(queryOptions);
@@ -59,8 +70,8 @@ export async function select(core: Core, options: QueryOptions) {
     function detectingTableRowData(
       cursor: CustomCursor,
       whereRawList: Array<WhereRaw>,
-      JoinType: JoinType.CROSS_JOIN
-    ): Array<object> {
+      joinType: JoinType
+    ): CursorResult {
       if (!getLength(result)) {
         return diffTypesOfJoin(
           cursor,
@@ -68,7 +79,7 @@ export async function select(core: Core, options: QueryOptions) {
           tempTable,
           whereRawList,
           undefined,
-          JoinType
+          joinType
         );
       }
       if (!whereRawList.length) {
@@ -78,13 +89,13 @@ export async function select(core: Core, options: QueryOptions) {
           tempTable,
           [],
           undefined,
-          JoinType
+          joinType
         );
       }
       if (!tableIndex) {
-        tableIndex = new MultiValueQueryIndex().arrayToIndex<
+        tableIndex = new MultiValueQueryIndex<
           (typeof result)[0]
-        >(
+        >().arrayToIndex(
           whereRawList.map(whereRaw => whereRaw.vStore + '.' + whereRaw.v),
           result
         );
@@ -95,20 +106,20 @@ export async function select(core: Core, options: QueryOptions) {
         tempTable,
         whereRawList,
         tableIndex,
-        JoinType
+        joinType
       );
       return mergeData;
     }
 
     // 合并表数据
     function mergeTableData(
-      temporaryTableData: Array<object>,
-      tableList: Array<CursorCallBackValue>,
+      temporaryTableData: CursorResult,
+      tableList: Array<CursorRecord>,
       core: Core,
       tableName: string
     ) {
       if (!temporaryTableData.length || !tableList.length) return [];
-      const list: Array<object> = [];
+      const list: CursorResult = [];
       const tempTable = new TempTable();
       tempTable.add({
         name: tableName,
@@ -157,7 +168,7 @@ export async function select(core: Core, options: QueryOptions) {
       }
     }
 
-    function processDataScraps(queryData: Array<any>) {
+    function processDataScraps(queryData: Array<QueryRecord>) {
       if (!queryData.length) {
         callBackOptions.success(queryData);
         return true;
@@ -169,14 +180,14 @@ export async function select(core: Core, options: QueryOptions) {
       callBackOptions.success(queryData);
       return true;
     }
-    function checkWhere(cursor: CustomCursor) {
-      if (!hasOwn(cursor, 'cursorValue')) {
+    function checkWhere(cursor: CustomCursor): CursorResult {
+      if (!hasCursorValue(cursor) || !isCursorRecord(cursor.cursorValue)) {
         return [];
       }
       return [cursor.cursorValue];
     }
     function searchTableData(tableName: string) {
-      return promise<Array<any>>(async resolve => {
+      return promise<CursorResult>(async resolve => {
         tempTable.add({
           name: core.db.databaseName,
           fields: core.db.objectStoreNames()
@@ -206,7 +217,7 @@ export async function select(core: Core, options: QueryOptions) {
 }
 
 export function processSelectAll(core: Core, tableName: string) {
-  return promise((res, rej) => {
+  return promise<Array<CursorRecord>>((res, rej) => {
     try {
       const request = core.selectAll(tableName);
       res(request);
@@ -220,10 +231,14 @@ export function processSelect(
   core: Core,
   tableName: string,
   where: Where | undefined,
-  scheduler: (...args: Array<any>) => any,
+  scheduler: (
+    cursor: CustomCursor,
+    whereRaw: Array<WhereRaw>,
+    type: JoinType
+  ) => Promise<CursorResult> | CursorResult,
   type: JoinType = JoinType.INNER_JOIN,
   tempTable: TempTable
-) {
+): Promise<CursorResult> {
   if (!where || !where.length) {
     return processSelectAll(core, tableName);
   }
@@ -231,7 +246,7 @@ export function processSelect(
     cursor: CustomCursor,
     whereRaw: Array<WhereRaw>,
     type: JoinType
-  ): Promise<Array<object>> {
+  ): Promise<CursorResult> {
     return scheduler(cursor, whereRaw, type);
   };
 

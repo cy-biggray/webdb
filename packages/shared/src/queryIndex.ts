@@ -1,18 +1,18 @@
 import { isArray } from './utils';
 
-export class MultiValueQueryIndex {
-  index: Map<string, any>;
+type QueryIndexBucket<T extends object> = Record<string, Array<T>>;
+
+export class MultiValueQueryIndex<T extends object = Record<string, unknown>> {
+  index: Map<string, QueryIndexBucket<T>>;
   constructor() {
     this.index = new Map();
   }
 
   get keys() {
-    return Array.from(this.index.entries()).map((item: Array<any>) =>
-      item.shift()
-    );
+    return Array.from(this.index.keys());
   }
 
-  get(key = ''): Record<string, Array<object>> | undefined {
+  get(key = ''): QueryIndexBucket<T> | undefined {
     if (!key) return undefined;
     return this.index.get(key);
   }
@@ -22,51 +22,56 @@ export class MultiValueQueryIndex {
     return this.index.has(key);
   }
 
-  add<T extends Record<string, any>>(key: string, data: T) {
+  add(key: string, data: T): this {
     if (!this.index.has(key)) {
       this.index.set(key, {});
     }
     const indexValue = this.index.get(key);
+    if (!indexValue) {
+      return this;
+    }
 
     // 单表字段|临时表重复字段
-    const findData = data[key] || data[key.split('.').pop()!];
-    if (
-      Object.prototype.hasOwnProperty.call(
-        indexValue,
-        data[key] || data[key.split('.').pop()!]
-      )
-    ) {
-      indexValue[findData].push(data);
+    const dataRecord = data as Record<string, unknown>;
+    const findData = dataRecord[key] ?? dataRecord[key.split('.').pop()!];
+    const indexField = String(findData);
+    if (Object.prototype.hasOwnProperty.call(indexValue, indexField)) {
+      indexValue[indexField].push(data);
     } else {
-      indexValue[findData] = [data];
+      indexValue[indexField] = [data];
     }
     return this;
   }
 
-  arrayToIndex<T extends Record<string, any>>(
-    keys: string | Array<string>,
-    arr: Array<T>
-  ): this {
+  arrayToIndex(keys: string | Array<string>, arr: Array<T>): this {
     if (!arr.length) return this;
     for (let index = 0; index < arr.length; index++) {
       const data = arr[index];
       if (isArray(keys)) {
-        (keys as Array<string>).map(key => this.add<T>(key, data));
+        keys.map(key => this.add(key, data));
       } else {
-        this.add<T>(keys as string, data);
+        this.add(keys, data);
       }
     }
     return this;
   }
 
-  value(key: string, ...args: string[]) {
-    let value = this.index.get(key);
-    if (!args.length) return value;
-    for (let index = 0; index < Array.from(args).length; index++) {
-      const childKey = Array.from(args)[index];
-      value = value[childKey] ?? undefined;
+  value(
+    key: string,
+    ...args: string[]
+  ): QueryIndexBucket<T> | Array<T> | undefined {
+    let value: unknown = this.index.get(key);
+    if (!args.length) {
+      return value as QueryIndexBucket<T> | Array<T> | undefined;
     }
-    return value;
+    for (let index = 0; index < args.length; index++) {
+      const childKey = args[index];
+      if (!value || typeof value !== 'object') {
+        return undefined;
+      }
+      value = (value as Record<string, unknown>)[childKey] ?? undefined;
+    }
+    return value as Array<T> | QueryIndexBucket<T> | undefined;
   }
 
   [Symbol.iterator]() {
@@ -76,7 +81,7 @@ export class MultiValueQueryIndex {
       next() {
         if (index < entries.length) {
           return {
-            value: entries[index++].pop(),
+            value: entries[index++][1],
             done: false
           };
         } else {

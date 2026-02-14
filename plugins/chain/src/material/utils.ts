@@ -1,25 +1,47 @@
 import { assign, hasOwn, isArray, isObject, isString } from '@dswda/shared';
-import { WhereField, WhereUple } from '@dswda/types';
+import { Operator, WhereField, WhereUple } from '@dswda/types';
 
-// export function normalizeConditionOptions(arg1: any, arg2: any, arg3: any) {}
-export function normalizeConditionOptions(...args: Array<any>) {
-  if (arguments.length === 1) {
+export type ConditionValue = unknown;
+export type ConditionTuple = [WhereField, ConditionValue];
+export type ConditionValueTuple = [ConditionValue, WhereField];
+export type ConditionMap = Record<string, ConditionValue | ConditionTuple>;
+export type ConditionArgs =
+  | [condition: ConditionMap]
+  | [field: string, value: ConditionValue]
+  | [field: string, operator: Operator, value: ConditionValue];
+
+function isWhereField(value: unknown): value is WhereField {
+  return (
+    isString(value) && Object.values(WhereField).some(item => item === value)
+  );
+}
+
+export function normalizeConditionOptions(...args: ConditionArgs) {
+  if (args.length === 1) {
     return normalizeConditionOptionsForOne(args[0]);
   }
-  if (arguments.length === 2) {
+  if (args.length === 2) {
     return normalizeConditionOptionsForTwo(args[0], args[1]);
   }
-  if (arguments.length === 3) {
+  if (args.length === 3) {
     return normalizeConditionOptionsForThree(args[0], args[1], args[2]);
   }
   return undefined;
 }
 
-function normalizeConditionOptionsForOne(arg: any) {
+function isWhereTuple(value: unknown): value is ConditionTuple {
+  return isArray(value) && value.length >= 2;
+}
+
+function isWhereValueTuple(value: unknown): value is ConditionValueTuple {
+  return isArray(value) && value.length >= 2;
+}
+
+function normalizeConditionOptionsForOne(arg: unknown): WhereUple | undefined {
   if (!isObject(arg)) {
     return undefined;
   }
-  const result = {};
+  const result: WhereUple = {};
   for (const key in arg) {
     const meta: WhereUple = {
       [key]: {
@@ -37,7 +59,7 @@ function normalizeConditionOptionsForOne(arg: any) {
       assign(result, meta);
       continue;
     }
-    if (isArray(value)) {
+    if (isWhereTuple(value)) {
       meta[key].attr = value[0];
       meta[key].value = value[1];
       assign(result, meta);
@@ -47,18 +69,21 @@ function normalizeConditionOptionsForOne(arg: any) {
   return result;
 }
 
-export function normalizeConditionOptionsForTwo(arg1: any, arg2: any) {
+export function normalizeConditionOptionsForTwo(
+  arg1: unknown,
+  arg2: unknown
+): WhereUple | undefined {
   if (!isString(arg1)) {
     return undefined;
   }
-  const result = {};
+  const result: WhereUple = {};
   const meta: WhereUple = {
     [arg1]: {
       attr: WhereField.EQUAL,
       value: undefined
     }
   };
-  if (isArray(arg2)) {
+  if (isWhereValueTuple(arg2)) {
     meta[arg1].value = arg2[0];
     meta[arg1].attr = arg2[1];
     assign(result, meta);
@@ -70,11 +95,11 @@ export function normalizeConditionOptionsForTwo(arg1: any, arg2: any) {
 }
 
 export function normalizeConditionOptionsForThree(
-  arg1: any,
-  arg2: any,
-  arg3: any
-) {
-  if (!isString(arg1)) {
+  arg1: unknown,
+  arg2: unknown,
+  arg3: unknown
+): WhereUple | undefined {
+  if (!isString(arg1) || !isWhereField(arg2)) {
     return undefined;
   }
   const result: WhereUple = {

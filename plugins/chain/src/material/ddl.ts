@@ -4,11 +4,14 @@ import {
   AlterTableType,
   DataBase,
   MaterialReturn,
-  RSA,
   Table
 } from '@dswda/types';
-import { Node } from './Node';
-import { normalizeStoreOptions, normalizeTableOptions } from '@dswda/shared';
+import { Node, readNodeSource } from './Node';
+import {
+  normalizeStoreOptions,
+  normalizeTableOptions,
+  StoreInfo
+} from '@dswda/shared';
 import {
   ACTION,
   ACTIONS,
@@ -68,17 +71,19 @@ export function table(name: string, define?: string): MaterialReturn {
     if (!options.fields) {
       options.fields = [];
     }
-    options.fields.push(node.source);
+    options.fields.push(
+      readNodeSource<NonNullable<Table['fields']>[number]>(node)
+    );
   }
 
-  function push(this: RSA, node: Node) {
+  function push(this: Table, node: Node) {
     const { name } = node;
     switch (name) {
       case AUTO:
-        options.auto = node.source;
+        this.auto = readNodeSource<Table['auto']>(node);
         break;
       case PRIMARY:
-        options.primaryKey = node.source;
+        this.primaryKey = readNodeSource<Table['primaryKey']>(node);
         break;
       case TABLE_FIELD:
         addTableField(node);
@@ -94,7 +99,7 @@ export function table(name: string, define?: string): MaterialReturn {
   };
 }
 
-export function store(info: RSA): MaterialReturn {
+export function store(info: StoreInfo): MaterialReturn {
   const options = normalizeStoreOptions(info);
   return {
     node: STORE,
@@ -111,19 +116,19 @@ export function createRoot(dbName: string): MaterialReturn {
     if (!options.tables) {
       options.tables = [];
     }
-    options.tables = options.tables.concat(node.source);
+    options.tables = options.tables.concat(readNodeSource<Table[]>(node));
   }
   function addTable(node: Node) {
     if (!options.tables) {
       options.tables = [];
     }
-    options.tables.push(node.source);
+    options.tables.push(readNodeSource<Table>(node));
   }
-  function push(this: RSA, node: Node) {
+  function push(this: DataBase, node: Node) {
     const { name } = node;
     switch (name) {
       case VERSION:
-        this.version = node.source;
+        this.version = readNodeSource<DataBase['version']>(node);
         break;
       case TABLE:
         addTable(node);
@@ -147,8 +152,8 @@ export function action(actionType: AlterTableType): MaterialReturn {
     action: actionType,
     field: { name: '' }
   };
-  function push(this: RSA, node: Node) {
-    this.field = node.source;
+  function push(this: AlterTableField, node: Node) {
+    this.field = readNodeSource<AlterTableField['field']>(node);
   }
   return {
     push,
@@ -176,13 +181,13 @@ export function alterRoot(tableName: string): MaterialReturn {
     if (!options.actions) {
       options.actions = [];
     }
-    options.actions.push(node.source);
+    options.actions.push(readNodeSource<AlterTable['actions'][number]>(node));
   }
-  function push(this: RSA, node: Node) {
+  function push(this: AlterTable, node: Node) {
     const { name } = node;
     switch (name) {
       case ACTIONS:
-        options.actions = node.source;
+        this.actions = readNodeSource<AlterTable['actions']>(node);
         break;
       case ACTION:
         addAction(node);

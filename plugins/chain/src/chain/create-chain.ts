@@ -1,6 +1,7 @@
 import ChainStore from '../chain-store';
 
-import { DataBase, API, RSA } from '@dswda/types';
+import { DataBase, API } from '@dswda/types';
+import { StoreInfo } from '@dswda/shared';
 import {
   AUTO,
   createRoot,
@@ -10,13 +11,20 @@ import {
   TABLE_FIELD,
   VERSION
 } from '../material';
-import { Node } from '../material/Node';
+import { Node, readNodeSource } from '../material/Node';
 
-const createMethods = [VERSION, TABLE, STORE, AUTO, PRIMARY, TABLE_FIELD];
+const createMethods = [
+  VERSION,
+  TABLE,
+  STORE,
+  AUTO,
+  PRIMARY,
+  TABLE_FIELD
+] as const;
 
 interface CreateChain {
   version(v: number): this;
-  store(info: RSA): this;
+  store(info: StoreInfo): this;
   table(name: string, define?: string): this;
   tableField(fieldName: string, unique?: boolean): this;
   auto(): this;
@@ -33,7 +41,7 @@ class CreateChain extends ChainStore {
   }
 
   normalizeOptions(): DataBase {
-    return this.rootNode.source;
+    return readNodeSource<DataBase>(this.rootNode);
   }
 
   async end() {

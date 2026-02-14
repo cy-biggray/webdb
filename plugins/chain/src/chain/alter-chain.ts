@@ -10,9 +10,16 @@ import {
   TABLE,
   TABLE_FIELD
 } from '../material';
-import { Node } from '../material/Node';
+import { Node, readNodeSource } from '../material/Node';
 
-const alterMethods = [ACTION, ACTIONS, TABLE, AUTO, PRIMARY, TABLE_FIELD];
+const alterMethods = [
+  ACTION,
+  ACTIONS,
+  TABLE,
+  AUTO,
+  PRIMARY,
+  TABLE_FIELD
+] as const;
 
 interface AlterChain {
   action(action: AlterTableType): this;
@@ -33,7 +40,7 @@ class AlterChain extends ChainStore {
   }
 
   normalizeOptions(): AlterTable {
-    return this.rootNode.source;
+    return readNodeSource<AlterTable>(this.rootNode);
   }
 
   async end() {

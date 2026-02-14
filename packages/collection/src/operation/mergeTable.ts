@@ -1,11 +1,11 @@
 export class MergeTableOptions {
-  tables = new Map<string, object>();
+  tables = new Map<string, Record<string, string>>();
   tableName = new Map<string, boolean>();
 
-  add(name: string, table: Array<any>) {
+  add(name: string, table: Array<Record<string, unknown>>) {
     if (!name || !Array.isArray(table) || !table.length) return;
     const tableMeta = table[0];
-    const keys: typeof tableMeta = {};
+    const keys: Record<string, string> = {};
     for (const key in tableMeta) {
       keys[key] = key;
     }
@@ -15,7 +15,7 @@ export class MergeTableOptions {
 
   modifyTableField(tableName: string, key: string, newKey: string) {
     if (!this.tables.has(tableName)) return false;
-    const keys: Record<string, any> = this.tables.get(tableName)!;
+    const keys = this.tables.get(tableName)!;
     keys![key] = newKey;
     this.tables.set(tableName, keys!);
   }
@@ -26,7 +26,7 @@ export class MergeTableOptions {
   }
 
   clean() {
-    this.tables = new Map<string, object>();
+    this.tables = new Map<string, Record<string, string>>();
   }
 
   getKeysByName(name: string) {
@@ -35,8 +35,7 @@ export class MergeTableOptions {
   }
 
   getTrueField(tableName: string, field: string): string {
-    const tableKey: Record<string, any> | undefined | false =
-      this.getKeysByName(tableName)!;
+    const tableKey = this.getKeysByName(tableName);
     if (!tableKey) return '';
     return tableKey[field];
   }

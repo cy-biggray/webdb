@@ -5,7 +5,14 @@ import {
   checkUpdateOption
 } from '../help';
 import { deleteAll, processDeleteLogic } from './delete';
-import { CustomCursor, openStore } from '../definition/store';
+import {
+  CustomCursor,
+  CursorRecord,
+  CursorResult,
+  hasCursorValue,
+  isCursorRecord,
+  openStore
+} from '../definition/store';
 import {
   SetMeta,
   UpdateType,
@@ -22,11 +29,9 @@ import {
   ResultInsert,
   ResultDelete,
   ResultUpdate,
-  InsertResult,
   DeleteResult,
   UpdateResult,
-  ResultDQL,
-  RSA
+  ResultDQL
 } from '@dswda/types';
 import { processSelectAll, processSelect } from './select';
 import { processUpdateLogic } from './update';
@@ -48,6 +53,9 @@ import { WhereRaw } from './where/help';
 import { diffTypesOfJoin } from './join';
 import { processFields } from './datascraps';
 
+type QueryRecord = CursorRecord;
+type FlattenableQueryData = Array<QueryRecord | CursorResult>;
+
 export function isInsertValueType(value: InsertTypeMeta) {
   if (!value || !isObject(value)) return false;
   return true;
@@ -58,8 +66,9 @@ export function isUpdateSetMetaType(updateSetMeta: SetMeta) {
   return true;
 }
 
-function collectionResult(result: Array<any>) {
-  const queryData: Array<any> = [];
+// join/where 组合阶段可能返回嵌套数组，这里先统一拍平成单层结果再继续投影。
+function collectionResult(result: FlattenableQueryData): CursorResult {
+  const queryData: CursorResult = [];
   if (!getLength(result)) {
     return queryData;
   }
@@ -67,7 +76,7 @@ function collectionResult(result: Array<any>) {
   // process select
   for (let i = 0; i < result.length; i++) {
     const item = result[i];
-    if (isArray(item)) {
+    if (Array.isArray(item)) {
       queryData.push(...item);
       continue;
     }
@@ -114,8 +123,8 @@ export async function select(options: QueryOptions) {
       callBackOptions.error('Parameter error');
       return;
     }
-    let result: Array<RSA> = [];
-    let tableIndex: MultiValueQueryIndex;
+    let result: CursorResult = [];
+    let tableIndex: MultiValueQueryIndex<CursorRecord>;
     const tempTable = new TempTable();
 
     tempTable.setResult(result).setOptions<SelectOption>(queryOptions);
@@ -123,8 +132,8 @@ export async function select(options: QueryOptions) {
     function detectingTableRowData(
       cursor: CustomCursor,
       whereRawList: Array<WhereRaw>,
-      JoinType: JoinType.CROSS_JOIN
-    ): Array<RSA> {
+      joinType: JoinType
+    ): CursorResult {
       if (!getLength(result)) {
         return diffTypesOfJoin(
           cursor,
@@ -132,8 +141,8 @@ export async function select(options: QueryOptions) {
           tempTable,
           whereRawList,
           undefined,
-          JoinType
-        );
+          joinType
+        ) as CursorResult;
       }
       if (!whereRawList.length) {
         return diffTypesOfJoin(
@@ -142,13 +151,13 @@ export async function select(options: QueryOptions) {
           tempTable,
           [],
           undefined,
-          JoinType
-        );
+          joinType
+        ) as CursorResult;
       }
       if (!tableIndex) {
-        tableIndex = new MultiValueQueryIndex().arrayToIndex<
+        tableIndex = new MultiValueQueryIndex<
           (typeof result)[0]
-        >(
+        >().arrayToIndex(
           whereRawList.map(whereRaw => whereRaw.vStore + '.' + whereRaw.v),
           result
         );
@@ -159,18 +168,18 @@ export async function select(options: QueryOptions) {
         tempTable,
         whereRawList,
         tableIndex,
-        JoinType
-      );
+        joinType
+      ) as CursorResult;
       return mergeData;
     }
 
     function mergeTableData(
-      temporaryTableData: Array<object>,
-      tableList: Array<object>,
+      temporaryTableData: CursorResult,
+      tableList: Array<CursorRecord>,
       store: IDBObjectStore
-    ) {
+    ): CursorResult {
       if (!temporaryTableData.length || !tableList.length) return [];
-      const list: Array<object> = [];
+      const list: CursorResult = [];
       const tempTable = new TempTable();
       tempTable.add({
         name: store.name,
@@ -187,7 +196,7 @@ export async function select(options: QueryOptions) {
                 }
                 return field;
               })
-            )
+            ) as CursorRecord
           );
         });
       });
@@ -245,7 +254,7 @@ export async function select(options: QueryOptions) {
       );
     }
 
-    function processDataScraps(queryData: Array<any> | undefined) {
+    function processDataScraps(queryData: CursorResult | undefined) {
       if (!queryData || !queryData.length) {
         callBackOptions.success(queryData);
         return true;
@@ -257,8 +266,8 @@ export async function select(options: QueryOptions) {
       callBackOptions.success(queryData);
       return true;
     }
-    function checkWhere(cursor: CustomCursor) {
-      if (!hasOwn(cursor, 'cursorValue')) {
+    function checkWhere(cursor: CustomCursor): CursorResult {
+      if (!hasCursorValue(cursor) || !isCursorRecord(cursor.cursorValue)) {
         return [];
       }
       return [cursor.cursorValue];
@@ -318,7 +327,9 @@ export function update(options: UpdateType) {
     const tempTable = new TempTable();
     tempTable.setOptions<UpdateType>(data as UpdateType);
     const callBack = (data: UpdateResult) => {
-      const result = collectionResult(data) as UpdateResult;
+      const result = collectionResult(
+        data as FlattenableQueryData
+      ) as UpdateResult;
       callBackOptions.success(result);
     };
 

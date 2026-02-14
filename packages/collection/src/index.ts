@@ -205,16 +205,22 @@ function validAction(action: AlterTableType) {
 
 class Collection extends AbstractDB {
   name = name;
-  select(options: QueryOptions): Promise<ResultData<QueryResult>> {
-    return select(options as QueryOptions);
+  select<R = unknown>(
+    options: QueryOptions
+  ): Promise<ResultData<QueryResult<R>>> {
+    return select(options as QueryOptions) as Promise<
+      ResultData<QueryResult<R>>
+    >;
   }
 
   insert(options: InsertType): Promise<ResultData<InsertResult>> {
     return insert(options);
   }
 
-  update(options: UpdateType): Promise<ResultData<UpdateResult>> {
-    return update(options);
+  update<R = unknown>(
+    options: UpdateType
+  ): Promise<ResultData<UpdateResult<R>>> {
+    return update(options) as Promise<ResultData<UpdateResult<R>>>;
   }
 
   del(options: DeleteType): Promise<ResultData<DeleteResult>> {
@@ -263,9 +269,18 @@ class Collection extends AbstractDB {
     return resultCB<ResultDDL<OpenDBSuccess>>(
       ResultType.DDL,
       callBackOptions => {
+        if (!indexedDB) {
+          callBackOptions.error(
+            'The current environment does not support IndexedDB'
+          );
+          return;
+        }
         const idbOpenRequest = (dbReq = indexedDB.open(name, version));
         defineListener(doneOptions, 'WaitUpgrade', WaitUpgrade.NONE, {
           set(value) {
+            if (typeof value !== 'number') {
+              return;
+            }
             if (value & WaitUpgrade.DONE && doneOptions.done) {
               done();
             }
@@ -275,12 +290,12 @@ class Collection extends AbstractDB {
         function done() {
           callBackOptions.success({
             upgrade: !!(doneOptions.WaitUpgrade & WaitUpgrade.DONE),
-            databaseName: get(
+            databaseName: get<string, string>(
               idbOpenRequest,
               'result.name',
-              DataManager.db?.name
+              DataManager.db?.name || ''
             ),
-            version: get(
+            version: get<number, number>(
               idbOpenRequest,
               'result.result.version',
               DataManager.dbVersion()
@@ -375,6 +390,12 @@ class Collection extends AbstractDB {
     return resultCB<ResultDDL<DatabaseDeleteResult>>(
       ResultType.DDL,
       callBackOptions => {
+        if (!indexedDB) {
+          callBackOptions.error(
+            'The current environment does not support IndexedDB'
+          );
+          return;
+        }
         const delResult = indexedDB.deleteDatabase(name);
         delResult.onerror = function (event) {
           callBackOptions.error(event);

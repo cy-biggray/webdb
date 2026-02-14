@@ -1,4 +1,4 @@
 declare module '@dswda/parser' {
-  const parse: (sql: string) => any;
+  const parse: (sql: string) => unknown;
   export { parse };
 }

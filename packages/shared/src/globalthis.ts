@@ -1,5 +1,15 @@
-let _globalThis: any;
-export const globalthis = ((): any => {
+export type IndexedDBGlobal = typeof globalThis & {
+  mozIndexedDB?: IDBFactory;
+  webkitIndexedDB?: IDBFactory;
+  msIndexedDB?: IDBFactory;
+  webkitIDBTransaction?: typeof IDBTransaction;
+  msIDBTransaction?: typeof IDBTransaction;
+  webkitIDBKeyRange?: typeof IDBKeyRange;
+  msIDBKeyRange?: typeof IDBKeyRange;
+};
+
+let _globalThis: IndexedDBGlobal | undefined;
+export const globalthis = (() => {
   return (
     _globalThis ||
     (_globalThis =
@@ -11,6 +21,6 @@ export const globalthis = ((): any => {
         ? window
         : typeof global !== 'undefined'
         ? global
-        : {})
+        : ({} as IndexedDBGlobal))
   );
-})();
+})() as IndexedDBGlobal;

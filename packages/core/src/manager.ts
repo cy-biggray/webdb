@@ -45,14 +45,8 @@ import {
   normalizeSelectOptions,
   normalizeDatabaseOptions
 } from './help';
+import type { DatabaseEntryArgs, ExecuteDb, OperationArgs } from './common';
 import { APP } from './constructor';
-
-type ExecuteDb = <R = unknown>(
-  this: APP,
-  type: collectionMethod,
-  data: unknown[],
-  useWorker?: boolean
-) => Promise<ResultData<R>>;
 
 type GetActiveStore = () => AbstractDB | null;
 type SetCurrentActive = (store: AbstractDB) => void;
@@ -63,35 +57,26 @@ type SetCurrentActive = (store: AbstractDB) => void;
  */
 export function createExecManager(app: APP, executeDb: ExecuteDb) {
   const { config } = app;
+  const useWorker = config.model === UseModel.WORKER;
 
-  // 执行函数
-  const execDB = <R = unknown>(type: collectionMethod, data: unknown[]) => {
-    return executeDb.call(app, type, data, false) as Promise<ResultData<R>>;
-  };
-
-  const execWorker = <R = unknown>(type: collectionMethod, data: unknown[]) => {
-    return executeDb.call(app, type, data, true) as Promise<ResultData<R>>;
-  };
-
-  // 根据模式选择执行函数
-  let executeFn: <R = unknown>(
+  function executeWithApp<R = unknown>(
     type: collectionMethod,
-    data: unknown[]
-  ) => Promise<ResultData<R>>;
+    data: OperationArgs,
+    useWorker: boolean
+  ): Promise<ResultData<R>> {
+    return executeDb(type, data, useWorker);
+  }
 
-  if (config.model === UseModel.WORKER) {
+  if (useWorker) {
     initWorker();
-    executeFn = execWorker;
-  } else {
-    executeFn = execDB;
   }
 
   // 返回执行函数
   return function exec<R = unknown>(
     type: collectionMethod,
-    ...args: unknown[]
+    ...args: OperationArgs
   ): Promise<ResultData<R>> {
-    return executeFn<R>(type, args);
+    return executeWithApp<R>(type, args, useWorker);
   };
 }
 
@@ -127,7 +112,7 @@ export function createQueryManager(
     version: number
   ): Promise<ResultData<OpenDBSuccess>>;
   async function createDB(
-    ...args: unknown[]
+    ...args: DatabaseEntryArgs
   ): Promise<ResultData<OpenDBSuccess>> {
     const options = normalizeDatabaseOptions(args);
     if (!options) {
@@ -152,7 +137,7 @@ export function createQueryManager(
     version: number
   ): Promise<ResultData<OpenDBSuccess>>;
   async function initDB(
-    ...args: unknown[]
+    ...args: DatabaseEntryArgs
   ): Promise<ResultData<OpenDBSuccess>> {
     const options = normalizeDatabaseOptions(args);
     if (!options) {
@@ -222,16 +207,19 @@ export function createQueryManager(
     /**
      * 查询数据
      */
-    async select(
+    async select<R = unknown>(
       options: QueryOptions | string
-    ): Promise<ResultData<QueryResult>> {
+    ): Promise<ResultData<QueryResult<R>>> {
       const normalizedOptions = normalizeSelectOptions(options);
       if (normalizedOptions.type === ReturnType.ERROR) {
         return promiseReject(
           normalizedOptions.message || normalizedOptions.data
         );
       }
-      return exec<QueryResult>(SupportCapacity.SELECT, normalizedOptions.data);
+      return exec<QueryResult<R>>(
+        SupportCapacity.SELECT,
+        normalizedOptions.data
+      );
     },
 
     /**
@@ -250,14 +238,19 @@ export function createQueryManager(
     /**
      * 更新数据
      */
-    async update(options: UpdateType): Promise<ResultData<UpdateResult>> {
+    async update<R = unknown>(
+      options: UpdateType
+    ): Promise<ResultData<UpdateResult<R>>> {
       const normalizedOptions = normalizeUpdateOptions(options);
       if (normalizedOptions.type === ReturnType.ERROR) {
         return promiseReject(
           normalizedOptions.message || normalizedOptions.data
         );
       }
-      return exec<UpdateResult>(SupportCapacity.UPDATE, normalizedOptions.data);
+      return exec<UpdateResult<R>>(
+        SupportCapacity.UPDATE,
+        normalizedOptions.data
+      );
     },
 
     /**
@@ -277,8 +270,10 @@ export function createQueryManager(
     /**
      * 获取表中所有数据
      */
-    async get(tableName: string): Promise<ResultData<QueryResult>> {
-      return this.select({ from: tableName });
+    async get<R = unknown>(
+      tableName: string
+    ): Promise<ResultData<QueryResult<R>>> {
+      return this.select<R>({ from: tableName });
     },
 
     /**

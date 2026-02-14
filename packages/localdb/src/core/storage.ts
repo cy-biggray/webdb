@@ -8,7 +8,6 @@ export interface AsyncStorage {
   key(index: number): Promise<string | null | undefined>;
   removeItem(key: string): Promise<void>;
   setItem(key: string, value: string): Promise<void>;
-  [name: string]: any | Promise<any>;
 }
 
 // export interface StorageFactoryInterface extends Storage {

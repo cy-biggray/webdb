@@ -6,6 +6,7 @@ import {
   checkMiddle,
   Compose,
   getLength,
+  Middle,
   MiddleConfig,
   storeType,
   StoreTypeConstructor,
@@ -21,10 +22,13 @@ export enum PluginType {
 export type DatabasePlugin = {
   type: PluginType;
   name: string;
-  instance: () => any;
+  instance: () => unknown;
 };
 
-export type Constructor<T = Record<string, any>> = new (...args: any[]) => T;
+export type Constructor<
+  T = unknown,
+  TArgs extends unknown[] = unknown[]
+> = new (...args: TArgs) => T;
 
 export interface DatabaseContext {
   middles: Array<MiddleConfig>;
@@ -40,7 +44,7 @@ export interface APP {
   _context: DatabaseContext;
   use: (plugin: DatabasePlugin) => APP;
   useStore: (store: AbstractDB) => APP;
-  addMiddle: (middle: MiddleConfig) => APP;
+  addMiddle: (middle: MiddleConfig | Middle) => APP;
   setStore: (storeName: string) => boolean;
   storeKeys?: Array<string>;
 }
@@ -79,15 +83,15 @@ export function createAPP() {
       this.storeType.set(store.name, store);
       return this;
     },
-    addMiddle(middle: MiddleConfig) {
+    addMiddle(middle: MiddleConfig | Middle) {
       const normalMiddle = checkMiddle(middle);
       if (!normalMiddle) return this;
       const isExistMiddle = context.middles.filter(
-        middle => middle.name === (normalMiddle as MiddleConfig)?.name
+        middle => middle.name === normalMiddle.name
       );
       if (getLength(isExistMiddle))
-        warnHandle(`middle ${middle.name || ''} exist `);
-      context.middles.push(normalMiddle as MiddleConfig);
+        warnHandle(`middle ${normalMiddle.name || ''} exist `);
+      context.middles.push(normalMiddle);
       return this;
     },
     setStore(storeName: string) {

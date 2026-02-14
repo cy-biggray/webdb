@@ -1,4 +1,4 @@
-import { JoinType, RSA } from '@dswda/types';
+import { JoinType } from '@dswda/types';
 import {
   hasOwn,
   clone,
@@ -10,61 +10,81 @@ import {
   objectClean,
   isObject
 } from '@dswda/shared';
-import { CustomCursor } from '../../definition/store';
+import {
+  CustomCursor,
+  CursorRecord,
+  CursorResult,
+  CursorValue,
+  hasCursorValue,
+  hasViolatingValue,
+  isCursorRecord
+} from '../../definition/store';
 import TempTable from '../TempTable';
 import { WhereRaw } from '../where/help';
 
+type JoinRecord = Record<string, unknown>;
+type JoinValueField = 'cursorValue' | 'violatingValue';
+type JoinIndexBucket = Record<string, CursorResult>;
+
+function readIndexBucketValue(
+  bucket: JoinIndexBucket | undefined,
+  value: unknown
+): CursorResult {
+  if (!bucket) return [];
+  return bucket[String(value)] || [];
+}
+
 function checkForFieldRepeatability(
   cursor: CustomCursor,
-  hasField: Function,
-  field?: string
+  hasField: (field: string) => boolean,
+  field?: JoinValueField
 ) {
-  let value: any;
+  let value: CursorValue | undefined;
   const { tableName, cursorValue } = cursor || {};
   if (field) {
-    // @ts-ignore
     value = cursor[field];
   } else {
     value = cursorValue;
   }
   if (!isObject(value)) return;
-  for (const key in value) {
+  const recordValue = value as JoinRecord;
+  for (const key in recordValue) {
     if (hasField(key)) {
-      value[tableName + '.' + key] = value[key];
-      delete value[key];
+      recordValue[tableName + '.' + key] = recordValue[key];
+      delete recordValue[key];
     }
   }
 }
 
 export function processJoin(
   cursor: CustomCursor,
-  temporaryTableData: Array<object>,
+  temporaryTableData: CursorResult,
   tempTable: TempTable,
   whereRawList: Array<WhereRaw>,
-  tableIndex: MultiValueQueryIndex | undefined
-) {
+  tableIndex: MultiValueQueryIndex<CursorRecord> | undefined
+): CursorResult {
   if (!getLength(temporaryTableData)) {
     return [];
   }
-  const { cursorValue } = cursor;
-  if (!cursorValue) return [];
+  if (!hasCursorValue(cursor) || !isCursorRecord(cursor.cursorValue)) return [];
+  const cursorValue = cursor.cursorValue;
   checkForFieldRepeatability(cursor, (field: string) =>
     hasOwn(temporaryTableData[0], field)
   );
 
   if (!getLength(whereRawList)) {
-    const result: Array<object> = [];
+    const result: CursorResult = [];
     temporaryTableData.forEach(raw => {
-      result.push(mergeObject(raw, cursorValue));
+      result.push(mergeObject(raw, cursorValue) as CursorRecord);
     });
     return result;
   }
 
-  let findResult: Array<object> = [];
+  let findResult: CursorResult = [];
   let isSearch = false;
   for (let index = 0; index < whereRawList.length; index++) {
     const raw: WhereRaw = whereRawList[index];
-    let curValue: any = [];
+    let curValue: unknown = [];
     const {
       find: findValue,
       value,
@@ -73,15 +93,19 @@ export function processJoin(
 
     if (searchValue) {
       // 克隆数据避免引用问题
-      findValue && (findResult = findResult.concat(clone(value)));
+      const searchResult = Array.isArray(value)
+        ? (clone(value) as CursorResult)
+        : [];
+      findValue && (findResult = findResult.concat(searchResult));
       continue;
     }
     if (!findValue) return [];
     curValue = value;
 
     if (findResult.length) {
-      findResult = findResult.filter((item: Record<typeof raw.v, any>) => {
-        const res = item[raw.v] === curValue;
+      findResult = findResult.filter(item => {
+        const joinItem = item as JoinRecord;
+        const res = joinItem[raw.v] === curValue;
         return res;
       });
       continue;
@@ -92,7 +116,7 @@ export function processJoin(
 
     const resultRawIndexData = tableIndex!.get(raw.vStore + '.' + raw.v);
     if (!resultRawIndexData) return [];
-    const find = resultRawIndexData[curValue];
+    const find = readIndexBucketValue(resultRawIndexData, curValue);
     if (!find) return [];
     // 克隆数据避免引用问题
     findResult = findResult.concat(clone(find));
@@ -100,36 +124,34 @@ export function processJoin(
   }
   return !findResult.length
     ? []
-    : findResult.map(item => assign(item, cursorValue));
+    : findResult.map(item => assign(item, cursorValue) as CursorRecord);
 }
 
 type FindValue = {
   find: boolean;
-  value?: any;
+  value?: unknown;
   search: boolean; // 是否搜索临时表数据
 };
-function findKStore(cursorValue: Record<string, any>, whereRaw: WhereRaw) {
-  if (!cursorValue) return undefined;
+function findKStore(cursorValue: object, whereRaw: WhereRaw) {
+  if (!isObject(cursorValue)) return undefined;
+  const value = cursorValue as CursorRecord;
   // 优先使用短字段名，fallback 到带表名前缀的字段
-  return (
-    cursorValue[whereRaw.k] || cursorValue[whereRaw.kStore + '.' + whereRaw.k]
-  );
+  return value[whereRaw.k] || value[whereRaw.kStore + '.' + whereRaw.k];
 }
-function findVStore(cursorValue: Record<string, any>, whereRaw: WhereRaw) {
-  if (!cursorValue) return undefined;
+function findVStore(cursorValue: object, whereRaw: WhereRaw) {
+  if (!isObject(cursorValue)) return undefined;
+  const value = cursorValue as CursorRecord;
   // 优先使用短字段名，fallback 到带表名前缀的字段
-  return (
-    cursorValue[whereRaw.v] || cursorValue[whereRaw.vStore + '.' + whereRaw.v]
-  );
+  return value[whereRaw.v] || value[whereRaw.vStore + '.' + whereRaw.v];
 }
 
 function getCurValue(
-  cursorValue: RSA,
+  cursorValue: CursorRecord,
   whereRaw: WhereRaw,
-  temporaryTableData: Array<object>,
-  tableIndex?: MultiValueQueryIndex | undefined
+  temporaryTableData: CursorResult,
+  tableIndex?: MultiValueQueryIndex<CursorRecord> | undefined
 ): FindValue {
-  let value: Array<any> = [];
+  let value: unknown;
 
   function findTemporaryTableData(whereRaw: WhereRaw): FindValue {
     if (!tableIndex) {
@@ -147,8 +169,7 @@ function getCurValue(
     const collectionResult =
       tableIndex.get(whereRaw.v) ||
       tableIndex.get(whereRaw.vStore + '.' + whereRaw.v);
-    const value =
-      (collectionResult && collectionResult[whereRaw.originValue]) || [];
+    const value = readIndexBucketValue(collectionResult, whereRaw.originValue);
     return { find: true, value, search: true };
   }
   if (!hasOwn(whereRaw, 'originValue')) {
@@ -174,12 +195,19 @@ function getCurValue(
 
 export function processRightJoin(
   cursor: CustomCursor,
-  temporaryTableData: Array<object>,
+  temporaryTableData: CursorResult,
   tempTable: TempTable,
   whereRawList: Array<WhereRaw>,
-  tableIndex: MultiValueQueryIndex | undefined
-) {
-  const { cursorValue, violatingValue } = cursor;
+  tableIndex: MultiValueQueryIndex<CursorRecord> | undefined
+): CursorResult {
+  const cursorValue =
+    hasCursorValue(cursor) && isCursorRecord(cursor.cursorValue)
+      ? cursor.cursorValue
+      : undefined;
+  const violatingValue =
+    hasViolatingValue(cursor) && isCursorRecord(cursor.violatingValue)
+      ? cursor.violatingValue
+      : undefined;
   if (!cursorValue && !getLength(temporaryTableData)) {
     return [];
   }
@@ -190,6 +218,9 @@ export function processRightJoin(
     return diffData();
   }
   if (!cursorValue) {
+    if (!violatingValue) {
+      return [];
+    }
     checkForFieldRepeatability(
       cursor,
       (field: string) => tempTable.hasField(field),
@@ -199,47 +230,50 @@ export function processRightJoin(
       mergeObject(
         tempTable.generateEmptyObjectsBaseedOnFields(),
         violatingValue
-      )
+      ) as CursorRecord
     ];
   }
+  const currentCursorValue = cursorValue;
 
   if (!getLength(temporaryTableData)) {
     return [
-      mergeObject(tempTable.generateEmptyObjectsBaseedOnFields(), cursorValue)
+      mergeObject(
+        tempTable.generateEmptyObjectsBaseedOnFields(),
+        currentCursorValue
+      ) as CursorRecord
     ];
   }
 
-  function diffData() {
+  function diffData(): CursorResult {
     if (!getLength(whereRawList)) {
-      const result: Array<object> = [];
+      const result: CursorResult = [];
       temporaryTableData.forEach(raw => {
-        result.push(mergeObject(raw, cursorValue));
+        result.push(mergeObject(raw, currentCursorValue) as CursorRecord);
       });
       return result;
     }
 
-    let findResult: Array<object> = [];
+    let findResult: CursorResult = [];
     let isSearch = false;
     for (let index = 0; index < whereRawList.length; index++) {
       const whereRaw: WhereRaw = whereRawList[index];
 
-      let curValue: any;
-      getCurValue(cursorValue, whereRaw, temporaryTableData, tableIndex);
+      let curValue: unknown;
+      getCurValue(currentCursorValue, whereRaw, temporaryTableData, tableIndex);
       if (whereRaw.originValue) {
         curValue = whereRaw.originValue;
       } else {
         curValue =
-          cursorValue[whereRaw.k] ||
-          cursorValue[whereRaw.kStore + '.' + whereRaw.k];
+          currentCursorValue[whereRaw.k] ||
+          currentCursorValue[whereRaw.kStore + '.' + whereRaw.k];
       }
 
       if (findResult.length) {
-        findResult = findResult.filter(
-          (item: Record<typeof whereRaw.v, any>) => {
-            const res = item[whereRaw.v] === curValue;
-            return res;
-          }
-        );
+        findResult = findResult.filter(item => {
+          const joinItem = item as JoinRecord;
+          const res = joinItem[whereRaw.v] === curValue;
+          return res;
+        });
         continue;
       }
 
@@ -247,8 +281,8 @@ export function processRightJoin(
         return [
           mergeObject(
             tempTable.generateEmptyObjectsBaseedOnFields(),
-            cursorValue
-          )
+            currentCursorValue
+          ) as CursorRecord
         ];
       }
 
@@ -259,18 +293,18 @@ export function processRightJoin(
         return [
           mergeObject(
             tempTable.generateEmptyObjectsBaseedOnFields(),
-            cursorValue
-          )
+            currentCursorValue
+          ) as CursorRecord
         ];
       }
 
-      const find = resultRawIndexData[curValue];
+      const find = readIndexBucketValue(resultRawIndexData, curValue);
       if (!find) {
         return [
           mergeObject(
             tempTable.generateEmptyObjectsBaseedOnFields(),
-            cursorValue
-          )
+            currentCursorValue
+          ) as CursorRecord
         ];
       }
       // 克隆数据避免引用问题
@@ -281,20 +315,20 @@ export function processRightJoin(
       ? [
           mergeObject(
             tempTable.generateEmptyObjectsBaseedOnFields(),
-            cursorValue
-          )
+            currentCursorValue
+          ) as CursorRecord
         ]
-      : findResult.map(item => ({ ...item, ...cursorValue }));
+      : findResult.map(item => ({ ...item, ...currentCursorValue }));
   }
   return [];
 }
 
 export function processLeftJoin(
   cursor: CustomCursor,
-  temporaryTableData: Array<object>,
+  temporaryTableData: CursorResult,
   tempTable: TempTable,
   whereRawList: Array<WhereRaw>
-): Array<object> {
+): CursorResult {
   if (!getLength(temporaryTableData)) {
     return [];
   }
@@ -303,7 +337,7 @@ export function processLeftJoin(
     cursorValue,
     tempTable: customTemporaryTableManage
   } = cursor;
-  if (!cursorValue) {
+  if (!Array.isArray(cursorValue)) {
     const emptyField =
       customTemporaryTableManage?.generateEmptyObjectsBaseedOnFields(function (
         field: string
@@ -316,14 +350,14 @@ export function processLeftJoin(
         return field;
       });
     return temporaryTableData.map(item => {
-      return mergeObject(item, emptyField!);
+      return mergeObject(item, emptyField!) as CursorRecord;
     });
   }
 
   if (!getLength(whereRawList)) {
-    const result: Array<object> = [];
+    const result: CursorResult = [];
     temporaryTableData.forEach(raw => {
-      cursorValue.forEach((value: Record<string, any>) => {
+      cursorValue.forEach((value: JoinRecord) => {
         // 55555
         for (const key in value) {
           if (hasOwn(raw, key)) {
@@ -331,7 +365,7 @@ export function processLeftJoin(
             delete value[key];
           }
         }
-        result.push(mergeObject(raw, value));
+        result.push(mergeObject(raw, value) as CursorRecord);
       });
     });
     return result;
@@ -347,17 +381,20 @@ export function processLeftJoin(
 
 function mergeTableDataByLeftJoin(
   cursor: CustomCursor,
-  temporaryTableData: Array<object>,
+  temporaryTableData: CursorResult,
   tempTable: TempTable,
   whereRawList: Array<WhereRaw>
-) {
+): CursorResult {
   const {
     tableName,
     cursorValue,
     tempTable: customTemporaryTableManage
   } = cursor;
-  let list: Array<object> = [];
-  function createEmptyObject(leftData: object): object {
+  if (!Array.isArray(cursorValue)) {
+    return [];
+  }
+  let list: CursorResult = [];
+  function createEmptyObject(leftData: CursorRecord): CursorRecord {
     const emptyObjecgt =
       customTemporaryTableManage!.generateEmptyObjectsBaseedOnFields(function (
         field: string
@@ -371,9 +408,9 @@ function mergeTableDataByLeftJoin(
     return emptyObjecgt;
   }
   temporaryTableData.forEach(leftData => {
-    let result: Array<object> = [];
+    let result: CursorResult = [];
     for (let index = 0; index < cursorValue.length; index++) {
-      const rightData: object = cursorValue[index];
+      const rightData: CursorRecord = cursorValue[index];
       const { skip, result: MultipleData } = matchesMultipleConditions(
         leftData,
         rightData
@@ -385,7 +422,9 @@ function mergeTableDataByLeftJoin(
       }
     }
     if (!result.length) {
-      list = list.concat(mergeObject(leftData, createEmptyObject(leftData)!));
+      list = list.concat(
+        mergeObject(leftData, createEmptyObject(leftData)!) as CursorRecord
+      );
     } else {
       list = list.concat(result);
     }
@@ -393,10 +432,10 @@ function mergeTableDataByLeftJoin(
   return list;
 
   function matchesMultipleConditions(
-    leftData: Record<string, any>,
-    rightData: Record<string, any>
+    leftData: JoinRecord,
+    rightData: JoinRecord
   ) {
-    const result: Array<any> = [];
+    const result: CursorResult = [];
     for (let index = 0; index < whereRawList.length; index++) {
       const whereRaw: WhereRaw = whereRawList[index];
       const rightValue = findKStore(rightData, whereRaw);
@@ -431,41 +470,41 @@ function mergeTableDataByLeftJoin(
         delete rightData[key];
       }
     }
-    result.push(mergeObject(leftData, rightData));
+    result.push(mergeObject(leftData, rightData) as CursorRecord);
     return { result, skip: false };
   }
 }
 
 export function processCrossJoin(
   cursor: CustomCursor,
-  temporaryTableData: Array<object>,
+  temporaryTableData: CursorResult,
   tempTable: TempTable,
   whereRawList: Array<WhereRaw>,
-  tableIndex: MultiValueQueryIndex | undefined
-): Array<object> {
+  tableIndex: MultiValueQueryIndex<CursorRecord> | undefined
+): CursorResult {
   if (!getLength(temporaryTableData)) {
     return [];
   }
 
   const { cursorValue } = cursor;
 
-  if (!cursorValue) return [];
+  if (!cursorValue || !isCursorRecord(cursorValue)) return [];
   checkForFieldRepeatability(cursor, (field: string) =>
     hasOwn(temporaryTableData[0], field)
   );
   if (!getLength(whereRawList)) {
-    const result: Array<object> = [];
+    const result: CursorResult = [];
     temporaryTableData.forEach(raw => {
-      result.push(mergeObject(raw, cursorValue));
+      result.push(mergeObject(raw, cursorValue) as CursorRecord);
     });
     return result;
   }
 
-  let findResult: Array<object> = [];
+  let findResult: CursorResult = [];
   let isSearch = false;
   for (let index = 0; index < whereRawList.length; index++) {
     const raw: WhereRaw = whereRawList[index];
-    let curValue: any = [];
+    let curValue: unknown = [];
     const {
       find: findValue,
       value,
@@ -474,15 +513,19 @@ export function processCrossJoin(
 
     if (searchValue) {
       // 克隆数据避免引用问题
-      findValue && (findResult = findResult.concat(clone(value)));
+      const searchResult = Array.isArray(value)
+        ? (clone(value) as CursorResult)
+        : [];
+      findValue && (findResult = findResult.concat(searchResult));
       continue;
     }
     if (!findValue) return [];
     curValue = value;
 
     if (findResult.length) {
-      findResult = findResult.filter((item: Record<string, any>) => {
-        const res = item[raw.v] === curValue;
+      findResult = findResult.filter(item => {
+        const joinItem = item as JoinRecord;
+        const res = joinItem[raw.v] === curValue;
         return res;
       });
       continue;
@@ -493,7 +536,7 @@ export function processCrossJoin(
 
     const resultRawIndexData = tableIndex!.get(raw.vStore + '.' + raw.v);
     if (!resultRawIndexData) return [];
-    const find = resultRawIndexData[curValue];
+    const find = readIndexBucketValue(resultRawIndexData, curValue);
     if (!find) return [];
     // 克隆数据避免引用问题
     findResult = findResult.concat(clone(find));
@@ -507,12 +550,12 @@ export function processCrossJoin(
 
 export function diffTypesOfJoin(
   cursor: CustomCursor,
-  temporaryTableData: Array<any>,
+  temporaryTableData: CursorResult,
   tempTable: TempTable,
   whereRawList: Array<WhereRaw>,
-  tableIndex: MultiValueQueryIndex | undefined,
+  tableIndex: MultiValueQueryIndex<CursorRecord> | undefined,
   joinType: JoinType = JoinType.CROSS_JOIN
-): Array<object> {
+): CursorResult {
   switch (joinType) {
     case JoinType.CROSS_JOIN:
       return processCrossJoin(

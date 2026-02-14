@@ -17,8 +17,10 @@ export type MiddleContext<TData = unknown> = {
   result: MiddleContextResult<TData>;
 };
 
+export type RequestMiddleData = Array<unknown>;
+
 export type Context = {
-  request: MiddleContext<unknown[]> | undefined;
+  request: MiddleContext<RequestMiddleData> | undefined;
   response: MiddleContext | undefined;
 };
 
@@ -34,9 +36,14 @@ export type MiddleConfig = {
   type?: MiddleContextType;
   setup: Middle;
 };
-export function isMiddleModel(model: string) {
-  const mMap = { pre: 'pre', normal: 'normal', last: 'last' };
-  return hasOwn(mMap, model);
+const middleModels = {
+  pre: 'pre',
+  normal: 'normal',
+  last: 'last'
+} as const;
+
+export function isMiddleModel(model: string): model is MiddleModel {
+  return hasOwn(middleModels, model);
 }
 
 export function isPreMiddleModel(model: string) {
@@ -48,11 +55,15 @@ export function isNormalMiddleModel(model: string) {
 export function isLastMiddleModel(model: string) {
   return model === 'last';
 }
-export function isRequestMiddle(middleType: string | undefined) {
+export function isRequestMiddle(
+  middleType: string | undefined
+): middleType is MiddleContextType.REQUEST {
   if (!middleType) return false;
   return middleType === MiddleContextType.REQUEST;
 }
-export function isResponseMiddle(middleType: string | undefined) {
+export function isResponseMiddle(
+  middleType: string | undefined
+): middleType is MiddleContextType.RESPONSE {
   if (!middleType) return false;
   return middleType === MiddleContextType.RESPONSE;
 }
@@ -67,8 +78,8 @@ export function getEnumKeys<T>(enumObj: T) {
   return Object.keys(enumObj as unknown as object).map(key => key);
 }
 
-export function isMiddleType(type: string): Boolean {
-  return (getEnumValues(MiddleContextType) as string[]).includes(type);
+export function isMiddleType(type: string): type is MiddleContextType {
+  return isRequestMiddle(type) || isResponseMiddle(type);
 }
 
 export function pickMiddle(middles: Array<MiddleConfig>): Array<Middle> {
@@ -139,24 +150,33 @@ export function sortMiddle(middles: Array<MiddleConfig> = []) {
   return requestMiddle.concat(responseMiddle);
 }
 
-export function parseRequestMiddle(context: MiddleContext, prop = '') {
+export function parseRequestMiddle<TData = RequestMiddleData>(
+  context: MiddleContext<TData> | undefined,
+  prop = ''
+) {
   if (!isRequestContext(context)) return undefined;
   return get(context, prop ? 'result.' + prop : 'result');
 }
 
-export function isRequestContext(context: MiddleContext) {
+export function isRequestContext<TData = RequestMiddleData>(
+  context: MiddleContext<TData> | undefined
+): context is MiddleContext<TData> {
+  if (!context) return false;
   const type = context.type;
   return type === MiddleContextType.REQUEST;
 }
 
-export function isResponseContext(context: MiddleContext) {
+export function isResponseContext<TData = unknown>(
+  context: MiddleContext<TData> | undefined
+): context is MiddleContext<TData> {
+  if (!context) return false;
   const type = context.type;
   return type === MiddleContextType.RESPONSE;
 }
 
 export function checkMiddle(
   middle: MiddleConfig | Middle
-): boolean | MiddleConfig {
+): MiddleConfig | false {
   if (isFunction(middle)) {
     return {
       name: middle.name,
@@ -174,20 +194,21 @@ export function checkMiddle(
     warnHandle('Middle setup does not exist or is not a function!');
     return false;
   }
-  const middleModel = (middle as MiddleConfig).model;
+  const normalizedMiddle: MiddleConfig = { ...middle };
+  const middleModel = normalizedMiddle.model;
   if (!middleModel || !isMiddleModel(middleModel)) {
     warnHandle(
       `The middle model does not exist or has been set to the to the default 'pre'`
     );
-    (middle as MiddleConfig).model = 'pre';
+    normalizedMiddle.model = 'pre';
   }
 
-  const middleType = (middle as MiddleConfig).type;
+  const middleType = normalizedMiddle.type;
   if (!middleType || !isMiddleType(middleType)) {
     warnHandle(
       `The middle model does not exist or has been set to the to the default 'MiddleContextType.REQUEST'`
     );
-    (middle as MiddleConfig).type = MiddleContextType.REQUEST;
+    normalizedMiddle.type = MiddleContextType.REQUEST;
   }
-  return middle as MiddleConfig;
+  return normalizedMiddle;
 }

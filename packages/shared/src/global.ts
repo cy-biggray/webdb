@@ -1,18 +1,24 @@
 import { globalthis } from './globalthis';
-const indexedDB: IDBFactory =
+const indexedDB: IDBFactory | undefined =
   globalthis.indexedDB ||
-  ((globalthis as any).mozIndexedDB as any) ||
-  (globalthis as any).webkitIndexedDB ||
-  (globalthis as any).msIndexedDB;
+  globalthis.mozIndexedDB ||
+  globalthis.webkitIndexedDB ||
+  globalthis.msIndexedDB;
 
-const transaction: IDBTransaction = (globalthis.IDBTransaction =
+const transaction =
   globalthis.IDBTransaction ||
   globalthis.webkitIDBTransaction ||
-  globalthis.msIDBTransaction);
+  globalthis.msIDBTransaction;
+if (transaction) {
+  globalthis.IDBTransaction = transaction;
+}
 
-const keyRange: IDBKeyRange = (globalthis.IDBKeyRange =
+const keyRange =
   globalthis.IDBKeyRange ||
   globalthis.webkitIDBKeyRange ||
-  globalthis.msIDBKeyRange);
+  globalthis.msIDBKeyRange;
+if (keyRange) {
+  globalthis.IDBKeyRange = keyRange;
+}
 
 export { indexedDB, transaction, keyRange };

@@ -1,10 +1,12 @@
-import { get, isObject, isRequestContext, MiddleContext } from '@dswda/shared';
+import { isRequestContext, MiddleContext } from '@dswda/shared';
+
+type MiddlewareNext = () => unknown;
 
 function processRequest(context: MiddleContext) {
   return context;
 }
 
-function setup(context: MiddleContext, next: Function) {
+function setup(context: MiddleContext, next: MiddlewareNext) {
   if (!isRequestContext(context)) {
     return next();
   }

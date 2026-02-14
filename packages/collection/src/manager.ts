@@ -147,9 +147,9 @@ async function insertDataForInnerDatabase(
 }
 
 function createInnerTable(databaseName: string, tables: Array<Table>) {
-  const tms: Array<Record<string, any>> = [];
+  const tms: Array<Record<string, unknown>> = [];
   for (let index = 0; index < tables.length; index++) {
-    const tm: Record<string, any> = {
+    const tm: Record<string, unknown> = {
       databaseName
     };
     const tableStru = tables[index];

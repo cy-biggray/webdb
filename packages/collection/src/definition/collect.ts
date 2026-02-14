@@ -1,5 +1,6 @@
 import { promise, promiseAll } from '@dswda/shared';
 import DataManager from '../dataManager';
+import { IDBValidKey } from './store';
 
 export function storeList(): Array<string> {
   const list: Array<string> = [];
@@ -22,15 +23,15 @@ export function getStore(name: string): boolean {
   return storeContainer().contains(name);
 }
 
-export function putStore(store: IDBObjectStore, key: string, value: any) {
+export function putStore(store: IDBObjectStore, key: string, value: unknown) {
   store.add(value, key);
 }
 
-export function addStore(store: IDBObjectStore, meta: object) {
-  return promise((res, rej) => {
-    const result = store.add(meta);
+export function addStore(store: IDBObjectStore, meta: Record<string, unknown>) {
+  return promise<IDBValidKey>((res, rej) => {
+    const result = store.add(meta) as IDBRequest<IDBValidKey>;
     result.onsuccess = function (event) {
-      res((event.target! as any).result);
+      res((event.target as IDBRequest<IDBValidKey>).result);
     };
     result.onerror = function () {
       rej();
@@ -40,9 +41,9 @@ export function addStore(store: IDBObjectStore, meta: object) {
 
 export function addStoreList(
   store: IDBObjectStore,
-  list: Array<object>
-): Promise<any> {
-  const pList: Array<Promise<any>> = [];
+  list: Array<Record<string, unknown>>
+): Promise<Array<IDBValidKey>> {
+  const pList: Array<Promise<IDBValidKey>> = [];
   list.forEach(storeMeta => {
     pList.push(addStore(store, storeMeta));
   });

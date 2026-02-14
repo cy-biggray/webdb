@@ -18,6 +18,6 @@ export default interface DatabaseFactoryInterface {
   //  游标遍历table数据
   cursor(
     tableName: string,
-    cb: (value: Record<string, any>) => Promise<boolean>
-  ): Promise<any>;
+    cb: (value: Record<string, unknown>) => Promise<boolean>
+  ): Promise<unknown>;
 }

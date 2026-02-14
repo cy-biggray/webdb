@@ -5,12 +5,14 @@ export enum Engine {
   SESSION = 'sessionStorage'
 }
 
+export type CoreRecord = Record<string, unknown>;
+
 export interface CoreDataTablesStore {
   init: number;
   primaryKey?: string;
-  fields: Record<string, any>;
+  fields: Record<string, unknown>;
   autoIncrement: boolean;
-  data: Record<string | number, Record<string, any>>;
+  data: Record<string | number, CoreRecord>;
 }
 
 export type CoreDataTables = Record<string, CoreDataTablesStore>;
@@ -26,25 +28,25 @@ export type CoreTarget = {
 };
 
 export type CoreError = {
-  target: any;
+  target: unknown;
 };
 
 export type CoreSuccess = {
   target: CoreTarget;
-  result: any;
+  result: CoreData | null | undefined;
 };
 
 export type CoreUpGradeNeeded = {
   oldVersion?: number | null;
   newVersion?: number;
   target: CoreTarget;
-  result: any;
+  result: CoreData | null | undefined;
 };
 
 export type CoreOpen<T> = {
-  onerror?: (this: T, ev: CoreError) => any | null;
-  onsuccess?: (this: T, ev: CoreSuccess) => any | null;
-  onupgradeneeded?: (this: T, ev: CoreUpGradeNeeded) => any | null;
+  onerror?: (this: T, ev: CoreError) => unknown | null;
+  onsuccess?: (this: T, ev: CoreSuccess) => unknown | null;
+  onupgradeneeded?: (this: T, ev: CoreUpGradeNeeded) => unknown | null;
   databaseName?: string;
   version?: number;
 };

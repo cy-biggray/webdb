@@ -1,13 +1,17 @@
-import { RSS, Table, TableFieldMeta } from '@dswda/types';
+import { Table, TableFieldMeta } from '@dswda/types';
 import { hasOwn, isObject, isString } from '../utils';
 import { assign } from '../assignJoin';
 
-export function normalizeStoreOptions(storeInfo: RSS) {
+export type StoreTableOptions = string | Partial<Table>;
+export type StoreInfo = Record<string, StoreTableOptions>;
+
+export function normalizeStoreOptions(storeInfo: unknown) {
   if (!isObject(storeInfo)) {
     return undefined;
   }
 
   const tables: Array<Table> = [];
+  const normalizedStoreInfo = storeInfo as StoreInfo;
   for (const tableName in storeInfo) {
     const tableMeta: Table = {
       name: tableName,
@@ -17,7 +21,7 @@ export function normalizeStoreOptions(storeInfo: RSS) {
     if (!hasOwn(storeInfo, tableName)) {
       continue;
     }
-    const tableDefine = storeInfo[tableName];
+    const tableDefine = normalizedStoreInfo[tableName];
     const tableDefineOptions = normalizeStoreTableDefineOptions(
       tableMeta,
       tableDefine
@@ -29,12 +33,13 @@ export function normalizeStoreOptions(storeInfo: RSS) {
   return tables;
 }
 
-function normalizeStoreTableDefineOptions(tableMeta: Table, options: any) {
+function normalizeStoreTableDefineOptions(tableMeta: Table, options: unknown) {
   if (isString(options)) {
     return normalizeStoreTableDefineOptionsOfString(tableMeta, options);
   }
   if (isObject(options)) {
-    return assign(tableMeta, options);
+    // create.store({ users: { ...table } }) 这类显式 table 定义，沿用已有对象合并逻辑。
+    return assign(tableMeta, options as Partial<Table>);
   }
   return undefined;
 }

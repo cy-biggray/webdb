@@ -1,6 +1,15 @@
 import { getKeys, hasOwn, isArray, isBaseType } from './utils';
 import { setFieldAs } from './setFieldAs';
 
+type AssignJoinRecord = Record<string, unknown>;
+type AssignJoinValue = AssignJoinRecord | Array<unknown>;
+type AssignDiffCallback = (
+  duplicated: boolean,
+  key: string,
+  value: unknown,
+  fieldName: string
+) => void;
+
 /**
  * 合并对象(有相同key,自动递增field(++n)) 类似object.assign
  *
@@ -13,32 +22,35 @@ import { setFieldAs } from './setFieldAs';
  */
 
 export function assignJoin(
-  target: any,
-  source: Array<any> | object,
-  diffCB?: Function
-) {
-  let res = target;
+  target: unknown,
+  source: Array<unknown> | object,
+  diffCB?: AssignDiffCallback
+): AssignJoinValue {
+  let res: AssignJoinValue =
+    target === null || isBaseType(target) || !target
+      ? {}
+      : (target as AssignJoinValue);
   if (target === null || isBaseType(target)) {
     res = {};
   }
-  if (!isArray(source)) source = [source];
+  const sourceList = isArray(source) ? source : [source];
 
-  for (let index = 0; index < (source as Array<any>).length; index++) {
-    // @ts-ignore
-    const item = source[index];
+  for (let index = 0; index < sourceList.length; index++) {
+    const item = sourceList[index];
     if (item === null || isBaseType(item)) continue;
+    const sourceItem = item as AssignJoinValue;
     for (const key in item) {
-      if (isArray(res) && isArray(item)) {
-        res.push(item[key]);
+      if (isArray(res) && isArray(sourceItem)) {
+        res.push(sourceItem[key]);
       } else if (hasOwn(res, key)) {
         const fieldName = setFieldAs(getKeys(res).join(','), key);
         if (!fieldName) continue;
 
-        diffCB && diffCB(true, key, item[key], fieldName);
-        res[fieldName] = item[key];
+        diffCB && diffCB(true, key, sourceItem[key], fieldName);
+        (res as AssignJoinRecord)[fieldName] = sourceItem[key];
       } else {
-        res[key] = item[key];
-        diffCB && diffCB(false, key, item[key], key);
+        (res as AssignJoinRecord)[key] = sourceItem[key];
+        diffCB && diffCB(false, key, sourceItem[key], key);
       }
     }
   }

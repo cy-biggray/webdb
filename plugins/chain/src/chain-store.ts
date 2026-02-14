@@ -1,10 +1,43 @@
 import { MaterialReturn } from '@dswda/types';
 import * as material from './material';
-import NodeQueue, { Node } from './material/Node';
+import NodeQueue, { Node, readNodeSource } from './material/Node';
 
-function checkFunction(methodName: string): boolean {
-  const method = (material as any)[methodName];
+type MaterialModule = typeof material;
+type MaterialMethodName = {
+  [K in keyof MaterialModule]: MaterialModule[K] extends (
+    ...args: infer _TArgs
+  ) => MaterialReturn
+    ? K
+    : never;
+}[keyof MaterialModule];
+
+type MaterialMethodMap = Pick<MaterialModule, MaterialMethodName>;
+
+function isMaterialMethodName(
+  methodName: string
+): methodName is MaterialMethodName {
+  const method = (material as Record<string, unknown>)[methodName];
   return typeof method === 'function';
+}
+
+function getMaterialMethod<K extends MaterialMethodName>(
+  methodName: K
+): MaterialMethodMap[K] {
+  return material[methodName] as MaterialMethodMap[K];
+}
+
+function registerMaterialMethod<K extends MaterialMethodName>(
+  target: ChainStore,
+  method: K
+) {
+  const materialMethod = getMaterialMethod(method) as (
+    ...args: Parameters<MaterialMethodMap[K]>
+  ) => MaterialReturn;
+  target[method] = (...args: Parameters<MaterialMethodMap[K]>) => {
+    const value = materialMethod(...args);
+    target.sourceStack.push(value);
+    return target;
+  };
 }
 
 /** @public */
@@ -13,27 +46,22 @@ class ChainStore {
   sourceStack: NodeQueue;
 
   // eslint-disable-next-line no-undef
-  [key: string]: any;
+  [key: string]: unknown;
   constructor(public rootNode: Node) {
     this.sourceStack = new NodeQueue();
   }
 
   //  finally param
-  view() {
+  view<T = unknown>(): T {
     // cover
-    return this.rootNode.source;
+    return readNodeSource<T>(this.rootNode);
   }
 
-  extend(methods: Array<string>) {
-    this.shorthands = methods;
-    methods.forEach((method: string) => {
-      if (checkFunction(method)) {
-        this[method] = (...args: Array<any>) => {
-          const value: MaterialReturn = (material as any)[method](...args);
-          this.sourceStack.push(value);
-          return this;
-        };
-      }
+  extend(methods: ReadonlyArray<string>) {
+    this.shorthands = [...methods];
+    methods.forEach(method => {
+      if (!isMaterialMethodName(method)) return;
+      registerMaterialMethod(this, method);
     });
   }
 

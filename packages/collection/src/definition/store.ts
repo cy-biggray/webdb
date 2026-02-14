@@ -8,7 +8,7 @@ import {
   PromiseReject
 } from '@dswda/shared';
 import TempTable from '../operation/TempTable';
-import { JoinType, IDBTransactionMode, RSA } from '@dswda/types';
+import { JoinType, IDBTransactionMode } from '@dswda/types';
 import { isLeftJoin } from '../common/utils';
 
 export type BufferSource = ArrayBufferView | ArrayBuffer;
@@ -22,13 +22,36 @@ export enum IDBCursorDirectionType {
   PREV_UNIQUE = 'prevunique'
 }
 
+export type CursorRecord = Record<string, unknown>;
+export type CursorRecordList = Array<CursorRecord>;
+export type CursorValue = CursorRecord | CursorRecordList;
+export type CursorResult = CursorRecordList;
+
 export type CustomCursor = {
   tableName: string;
-  cursorValue?: any;
+  cursorValue?: CursorValue;
   tempTable?: TempTable;
   cursor?: IDBCursorWithValue;
-  violatingValue?: any; // 不合法的数据。 rg: right join判断条件时，虽然简单查询条件不满足，但是仍然要返回当前行的合并数据
+  violatingValue?: CursorValue; // 不合法的数据。 rg: right join判断条件时，虽然简单查询条件不满足，但是仍然要返回当前行的合并数据
 };
+
+export type CursorValidator = (cursor: CustomCursor) => Promise<CursorResult>;
+
+export function hasCursorValue(
+  cursor: CustomCursor
+): cursor is CustomCursor & { cursorValue: CursorValue } {
+  return typeof cursor.cursorValue !== 'undefined';
+}
+
+export function hasViolatingValue(
+  cursor: CustomCursor
+): cursor is CustomCursor & { violatingValue: CursorValue } {
+  return typeof cursor.violatingValue !== 'undefined';
+}
+
+export function isCursorRecord(value: CursorValue): value is CursorRecord {
+  return !Array.isArray(value);
+}
 
 export function clearStore(store: IDBObjectStore) {
   store.clear();
@@ -74,23 +97,23 @@ export function onlyOpenStore(
 export function openCursor(
   this: IDBObjectStore | IDBIndex,
   joinType: JoinType,
-  validateCursorData: (cursor: CustomCursor) => Promise<Array<object>>
-): Promise<Array<object>>;
+  validateCursorData: CursorValidator
+): Promise<CursorResult>;
 
 export function openCursor(
   this: IDBObjectStore | IDBIndex,
   joinType: JoinType,
-  validateCursorData: (cursor: CustomCursor) => Promise<Array<object>>,
+  validateCursorData: CursorValidator,
   range?: IDBValidKey | IDBKeyRange | null
-): Promise<Array<object>>;
+): Promise<CursorResult>;
 
 export function openCursor(
   this: IDBObjectStore | IDBIndex,
   joinType: JoinType,
-  validateCursorData: (cursor: CustomCursor) => Promise<Array<object>>,
+  validateCursorData: CursorValidator,
   range?: IDBValidKey | IDBKeyRange | null,
   direction?: IDBCursorDirection
-): Promise<Array<object>>;
+): Promise<CursorResult>;
 
 /**
  * store打开游标
@@ -102,12 +125,12 @@ export function openCursor(
 export function openCursor(
   this: IDBObjectStore | IDBIndex,
   joinType: JoinType,
-  validateCursorData: (cursor: CustomCursor) => Promise<Array<RSA>>,
+  validateCursorData: CursorValidator,
   range?: IDBValidKey | IDBKeyRange | null,
   direction?: IDBCursorDirection
-): Promise<Array<object>> {
-  const cb = (res: PromiseResolve, rej: PromiseReject) => {
-    let result: Array<any> = [];
+): Promise<CursorResult> {
+  const cb = (res: PromiseResolve<CursorResult>, rej: PromiseReject) => {
+    let result: CursorResult = [];
     const cursorResult: IDBRequest<IDBCursorWithValue | null> = this.openCursor(
       range,
       direction
@@ -126,7 +149,8 @@ export function openCursor(
       if (!cursor) {
         customCursor.tempTable = tempTable;
 
-        customCursor.cursorValue = result;
+        // left join 结束时这里仍然保存的是逐行累积的原始记录数组，可安全回收到 cursorValue。
+        customCursor.cursorValue = result as CursorRecordList;
 
         if (isLeftJoin(joinType)) {
           result = await validateCursorData(customCursor);
@@ -151,12 +175,12 @@ export function openCursor(
       customCursor.tempTable = tempTable;
 
       if (isLeftJoin(joinType)) {
-        result.push(cursor.value);
+        result.push(cursor.value as CursorRecord);
         cursor.continue();
         return;
       }
 
-      customCursor.cursorValue = cursor.value;
+      customCursor.cursorValue = cursor.value as CursorRecord;
 
       const data = await validateCursorData(customCursor);
       if (getLength(data)) {
@@ -170,7 +194,7 @@ export function openCursor(
 
 export function updateCursor(
   cursor: IDBCursorWithValue,
-  cursorValue: any
+  cursorValue: CursorRecord
 ): Promise<typeof cursorValue> {
   return promise((res, rej) => {
     if (!(cursor instanceof IDBCursorWithValue)) {

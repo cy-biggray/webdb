@@ -1,11 +1,12 @@
 import {
   DeleteType,
   InsertType,
+  InsertTypeMeta,
   MaterialReturn,
-  RSA,
+  SetMeta,
   UpdateType
 } from '@dswda/types';
-import { Node } from './Node';
+import { Node, readNodeSource } from './Node';
 import { assign } from '@dswda/shared';
 import {
   ADD,
@@ -19,7 +20,7 @@ import {
 } from './constants';
 
 // insert values
-export function add(value: RSA): MaterialReturn {
+export function add(value: InsertTypeMeta): MaterialReturn {
   return {
     node: ADD,
     independent: false,
@@ -28,7 +29,7 @@ export function add(value: RSA): MaterialReturn {
 }
 
 // insert values
-export function adds(value: Array<RSA>): MaterialReturn {
+export function adds(value: Array<InsertTypeMeta>): MaterialReturn {
   return {
     node: ADDS,
     independent: false,
@@ -37,7 +38,7 @@ export function adds(value: Array<RSA>): MaterialReturn {
 }
 
 // update set
-export function set(value: RSA): MaterialReturn {
+export function set(value: SetMeta): MaterialReturn {
   return {
     node: SET,
     independent: false,
@@ -46,7 +47,7 @@ export function set(value: RSA): MaterialReturn {
 }
 
 // update sets
-export function sets(value: Array<RSA>): MaterialReturn {
+export function sets(value: Array<SetMeta>): MaterialReturn {
   return {
     node: SETS,
     independent: false,
@@ -63,15 +64,17 @@ export function insertRoot(table: string): MaterialReturn {
     if (!options.values) {
       options.values = [];
     }
-    options.values.push(node.source);
+    options.values.push(readNodeSource<InsertTypeMeta>(node));
   }
   function addValues(node: Node) {
     if (!options.values) {
       options.values = [];
     }
-    options.values = options.values.concat(node.source);
+    options.values = options.values.concat(
+      readNodeSource<InsertTypeMeta[]>(node)
+    );
   }
-  function push(this: RSA, node: Node) {
+  function push(this: InsertType, node: Node) {
     const { name } = node;
     switch (name) {
       case ADD:
@@ -96,12 +99,13 @@ export function deleteRoot(table: string): MaterialReturn {
     from: table
   };
 
-  function push(this: RSA, node: Node) {
-    if (!options.where) {
-      options.where = [];
+  function push(this: DeleteType, node: Node) {
+    if (!this.where) {
+      this.where = [];
     }
-    // 修复：将 where 条件添加到数组，而不是覆盖
-    options.where.push(node.source);
+    this.where.push(
+      readNodeSource<NonNullable<DeleteType['where']>[number]>(node)
+    );
   }
   return {
     push,
@@ -121,17 +125,17 @@ export function updateRoot(table: string): MaterialReturn {
     if (!options.set) {
       options.set = {};
     }
-    assign(options.set, node.source);
+    assign(options.set, readNodeSource<SetMeta>(node));
   }
 
-  function push(this: RSA, node: Node) {
+  function push(this: UpdateType, node: Node) {
     const { name } = node;
     switch (name) {
       case SET:
         addValue(node);
         break;
       case WHERE:
-        options.where = node.source;
+        this.where = readNodeSource<UpdateType['where']>(node);
         break;
     }
   }

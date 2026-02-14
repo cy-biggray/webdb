@@ -40,6 +40,11 @@ import {
 
 import { registerBuiltInStore } from './builtInStore';
 import { createQueryManager } from './manager';
+import type {
+  ExecuteDb,
+  OperationArgs,
+  RequestOperationContext
+} from './common';
 import ReadWriteLock from './lock';
 
 // ============================================================================
@@ -96,6 +101,14 @@ class StoreContext {
 // 全局上下文实例
 const storeContext = new StoreContext();
 
+type StoreMethod<TResult> = (...params: OperationArgs) => TResult;
+
+function isStoreMethod<TResult>(
+  method: unknown
+): method is StoreMethod<TResult> {
+  return typeof method === 'function';
+}
+
 // 兼容性导出（保持向后兼容）
 export const setCurrentActive = (db: AbstractDB) => {
   storeContext.setActiveStore(db);
@@ -122,7 +135,7 @@ export { storeContext };
  */
 function createRequestContext(
   type: collectionMethod,
-  data: unknown[]
+  data: OperationArgs
 ): Context {
   return {
     request: {
@@ -139,7 +152,7 @@ function createRequestContext(
 function createResponseContext(
   type: collectionMethod,
   result: ResolveType,
-  requestContext?: MiddleContext<unknown[]>
+  requestContext?: RequestOperationContext
 ): Context {
   return {
     request: requestContext,
@@ -160,20 +173,20 @@ function createResponseContext(
 async function sendData<R = unknown>(
   source: AbstractDB | WorkerPool,
   type: collectionMethod,
-  args: unknown[]
+  args: OperationArgs
 ): Promise<R> {
   if (source instanceof WorkerPool) {
-    return source.send({ args, type }) as Promise<R>;
+    return source.send<R>({ args, type });
   }
 
-  const store = source as AbstractDB;
+  const store = source;
   const method = store[type];
 
-  if (typeof method !== 'function') {
+  if (!isStoreMethod<Promise<R>>(method)) {
     throw new Error(`Method "${type}" not found on store`);
   }
 
-  return (method as unknown as (...params: unknown[]) => R).apply(store, args);
+  return method.apply(store, args);
 }
 
 // ============================================================================
@@ -185,7 +198,7 @@ async function sendData<R = unknown>(
  */
 async function executeWithLock<R = unknown>(
   app: APP,
-  result: MiddleContextResult<unknown[]>,
+  result: MiddleContextResult<OperationArgs>,
   useWorker: boolean
 ): Promise<R> {
   const type = result.type;
@@ -229,14 +242,10 @@ async function executeWithLock<R = unknown>(
   }
 }
 
-/**
- * 执行数据库操作
- * 这是核心执行函数，处理中间件和锁
- */
-export function executeDb<R = unknown>(
-  this: APP,
+function executeDbWithApp<R = unknown>(
+  app: APP,
   type: collectionMethod,
-  data: unknown[],
+  data: OperationArgs,
   useWorker = false
 ): Promise<ResultData<R>> {
   const activeStore = storeContext.activeStore;
@@ -253,21 +262,31 @@ export function executeDb<R = unknown>(
   const handleResponse = (response: ResultData<R>): Promise<ResultData<R>> => {
     const responseContext = createResponseContext(
       type,
-      response as ResolveType,
+      response,
       requestContext.request
     );
 
-    if (!this._context.middleware) {
-      return promiseResolve(
-        get(responseContext, 'response.result.data', '')
-      ) as Promise<ResultData<R>>;
+    if (!app._context.middleware) {
+      const resultData = get<ResultData<R> | undefined>(
+        responseContext,
+        'response.result.data'
+      );
+      if (!resultData) {
+        return promiseReject(new Error('Invalid response context'));
+      }
+      return Promise.resolve(resultData);
     }
 
-    return this._context
-      .middleware(responseContext)
-      .then(
-        (ctx: Context) => get(ctx, 'response.result.data', '') as ResultData<R>
+    return app._context.middleware(responseContext).then((ctx: Context) => {
+      const resultData = get<ResultData<R> | undefined>(
+        ctx,
+        'response.result.data'
       );
+      if (!resultData) {
+        throw new Error('Invalid response context');
+      }
+      return resultData;
+    });
   };
 
   // 执行操作的回调
@@ -276,7 +295,7 @@ export function executeDb<R = unknown>(
       return promiseReject('Invalid request context');
     }
     return executeWithLock<ResultData<R>>(
-      this,
+      app,
       context.request.result,
       useWorker
     ).then(handleResponse);
@@ -284,10 +303,8 @@ export function executeDb<R = unknown>(
 
   try {
     // 如果有中间件，先执行请求中间件
-    if (this._context.middleware) {
-      return this._context
-        .middleware(requestContext)
-        .then(executeOperation) as Promise<ResultData<R>>;
+    if (app._context.middleware) {
+      return app._context.middleware(requestContext).then(executeOperation);
     }
 
     // 没有中间件，直接执行
@@ -296,6 +313,19 @@ export function executeDb<R = unknown>(
     errHandle('Execution error', error);
     throw error;
   }
+}
+
+/**
+ * 执行数据库操作
+ * 这是核心执行函数，处理中间件和锁
+ */
+export function executeDb<R = unknown>(
+  this: APP,
+  type: collectionMethod,
+  data: OperationArgs,
+  useWorker = false
+): Promise<ResultData<R>> {
+  return executeDbWithApp(this, type, data, useWorker);
 }
 
 // ============================================================================
@@ -363,9 +393,16 @@ function pickMiddleByContext(middles: Array<MiddleConfig>): Array<Middle> {
  */
 function createExecuteManager(app: APP): API {
   const activeInstance = registerStore(app);
+  const executeDbForApp: ExecuteDb = <R = unknown>(
+    type: collectionMethod,
+    data: OperationArgs,
+    useWorker?: boolean
+  ): Promise<ResultData<R>> => {
+    return executeDbWithApp(app, type, data, useWorker);
+  };
   const api = createQueryManager(
     app,
-    executeDb,
+    executeDbForApp,
     getActiveStore,
     setCurrentActive
   );

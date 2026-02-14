@@ -1,25 +1,25 @@
 import { normalizeUpdateOptions, returnAbnormalParameters } from '@dswda/core';
-import { API, RSA, UpdateType } from '@dswda/types';
+import { API, SetMeta, UpdateType } from '@dswda/types';
 
 import ChainStore from '../chain-store';
 
-import { Node } from '../material/Node';
+import { Node, readNodeSource } from '../material/Node';
 import { SET, updateRoot, WHERE } from '../material';
 import { whereMethods } from './select-chain';
 
-const updateMethods = [SET, WHERE, ...whereMethods];
+const updateMethods = [SET, WHERE, ...whereMethods] as const;
 
 interface UpdateChain {
   where(table: string): this;
-  set(value: RSA): this;
-  eq(field: string, value: any): this;
-  above(field: string, value: any): this;
-  aboveOrEq(field: string, value: any): this;
-  below(field: string, value: any): this;
-  belowOrEq(field: string, value: any): this;
-  like(field: string, value: any): this;
-  between(left: any, right: any): this;
-  and(field: string, value: any): this;
+  set(value: SetMeta): this;
+  eq(field: string, value: unknown): this;
+  above(field: string, value: unknown): this;
+  aboveOrEq(field: string, value: unknown): this;
+  below(field: string, value: unknown): this;
+  belowOrEq(field: string, value: unknown): this;
+  like(field: string, value: unknown): this;
+  between(left: unknown, right: unknown): this;
+  and(field: string, value: unknown): this;
 }
 
 class UpdateChain extends ChainStore {
@@ -32,11 +32,12 @@ class UpdateChain extends ChainStore {
   }
 
   normalizeOptions(): UpdateType {
-    const normalizeOption = normalizeUpdateOptions(this.rootNode.source);
+    const rootSource = readNodeSource<UpdateType>(this.rootNode);
+    const normalizeOption = normalizeUpdateOptions(rootSource);
     if (returnAbnormalParameters(normalizeOption)) {
-      return this.rootNode.source;
+      return rootSource;
     }
-    return normalizeOption.data ?? this.rootNode.source;
+    return normalizeOption.data ?? rootSource;
   }
 
   async end() {

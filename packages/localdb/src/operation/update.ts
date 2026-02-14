@@ -9,7 +9,13 @@ import {
 } from '@dswda/types';
 import { checkUpdateOption } from '../help';
 import TempTable from './TempTable';
-import { CustomCursor, WhereManager } from './where';
+import {
+  CursorResult,
+  CustomCursor,
+  hasCursorValue,
+  isCursorRecord,
+  WhereManager
+} from './where';
 import { WhereRaw } from './where/help';
 import Core from '../core';
 import { CursorCallBackValue } from '../core/DatabaseFactory';
@@ -25,7 +31,9 @@ export function update(core: Core, options: UpdateType) {
     const tempTable = new TempTable();
     tempTable.setOptions<UpdateType>(data as UpdateType);
     const callBack = (data: UpdateResult) => {
-      const result = collectionResult(data) as UpdateResult;
+      const result = collectionResult(
+        data as Array<object | Array<object>>
+      ) as UpdateResult;
       callBackOptions.success(result);
     };
 
@@ -52,10 +60,10 @@ export function processUpdateLogic(core: Core, option: UpdateType) {
   function updateData(cursor: CustomCursor) {
     return promise(async res => {
       const set = option.set;
-      if (!hasOwn(cursor, 'cursorValue')) {
+      if (!hasCursorValue(cursor) || !isCursorRecord(cursor.cursorValue)) {
         return res([]);
       }
-      const cursorValue = cursor.cursorValue;
+      const cursorValue = cursor.cursorValue as Record<string, unknown>;
       for (const key in set) {
         if (hasOwn(cursorValue, key)) {
           cursorValue[key] = set[key];
@@ -69,7 +77,10 @@ export function processUpdateLogic(core: Core, option: UpdateType) {
     });
   }
 
-  function updateCursor(cursor: CursorCallBackValue, value: any) {
+  function updateCursor(
+    cursor: CursorCallBackValue,
+    value: Record<string, unknown>
+  ) {
     return promise(res => {
       cursor.update(value);
       res(true);
@@ -79,7 +90,7 @@ export function processUpdateLogic(core: Core, option: UpdateType) {
   async function updateScheduler(
     cursor: CustomCursor,
     WhereRaw: WhereRaw[]
-  ): Promise<Array<object>> {
+  ): Promise<CursorResult> {
     if (!cursor) return [];
 
     if (WhereRaw.length) {

@@ -14,8 +14,8 @@ import { noop } from './noop';
 
 type ResultContainer<R = unknown> = {
   data: ResultData<R>;
-  error: <P>(options?: P, ...resetParam: Array<unknown>) => void;
-  promise: Promise<unknown>;
+  error: (options?: unknown, ...resetParam: Array<unknown>) => void;
+  promise: Promise<ResultData<R>> | Promise<unknown>;
 };
 
 const resultDDL: ResultDDL = {
@@ -48,20 +48,18 @@ const resultDML: ResultInsert = {
   promise: promise(noop)
 };
 
+const resultMap = {
+  [ResultType.DDL]: resultDDL,
+  [ResultType.DQL]: resultDQL,
+  [ResultType.DML]: resultDML
+} as const satisfies Record<ResultType, ResultCollect>;
+
+export function resultFactory(type: ResultType.DDL): ResultDDL;
+export function resultFactory(type: ResultType.DQL): ResultDQL;
+export function resultFactory(type: ResultType.DML): ResultInsert;
+export function resultFactory(type: ResultType): ResultCollect;
 export function resultFactory(type: ResultType): ResultCollect {
-  let result: ResultCollect;
-  switch (type) {
-    case ResultType.DDL:
-      result = resultDDL;
-      break;
-    case ResultType.DQL:
-      result = resultDQL;
-      break;
-    case ResultType.DML:
-      result = resultDML;
-      break;
-  }
-  return clone(result);
+  return clone(resultMap[type]);
 }
 
 // @modifyeResult
@@ -69,7 +67,7 @@ export const resultCB = <T extends ResultContainer = ResultDDL>(
   type: ResultType,
   fn: (prm: T) => void
 ): Promise<T['data']> => {
-  if (!isFunction(fn)) return promiseNoop();
+  if (!isFunction(fn)) return promiseNoop<T['data']>();
   const result = resultFactory(type) as unknown as T;
   const successResult = result as T & {
     success: (data?: T['data']['result']) => void;
@@ -85,7 +83,7 @@ export const resultCB = <T extends ResultContainer = ResultDDL>(
       }
       res(result.data);
     };
-    result.error = function <T>(data: T, ...reset: Array<unknown>) {
+    result.error = function (data: unknown, ...reset: Array<unknown>) {
       result.data.result = data;
       result.data.type = -1;
 

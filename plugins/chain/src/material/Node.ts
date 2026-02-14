@@ -28,7 +28,7 @@ export class Node {
     return this.options.source;
   }
 
-  set source(source: any) {
+  set source(source: unknown) {
     this.options.source = source;
   }
 
@@ -46,6 +46,10 @@ export class Node {
     }
     return this.options.push.call(this.options.source, node);
   }
+}
+
+export function readNodeSource<T>(node: Node): T {
+  return node.source as T;
 }
 
 class NodeQueue {

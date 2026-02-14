@@ -1,5 +1,8 @@
 import { ast, compiler } from 'peggy';
 
+type VisitorOptions = Parameters<typeof compiler.visitor.build>[0];
+type VisitorArgs = Record<string, unknown>;
+
 function consumesTrue() {
   return true;
 }
@@ -27,8 +30,8 @@ const DEFAULT_VISITOR_NONE = {
 
 function createVisitor(
   grammar: ast.Grammar,
-  options: Record<string, Function> = DEFAULT_VISITOR_NONE,
-  args: Record<string, any> = {}
+  options: VisitorOptions = DEFAULT_VISITOR_NONE,
+  args: VisitorArgs = {}
 ) {
   const consumes = compiler.visitor.build(options);
   return consumes(grammar, { ...args, visitor: consumes });

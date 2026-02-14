@@ -12,6 +12,7 @@ import {
 import DatabaseFactory, { CursorCallBackValue } from './DatabaseFactory';
 import { InsertTypeMeta, JoinType, Table, TableFieldMeta } from '@dswda/types';
 import { CustomCursor } from '../operation/where';
+import type { CursorRecordList, CursorResult } from '../operation/where';
 import TempTable from '../operation/TempTable';
 import { isLeftJoin } from '../common/utils';
 import { StorageFactory, StorageFactoryInterface } from './storage';
@@ -32,7 +33,7 @@ export type CoreSuccess = {
   //   oldVersion?: number | null;
   //   newVersion?: number | null;
   target: CoreTarget;
-  result: any; // 存储的数据
+  result: CoreData | null | undefined; // 存储的数据
 };
 
 // 前缀
@@ -149,7 +150,7 @@ class Core implements CoreDefine {
   }
 
   //   对数据解包
-  unpackData(result: any) {
+  unpackData(result: string | null | undefined) {
     return JSON.parse(result || 'null');
   }
 
@@ -178,7 +179,7 @@ class Core implements CoreDefine {
   ): Promise<CoreOpen<this>> {
     const returnData: CoreOpen<this> = {};
 
-    const callError = (message?: any) => {
+    const callError = (message?: unknown) => {
       returnData.onerror &&
         returnData.onerror.call(this, {
           message,
@@ -411,10 +412,10 @@ class Core implements CoreDefine {
   openCursor(
     tableName: string,
     joinType: JoinType,
-    validateCursorData: (cursor: CustomCursor) => Promise<Array<object>>
+    validateCursorData: (cursor: CustomCursor) => Promise<CursorResult>
   ) {
-    return promise(res => {
-      let result: Array<any> = [];
+    return promise<CursorResult>(res => {
+      let result: CursorRecordList = [];
       const tempTable = new TempTable();
 
       this.db.cursor(tableName, handleCursor.bind(this)).then(async () => {

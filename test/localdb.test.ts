@@ -164,4 +164,18 @@ describe('localdb store', () => {
     const userTable = db.core.db.getTable('users');
     expect(Object.keys(userTable?.fields || {})).toContain('email');
   });
+
+  it('projects selected fields from localdb query rows', async () => {
+    vi.resetModules();
+    const { processFields } = await import(
+      '../packages/localdb/src/operation/datascraps'
+    );
+
+    expect(
+      processFields(
+        [{ id: 1, name: 'Ada', age: 18 }],
+        ['id', { name: 'name', as: 'nickname' }]
+      )
+    ).toEqual([{ id: 1, nickname: 'Ada' }]);
+  });
 });

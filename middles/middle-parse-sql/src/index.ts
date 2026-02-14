@@ -1,13 +1,18 @@
 import { Context, get, isRequestContext, MiddleContext } from '@dswda/shared';
 import Parser from '@dswda/parser';
 
+type MiddlewareNext = () => unknown;
+
 function processRequest(context: MiddleContext) {
-  const contextResult = get(context, 'result', {});
-  const param = get(contextResult, 'data', '');
-  const type = get(contextResult, 'type', '');
+  const contextResult = get<MiddleContext['result'] | undefined>(
+    context,
+    'result'
+  );
+  const param = get<string, string>(contextResult, 'data', '');
+  const type = get<string, string>(contextResult, 'type', '');
 
   if (!param || type !== 'sql') return context;
-  let parseOptions = {};
+  let parseOptions: unknown = {};
   try {
     parseOptions = Parser.parse(param);
   } catch (error) {
@@ -20,7 +25,7 @@ function processRequest(context: MiddleContext) {
   return context;
 }
 
-function setup(context: Context, next: Function) {
+function setup(context: Context, next: MiddlewareNext) {
   if (!context.request) {
     return next();
   }

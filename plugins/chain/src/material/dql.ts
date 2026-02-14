@@ -6,7 +6,6 @@ import {
   Operator,
   OrderType,
   QueryOptions,
-  RSA,
   WhereUple
 } from '@dswda/types';
 import {
@@ -35,9 +34,14 @@ import {
   TYPE,
   WHERE
 } from './constants';
-import { normalizeConditionOptions } from './utils';
+import {
+  ConditionArgs,
+  ConditionMap,
+  ConditionValue,
+  normalizeConditionOptions
+} from './utils';
 import { assign } from '@dswda/shared';
-import { Node } from './Node';
+import { Node, readNodeSource } from './Node';
 
 // QueryOptions -> Field
 export function field(field: string, as?: string): MaterialReturn {
@@ -56,7 +60,7 @@ export type JoinChildType = 'on' | 'type';
 export function join(
   name: string,
   as?: string
-): MaterialReturn<(this: Join, node: Node) => void> {
+): MaterialReturn<Join, (this: Join, node: Node) => void> {
   const source: Join = {
     name,
     as,
@@ -68,7 +72,7 @@ export function join(
     const { name } = node;
     switch (name) {
       case TYPE:
-        this.type = node.source;
+        this.type = readNodeSource<JoinType>(node);
         break;
       case ON:
         addOn(node);
@@ -86,7 +90,7 @@ export function join(
     if (!source.on) {
       source.on = [];
     }
-    source.on.push(node.source);
+    source.on.push(readNodeSource<WhereUple>(node));
   }
 }
 
@@ -100,20 +104,17 @@ export type JoinOnChildType =
   | 'like'
   | 'between';
 
-export function on(field: string, value: any): MaterialReturn;
+export function on(field: string, value: ConditionValue): MaterialReturn;
 export function on(
   field: string,
   operator: Operator,
-  value: any
+  value: ConditionValue
 ): MaterialReturn;
-export function on(condition: {
-  [key in string]: any | [Operator, any];
-}): MaterialReturn;
-// export function on(arg1: any, arg2: any, arg3: any): MaterialReturn {
-export function on(...args: Array<any>): MaterialReturn {
+export function on(condition: ConditionMap): MaterialReturn;
+export function on(...args: ConditionArgs): MaterialReturn {
   const options = normalizeConditionOptions(...args);
 
-  function push(this: RSA, node: Node) {
+  function push(this: WhereUple, node: Node) {
     const { name } = node;
     switch (name) {
       case AND:
@@ -124,7 +125,7 @@ export function on(...args: Array<any>): MaterialReturn {
       case BELOW_OR_EQ:
       case LIKE:
       case BETWEEN:
-        assign(this, node.source);
+        assign(this, readNodeSource<WhereUple>(node));
         break;
     }
   }
@@ -165,31 +166,33 @@ export function selectRoot(from: string, as?: string): MaterialReturn {
     if (!options.statistic) {
       options.statistic = {};
     }
-    assign(options.statistic, { [node.name]: node.source });
+    assign(options.statistic, {
+      [node.name]: readNodeSource<Record<string, unknown>>(node)
+    });
   }
-  function push(this: RSA, node: Node) {
+  function push(this: QueryOptions, node: Node) {
     const { name, source } = node;
     switch (name) {
       case FIELD:
-        addField(source);
+        addField(source as Field);
         break;
       case JOIN:
-        addJoin(source);
+        addJoin(source as Join);
         break;
       case WHERE:
-        addWhere(source);
+        addWhere(source as WhereUple);
         break;
       case HAVING:
-        options.having = source;
+        this.having = source as string;
         break;
       case GROUP_BY:
-        options.groupBy = source;
+        this.groupBy = source as string;
         break;
       case ORDER:
-        options.order = source;
+        this.order = source as QueryOptions['order'];
         break;
       case LIMIT:
-        options.limit = source;
+        this.limit = source as string;
         break;
       case MIN:
       case MAX:

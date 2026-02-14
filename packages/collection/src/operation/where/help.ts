@@ -7,7 +7,7 @@ export type WhereRaw = {
   attr: WhereField;
   kStore: string | undefined;
   vStore: string | undefined;
-  originValue?: any; // 原值，当不是多表条件查询时(tb1.id= tb2.age)
+  originValue?: unknown; // 原值，当不是多表条件查询时(tb1.id= tb2.age)
 };
 
 export const WhereUpleToRaw = (

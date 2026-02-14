@@ -1,4 +1,27 @@
 import traverse from '@babel/traverse';
+import {
+  File,
+  Node,
+  VariableDeclarator,
+  FunctionDeclaration,
+  FunctionExpression,
+  ArrowFunctionExpression,
+  ClassMethod,
+  ObjectMethod,
+  ObjectProperty,
+  CallExpression,
+  ImportDeclaration,
+  Decorator,
+  Identifier,
+  YieldExpression,
+  AwaitExpression,
+  ObjectPattern,
+  StringLiteral,
+  isIdentifier,
+  isObjectPattern,
+  isObjectProperty,
+  isStringLiteral
+} from '@babel/types';
 import { parseCode } from '../utils/utils';
 import { get } from 'lodash';
 // 使用 JavaScript 原生 Set，不需要从 typescript 导入
@@ -14,16 +37,82 @@ export type ModuleDependence = {
 };
 
 const GLOBAL_FUNCTION = ['console'];
-const GLOBAL_FUNCTION_MAP = new Map();
+const GLOBAL_FUNCTION_MAP = new Map<string, string>();
 GLOBAL_FUNCTION.forEach(fn => GLOBAL_FUNCTION_MAP.set(fn, fn));
 
+type BabelScope = {
+  hasBinding(name: string): boolean;
+};
+type BabelPath<TNode extends Node = Node> = {
+  node: TNode;
+  parentPath: BabelPath<Node>;
+  scope: BabelScope;
+  toString(): string;
+  isVariableDeclarator(): boolean;
+  isClassDeclaration(): boolean;
+  isClassExpression(): boolean;
+  isFunctionDeclaration(): boolean;
+  isFunctionExpression(): boolean;
+  findParent(
+    predicate: (path: BabelPath<Node>) => boolean
+  ): BabelPath<Node> | null;
+};
+type FunctionScopePath = BabelPath<
+  | FunctionDeclaration
+  | FunctionExpression
+  | ArrowFunctionExpression
+  | ClassMethod
+  | ObjectMethod
+  | ObjectProperty
+>;
+
+function getVariableDeclaratorName(
+  path: BabelPath<VariableDeclarator> | null
+): string | null {
+  if (!path) return null;
+  return isIdentifier(path.node.id) ? path.node.id.name : null;
+}
+
+function isVariableDeclaratorPath(
+  path: BabelPath<Node>
+): path is BabelPath<VariableDeclarator> {
+  return path.isVariableDeclarator();
+}
+
+function isObjectPatternNode(node: Node): node is ObjectPattern {
+  return isObjectPattern(node);
+}
+
+function isStringLiteralNode(node: Node): node is StringLiteral {
+  return isStringLiteral(node);
+}
+
+function createFunctionMeta(path: FunctionScopePath) {
+  const node = path.node;
+  return {
+    dependencies: new Set<string | void>(),
+    code: path.toString(),
+    externalVars: new Set<string | void>(),
+    async: 'async' in node ? !!node.async : false,
+    generator: 'generator' in node ? !!node.generator : false
+  };
+}
+
 // 获取函数名称
-function getFunctionName(path: any) {
-  if (path.node.id) {
+function getFunctionName(path: FunctionScopePath) {
+  if (
+    (path.isFunctionDeclaration() || path.isFunctionExpression()) &&
+    'id' in path.node &&
+    path.node.id &&
+    isIdentifier(path.node.id)
+  ) {
     return path.node.id.name;
   }
-  if (path.parentPath.isVariableDeclarator()) {
-    return path.parentPath.node.id.name;
+  const variableDeclarator = path.findParent(parentPath =>
+    isVariableDeclaratorPath(parentPath)
+  );
+  if (variableDeclarator && isVariableDeclaratorPath(variableDeclarator)) {
+    return getVariableDeclaratorName(variableDeclarator);
   }
   return null;
 }
@@ -57,7 +146,7 @@ export type FunctionMeta = {
 };
 export type CodeGraph = Map<string, FunctionMeta>;
 // 收集函数、类、异步函数、生成器等依赖
-function createJsGraph(ast: any) {
+function createJsGraph(ast: File) {
   const codeGraph: CodeGraph = new Map();
   const currentScopeStack: Array<string> = []; // 用于记录当前的作用域栈
   const moduleDependencies: Map<string, Array<ModuleDependence>> = new Map();
@@ -95,11 +184,11 @@ function createJsGraph(ast: any) {
     fm.externalVars.add(valName);
   }
 
-  traverse(ast, {
+  const visitor = {
     //  import
-    ImportDeclaration(path: any) {
+    ImportDeclaration(path: BabelPath<ImportDeclaration>) {
       const importedModule: string = path.node.source.value;
-      path.node.specifiers.forEach((specifier: any) => {
+      path.node.specifiers.forEach(specifier => {
         addModule(
           importedModule,
           ModuleType.MODULE,
@@ -109,19 +198,27 @@ function createJsGraph(ast: any) {
       });
     },
     //  require
-    CallExpression(path: any) {
-      // require
-      if (path.node.callee.name === 'require' && path.node.arguments.length) {
-        const requiredModule = path.node.arguments[0].value;
+    CallExpression(path: BabelPath<CallExpression>) {
+      const firstArgument = path.node.arguments[0];
+      if (
+        isIdentifier(path.node.callee, { name: 'require' }) &&
+        firstArgument &&
+        isStringLiteralNode(firstArgument)
+      ) {
+        const requiredModule = firstArgument.value;
 
-        // 检查是否在解构赋值中
-        const variableDeclarator = path.findParent((p: any) =>
-          p.isVariableDeclarator()
+        const variableDeclarator = path.findParent(parentPath =>
+          isVariableDeclaratorPath(parentPath)
         );
-        if (variableDeclarator) {
-          // 处理解构赋值
-          if (variableDeclarator.id.type === 'ObjectPattern') {
-            variableDeclarator.id.properties.forEach((prop: any) => {
+        if (
+          variableDeclarator &&
+          isVariableDeclaratorPath(variableDeclarator)
+        ) {
+          if (isObjectPatternNode(variableDeclarator.node.id)) {
+            variableDeclarator.node.id.properties.forEach(prop => {
+              if (!isObjectProperty(prop) || !isIdentifier(prop.key)) {
+                return;
+              }
               addModule(
                 requiredModule,
                 ModuleType.REQUIRE,
@@ -129,45 +226,35 @@ function createJsGraph(ast: any) {
                 prop.key.name
               );
             });
-          }
-          // 普通赋值
-          else if (variableDeclarator.id.type === 'Identifier') {
-            // 完整引用
+          } else if (isIdentifier(variableDeclarator.node.id)) {
             addModule(
               requiredModule,
               ModuleType.REQUIRE,
               true,
-              variableDeclarator.id.name
+              variableDeclarator.node.id.name
             );
           }
         }
       }
-      // 函数调用
       const funcName = currentScopeStack[currentScopeStack.length - 1];
-      if (funcName && path.node.callee.name) {
+      if (funcName && isIdentifier(path.node.callee)) {
         functionsPutDependence(funcName, path.node.callee.name);
       }
     },
 
     // 动态 import
-    Import(path: any) {
+    Import() {
       //  不支持动态import
       // const dynamicImport = path.parent.arguments[0].value;
       // moduleDependencies.dynamicImport = dynamicImport;
     },
     'FunctionDeclaration|FunctionExpression|ArrowFunctionExpression|ClassMethod|ObjectMethod|FunctionExpression|ObjectProperty':
       {
-        enter(path: any) {
+        enter(path: FunctionScopePath) {
           const funcName = getFunctionName(path);
           if (funcName) {
             currentScopeStack.push(funcName);
-            addFunctions(funcName, {
-              dependencies: new Set(),
-              code: path.toString(), // 提取函数代码
-              externalVars: new Set(), // 外部变量依赖
-              async: path.node.async, // 是否为异步函数
-              generator: path.node.generator // 是否为生成器函数
-            });
+            addFunctions(funcName, createFunctionMeta(path));
           }
         },
         exit() {
@@ -176,19 +263,20 @@ function createJsGraph(ast: any) {
       },
 
     // 装饰器
-    Decorator(path: any) {
+    Decorator(path: BabelPath<Decorator>) {
       const funcName = currentScopeStack[currentScopeStack.length - 1];
       if (funcName) {
-        const decoratorName = path.node.expression.name;
+        const decoratorName = isIdentifier(path.node.expression)
+          ? path.node.expression.name
+          : '';
         functionsPutDependence(funcName, decoratorName);
       }
     },
 
     // 变量引用
-    Identifier(path: any) {
+    Identifier(path: BabelPath<Identifier>) {
       const funcName = currentScopeStack[currentScopeStack.length - 1];
       if (funcName && !path.scope.hasBinding(path.node.name)) {
-        // 系统方法不考虑
         if (GLOBAL_FUNCTION_MAP.has(path.node.name)) return false;
         const callerName = get(path, 'parent.object.name', '');
         if (callerName && GLOBAL_FUNCTION_MAP.has(callerName)) return false;
@@ -198,44 +286,50 @@ function createJsGraph(ast: any) {
     },
 
     // 处理类方法与构造函数
-    ClassMethod(path: any) {
-      const className = path.parentPath.node.id.name;
-      const methodName = path.node.key.name;
+    ClassMethod(path: BabelPath<ClassMethod>) {
+      const classParent = path.findParent(
+        parentPath =>
+          parentPath.isClassDeclaration() || parentPath.isClassExpression()
+      );
+      const className =
+        classParent &&
+        'id' in classParent.node &&
+        classParent.node.id &&
+        isIdentifier(classParent.node.id)
+          ? classParent.node.id.name
+          : '';
+      const methodName = isIdentifier(path.node.key) ? path.node.key.name : '';
+      if (!className || !methodName) {
+        return;
+      }
       const fullMethodName = `${className}.${methodName}`;
       currentScopeStack.push(fullMethodName);
 
-      addFunctions(fullMethodName, {
-        dependencies: new Set(),
-        code: path.toString(),
-        externalVars: new Set(),
-        async: path.node.async,
-        generator: path.node.generator
-      });
+      addFunctions(fullMethodName, createFunctionMeta(path));
     },
 
     // 生成器 yield
-    YieldExpression(path: any) {
+    YieldExpression(path: BabelPath<YieldExpression>) {
       const funcName = currentScopeStack[currentScopeStack.length - 1];
-      if (funcName) {
+      if (funcName && path.node.argument && isIdentifier(path.node.argument)) {
         functionsPutDependence(funcName, 'yield ' + path.node.argument.name);
       }
     },
 
     // 异步函数的 await 语句
-    AwaitExpression(path: any) {
+    AwaitExpression(path: BabelPath<AwaitExpression>) {
       const funcName = currentScopeStack[currentScopeStack.length - 1];
-      if (funcName) {
+      if (funcName && isIdentifier(path.node.argument)) {
         functionsPutDependence(funcName, 'await ' + path.node.argument.name);
       }
     }
-  });
+  };
+  traverse(ast, visitor);
 
   return codeGraph;
 }
 
 function parserJsCode(code: string) {
-  // debugger;
-  // 解析代码并生成依赖图
   const ast = parseCode(code);
   const graph = createJsGraph(ast);
   return graph;

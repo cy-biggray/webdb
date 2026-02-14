@@ -1,30 +1,38 @@
 import parser from '../build/parser-mini.js';
 
+type ParserStore = object | ((...args: Array<unknown>) => unknown);
 export type ParserConfig = {
-  store: Function | Object;
+  store: ParserStore;
 };
+
+type ParserRuntime = {
+  parse: (sql: string, options?: { options: ParserConfig }) => unknown;
+  config?: () => unknown;
+  getConfigValue?: (key: string) => unknown;
+};
+
+const parserRuntime = parser as ParserRuntime;
+
 class Parser {
   constructor() {
-    parser.parse('init config');
+    parserRuntime.parse('init config');
   }
 
   parse(sql: string) {
-    return parser.parse(sql);
+    return parserRuntime.parse(sql);
   }
 
   config(options: ParserConfig) {
-    parser.parse('init config', { options });
+    parserRuntime.parse('init config', { options });
     return true;
   }
 
   getConfig() {
-    // @ts-ignore
-    return parser.config();
+    return parserRuntime.config?.();
   }
 
   getConfigValue(key: string) {
-    // @ts-ignore
-    return parser.getConfigValue(key);
+    return parserRuntime.getConfigValue?.(key);
   }
 }
 export default Parser;

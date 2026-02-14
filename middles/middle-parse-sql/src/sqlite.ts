@@ -14,7 +14,13 @@ import {
   isString,
   warnHandle
 } from '@dswda/shared';
-import { JoinType, SupportCapacity, joinMeta } from '@dswda/types';
+import {
+  JoinType,
+  SupportCapacity,
+  joinMeta,
+  WhereField,
+  WhereMeta as QueryWhereMeta
+} from '@dswda/types';
 // @ts-ignore
 import parser from 'sqlite-parser';
 interface Unit<T extends string | object | unknown> {
@@ -28,12 +34,6 @@ export type ParserMeta = {
   sql?: string;
   type?: SupportCapacity;
 };
-interface Ast {
-  type: string;
-  variant: string;
-  statement: Array<any>;
-}
-
 interface WhereMeta {
   type: string;
   variant: string;
@@ -48,7 +48,7 @@ interface WhereMeta {
 interface SqlMeta {
   type: string;
   variant: string;
-  name?: any;
+  name?: string;
   map?: Array<SqlMeta>;
   value?: string;
   source?: SqlMeta;
@@ -60,6 +60,65 @@ interface UpdateSetMeta {
   type: string;
   target: SqlMeta;
   value: SqlMeta;
+}
+
+type ParsedWhere = Array<Record<string, QueryWhereMeta>>;
+type ParsedFrom = { from: string; join: Array<joinMeta> };
+type ParsedDelete = { from: string; where?: ParsedWhere };
+type ParsedUpdate = {
+  from: string;
+  set: Record<string, unknown>;
+  where?: ParsedWhere;
+};
+type ParsedSelect = {
+  from: string;
+  join?: Array<joinMeta>;
+  limit?: Array<number>;
+  fields?: Array<{ value?: string; alias?: string }>;
+  where?: ParsedWhere;
+  [name: string]: unknown;
+};
+type InsertExpressionMeta = {
+  expression?: Array<unknown>;
+};
+type IntoMeta = SqlMeta & {
+  columns?: Array<SqlMeta>;
+};
+type StatementAst = SqlMeta & {
+  into?: SqlMeta;
+  where?: Array<WhereMeta>;
+  set?: Array<UpdateSetMeta>;
+  result?: Array<SqlMeta | InsertExpressionMeta>;
+  from?: SqlMeta;
+  limit?: {
+    type: string;
+    variant: string;
+    start?: SqlMeta;
+    offset?: SqlMeta;
+  };
+  order?: Array<{
+    type: string;
+    variant: string;
+    expression: SqlMeta;
+    direction?: string;
+  }>;
+};
+interface Ast {
+  type: string;
+  variant: string;
+  statement: Array<StatementAst>;
+}
+
+function isWhereField(value: string): value is WhereField {
+  return Object.values(WhereField).includes(value as WhereField);
+}
+
+function toWhereField(value: string): WhereField {
+  return isWhereField(value) ? value : WhereField.EQUAL;
+}
+
+function isUnitMeta(value: unknown): value is Unit<string | object> {
+  return isObject(value) && 'value' in value;
 }
 
 export default class Sql {
@@ -99,7 +158,7 @@ export default class Sql {
       type: SupportCapacity.SELECT,
       data: {}
     };
-    const ast: any = value.statement[0];
+    const ast = value.statement[0];
     switch ((ast.variant as string).toLowerCase()) {
       case 'select':
         obj.data = this.processSelect(ast);
@@ -123,18 +182,14 @@ export default class Sql {
     return obj;
   }
 
-  processUpdate(ast: any) {
-    const obj: {
-      from: string;
-      set: { [key: string]: any };
-      where: any;
-    } = {
+  processUpdate(ast: StatementAst) {
+    const obj: ParsedUpdate = {
       from: '',
       set: {},
       where: undefined
     };
-    const info = ast.into || {};
-    obj.from = info.name;
+    const info = (ast.into || {}) as IntoMeta;
+    obj.from = info.name || '';
     if (!obj.from) return {};
     if (isArray(ast.where) && ast.where.length) {
       obj.where = this.processWhere(ast.where[0]);
@@ -160,15 +215,15 @@ export default class Sql {
     return setObj;
   }
 
-  processInsert(ast: any) {
+  processInsert(ast: StatementAst) {
     const obj: {
       into: string;
-      values: Array<{ [key: string]: any }>;
+      values: Array<Record<string, unknown>>;
     } = { into: '', values: [] };
     const setValue = (
       k: string,
-      valueMeta: { type: string; value?: any; variant: string } | undefined,
-      item: object
+      valueMeta: unknown,
+      item: Record<string, unknown>
     ) => {
       if (!valueMeta || !isObject(valueMeta)) return false;
       const { value, variant } = valueMeta;
@@ -183,21 +238,22 @@ export default class Sql {
           item[k] = value;
       }
     };
-    const info = ast.into || {};
-    const values = ast.result[0].expression;
-    obj.into = info.name;
+    const info = (ast.into || {}) as IntoMeta;
+    const values = (ast.result?.[0] as InsertExpressionMeta | undefined)
+      ?.expression;
+    obj.into = info.name || '';
     if (!obj.into || !isArray(info.columns) || !info.columns.length) return {};
     if (!isArray(values)) return {};
-    info.columns.forEach((item: any, index: number) => {
+    info.columns.forEach((item: SqlMeta, index: number) => {
       const last = obj.values.pop() || {};
-      setValue(item.name, values[index], last);
+      setValue(item.name || '', values[index], last);
       obj.values.push(last);
     });
     return obj;
   }
 
-  processDelete(ast: any) {
-    const obj: any = {};
+  processDelete(ast: StatementAst): ParsedDelete | object {
+    const obj: ParsedDelete = { from: '' };
     if (!ast.from || !ast.from.name) {
       // 如果from不存在或者格式不对，不处理
       return {};
@@ -209,8 +265,8 @@ export default class Sql {
     return obj;
   }
 
-  processSelect(ast: any) {
-    const obj: any = {};
+  processSelect(ast: StatementAst): ParsedSelect | object {
+    const obj: ParsedSelect = { from: '' };
     // 优先处理from，如果from不存在，则不处理
     if (ast.from) {
       // 如果from不存在或者格式不对，不处理
@@ -229,17 +285,17 @@ export default class Sql {
       obj.order_by = this.processOrderBy(ast.order);
     }
     if (isArray(ast.result) && ast.result.length) {
-      obj.fields = this.processFields(ast.result);
+      obj.fields = this.processFields(ast.result as Array<SqlMeta>);
     }
 
     if (isArray(ast.where) && ast.where.length) {
       obj.where = this.processWhere(ast.where[0]);
     }
-    if (ast) return obj;
+    return obj;
   }
 
-  processWhere(where: WhereMeta) {
-    let whereList: Array<any> = [];
+  processWhere(where: WhereMeta): ParsedWhere {
+    let whereList: ParsedWhere = [];
     const toField = (str: string) => {
       if (!str) return '';
 
@@ -271,20 +327,21 @@ export default class Sql {
     const add = function (
       where: WhereMeta,
       parent: WhereMeta | null
-    ): Array<any> {
-      const list: Array<any> = [];
+    ): ParsedWhere {
+      const list: ParsedWhere = [];
       if (parent && (parent as WhereMeta).operation === 'or') {
         list.push({
           [(where.left as WhereMeta).name as string]: {
-            attr: where.operation,
+            attr: toWhereField(where.operation),
             value: setValue(where.right as WhereMeta)
           }
         });
       } else {
-        const last: object = list.length ? list.pop() : {};
-        // @ts-ignore
+        const last: Record<string, QueryWhereMeta> = list.length
+          ? list.pop() || {}
+          : {};
         last[(where.left as WhereMeta).name as string] = {
-          attr: where.operation,
+          attr: toWhereField(where.operation),
           value: setValue(where.right as WhereMeta)
         };
         list.push(last);
@@ -295,7 +352,7 @@ export default class Sql {
     const traversal = function (
       where: WhereMeta,
       parent: WhereMeta | null
-    ): Array<any> {
+    ): ParsedWhere {
       if (!where.left) return [];
       if (!(where.left as WhereMeta).left) {
         const list = add(where, parent);
@@ -306,7 +363,7 @@ export default class Sql {
         }
       }
       // tips: 按照mysql where规则解析 =_=!! 真尴尬！
-      const leftList: Array<any> = traversal(where.left as WhereMeta, where);
+      const leftList: ParsedWhere = traversal(where.left as WhereMeta, where);
       const rightList = traversal(where.right as WhereMeta, where);
       if (where && (where as WhereMeta).operation === 'or') {
         if (!parent) {
@@ -324,7 +381,12 @@ export default class Sql {
           });
           whereList.push(last);
         } else {
-          return [assignJoin(leftList.pop(), rightList.pop())];
+          return [
+            assignJoin(leftList.pop() || {}, rightList.pop() || {}) as Record<
+              string,
+              QueryWhereMeta
+            >
+          ];
           // return [Object.assign(leftList.pop(), rightList.pop())];
         }
       }
@@ -337,8 +399,8 @@ export default class Sql {
   /**
    * @param from 一个递归的 Unit
    */
-  processFrom(from: SqlMeta) {
-    const obj: { from: string; join: Array<any> } = { from: '', join: [] };
+  processFrom(from: SqlMeta): ParsedFrom {
+    const obj: ParsedFrom = { from: '', join: [] };
     const { map = [], source } = from;
 
     if (from.variant === 'table') {
@@ -354,7 +416,7 @@ export default class Sql {
   }
 
   processFromJoinMeta(mapMeta: SqlMeta): Array<joinMeta> {
-    let on = [];
+    let on: ParsedWhere = [];
     const { variant } = mapMeta;
     switch (variant) {
       case JoinType.JOIN:
@@ -379,14 +441,15 @@ export default class Sql {
     }
   }
 
-  processFromMeta(fromMeta: Unit<string | object>): Array<any> {
+  processFromMeta(fromMeta: Unit<string | object>): Array<string> {
     const { value } = fromMeta;
     if (isString(value)) {
       return [value];
-    } else {
-      const list = this.processFromMeta((value as any).value);
+    } else if (isUnitMeta(value)) {
+      const list = this.processFromMeta(value);
       return list;
     }
+    return [];
   }
 
   processFields(items: Array<SqlMeta>) {
@@ -408,26 +471,25 @@ export default class Sql {
     }
   }
 
-  processOrderBy<
-    T extends {
+  processOrderBy(
+    orderBy: Array<{
       type: string;
-      value: Array<{
-        type: string;
-        variant: string;
-        expression: SqlMeta;
-        direction?: string;
-      }>;
-    }
-  >(orderBy: T): object | undefined {
+      variant: string;
+      expression: SqlMeta;
+      direction?: string;
+    }>
+  ): object | undefined {
     if (!isArray(orderBy)) return undefined;
     const obj: { sort: string; value: string } = {
       sort: 'asc',
       value: ''
     };
-    // @ts-ignore
     const value = orderBy[0];
-    obj.sort = value.direction || 'asc';
-    obj.value = value.expression.name;
+    if (!isObject(value) || !isObject(value.expression)) {
+      return undefined;
+    }
+    obj.sort = isString(value.direction) ? value.direction : 'asc';
+    obj.value = isString(value.expression.name) ? value.expression.name : '';
     if (!obj.sort || !obj.value) return {};
     return obj;
   }

@@ -38,11 +38,11 @@ export function createStore(
   this.loadDatabaseSource();
 }
 
-function createFields(fields: Array<TableFieldMeta>): Record<string, any> {
+function createFields(fields: Array<TableFieldMeta>): Record<string, string> {
   if (!fields.length) {
     return {};
   }
-  const fieldList: Record<string, any> = {};
+  const fieldList: Record<string, string> = {};
   for (let index = 0; index < fields.length; index++) {
     const { name } = fields[index] || {};
     if (!name) continue;

@@ -2,10 +2,13 @@ import { isFunction, isObject, warnHandle } from '@dswda/shared';
 
 export interface extraReturn {
   has(method: string): boolean;
-  [key: string]: any;
+  setInitialValue(value: unknown): void;
+  [key: string]: unknown;
 }
 
-export function initProxy<T extends Record<string, any>>(
+type ObservableManager = Record<string, unknown>;
+
+export function initProxy<T extends ObservableManager>(
   manager: T,
   extra: extraReturn | undefined
 ) {
@@ -20,15 +23,16 @@ function proxyExtra(
   extra: extraReturn,
   key: string,
   isFn: boolean,
-  initialValue: any
-) {
+  initialValue: unknown
+): unknown | false {
   if (!extra.has(key)) return false;
   if (!isFn) return false;
   extra.setInitialValue(initialValue);
+  if (!isFunction(extra[key])) return false;
   return extra[key];
 }
 
-function observe<T extends Record<string, any>>(
+function observe<T extends ObservableManager>(
   manager: T,
   key: string,
   isFn: boolean,
@@ -44,7 +48,7 @@ function observe<T extends Record<string, any>>(
     if (!proxy) return initialValue;
     return proxy;
   }
-  function definitionSetter(value: any) {
+  function definitionSetter(value: unknown) {
     __DEV__ && manager[key]
       ? warnHandle(`${key} Cannot be modfiend to ${value}`)
       : warnHandle(`cannot customize methods`);

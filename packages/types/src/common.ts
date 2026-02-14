@@ -20,9 +20,12 @@ export enum TableFieldType {
 }
 
 /** @public */
+export type ListenerCallback<TValue = unknown> = (value: TValue) => void;
+
+/** @public */
 export type Listener = {
-  set?: (value: any) => any;
-  get?: (value: any) => any;
+  set?: ListenerCallback;
+  get?: ListenerCallback;
 };
 
 /** @public */
@@ -31,6 +34,6 @@ export type ResolveType = unknown;
 export type RejectType = unknown;
 
 /** @public */
-export type RSA = Record<string, any>;
+export type RSA = Record<string, unknown>;
 /** @public */
-export type RSS = Record<string, String>;
+export type RSS = Record<string, string>;

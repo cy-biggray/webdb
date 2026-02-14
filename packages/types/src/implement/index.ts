@@ -60,9 +60,13 @@ export interface DB extends Common, BaseDatabaseProper {
   delDB(name: string): Promise<ResultData<DatabaseDeleteResult>>;
   createDB(options: DataBase): Promise<ResultData<OpenDBSuccess>>;
   initDB(options: DataBase): Promise<ResultData<OpenDBSuccess>>;
-  select(options: QueryOptions): Promise<ResultData<QueryResult>>;
+  select<R = unknown>(
+    options: QueryOptions
+  ): Promise<ResultData<QueryResult<R>>>;
   insert(options: InsertType): Promise<ResultData<InsertResult>>;
-  update(options: UpdateType): Promise<ResultData<UpdateResult>>;
+  update<R = unknown>(
+    options: UpdateType
+  ): Promise<ResultData<UpdateResult<R>>>;
   del(options: DeleteType): Promise<ResultData<DeleteResult>>;
   supportMethods(): Array<string>;
   existMethod(name: string): boolean;
@@ -85,9 +89,16 @@ export abstract class AbstractDB implements DB {
   abstract delDB(name: string): Promise<ResultData<DatabaseDeleteResult>>;
   abstract createDB(options: DataBase): Promise<ResultData<OpenDBSuccess>>;
   abstract initDB(options: DataBase): Promise<ResultData<OpenDBSuccess>>;
-  abstract select(options: QueryOptions): Promise<ResultData<QueryResult>>;
+  abstract select<R = unknown>(
+    options: QueryOptions
+  ): Promise<ResultData<QueryResult<R>>>;
+
   abstract insert(options: InsertType): Promise<ResultData<InsertResult>>;
-  abstract update(options: UpdateType): Promise<ResultData<UpdateResult>>;
+
+  abstract update<R = unknown>(
+    options: UpdateType
+  ): Promise<ResultData<UpdateResult<R>>>;
+
   abstract del(options: DeleteType): Promise<ResultData<DeleteResult>>;
 
   abstract createTable(

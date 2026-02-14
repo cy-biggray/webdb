@@ -1,15 +1,15 @@
 import { normalizeInsertOptions, returnAbnormalParameters } from '@dswda/core';
-import { API, InsertType, RSA } from '@dswda/types';
+import { API, InsertType, InsertTypeMeta } from '@dswda/types';
 
 import ChainStore from '../chain-store';
 import { ADD, ADDS, insertRoot } from '../material';
-import { Node } from '../material/Node';
+import { Node, readNodeSource } from '../material/Node';
 
-const insertMethods = [ADD, ADDS];
+const insertMethods = [ADD, ADDS] as const;
 
 interface InsertChain {
-  add(value: RSA): this;
-  adds(values: Array<RSA>): this;
+  add(value: InsertTypeMeta): this;
+  adds(values: Array<InsertTypeMeta>): this;
 }
 
 class InsertChain extends ChainStore {
@@ -22,11 +22,12 @@ class InsertChain extends ChainStore {
   }
 
   normalizeOptions(): InsertType {
-    const normalizeOption = normalizeInsertOptions(this.rootNode.source);
+    const rootSource = readNodeSource<InsertType>(this.rootNode);
+    const normalizeOption = normalizeInsertOptions(rootSource);
     if (returnAbnormalParameters(normalizeOption)) {
-      return this.rootNode.source;
+      return rootSource;
     }
-    return normalizeOption.data ?? this.rootNode.source;
+    return normalizeOption.data ?? rootSource;
   }
 
   async end() {

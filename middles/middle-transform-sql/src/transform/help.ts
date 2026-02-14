@@ -1,7 +1,12 @@
 import { isNum, isString } from '@dswda/shared';
 import { CREATE_DATABASE } from './sql';
 
-export function jointSql(sql: string, ...parm: any): string;
+export type SqlInterpolationValue = unknown;
+
+export function jointSql(
+  sql: string,
+  ...parm: Array<SqlInterpolationValue>
+): string;
 
 /**
  * 动态拼接sql
@@ -9,17 +14,18 @@ export function jointSql(sql: string, ...parm: any): string;
  * return 'select * from tb1 where a=1 and b="2"'
  * @returns  sql str
  */
-export function jointSql() {
-  // eslint-disable-next-line prefer-rest-params
-  const params = Array.prototype.slice.call(arguments);
-  if (!params.length) return '';
-  if (params.length === 1) return params[0];
-  const str = params.shift();
+export function jointSql(
+  sql = '',
+  ...params: Array<SqlInterpolationValue>
+): string {
+  if (!sql) return '';
+  if (!params.length) return sql;
+  const str = sql;
   if (!str.trim()) return '';
   let index = 0;
   return str.replace(/(?<!(['"]\s?))\?/gi, function () {
     const meta = params[index];
-    let value;
+    let value: unknown;
     if (isNum(meta)) {
       value = meta;
     } else if (isString(meta)) {
@@ -28,7 +34,7 @@ export function jointSql() {
       value = meta;
     }
     index++;
-    return value;
+    return String(value);
   });
 }
 

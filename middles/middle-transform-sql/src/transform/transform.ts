@@ -5,7 +5,8 @@ import {
   FieldMeta as FieldMetaValid,
   DeleteType,
   DataBase,
-  WhereMeta,
+  Where,
+  WhereUple,
   SetMeta,
   UpdateType,
   QueryOptions,
@@ -34,8 +35,8 @@ export enum FieldType {
 
 export type SQLResponse = {
   type: number;
-  result?: Array<any>;
-  message?: any;
+  result?: Array<unknown>;
+  message?: unknown;
 };
 
 export function transformSQL(data: TransformSQLOption): SQLResponse {
@@ -43,16 +44,16 @@ export function transformSQL(data: TransformSQLOption): SQLResponse {
   const { type, parm = {} } = data;
   switch (type) {
     case 'initDB':
-      return processTransformInitDb(parm);
+      return processTransformInitDb(parm as DataBase);
     case 'select':
-      return processTransformSelect(parm);
+      return processTransformSelect(parm as QueryOptions);
 
     case 'insert':
-      return processTransformInsert(parm);
+      return processTransformInsert(parm as InsertType);
     case 'update':
-      return processTransformUpdate(parm);
+      return processTransformUpdate(parm as UpdateType);
     case 'delete':
-      return processTransformDelete(parm);
+      return processTransformDelete(parm as DeleteType);
     default:
       return {
         type: -1,
@@ -71,7 +72,7 @@ function getFieldType(type: string) {
   return type;
 }
 
-function addStr(str: any) {
+function addStr(str: unknown) {
   if (!str) return str;
   if (isString(str)) {
     return `'${str}'`;
@@ -112,9 +113,8 @@ function addPrimary(sql: string, primaryKey: string) {
   if (!sql) return sql;
   return sql.replace(
     /(?<sql>[\w\W]+)(?=(?:\)\s*)$)/g,
-    function (sql: string, ...args: any) {
-      const preSql = args[0];
-      if (!preSql) return sql;
+    function (matchedSql: string, preSql: string) {
+      if (!isString(preSql)) return sql;
       return `${preSql},PRIMARY KEY(${primaryKey})`;
     }
   );
@@ -173,16 +173,15 @@ function processCreateFieldsSql(fields: Array<FieldMetaValid>): string {
   }
   return sql.slice(0, -1);
 }
-function processCreateWhereSql(where: WhereMeta) {
+function processCreateWhereSql(where: WhereUple) {
   let sql = '';
   for (const key in where) {
-    // @ts-ignore
     const meta = where[key];
     sql += ` and ${key}${meta.attr}${meta.value}`;
   }
   return sql.slice(4).trim();
 }
-function processCreateWheresSql(wheres: Array<WhereMeta>) {
+function processCreateWheresSql(wheres: Where) {
   let sql = '';
   for (let index = 0; index < wheres.length; index++) {
     const whereMeta = wheres[index];
@@ -200,14 +199,14 @@ function processTransformSelect(parm: QueryOptions): SQLResponse {
   if (!from) return { type: -1 };
   sql += ' from ' + from + ' ';
   if (where && Array.isArray(where) && where.length) {
-    sql += ' ' + processCreateWheresSql(where! as any);
+    sql += ' ' + processCreateWheresSql(where);
   }
   return { type: 0, result: [sql.replace(/\s{2}/g, ' ')] };
 }
 
 function processCreateInsertValuesSql(values: Array<InsertTypeMeta>) {
-  const fieldsObj = {};
-  const dataList = [];
+  const fieldsObj: Record<string, string> = {};
+  const dataList: Array<string> = [];
   for (let index = 0; index < values.length; index++) {
     const meta = values[index];
     let metaVaueStr = '';
@@ -258,7 +257,7 @@ function processTransformUpdate(parm: UpdateType): SQLResponse {
 
   if (where) {
     // @ts-ignore
-    sql += ' where ' + processCreateWheresSql(where as Array<WhereMeta>);
+    sql += ' where ' + processCreateWheresSql(where);
   }
   return { type: 0, result: [sql.replace(/\s{2}/g, ' ')] };
 }
@@ -270,7 +269,7 @@ function processTransformDelete(parm: DeleteType): SQLResponse {
   let sql = `delete from ${from} `;
   if (where) {
     // @ts-ignore
-    sql += ' where ' + processCreateWheresSql(where as Array<WhereMeta>);
+    sql += ' where ' + processCreateWheresSql(where);
   }
   return { type: 0, result: [sql.replace(/\s{2}/g, ' ')] };
 }

@@ -14,7 +14,7 @@ import {
   LIKE,
   WHERE
 } from '../material';
-import { Node } from '../material/Node';
+import { Node, readNodeSource } from '../material/Node';
 
 const deleteMethods = [
   WHERE,
@@ -26,18 +26,18 @@ const deleteMethods = [
   LIKE,
   BETWEEN,
   AND
-];
+] as const;
 
 interface DeleteChain {
   where(table: string): this;
-  eq(field: string, value: any): this;
-  above(field: string, value: any): this;
-  aboveOrEq(field: string, value: any): this;
-  below(field: string, value: any): this;
-  belowOrEq(field: string, value: any): this;
-  like(field: string, value: any): this;
-  between(left: any, right: any): this;
-  and(field: string, value: any): this;
+  eq(field: string, value: unknown): this;
+  above(field: string, value: unknown): this;
+  aboveOrEq(field: string, value: unknown): this;
+  below(field: string, value: unknown): this;
+  belowOrEq(field: string, value: unknown): this;
+  like(field: string, value: unknown): this;
+  between(left: unknown, right: unknown): this;
+  and(field: string, value: unknown): this;
 }
 
 class DeleteChain extends ChainStore {
@@ -50,11 +50,12 @@ class DeleteChain extends ChainStore {
   }
 
   normalizeOptions(): DeleteType {
-    const normalizeOption = normalizeDeleteOptions(this.rootNode.source);
+    const rootSource = readNodeSource<DeleteType>(this.rootNode);
+    const normalizeOption = normalizeDeleteOptions(rootSource);
     if (returnAbnormalParameters(normalizeOption)) {
-      return this.rootNode.source;
+      return rootSource;
     }
-    return normalizeOption.data ?? this.rootNode.source;
+    return normalizeOption.data ?? rootSource;
   }
 
   async end() {

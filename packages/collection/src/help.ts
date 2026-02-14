@@ -27,7 +27,6 @@ export function checkSelectOptions(
   enterOption: QueryOptions
 ): SelectOption | undefined {
   if (!enterOption || !isObject(enterOption)) return undefined;
-  const option = clone(enterOption);
   if (!enterOption.from) {
     return undefined;
   }
@@ -35,25 +34,31 @@ export function checkSelectOptions(
   if (!tables) {
     return undefined;
   }
-  option._tables = tables.slice(0).map((table: Field) => {
-    !option.tMap && (option.tMap = new Map());
+  const tableList = tables.slice(0);
+  const option: SelectOption = {
+    ...clone(enterOption),
+    from: tables[0].name,
+    _tables: tableList,
+    tMap: new Map()
+  };
+  tableList.forEach((table: Field) => {
     option.tMap.set(table.name, table);
-    return table;
   });
   option.from = tables[0].name;
   if (enterOption.join?.length) {
     enterOption.join.forEach(join => {
-      join &&
-        join.name &&
-        option._tables.push(join.name) &&
-        option.tMap.set(join.name, true);
+      if (!join?.name) {
+        return;
+      }
+      option._tables?.push({ name: join.name });
+      option.tMap.set(join.name, { name: join.name });
     });
   }
   if (tables.length > 1) {
     !option.join && (option.join = []);
     for (let index = 0; index < tables.length; index++) {
       const table = tables[index];
-      option.join.push({ name: table, type: JoinType.INNER_JOIN });
+      option.join.push({ name: table.name, type: JoinType.INNER_JOIN });
     }
   }
   return option;
