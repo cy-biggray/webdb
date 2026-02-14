@@ -135,7 +135,9 @@ export function updateRoot(table: string): MaterialReturn {
         addValue(node);
         break;
       case WHERE:
-        this.where = readNodeSource<UpdateType['where']>(node);
+        this.where = [
+          readNodeSource<NonNullable<UpdateType['where']>[number]>(node)
+        ];
         break;
     }
   }

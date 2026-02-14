@@ -10,26 +10,32 @@ import DataManager from '../dataManager';
  */
 export function createTra(
   storeName: Array<string> | string,
-  model: IDBTransactionMode = IDBTransactionMode.READONLY
+  model: IDBTransactionMode = IDBTransactionMode.READONLY,
+  db?: IDBDatabase | null
 ): Promise<IDBTransaction> {
   return promise((res, rej) => {
     const storeList = isArray(storeName) ? storeName : [storeName];
-    if (!DataManager.db) {
+    const activeDb = db || DataManager.db;
+    if (!activeDb) {
       return rej('not found active database');
     }
-    const transaction = DataManager.db.transaction(
-      storeList as Array<string>,
-      model
-    );
-    transaction.oncomplete = function () {
-      // 事务完成
-    };
-    transaction.onerror = function (event) {
-      // 注意：事务错误可能无法被捕获，例如给一个不存在的 storeName
-      transaction.abort();
-      errHandle('An error occurred executing a transaction', event);
-      rej(event);
-    };
-    res(transaction);
+    try {
+      const transaction = activeDb.transaction(
+        storeList as Array<string>,
+        model
+      );
+      transaction.oncomplete = function () {
+        // 事务完成
+      };
+      transaction.onerror = function (event) {
+        // 注意：事务错误可能无法被捕获，例如给一个不存在的 storeName
+        transaction.abort();
+        errHandle('An error occurred executing a transaction', event);
+        rej(event);
+      };
+      res(transaction);
+    } catch (error) {
+      rej(error);
+    }
   });
 }

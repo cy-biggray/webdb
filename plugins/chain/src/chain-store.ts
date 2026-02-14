@@ -70,6 +70,7 @@ class ChainStore {
       return this;
     }
     const independentStack: Array<Node> = [];
+    const rootNode = this.rootNode;
     let activeNode: Node | undefined;
     let materialNode: Node | undefined;
     while ((materialNode = this.sourceStack.shift())) {
@@ -116,13 +117,14 @@ class ChainStore {
       return parentNode;
     }
     function addNode(node: Node) {
-      if (!activeNode) {
+      const targetNode = activeNode || rootNode;
+      if (!targetNode) {
         return false;
       }
-      if (!activeNode.hasChild(node.name)) {
+      if (!targetNode.hasChild(node.name)) {
         return false;
       }
-      activeNode.push(node);
+      targetNode.push(node);
     }
     if (independentStack.length) {
       this.rootNode.push(independentStack[0]);

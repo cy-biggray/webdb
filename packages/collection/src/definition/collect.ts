@@ -2,9 +2,9 @@ import { promise, promiseAll } from '@dswda/shared';
 import DataManager from '../dataManager';
 import { IDBValidKey } from './store';
 
-export function storeList(): Array<string> {
+export function storeList(db?: IDBDatabase | null): Array<string> {
   const list: Array<string> = [];
-  const container = storeContainer();
+  const container = storeContainer(db);
   for (let i = 0; i < container.length; i++) {
     const item: string | null = container.item(i);
     if (!item) {
@@ -15,12 +15,12 @@ export function storeList(): Array<string> {
   return list;
 }
 
-export function storeContainer(): DOMStringList {
-  return DataManager.db!.objectStoreNames;
+export function storeContainer(db?: IDBDatabase | null): DOMStringList {
+  return (db || DataManager.db)!.objectStoreNames;
 }
 
-export function getStore(name: string): boolean {
-  return storeContainer().contains(name);
+export function getStore(name: string, db?: IDBDatabase | null): boolean {
+  return storeContainer(db).contains(name);
 }
 
 export function putStore(store: IDBObjectStore, key: string, value: unknown) {
@@ -50,11 +50,12 @@ export function addStoreList(
   return promiseAll(pList);
 }
 
-export function dbVersion() {
-  if (!DataManager.hasDB()) {
+export function dbVersion(db?: IDBDatabase | null) {
+  const activeDb = db || DataManager.db;
+  if (!activeDb) {
     return false;
   }
-  return DataManager.db!.version;
+  return activeDb.version;
 }
 
 // 清除store和索引

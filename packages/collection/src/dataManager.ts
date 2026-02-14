@@ -1,7 +1,6 @@
 class DataManager {
   db: IDBDatabase | null = null;
   transaction: IDBTransaction | null = null;
-  dbs: Array<IDBDatabase> = [];
 
   setDB(db: IDBDatabase) {
     this.db = db;
@@ -14,24 +13,6 @@ class DataManager {
 
   dbVersion() {
     return this.db?.version || -1;
-  }
-
-  pushDB(db: IDBDatabase) {
-    return this.dbs.push(db);
-  }
-
-  putDB(): IDBDatabase | undefined {
-    return this.dbs.pop();
-  }
-
-  switchDB(db?: IDBDatabase) {
-    if (!db) {
-      this.dbs.length && (this.db = this.putDB()!);
-      return this.db;
-    }
-    this.pushDB(this.db!);
-    this.db = db;
-    return db;
   }
 
   setTransaction(transaction: IDBTransaction) {

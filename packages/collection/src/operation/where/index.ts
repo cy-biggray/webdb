@@ -126,6 +126,7 @@ export class WhereManager {
         this.checkTheOrderOfTheTable(whereRaw)
       );
       const simpleRaw: WhereRaw | undefined = this.findSimpleRaw(whereRawList);
+      // #endregion
 
       const validateCursorData = async (cursor: CustomCursor) => {
         const result = await this.validateCursorData(whereRawList, cursor);
@@ -137,7 +138,7 @@ export class WhereManager {
           value: simpleRaw.originValue
         });
         if (!range || simpleRaw.vStore) {
-          // 如果fist的attr为特殊操作符，则无法创建range，那么就要再加进来,在validateCursorData中继续判断
+          // 如果fist的attr为特殊操作符，则无法创建range，那么就要再加进�?在validateCursorData中继续判�?
           whereRawList.unshift(simpleRaw);
           range = null;
         }
@@ -162,7 +163,7 @@ export class WhereManager {
   }
 
   /**
-   * 验证打开游标内的数据，
+   * 验证打开游标内的数据�?
    * 1. 验证上层传递过来的scheduler
    * 2. 验证and的where条件
    * @param value
@@ -172,6 +173,7 @@ export class WhereManager {
     cursor: CustomCursor
   ): Promise<CursorResult> {
     let status = true;
+    // #endregion
     if (!hasCursorValue(cursor)) {
       const result = await this.scheduler(cursor, [], this.joinType);
       return result;
@@ -199,7 +201,7 @@ export class WhereManager {
       for (const key in normalWhere) {
         const whereRaw = normalWhere[key];
         if (Array.isArray(value)) {
-          // 从后往前遍历，包含第一个元素 (index >= 0)
+          // 从后往前遍历，包含第一个元�?(index >= 0)
           for (let index = value.length - 1; index >= 0; index--) {
             const meta = value[index];
             status = this.compareConditionValues(whereRaw, meta);
@@ -226,6 +228,7 @@ export class WhereManager {
     }
 
     if (!status) {
+      // #endregion
       const nextCursor: CustomCursor = { ...cursor };
       if (isRightJoin(this.joinType)) {
         nextCursor.violatingValue = cursor.cursorValue;
@@ -233,7 +236,7 @@ export class WhereManager {
 
       /**
        * deleteScheduler判断 hasOwn('cursorValue') && cursor.cursorValue === raw.originValue
-       * 如果不存在，删除属性
+       * 如果不存在，删除属�?
        */
       // cursor.cursorValue = '';
       delete nextCursor.cursorValue;
@@ -241,7 +244,8 @@ export class WhereManager {
       return result;
     }
 
-    // 携带复杂条件在schduler中验证
+    // 携带复杂条件在schduler中验�?
+    // #endregion
     const result = await this.scheduler(
       cursor,
       whereToassociateATable,
@@ -261,8 +265,8 @@ export class WhereManager {
     const cursorData = cursorMetaData[key];
     const { attr, originValue: value } = meta;
     const leftComparable = toComparableValue(cursorData);
-    // 修复：比较逻辑应该是 cursorData 与 value 比较，而不是反过来
-    // 例如：WHERE age > 18 应该是 cursorData(数据库中的age) > value(18)
+    // 修复：比较逻辑应该�?cursorData �?value 比较，而不是反过来
+    // 例如：WHERE age > 18 应该�?cursorData(数据库中的age) > value(18)
     switch (attr) {
       case WhereField.GREATER_THAN: // >
         return compareComparable(leftComparable, value, (left, right) => {

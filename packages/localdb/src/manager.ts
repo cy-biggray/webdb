@@ -29,6 +29,7 @@ class DBManager {
 
   setDB(db: DatabaseFactory) {
     this.db = db;
+    this.core && this.core.setDB(db);
     return db;
   }
 
@@ -161,25 +162,31 @@ async function updateStructure<T = Array<Table>>(
   if (!innerDB) {
     throw new Error('Internal database has not been initialized');
   }
+  const activeDb = core.db;
   innerDB.loadDatabaseSource();
-  dm.switchDB(innerDB);
-  switch (action) {
-    case UpdateStructureAction.INSERT:
-      await insertDataForInnerDatabase(
-        core,
-        databaseName,
-        tables as unknown as Array<Table>
-      );
-      break;
-    case UpdateStructureAction.DELETE:
-      await deleteDataForInnerDatabase(
-        core,
-        databaseName,
-        tables as unknown as string
-      );
-      break;
+  core.setDB(innerDB);
+  dm.setDB(innerDB);
+  try {
+    switch (action) {
+      case UpdateStructureAction.INSERT:
+        await insertDataForInnerDatabase(
+          core,
+          databaseName,
+          tables as unknown as Array<Table>
+        );
+        break;
+      case UpdateStructureAction.DELETE:
+        await deleteDataForInnerDatabase(
+          core,
+          databaseName,
+          tables as unknown as string
+        );
+        break;
+    }
+  } finally {
+    core.setDB(activeDb);
+    dm.setDB(activeDb);
   }
-  dm.switchDB();
 }
 
 async function insertDataForInnerDatabase(

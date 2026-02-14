@@ -79,6 +79,7 @@ class DatabaseFactory implements DatabaseFactoryInterface {
   }
 
   loadDatabaseSource() {
+    this.storeNameMap.clear();
     const tables = this.tables();
     if (!tables || !isObject(tables)) {
       return false;
@@ -144,6 +145,7 @@ class DatabaseFactory implements DatabaseFactoryInterface {
         delete tables[name];
       }
     }
+    this.loadDatabaseSource();
   }
 
   addFields(tableName: string, fieldNames: Array<TableFieldMeta>) {

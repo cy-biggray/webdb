@@ -1,6 +1,4 @@
 import { Table, TableFieldMeta } from '@dswda/types';
-
-import DataManager from '../dataManager';
 /**
  * 删除索引(在版本升级期间使用,那么就是删除索引必须升级版本)
  * @param store  store的实例
@@ -39,15 +37,12 @@ export const addField = (store: IDBObjectStore, field: TableFieldMeta) => {
  * @param table
  * @returns
  */
-export const createBaseStore = (table: Table) => {
+export const createBaseStore = (db: IDBDatabase, table: Table) => {
   const { name, fields, primaryKey, auto = false } = table;
-  if (!DataManager.db) {
-    return false;
-  }
   const options = primaryKey
     ? { keyPath: primaryKey, autoIncrement: !!auto }
     : { autoIncrement: !!auto };
-  const store = DataManager.db.createObjectStore(name, options);
+  const store = db.createObjectStore(name, options);
   addFields(store, fields as Array<TableFieldMeta>);
 };
 
@@ -55,9 +50,9 @@ export const createBaseStore = (table: Table) => {
  * 创建表集合
  * @param tables
  */
-export const createStore = (tables: Array<Table>) => {
+export const createStore = (db: IDBDatabase, tables: Array<Table>) => {
   tables.forEach(table => {
-    createBaseStore(table as Table);
+    createBaseStore(db, table as Table);
   });
 };
 

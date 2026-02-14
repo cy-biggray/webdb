@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>parser browser smoke</title>
+</head>
+<body>
+  <pre id="result">running</pre>
+  <script src="../compiler/parser/dist/parser.global-prod.js"></script>
+  <script>
+    (function () {
+      var resultNode = document.getElementById('result');
+
+      function setResult(payload) {
+        resultNode.textContent = JSON.stringify(payload, null, 2);
+        fetch('/__report__?case=parser-browser', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(payload)
+        }).catch(function () {});
+      }
+
+      try {
+        var runtime = window.parserSql || globalThis.parserSql;
+        var Parser = runtime && (runtime.default || runtime);
+        var parser = typeof Parser === 'function' ? new Parser() : null;
+        var parsed = parser ? parser.parse('select id, name from users where age > 20') : null;
+        setResult({
+          ok: true,
+          runtimeType: typeof runtime,
+          parserType: typeof Parser,
+          parsed: parsed
+        });
+      } catch (error) {
+        setResult({
+          ok: false,
+          error: error && (error.stack || error.message) ? error.stack || error.message : String(error)
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

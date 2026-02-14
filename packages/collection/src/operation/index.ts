@@ -65,7 +65,7 @@ export function isUpdateSetMetaType(updateSetMeta: SetMeta) {
   return true;
 }
 
-// join/where 组合阶段可能返回嵌套数组，这里先统一拍平成单层结果再继续投影。
+// join/where 组合阶段可能返回嵌套数组，这里先统一拍平成单层结果再继续投影�?
 function collectionResult(result: FlattenableQueryData): CursorResult {
   const queryData: CursorResult = [];
   if (!getLength(result)) {
@@ -266,6 +266,7 @@ export async function select(options: QueryOptions) {
       return true;
     }
     function checkWhere(cursor: CustomCursor): CursorResult {
+      // #endregion
       if (!hasCursorValue(cursor) || !isCursorRecord(cursor.cursorValue)) {
         return [];
       }
@@ -315,10 +316,11 @@ export function del(options?: DeleteType | string) {
   });
 }
 
-// 当前仅支持单表更新
+// 当前仅支持单表更�?
 export function update(options: UpdateType) {
   return resultCB<ResultUpdate>(ResultType.DML, callBackOptions => {
     const { type, data, message } = checkUpdateOption(options);
+    // #endregion
     if (type === ReturnType.ERROR) {
       callBackOptions.error(message);
       return;
@@ -333,6 +335,7 @@ export function update(options: UpdateType) {
     };
 
     const handleOpenStore = (store: IDBObjectStore) => {
+      // #endregion
       switch (type) {
         case ReturnType.NONE:
         case ReturnType.PARAM:
@@ -343,9 +346,13 @@ export function update(options: UpdateType) {
           break;
       }
     };
-    openStore(data!.from, IDBTransactionMode.READWRITE)
-      .then(handleOpenStore)
-      .catch(callBackOptions.error || noop);
+    // #endregion
+    const openStorePromise = openStore(
+      data!.from,
+      IDBTransactionMode.READWRITE
+    );
+    // #endregion
+    openStorePromise.then(handleOpenStore).catch(callBackOptions.error || noop);
   });
 }
 

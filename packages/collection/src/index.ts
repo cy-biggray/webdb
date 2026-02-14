@@ -30,12 +30,12 @@ import {
   resultCB,
   defineListener,
   formatUnits,
-  get,
   indexedDB,
   isString,
   errHandle,
   CommonConfig
 } from '@dswda/shared';
+import { __internalDatabase } from './common/config';
 import DataManager, {
   isInnerType,
   innerDatabase,
@@ -70,9 +70,13 @@ type OpenDbArgs = [
   source?: OpenDBSource<unknown>
 ];
 
-function changeStructureForInit(tables: DOMStringList, source: Array<Table>) {
+function changeStructureForInit(
+  db: IDBDatabase,
+  tables: DOMStringList,
+  source: Array<Table>
+) {
   if (!tables || !tables.length) {
-    createStore(source);
+    createStore(db, source);
     return true;
   }
 
@@ -96,15 +100,15 @@ function changeStructureForInit(tables: DOMStringList, source: Array<Table>) {
    *
    */
 
-  createStore(source);
+  createStore(db, source);
 }
 
-function changeStructureForCreateTable(table: Table) {
-  createStore([table]);
+function changeStructureForCreateTable(db: IDBDatabase, table: Table) {
+  createStore(db, [table]);
 }
 
-function changeStructureForDropTable(tableName: string) {
-  DataManager.delStore(tableName);
+function changeStructureForDropTable(db: IDBDatabase, tableName: string) {
+  db.deleteObjectStore(tableName);
 }
 
 // alter store structure data base
@@ -142,18 +146,15 @@ function changeStructure<S = Array<Table>>(
     return false;
   }
   const { transaction, result } = event.target as IDBOpenDBRequest;
-  if (!transaction) {
+  if (!transaction || !result) {
     return false;
   }
   DataManager.setTransaction(transaction);
-  if (result) {
-    DataManager.setDB(result);
-  }
   const tables: DOMStringList = transaction.objectStoreNames;
   const { type, source } = structure;
   switch (type) {
     case ChangeStructureType.INIT:
-      changeStructureForInit(tables, source as unknown as Array<Table>);
+      changeStructureForInit(result, tables, source as unknown as Array<Table>);
       break;
     case ChangeStructureType.ALTER_TABLE:
       changeStructureForAlter(
@@ -163,15 +164,15 @@ function changeStructure<S = Array<Table>>(
       );
       break;
     case ChangeStructureType.DROP_TABLE:
-      changeStructureForDropTable(source as unknown as string);
+      changeStructureForDropTable(result, source as unknown as string);
       break;
     case ChangeStructureType.CREATE_TABLE:
-      changeStructureForCreateTable(source as unknown as Table);
+      changeStructureForCreateTable(result, source as unknown as Table);
       break;
 
     case ChangeStructureType.INNER:
       // Inner 理论上只有第一次add， 不会 alter | drop | modify
-      changeStructureForInit(tables, source as unknown as Array<Table>);
+      changeStructureForInit(result, tables, source as unknown as Array<Table>);
       break;
     default:
       break;
@@ -288,18 +289,11 @@ class Collection extends AbstractDB {
         });
 
         function done() {
+          const result = idbOpenRequest.result;
           callBackOptions.success({
             upgrade: !!(doneOptions.WaitUpgrade & WaitUpgrade.DONE),
-            databaseName: get<string, string>(
-              idbOpenRequest,
-              'result.name',
-              DataManager.db?.name || ''
-            ),
-            version: get<number, number>(
-              idbOpenRequest,
-              'result.result.version',
-              DataManager.dbVersion()
-            )
+            databaseName: result?.name || DataManager.db?.name || '',
+            version: result?.version || DataManager.dbVersion()
           });
         }
 
@@ -327,24 +321,21 @@ class Collection extends AbstractDB {
 
         idbOpenRequest.onblocked = function (event: Event) {
           errHandle('An error occurred opening db', event);
+          // `onblocked` 并不保证 request 已进入 error 态，直接读取 `request.error`
+          // 会在浏览器里抛出 InvalidStateError。
           const message =
-            (event.target as IDBOpenDBRequest)?.error?.message ||
-            'The request has not finished.';
+            'The database open request is blocked by another connection.';
           callBackOptions.error({ event, message });
         };
 
         // 合并两个 onsuccess 处理程序的逻辑
         idbOpenRequest.onsuccess = function () {
-          // 1. 根据 source 类型设置正确的数据库实例
-          if (source) {
-            if (!isInnerType(source.type)) {
-              DataManager.setDB(idbOpenRequest.result);
-            } else {
-              setInnerDB(idbOpenRequest.result);
-            }
+          if (isInnerType(source?.type)) {
+            setInnerDB(idbOpenRequest.result);
+          } else {
+            DataManager.setDB(idbOpenRequest.result);
           }
 
-          // 2. 设置结果并标记完成
           doneOptions.done = true;
           done();
         };
@@ -396,9 +387,16 @@ class Collection extends AbstractDB {
           );
           return;
         }
+        if (DataManager.hasDB() && DataManager.dbName() === name) {
+          DataManager.closeDB();
+        }
         const delResult = indexedDB.deleteDatabase(name);
         delResult.onerror = function (event) {
           callBackOptions.error(event);
+        };
+        delResult.onblocked = function () {
+          // The caller already closes the active connection before delete.
+          // Keep the request alive and let onsuccess/onerror settle the result.
         };
         delResult.onsuccess = function () {
           callBackOptions.success(true);
@@ -429,49 +427,29 @@ class Collection extends AbstractDB {
             });
           return;
         }
-        const stru = await innerDatabase([]).catch(err => {
-          callBackOptions.error(err);
-        });
-        if (!stru) {
-          this.openDb(dname, version, {
-            type: ChangeStructureType.INIT,
-            source: tables || []
-          })
-            .then(res => {
-              callBackOptions.success(res.result);
-            })
-            .catch(result => {
-              callBackOptions.error(result?.result);
-            });
-          return;
-        }
-        this.openDbs([
-          [
-            stru.dname,
-            stru.version,
+        const ensureInnerStructure = async () => {
+          const stru = await innerDatabase([]);
+          await this.openDb(
+            stru?.dname || __internalDatabase,
+            stru?.version || 1,
             {
               type: ChangeStructureType.INNER,
-              source: stru.tables || []
+              source: stru?.tables || []
             }
-          ],
-          [
-            dname,
-            version,
-            {
-              type: ChangeStructureType.INIT,
-              source: tables || []
-            }
-          ]
-        ])
-          .then(async results => {
-            await updateStructure(dname, tables, UpdateStructureAction.INSERT);
-            return results[1];
+          );
+          await updateStructure(dname, tables, UpdateStructureAction.INSERT);
+        };
+
+        this.openDb(dname, version, {
+          type: ChangeStructureType.INIT,
+          source: tables || []
+        })
+          .then(async res => {
+            await ensureInnerStructure();
+            callBackOptions.success(res.result);
           })
-          .then(result => {
-            callBackOptions.success(result.result);
-          })
-          .catch(err => {
-            callBackOptions.error(err);
+          .catch(result => {
+            callBackOptions.error(result?.result || result);
           });
       }
     );
@@ -510,13 +488,11 @@ class Collection extends AbstractDB {
               result.databaseName,
               [table],
               UpdateStructureAction.INSERT
-            ).catch(data => {
-              callBackOptions.error(data?.result);
-            });
+            );
             callBackOptions.success(result);
           })
           .catch(data => {
-            callBackOptions.error(data?.result);
+            callBackOptions.error(data?.result || data);
           });
       }
     );
@@ -557,13 +533,11 @@ class Collection extends AbstractDB {
               result.databaseName,
               tableName,
               UpdateStructureAction.DELETE
-            ).catch(data => {
-              callBackOptions.error(data?.result);
-            });
+            );
             callBackOptions.success(result);
           })
           .catch(data => {
-            callBackOptions.error(data?.result);
+            callBackOptions.error(data?.result || data);
           });
       }
     );

@@ -58,7 +58,7 @@ function validAction(action: AlterTableType) {
   return action === AlterTableType.ADD || action === AlterTableType.DROP;
 }
 
-function changeStructure<S = Array<Table>>(
+async function changeStructure<S = Array<Table>>(
   event: CoreSuccess,
   structure: OpenDBSource<S> | undefined,
   core: Core
@@ -74,31 +74,43 @@ function changeStructure<S = Array<Table>>(
   const { type, source } = structure;
   switch (type) {
     case ChangeStructureType.INIT:
-      changeStructureForInit(core, storeMap, source as unknown as Array<Table>);
+      await changeStructureForInit(
+        core,
+        storeMap,
+        source as unknown as Array<Table>
+      );
       break;
     case ChangeStructureType.ALTER_TABLE:
-      changeStructureForAlter(core, storeMap, source as unknown as AlterTable);
+      await changeStructureForAlter(
+        core,
+        storeMap,
+        source as unknown as AlterTable
+      );
       break;
     case ChangeStructureType.DROP_TABLE:
-      changeStructureForDropTable(core, source as unknown as string);
+      await changeStructureForDropTable(core, source as unknown as string);
       break;
     case ChangeStructureType.CREATE_TABLE:
-      changeStructureForCreateTable(core, source as unknown as Table);
+      await changeStructureForCreateTable(core, source as unknown as Table);
       break;
     case ChangeStructureType.INNER:
       // Inner 理论上只有第一次add，不会 alter | drop | modify
-      changeStructureForInit(core, storeMap, source as unknown as Array<Table>);
+      await changeStructureForInit(
+        core,
+        storeMap,
+        source as unknown as Array<Table>
+      );
       break;
   }
 }
 
-function changeStructureForCreateTable(core: Core, table: Table) {
-  core.createStore(table);
+async function changeStructureForCreateTable(core: Core, table: Table) {
+  await core.createStore(table);
 }
 function changeStructureForDropTable(core: Core, tableName: string) {
   return core.dropTable(tableName);
 }
-function changeStructureForAlter(
+async function changeStructureForAlter(
   core: Core,
   tableMap: Map<string, CoreDataTablesStore>,
   source: AlterTable
@@ -112,7 +124,7 @@ function changeStructureForAlter(
   for (let index = 0; index < actions.length; index++) {
     const { action, field } = actions[index];
     if (!validAction(action)) continue;
-    oprationAction(core, action, field, name);
+    await oprationAction(core, action, field, name);
   }
 }
 
@@ -133,16 +145,16 @@ function oprationAction(
   }
 }
 
-function changeStructureForInit(
+async function changeStructureForInit(
   core: Core,
   tableMap: Map<string, CoreDataTablesStore>,
   tables: Array<Table>
 ) {
   if (!tableMap || !tableMap.size) {
-    core.createStore(tables);
+    await core.createStore(tables);
     return true;
   }
-  core.createStore(tables);
+  await core.createStore(tables);
 }
 
 type OpenDbArgs = [
@@ -157,6 +169,19 @@ class LocalStore implements AbstractDB {
   constructor(engine: Engine | StorageFactoryInterface) {
     this.core = new Core(engine);
     dbManager.unitCore(this.core);
+  }
+
+  private async syncActiveDatabase(databaseName: string, version: number) {
+    const latest = await this.core.get(databaseName);
+    if (!latest) {
+      this.core.db.setVersion(version);
+      return;
+    }
+    this.core.db.initData(
+      databaseName,
+      Object.assign(latest, { version }),
+      true
+    );
   }
 
   sql<R = unknown>(sql: string): Promise<ResultData<SqlResult<R>>> {
@@ -204,14 +229,18 @@ class LocalStore implements AbstractDB {
           .then(async res => {
             const result = res.result;
             await this.openInnerDB();
-            await updateStructure(
-              this.core,
-              result.databaseName,
-              [table],
-              UpdateStructureAction.INSERT
-            ).catch(data => {
-              callBackOptions.error(data?.result);
-            });
+            try {
+              await updateStructure(
+                this.core,
+                result.databaseName,
+                [table],
+                UpdateStructureAction.INSERT
+              );
+            } catch (error) {
+              callBackOptions.error(error);
+              return;
+            }
+            await this.syncActiveDatabase(result.databaseName, result.version);
             callBackOptions.success(result);
           })
           .catch(data => {
@@ -249,14 +278,18 @@ class LocalStore implements AbstractDB {
           .then(async res => {
             const result = res.result;
             await this.openInnerDB();
-            await updateStructure<string>(
-              this.core,
-              result.databaseName,
-              tableName,
-              UpdateStructureAction.DELETE
-            ).catch(data => {
-              callBackOptions.error(data?.result);
-            });
+            try {
+              await updateStructure<string>(
+                this.core,
+                result.databaseName,
+                tableName,
+                UpdateStructureAction.DELETE
+              );
+            } catch (error) {
+              callBackOptions.error(error);
+              return;
+            }
+            await this.syncActiveDatabase(result.databaseName, result.version);
             callBackOptions.success(result);
           })
           .catch(data => {
@@ -287,6 +320,7 @@ class LocalStore implements AbstractDB {
         })
           .then(async res => {
             const result = res.result;
+            await this.syncActiveDatabase(result.databaseName, result.version);
             callBackOptions.success(result);
           })
           .catch(data => {
@@ -313,10 +347,12 @@ class LocalStore implements AbstractDB {
             version: idbOpenRequest.version!
           });
         }
-        idbOpenRequest.onupgradeneeded = function (event: CoreUpGradeNeeded) {
+        idbOpenRequest.onupgradeneeded = async function (
+          event: CoreUpGradeNeeded
+        ) {
           doneOptions.WaitUpgrade |= WaitUpgrade.WAIT;
           // 这儿的错误直接冒泡到上面。如果捕获错误的话，会直接升级成功。当升级失败时，由开发者处理
-          changeStructure<S>(event, source, core);
+          await changeStructure<S>(event, source, core);
           doneOptions.WaitUpgrade |= WaitUpgrade.DONE;
           return true;
         };
@@ -330,6 +366,7 @@ class LocalStore implements AbstractDB {
           if (isInnerType(source?.type)) {
             setInnerDB(event.target.db);
           } else {
+            core.setDB(event.target.db);
             dbManager.setDB(event.target.db);
           }
           done();

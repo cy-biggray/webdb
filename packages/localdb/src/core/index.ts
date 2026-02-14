@@ -1,7 +1,6 @@
 import {
   error,
   getLength,
-  hasOwn,
   isArray,
   isObject,
   isString,
@@ -209,21 +208,23 @@ class Core implements CoreDefine {
       oldVersion: number | null,
       newVersion: number
     ) => {
-      returnData.onupgradeneeded &&
+      return (
+        returnData.onupgradeneeded &&
         returnData.onupgradeneeded.call(this, {
           target: { databaseName: name, db: this.db },
           result,
           oldVersion,
           newVersion
-        });
+        })
+      );
     };
     setTimeout(async () => {
       try {
         // non existent database
-        if (!this.hasDatabase(name)) {
+        if (!(await this.hasDatabase(name))) {
           this.checkDBConsistency(name, null);
           await this.initializesDatabaseData(name, 1);
-          callUpgradeNeeded(this.db.value, 0, 1);
+          await callUpgradeNeeded(this.db.value, 0, 1);
           callSuccess(this.db.value);
           return returnData;
         }
@@ -252,12 +253,12 @@ class Core implements CoreDefine {
         }
         let result = await this.get(name);
         if (Number(version) > getVersion()!) {
-          callUpgradeNeeded(result, getVersion(), version);
+          await callUpgradeNeeded(result, getVersion(), version);
         }
         result = await this.get(name);
-        callSuccess(result);
         this.db.setValue(Object.assign(result!, { version }));
         await this.flush();
+        callSuccess(this.db.value);
       } catch (error) {
         callError(error);
       }
@@ -304,9 +305,10 @@ class Core implements CoreDefine {
     await this.setItem(this.db.databaseName, this.packagedData(this.db.value));
   }
 
-  private hasDatabase(databaseName: string) {
+  private async hasDatabase(databaseName: string) {
     const encipherKey = this.encipherDatabaseName(databaseName);
-    return hasOwn(this.storage, encipherKey);
+    const result = await this.storage.getItem(encipherKey);
+    return result !== null && typeof result !== 'undefined';
   }
 
   private removeItem(key: string) {
@@ -322,6 +324,7 @@ class Core implements CoreDefine {
       return false;
     }
     if (this.db.databaseName === databaseName) {
+      this.db.initData(databaseName, result, true);
       return true;
     }
     this.db = new DatabaseFactory(databaseName, result);
@@ -340,10 +343,23 @@ class Core implements CoreDefine {
     return version || null;
   }
 
+  private async hydrateCurrentDatabase() {
+    const databaseName = this.db.databaseName;
+    if (!databaseName) {
+      return;
+    }
+    const latest = await this.get(databaseName);
+    if (!latest) {
+      return;
+    }
+    this.db.initData(databaseName, latest, true);
+  }
+
   async createStore(tables: Array<Table> | Table) {
     if (!isArray(tables)) {
       tables = [tables as Table];
     }
+    await this.hydrateCurrentDatabase();
     this.db.createStore(tables as Array<Table>);
     await this.flush();
   }
@@ -385,26 +401,31 @@ class Core implements CoreDefine {
     if (!isArray(tableNames)) {
       tableNames = [tableNames as string];
     }
+    await this.hydrateCurrentDatabase();
     this.db.dropTables(tableNames as Array<string>);
     await this.flush();
   }
 
   async addFields(tableName: string, fields: Array<TableFieldMeta>) {
+    await this.hydrateCurrentDatabase();
     this.db.addFields(tableName, fields);
     await this.flush();
   }
 
   async addField(tableName: string, field: TableFieldMeta) {
+    await this.hydrateCurrentDatabase();
     this.db.addFields(tableName, [field]);
     await this.flush();
   }
 
   async deleteFields(tableName: string, fieldNames: Array<string>) {
+    await this.hydrateCurrentDatabase();
     this.db.deleteFields(tableName, fieldNames);
     await this.flush();
   }
 
   async deleteField(tableName: string, fieldName: string) {
+    await this.hydrateCurrentDatabase();
     this.db.deleteFields(tableName, [fieldName]);
     await this.flush();
   }
@@ -419,6 +440,14 @@ class Core implements CoreDefine {
       const tempTable = new TempTable();
 
       this.db.cursor(tableName, handleCursor.bind(this)).then(async () => {
+        if (isLeftJoin(joinType)) {
+          const finalCursor: CustomCursor = {
+            tableName,
+            tempTable,
+            cursorValue: result
+          };
+          result = await validateCursorData(finalCursor);
+        }
         // 判断是否有数据更新，更新后再 flush
         await this.flush();
         res(result);
@@ -438,7 +467,7 @@ class Core implements CoreDefine {
           }
 
           if (isLeftJoin(joinType)) {
-            result.push(cursor);
+            result.push(cursor.result);
             return true;
           }
           customCursor.cursorValue = cursor.result;
@@ -446,11 +475,6 @@ class Core implements CoreDefine {
           const data = await validateCursorData(customCursor);
           if (getLength(data)) {
             result = result.concat(data);
-          }
-        } else {
-          customCursor.cursorValue = result;
-          if (isLeftJoin(joinType)) {
-            result = await validateCursorData(customCursor);
           }
         }
         return true;

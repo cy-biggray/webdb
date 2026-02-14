@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>indexeddb native smoke</title>
+</head>
+<body>
+  <pre id="result">running</pre>
+  <script>
+    (function () {
+      var resultNode = document.getElementById('result');
+
+      function setResult(payload) {
+        resultNode.textContent = JSON.stringify(payload, null, 2);
+        fetch('/__report__?case=native-indexeddb', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(payload)
+        }).catch(function () {});
+      }
+
+      function fail(error) {
+        setResult({
+          ok: false,
+          error: error && (error.stack || error.message) ? error.stack || error.message : String(error)
+        });
+      }
+
+      try {
+        var name = 'native_indexeddb_' + Date.now();
+        var request = indexedDB.open(name, 1);
+
+        request.onupgradeneeded = function () {
+          var db = request.result;
+          if (!db.objectStoreNames.contains('users')) {
+            db.createObjectStore('users', { keyPath: 'id' });
+          }
+        };
+
+        request.onsuccess = function () {
+          request.result.close();
+          indexedDB.deleteDatabase(name);
+          setResult({
+            ok: true,
+            name: name
+          });
+        };
+
+        request.onerror = function () {
+          fail(request.error || new Error('indexedDB open failed'));
+        };
+
+        request.onblocked = function () {
+          fail(new Error('indexedDB open blocked'));
+        };
+
+        setTimeout(function () {
+          fail(new Error('indexedDB open timeout'));
+        }, 15000);
+      } catch (error) {
+        fail(error);
+      }
+    })();
+  </script>
+</body>
+</html>

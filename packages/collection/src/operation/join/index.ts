@@ -211,9 +211,10 @@ export function processRightJoin(
   if (!cursorValue && !getLength(temporaryTableData)) {
     return [];
   }
-  checkForFieldRepeatability(cursor, (field: string) =>
-    tempTable.hasField(field)
-  );
+  const currentCursorValue = cursorValue as CursorRecord;
+  const hasTemporaryField = (field: string) =>
+    !!getLength(temporaryTableData) && hasOwn(temporaryTableData[0], field);
+  checkForFieldRepeatability(cursor, hasTemporaryField);
   if (cursorValue && getLength(temporaryTableData)) {
     return diffData();
   }
@@ -221,11 +222,7 @@ export function processRightJoin(
     if (!violatingValue) {
       return [];
     }
-    checkForFieldRepeatability(
-      cursor,
-      (field: string) => tempTable.hasField(field),
-      'violatingValue'
-    );
+    checkForFieldRepeatability(cursor, hasTemporaryField, 'violatingValue');
     return [
       mergeObject(
         tempTable.generateEmptyObjectsBaseedOnFields(),
@@ -233,8 +230,6 @@ export function processRightJoin(
       ) as CursorRecord
     ];
   }
-  const currentCursorValue = cursorValue;
-
   if (!getLength(temporaryTableData)) {
     return [
       mergeObject(

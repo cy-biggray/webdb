@@ -1,0 +1,2629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>webdb browser smoke</title>
+</head>
+<body>
+  <pre id="result">running</pre>
+  <script>
+    (function () {
+      var resultNode = document.getElementById('result');
+      var results = [];
+      var scriptEvents = [];
+      var fallbackEvents = [];
+      var directGlobals = null;
+      var progressEvents = [];
+      var idbEvents = [];
+      var cacheBust = 't=' + Date.now();
+
+      function toErrorMessage(error) {
+        if (!error) return 'Unknown error';
+        if (typeof error === 'string') return error;
+        if (error.stack) return error.stack;
+        if (error.message) return error.message;
+        try {
+          return JSON.stringify(error);
+        } catch (stringifyError) {
+          return String(error);
+        }
+      }
+
+      function serializeErrorLike(error, depth) {
+        var maxDepth = typeof depth === 'number' ? depth : 0;
+        if (maxDepth > 3) {
+          return '[max-depth]';
+        }
+        if (
+          error === null ||
+          typeof error === 'undefined' ||
+          typeof error === 'string' ||
+          typeof error === 'number' ||
+          typeof error === 'boolean'
+        ) {
+          return error;
+        }
+        if (Array.isArray(error)) {
+          return error.map(function (item) {
+            return serializeErrorLike(item, maxDepth + 1);
+          });
+        }
+        if (typeof error !== 'object') {
+          return String(error);
+        }
+        var result = {};
+        [
+          'name',
+          'message',
+          'code',
+          'type',
+          'result',
+          'error',
+          'detail',
+          'reason'
+        ].forEach(function (key) {
+          try {
+            if (typeof error[key] !== 'undefined') {
+              result[key] = serializeErrorLike(error[key], maxDepth + 1);
+            }
+          } catch (readError) {
+            result[key] = '[unreadable]';
+          }
+        });
+        if (error.target) {
+          try {
+            result.target = {
+              error: serializeErrorLike(error.target.error, maxDepth + 1),
+              readyState: error.target.readyState,
+              source: error.target.source && error.target.source.name
+            };
+          } catch (targetError) {
+            result.target = '[unreadable-target]';
+          }
+        }
+        if (!Object.keys(result).length) {
+          try {
+            Object.getOwnPropertyNames(error).forEach(function (key) {
+              if (typeof result[key] !== 'undefined') {
+                return;
+              }
+              try {
+                result[key] = serializeErrorLike(error[key], maxDepth + 1);
+              } catch (ownReadError) {
+                result[key] = '[unreadable]';
+              }
+            });
+          } catch (keysError) {
+            return String(error);
+          }
+        }
+        return result;
+      }
+
+      function setResult(payload) {
+        resultNode.textContent = JSON.stringify(payload, null, 2);
+      }
+
+      function getReportCaseName() {
+        return new URLSearchParams(window.location.search).get('case') || 'all';
+      }
+
+      function needSqlBundle() {
+        var caseName = getReportCaseName();
+        return (
+          caseName === 'all' ||
+          caseName === 'all-nonworker' ||
+          caseName === 'all-nonworker-deep' ||
+          caseName === 'sql' ||
+          caseName === 'deep-sql-indexeddb' ||
+          caseName === 'deep-sql-localdb'
+        );
+      }
+
+      function needChainBundle() {
+        var caseName = getReportCaseName();
+        return (
+          caseName === 'all' ||
+          caseName === 'all-nonworker' ||
+          caseName === 'chain'
+        );
+      }
+
+      async function reportResult(payload) {
+        try {
+          await fetch('/__report__?case=' + encodeURIComponent(getReportCaseName()), {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(payload)
+          });
+        } catch (error) {
+          // 报告失败不应覆盖真实测试结果。
+        }
+      }
+
+      function track(step, detail) {
+        progressEvents.push({
+          step: step,
+          detail: detail || null,
+          time: Date.now()
+        });
+        resultNode.textContent = JSON.stringify(
+          {
+            running: step,
+            detail: detail || null,
+            progressEvents: progressEvents
+          },
+          null,
+          2
+        );
+      }
+
+      function pushIdbEvent(step, detail) {
+        idbEvents.push({
+          step: step,
+          detail: detail || null,
+          time: Date.now()
+        });
+      }
+
+      function installIndexedDbProbe() {
+        if (!indexedDB || indexedDB.__webdbProbeInstalled) {
+          return;
+        }
+        var originalOpen = indexedDB.open.bind(indexedDB);
+        indexedDB.open = function (name, version) {
+          pushIdbEvent('native:open:call', { name: name, version: version });
+          var request = originalOpen(name, version);
+          request.addEventListener('upgradeneeded', function () {
+            pushIdbEvent('native:open:upgradeneeded', {
+              name: name,
+              version: version
+            });
+          });
+          request.addEventListener('success', function () {
+            pushIdbEvent('native:open:success', { name: name, version: version });
+          });
+          request.addEventListener('error', function () {
+            pushIdbEvent('native:open:error', {
+              name: name,
+              version: version,
+              error: toErrorMessage(request.error)
+            });
+          });
+          request.addEventListener('blocked', function () {
+            pushIdbEvent('native:open:blocked', { name: name, version: version });
+          });
+          return request;
+        };
+        indexedDB.__webdbProbeInstalled = true;
+      }
+
+      function runNativeIndexedDbSanity(name) {
+        return new Promise(function (resolve, reject) {
+          try {
+            var request = indexedDB.open(name, 1);
+            request.onupgradeneeded = function () {
+              pushIdbEvent('sanity:onupgradeneeded', { name: name });
+              var db = request.result;
+              if (!db.objectStoreNames.contains('users')) {
+                db.createObjectStore('users', { keyPath: 'id' });
+              }
+            };
+            request.onsuccess = function () {
+              pushIdbEvent('sanity:onsuccess', { name: name });
+              request.result.close();
+              indexedDB.deleteDatabase(name);
+              resolve(true);
+            };
+            request.onerror = function () {
+              reject(request.error || new Error('native indexeddb sanity failed'));
+            };
+            request.onblocked = function () {
+              reject(new Error('native indexeddb sanity blocked'));
+            };
+          } catch (error) {
+            reject(error);
+          }
+        });
+      }
+
+      window.addEventListener('error', function (event) {
+        var payload = {
+          ok: false,
+          fatal: toErrorMessage(event.error || event.message),
+          results: results
+        };
+        setResult(payload);
+        reportResult(payload);
+      });
+
+      window.addEventListener('unhandledrejection', function (event) {
+        var payload = {
+          ok: false,
+          fatal: toErrorMessage(event.reason),
+          results: results
+        };
+        setResult(payload);
+        reportResult(payload);
+      });
+
+      function assert(condition, message) {
+        if (!condition) {
+          throw new Error(message);
+        }
+      }
+
+      function matchesStatus(result) {
+        return result && result.type === 0;
+      }
+
+      function hasMethod(methods, name) {
+        return Array.isArray(methods) && methods.indexOf(name) > -1;
+      }
+
+      function getRuntime(name) {
+        var windowValue = window[name];
+        if (windowValue) return windowValue;
+        var globalValue = globalThis[name];
+        if (globalValue) return globalValue;
+        try {
+          return Function(
+            'return typeof ' + name + " !== 'undefined' ? " + name + ' : undefined;'
+          )();
+        } catch (error) {
+          return undefined;
+        }
+      }
+
+      function delay(ms) {
+        return new Promise(function (resolve) {
+          setTimeout(resolve, ms);
+        });
+      }
+
+      function assertMatchesStatus(result, message) {
+        assert(matchesStatus(result), message + ': ' + JSON.stringify(result));
+        return result;
+      }
+
+      function pickRow(row, keys) {
+        var next = {};
+        keys.forEach(function (key) {
+          next[key] = row ? row[key] : undefined;
+        });
+        return next;
+      }
+
+      function comparePrimitive(left, right) {
+        if (left === right) return 0;
+        if (typeof left === 'undefined') return -1;
+        if (typeof right === 'undefined') return 1;
+        return String(left) < String(right) ? -1 : 1;
+      }
+
+      function normalizeRows(rows, keys) {
+        return rows
+          .map(function (row) {
+            return pickRow(row, keys);
+          })
+          .sort(function (left, right) {
+            for (var index = 0; index < keys.length; index++) {
+              var key = keys[index];
+              var compareResult = comparePrimitive(left[key], right[key]);
+              if (compareResult !== 0) {
+                return compareResult;
+              }
+            }
+            return 0;
+          });
+      }
+
+      function assertRowsEqual(actualRows, expectedRows, keys, message) {
+        var actual = normalizeRows(actualRows, keys);
+        var expected = normalizeRows(expectedRows, keys);
+        assert(
+          JSON.stringify(actual) === JSON.stringify(expected),
+          message +
+            '\nactual: ' +
+            JSON.stringify(actual, null, 2) +
+            '\nexpected: ' +
+            JSON.stringify(expected, null, 2)
+        );
+      }
+
+      function rowsToDebugString(rows, keys) {
+        return JSON.stringify(normalizeRows(rows, keys), null, 2);
+      }
+
+      function mapIds(rows, key) {
+        return rows
+          .map(function (row) {
+            return row[key || 'id'];
+          })
+          .sort(function (left, right) {
+            return Number(left) - Number(right);
+          });
+      }
+
+      function assertIds(rows, expectedIds, message, key) {
+        var actualIds = mapIds(rows, key);
+        var expected = expectedIds.slice().sort(function (left, right) {
+          return Number(left) - Number(right);
+        });
+        assert(
+          JSON.stringify(actualIds) === JSON.stringify(expected),
+          message +
+            '\nactual: ' +
+            JSON.stringify(actualIds) +
+            '\nexpected: ' +
+            JSON.stringify(expected)
+        );
+      }
+
+      function makeFields(names) {
+        return names.map(function (name) {
+          return { name: name };
+        });
+      }
+
+      function createScenarioTables() {
+        return [
+          {
+            name: 'users',
+            primaryKey: 'id',
+            fields: makeFields([
+              'id',
+              'name',
+              'status',
+              'age',
+              'score',
+              'flag',
+              'deletedAt',
+              'teamId'
+            ])
+          },
+          {
+            name: 'profiles',
+            primaryKey: 'id',
+            fields: makeFields(['id', 'userId', 'name', 'city', 'level'])
+          },
+          {
+            name: 'logs',
+            primaryKey: 'id',
+            fields: makeFields(['id', 'action'])
+          }
+        ];
+      }
+
+      function createScenarioSeed() {
+        return {
+          users: [
+            {
+              id: 1,
+              name: 'alice',
+              status: 'active',
+              age: 18,
+              score: 0,
+              flag: false,
+              deletedAt: null,
+              teamId: 10
+            },
+            {
+              id: 2,
+              name: 'bob',
+              status: 'archived',
+              age: 22,
+              score: 5,
+              flag: true,
+              deletedAt: null,
+              teamId: 10
+            },
+            {
+              id: 3,
+              name: 'carol',
+              status: 'active',
+              age: 30,
+              score: 10,
+              flag: false,
+              deletedAt: '2024-01-01',
+              teamId: 20
+            },
+            {
+              id: 4,
+              name: 'dave',
+              status: 'draft',
+              age: 16,
+              score: 0,
+              flag: false,
+              deletedAt: null,
+              teamId: null
+            }
+          ],
+          profiles: [
+            { id: 100, userId: 1, name: 'alice-profile', city: 'SH', level: 1 },
+            { id: 101, userId: 2, name: 'bob-profile', city: 'BJ', level: 2 },
+            { id: 102, userId: 3, name: 'carol-profile', city: 'SZ', level: 3 },
+            { id: 103, userId: 999, name: 'ghost-profile', city: 'HZ', level: 9 }
+          ]
+        };
+      }
+
+      function createDbManager(options) {
+        var runtime = getRuntime('dswda');
+        assert(runtime && runtime.createDB, 'dswda global bundle missing');
+        var app = runtime.createDB();
+        app.config.model = 'normal';
+        if (options && options.withSql) {
+          var parseSqlMiddle = getRuntime('webdbMiddleParseSql');
+          assert(
+            parseSqlMiddle && parseSqlMiddle.default,
+            'middle-parse-sql global bundle missing'
+          );
+          app.addMiddle(parseSqlMiddle.default());
+        }
+        var db = runtime.appStart(app);
+        if (options && options.storeName) {
+          assert(
+            db.switchOrigin(options.storeName) === true,
+            'switchOrigin(' + options.storeName + ') failed'
+          );
+        }
+        return db;
+      }
+
+      async function cleanupScenarioDb(storeName, db, dbName) {
+        if (!db || !dbName) return;
+        try {
+          await db.delDB(dbName);
+        } catch (error) {
+          if (storeName === 'indexeddb') {
+            await deleteDatabase(dbName);
+          } else {
+            localStorage.removeItem(dbName);
+          }
+        }
+      }
+
+      async function setupScenarioDb(storeName, dbName, withSql) {
+        if (storeName === 'indexeddb') {
+          await deleteDatabase(dbName);
+        } else {
+          localStorage.removeItem(dbName);
+        }
+        var db = createDbManager({
+          storeName: storeName,
+          withSql: !!withSql
+        });
+        var initResult = await db.initDB({
+          dname: dbName,
+          version: 1,
+          tables: createScenarioTables()
+        });
+        assertMatchesStatus(
+          initResult,
+          storeName + ' initDB failed for scenario database'
+        );
+        var seed = createScenarioSeed();
+        assertMatchesStatus(
+          await db.insert({
+            into: 'users',
+            values: seed.users
+          }),
+          storeName + ' insert users failed'
+        );
+        assertMatchesStatus(
+          await db.insert({
+            into: 'profiles',
+            values: seed.profiles
+          }),
+          storeName + ' insert profiles failed'
+        );
+        return db;
+      }
+
+      async function expectFailure(label, executor) {
+        try {
+          var result = await executor();
+          assert(!matchesStatus(result), label + ' should fail');
+          return {
+            mode: 'resolved-error',
+            detail: result
+          };
+        } catch (error) {
+          return {
+            mode: 'rejected',
+            detail: toErrorMessage(error)
+          };
+        }
+      }
+
+      async function runWithStep(label, executor, timeoutMs) {
+        var stepTimeout = timeoutMs || 15000;
+        try {
+          return await Promise.race([
+            executor(),
+            new Promise(function (_, reject) {
+              setTimeout(function () {
+                reject(new Error(label + ': step timeout after ' + stepTimeout + 'ms'));
+              }, stepTimeout);
+            })
+          ]);
+        } catch (error) {
+          throw new Error(
+            label + ': ' + JSON.stringify(serializeErrorLike(error), null, 2)
+          );
+        }
+      }
+
+      function snapshotGlobals() {
+        return {
+          fallbackMarker: globalThis.__fallbackMarker || {},
+          hasModule: typeof globalThis.module,
+          dswda: typeof window.dswda,
+          dswdaGlobalThis: typeof globalThis.dswda,
+          dswdaBinding: typeof getRuntime('dswda'),
+          middle: typeof window.webdbMiddleParseSql,
+          middleGlobalThis: typeof globalThis.webdbMiddleParseSql,
+          middleBinding: typeof getRuntime('webdbMiddleParseSql'),
+          chain: typeof window.webdbchain,
+          chainGlobalThis: typeof globalThis.webdbchain,
+          chainBinding: typeof getRuntime('webdbchain')
+        };
+      }
+
+      function loadScript(src, name) {
+        return new Promise(function (resolve, reject) {
+          var script = document.createElement('script');
+          script.src = src;
+          script.async = false;
+          script.onload = function () {
+            scriptEvents.push({
+              name: name,
+              src: src,
+              status: 'load'
+            });
+            resolve();
+          };
+          script.onerror = function (event) {
+            var error = new Error('Failed to load script: ' + src);
+            scriptEvents.push({
+              name: name,
+              src: src,
+              status: 'error',
+              message: toErrorMessage(event && (event.error || event.message))
+            });
+            reject(error);
+          };
+          document.head.appendChild(script);
+        });
+      }
+
+      function runGlobalEval(content, name) {
+        return new Promise(function (resolve, reject) {
+          try {
+            (0, eval)(content);
+            fallbackEvents.push({
+              name: name,
+              status: 'load'
+            });
+            resolve();
+          } catch (error) {
+            fallbackEvents.push({
+              name: name,
+              status: 'error',
+              message: toErrorMessage(error)
+            });
+            reject(error);
+          }
+        });
+      }
+
+      async function loadExternalScripts() {
+        await loadScript('../packages/dswda/dist/dswda.global.js?' + cacheBust, 'dswda');
+        if (needSqlBundle()) {
+          await loadScript(
+            '../middles/middle-parse-sql/dist/middle-parse-sql.global.js?' + cacheBust,
+            'middle-parse-sql'
+          );
+        }
+        if (needChainBundle()) {
+          await loadScript('../plugins/chain/dist/chain.global.js?' + cacheBust, 'chain');
+        }
+      }
+
+      async function ensureNamedGlobal(varName, globalName, src) {
+        if (getRuntime(globalName)) return;
+        var response = await fetch(src);
+        if (!response.ok) {
+          throw new Error('Failed to fetch fallback script: ' + src);
+        }
+        var code = await response.text();
+        await runGlobalEval(
+          code +
+            "\n;globalThis.__fallbackMarker = globalThis.__fallbackMarker || {};" +
+            "\n;globalThis.__fallbackMarker['" +
+            globalName +
+            "'] = true;" +
+            "\n;globalThis['" +
+            globalName +
+            "'] = typeof " +
+            varName +
+            " !== 'undefined' ? " +
+            varName +
+            " : globalThis['" +
+            globalName +
+            "'];",
+          globalName + '-fallback'
+        );
+      }
+
+      async function ensureFallbackGlobals() {
+        await ensureNamedGlobal(
+          'dswda',
+          'dswda',
+          '../packages/dswda/dist/dswda.global.js?' + cacheBust
+        );
+        await ensureNamedGlobal(
+          'webdbchain',
+          'webdbchain',
+          '../plugins/chain/dist/chain.global.js?' + cacheBust
+        );
+      }
+
+      function deleteDatabase(name) {
+        return new Promise(function (resolve) {
+          var settled = false;
+          function finish() {
+            if (settled) return;
+            settled = true;
+            resolve();
+          }
+          try {
+            var request = indexedDB.deleteDatabase(name);
+            request.onsuccess = function () {
+              finish();
+            };
+            request.onerror = function () {
+              finish();
+            };
+            request.onblocked = function () {
+              finish();
+            };
+            setTimeout(finish, 1000);
+          } catch (error) {
+            finish();
+          }
+        });
+      }
+
+      async function runCase(name, executor) {
+        progressEvents = [];
+        track('case:start', name);
+        try {
+          var timeoutMs = name === 'browser:all-nonworker-api' ? 180000 : 60000;
+          var detail = await Promise.race([
+            executor(),
+            new Promise(function (_, reject) {
+              setTimeout(function () {
+                reject(new Error('Timeout while running ' + name));
+              }, timeoutMs);
+            })
+          ]);
+          results.push({
+            name: name,
+            status: 'pass',
+            detail: detail,
+            progressEvents: progressEvents,
+            idbEvents: idbEvents
+          });
+        } catch (error) {
+          results.push({
+            name: name,
+            status: 'fail',
+            error: toErrorMessage(error),
+            progressEvents: progressEvents,
+            idbEvents: idbEvents
+          });
+        }
+        resultNode.textContent = JSON.stringify(results, null, 2);
+      }
+
+      async function runIndexedDbCrud() {
+        var dbName = 'browser_indexeddb_' + Date.now();
+        track('indexeddb:dbName:ready', { dbName: dbName });
+        track('indexeddb:nativeSanity:start');
+        await runNativeIndexedDbSanity(dbName + '_native');
+        track('indexeddb:nativeSanity:done');
+
+        var runtime = getRuntime('dswda');
+        assert(runtime && runtime.createDB, 'dswda global bundle missing');
+        track('indexeddb:runtime:ready');
+        var app = runtime.createDB();
+        app.config.model = 'normal';
+        var db = runtime.appStart(app);
+
+        track('indexeddb:initDB:start');
+        var initResult = await db.initDB({
+          dname: dbName,
+          version: 1,
+          tables: [
+            {
+              name: 'users',
+              primaryKey: 'id',
+              fields: [
+                { name: 'id' },
+                { name: 'name' },
+                { name: 'age' },
+                { name: 'status' },
+                { name: 'deletedAt' }
+              ]
+            }
+          ]
+        });
+        track('indexeddb:initDB:done', initResult);
+        assert(matchesStatus(initResult), 'indexeddb initDB failed');
+
+        track('indexeddb:insert:start');
+        var insertResult = await db.insert({
+          into: 'users',
+          values: [
+            { id: 1, name: 'Alice', age: 18, status: 'active', deletedAt: null },
+            { id: 2, name: 'Bob', age: 20, status: 'archived', deletedAt: null }
+          ]
+        });
+        track('indexeddb:insert:done', insertResult);
+        assert(matchesStatus(insertResult) && insertResult.result === true, 'indexeddb insert failed');
+
+        track('indexeddb:selectWhere:start');
+        var whereResult = await db.select({
+          from: 'users',
+          where: [{ age: { attr: '>', value: 18 } }]
+        });
+        track('indexeddb:selectWhere:done', whereResult);
+        assert(matchesStatus(whereResult), 'indexeddb select failed');
+        assert(whereResult.result.length === 1, 'indexeddb where result length mismatch');
+        assert(whereResult.result[0].name === 'Bob', 'indexeddb where result mismatch');
+
+        track('indexeddb:update:start');
+        var updateResult = await db.update({
+          from: 'users',
+          set: { age: 21 },
+          where: [{ id: { attr: '=', value: 2 } }]
+        });
+        track('indexeddb:update:done', updateResult);
+        assert(matchesStatus(updateResult), 'indexeddb update failed');
+
+        track('indexeddb:selectVerify:start');
+        var afterUpdate = await db.select({
+          from: 'users',
+          where: [{ id: { attr: '=', value: 2 } }]
+        });
+        track('indexeddb:selectVerify:done', afterUpdate);
+        assert(afterUpdate.result[0].age === 21, 'indexeddb update verification failed');
+
+        track('indexeddb:delete:start');
+        var deleteResult = await db.del({
+          from: 'users',
+          where: [{ id: { attr: '=', value: 1 } }]
+        });
+        track('indexeddb:delete:done', deleteResult);
+        assert(matchesStatus(deleteResult), 'indexeddb delete failed');
+
+        track('indexeddb:selectAfterDelete:start');
+        var afterDelete = await db.select({ from: 'users' });
+        track('indexeddb:selectAfterDelete:done', afterDelete);
+        assert(afterDelete.result.length === 1, 'indexeddb delete verification failed');
+
+        track('indexeddb:delDB:start');
+        await db.delDB(dbName);
+        track('indexeddb:delDB:done');
+        return {
+          selected: whereResult.result,
+          remaining: afterDelete.result
+        };
+      }
+
+      async function runLocalDbCrud() {
+        var dbName = 'browser_localdb_' + Date.now();
+        localStorage.removeItem(dbName);
+        track('localdb:storage:cleared', { dbName: dbName });
+
+        var runtime = getRuntime('dswda');
+        assert(runtime && runtime.createDB, 'dswda global bundle missing');
+        track('localdb:runtime:ready');
+        var app = runtime.createDB();
+        app.config.model = 'normal';
+        var db = runtime.appStart(app);
+        assert(db.switchOrigin('localdb') === true, 'switchOrigin(localdb) failed');
+        track('localdb:switchOrigin:done');
+
+        track('localdb:initDB:start');
+        var initResult = await db.initDB({
+          dname: dbName,
+          version: 1,
+          tables: [
+            {
+              name: 'users',
+              fields: [
+                { name: 'id' },
+                { name: 'name' },
+                { name: 'age' },
+                { name: 'status' }
+              ]
+            }
+          ]
+        });
+        track('localdb:initDB:done', initResult);
+        assert(matchesStatus(initResult), 'localdb initDB failed');
+
+        track('localdb:insert:start');
+        await db.insert({
+          into: 'users',
+          values: [
+            { id: 1, name: 'Ada', age: 18, status: 'active' },
+            { id: 2, name: 'Grace', age: 22, status: 'archived' }
+          ]
+        });
+        track('localdb:insert:done');
+
+        track('localdb:select:start');
+        var selectResult = await db.select({
+          from: 'users',
+          where: [{ age: { attr: 'between', value: [18, 22] } }]
+        });
+        track('localdb:select:done', selectResult);
+        assert(matchesStatus(selectResult), 'localdb select failed');
+        assert(selectResult.result.length === 2, 'localdb where verification failed');
+
+        track('localdb:delDB:start');
+        await db.delDB(dbName);
+        track('localdb:delDB:done');
+        return {
+          selected: selectResult.result
+        };
+      }
+
+      async function runSqlMiddleware() {
+        assert(
+          getRuntime('webdbMiddleParseSql') &&
+            getRuntime('webdbMiddleParseSql').default,
+          'middle-parse-sql global bundle missing'
+        );
+        track('sql:middle:ready');
+
+        var dbName = 'browser_sql_' + Date.now();
+        track('sql:dbName:ready', { dbName: dbName });
+        localStorage.removeItem(dbName);
+        track('sql:storage:cleared', { dbName: dbName });
+
+        var runtime = getRuntime('dswda');
+        assert(runtime && runtime.createDB, 'dswda global bundle missing');
+        track('sql:runtime:ready');
+        var app = runtime.createDB();
+        app.config.model = 'normal';
+        app.addMiddle(getRuntime('webdbMiddleParseSql').default());
+        track('sql:middle:attached');
+        var db = runtime.appStart(app);
+        db.switchOrigin('localdb');
+        track('sql:switchOrigin:done');
+
+        track('sql:initDB:start');
+        await db.initDB({
+          dname: dbName,
+          version: 1,
+          tables: [
+            {
+              name: 'users',
+              primaryKey: 'id',
+              fields: [
+                { name: 'id' },
+                { name: 'name' },
+                { name: 'age' },
+                { name: 'status' },
+                { name: 'deletedAt' }
+              ]
+            }
+          ]
+        });
+        track('sql:initDB:done');
+
+        track('sql:insert:start');
+        await db.insert({
+          into: 'users',
+          values: [
+            { id: 1, name: 'Alice', age: 18, status: 'active', deletedAt: null },
+            { id: 2, name: 'Bob', age: 26, status: 'archived', deletedAt: null },
+            { id: 3, name: 'Carol', age: 31, status: 'inactive', deletedAt: '2024-01-01' }
+          ]
+        });
+        track('sql:insert:done');
+
+        track('sql:query:start');
+        var sqlResult = await db.sql(
+          'select id, name from users where age > 20'
+        );
+        track('sql:query:done', sqlResult);
+        assert(matchesStatus(sqlResult), 'sql select failed');
+        assert(sqlResult.result.length === 2, 'sql comparison result mismatch');
+
+        track('sql:delDB:start');
+        await db.delDB(dbName);
+        track('sql:delDB:done');
+        return {
+          selected: sqlResult.result
+        };
+      }
+
+      async function runChainApi() {
+        assert(
+          getRuntime('webdbchain') &&
+            getRuntime('webdbchain').default &&
+            typeof getRuntime('webdbchain').default.start === 'function',
+          'chain global bundle missing'
+        );
+        track('chain:runtime:ready');
+
+        var dbName = 'browser_chain_' + Date.now();
+        localStorage.removeItem(dbName);
+        track('chain:storage:cleared', { dbName: dbName });
+
+        var runtime = getRuntime('dswda');
+        assert(runtime && runtime.createDB, 'dswda global bundle missing');
+        var app = runtime.createDB();
+        app.config.model = 'normal';
+        var db = runtime.appStart(app);
+        db.switchOrigin('localdb');
+        track('chain:switchOrigin:done');
+
+        track('chain:initDB:start');
+        await db.initDB({
+          dname: dbName,
+          version: 1,
+          tables: [
+            {
+              name: 'users',
+              fields: [
+                { name: 'id' },
+                { name: 'name' },
+                { name: 'age' }
+              ]
+            }
+          ]
+        });
+        track('chain:initDB:done');
+
+        var chain = getRuntime('webdbchain').default.start(db);
+        track('chain:start:done');
+        await chain.insert('users').add({ id: 1, name: 'Lin', age: 19 }).end();
+        track('chain:insert:done');
+        await chain.update('users').set({ age: 20 }).where('id', 1).end();
+        track('chain:update:done');
+        var chainResult = await chain.select('users').where('id', 1).end();
+        track('chain:select:done', chainResult);
+        assert(matchesStatus(chainResult), 'chain select failed');
+        assert(chainResult.result[0].age === 20, 'chain update verification failed');
+        await chain.del('users').where('id', 1).end();
+        track('chain:delete:done');
+        var emptyResult = await chain.select('users').end();
+        track('chain:finalSelect:done', emptyResult);
+        assert(emptyResult.result.length === 0, 'chain delete verification failed');
+
+        track('chain:delDB:start');
+        await db.delDB(dbName);
+        track('chain:delDB:done');
+        return {
+          selected: chainResult.result
+        };
+      }
+
+      async function runAllNonWorkerApis() {
+        var runtime = getRuntime('dswda');
+        assert(runtime && runtime.createDB, 'dswda global bundle missing');
+        track('all-nonworker:runtime:ready');
+
+        var app = runtime.createDB();
+        app.config.model = 'normal';
+        app.addMiddle(getRuntime('webdbMiddleParseSql').default());
+        var db = runtime.appStart(app);
+
+        track('all-nonworker:manager:start');
+        assert(db.name === 'execManager', 'manager name mismatch');
+        assert(db.accept === 'normal', 'manager accept mismatch');
+        var stores = db.storeNames();
+        assert(Array.isArray(stores), 'storeNames should return array');
+        assert(stores.indexOf('indexeddb') > -1, 'indexeddb store missing');
+        assert(stores.indexOf('localdb') > -1, 'localdb store missing');
+        assert(db.currentStoreName === 'indexeddb', 'default store should be indexeddb');
+        assert(db.switchOrigin('missing-store') === false, 'switchOrigin should reject missing store');
+        assert(db.switchOrigin('localdb') === true, 'switchOrigin(localdb) failed');
+        assert(db.currentStoreName === 'localdb', 'currentStoreName localdb mismatch');
+        assert(db.switchOrigin('indexeddb') === true, 'switchOrigin(indexeddb) failed');
+        assert(db.currentStoreName === 'indexeddb', 'currentStoreName indexeddb mismatch');
+        var supportMethods = db.supportMethods();
+        assert(hasMethod(supportMethods, 'createDB'), 'supportMethods missing createDB');
+        assert(hasMethod(supportMethods, 'createTable'), 'supportMethods missing createTable');
+        assert(hasMethod(supportMethods, 'alterTable'), 'supportMethods missing alterTable');
+        assert(hasMethod(supportMethods, 'dropTable'), 'supportMethods missing dropTable');
+        assert(hasMethod(supportMethods, 'get'), 'supportMethods missing get');
+        assert(hasMethod(supportMethods, 'set'), 'supportMethods missing set');
+        assert(hasMethod(supportMethods, 'sql'), 'supportMethods missing sql');
+        assert(hasMethod(supportMethods, 'useSize'), 'supportMethods missing useSize');
+        assert(hasMethod(supportMethods, 'residueSize'), 'supportMethods missing residueSize');
+        assert(db.existMethod('select') === true, 'existMethod(select) failed');
+        assert(db.isSupportMethod('insert') === true, 'isSupportMethod(insert) failed');
+        track('all-nonworker:manager:done', {
+          stores: stores,
+          methods: supportMethods
+        });
+
+        var indexedDbName = 'browser_all_api_indexeddb_' + Date.now();
+        var indexedUsersTable = {
+          name: 'users',
+          primaryKey: 'id',
+          fields: [
+            { name: 'id' },
+            { name: 'name' },
+            { name: 'age' },
+            { name: 'email' }
+          ]
+        };
+        var indexedKvTable = {
+          name: 'kv_users',
+          primaryKey: 'id',
+          fields: [
+            { name: 'id' },
+            { name: 'name' }
+          ]
+        };
+        track('all-nonworker:indexeddb:createDB:start', { dbName: indexedDbName });
+        var indexedCreateResult = await db.createDB({
+          dname: indexedDbName,
+          version: 1,
+          tables: [indexedUsersTable]
+        });
+        track('all-nonworker:indexeddb:createDB:done', indexedCreateResult);
+        assert(matchesStatus(indexedCreateResult), 'indexeddb createDB failed');
+        var indexedCreateKv = await db.createTable(indexedKvTable);
+        track('all-nonworker:indexeddb:createTable:done', {
+          kv: indexedCreateKv
+        });
+        assert(matchesStatus(indexedCreateKv), 'indexeddb createTable(kv_users) failed');
+
+        var indexedAlterResult = await db.alterTable({
+          name: 'users',
+          actions: [
+            {
+              action: 'add',
+              field: { name: 'nickname' }
+            }
+          ]
+        });
+        track('all-nonworker:indexeddb:alterTable:done', indexedAlterResult);
+        assert(matchesStatus(indexedAlterResult), 'indexeddb alterTable failed');
+
+        var indexedUseSize = await db.useSize();
+        var indexedResidueSize = await db.residueSize();
+        track('all-nonworker:indexeddb:storage:done', {
+          useSize: indexedUseSize,
+          residueSize: indexedResidueSize
+        });
+        assert(matchesStatus(indexedUseSize), 'indexeddb useSize failed');
+        assert(matchesStatus(indexedResidueSize), 'indexeddb residueSize failed');
+
+        var indexedDropResult = await db.dropTable('kv_users');
+        track('all-nonworker:indexeddb:dropTable:done', indexedDropResult);
+        assert(matchesStatus(indexedDropResult), 'indexeddb dropTable failed');
+        var indexedDelDbResult = await db.delDB(indexedDbName);
+        track('all-nonworker:indexeddb:delDB:done', indexedDelDbResult);
+        assert(matchesStatus(indexedDelDbResult), 'indexeddb delDB failed');
+
+        assert(db.switchOrigin('localdb') === true, 'switchOrigin(localdb) second pass failed');
+        var localDbName = 'browser_all_api_localdb_' + Date.now();
+        track('all-nonworker:localdb:createDB:start', { dbName: localDbName });
+        var localCreateResult = await db.createDB({
+          dname: localDbName,
+          version: 1,
+          tables: [
+            {
+              name: 'users',
+              fields: [
+                { name: 'id' },
+                { name: 'name' },
+                { name: 'age' }
+              ]
+            },
+            {
+              name: 'kv_users',
+              fields: [{ name: 'id' }, { name: 'name' }]
+            }
+          ]
+        });
+        track('all-nonworker:localdb:createDB:done', localCreateResult);
+        assert(matchesStatus(localCreateResult), 'localdb createDB failed');
+
+        var localSetResult = await db.set('kv_users', { id: 1, name: 'LocalSetUser' });
+        var localGetResult = await db.get('kv_users');
+        track('all-nonworker:localdb:getset:done', {
+          set: localSetResult,
+          get: localGetResult
+        });
+        assert(matchesStatus(localSetResult), 'localdb set failed');
+        assert(matchesStatus(localGetResult), 'localdb get failed');
+        assert(
+          localGetResult.result.length === 1 &&
+            localGetResult.result[0].name === 'LocalSetUser',
+          'localdb get/set verification failed'
+        );
+
+        var localUseSize = await db.useSize();
+        var localResidueSize = await db.residueSize();
+        track('all-nonworker:localdb:storage:done', {
+          useSize: localUseSize,
+          residueSize: localResidueSize
+        });
+        assert(matchesStatus(localUseSize), 'localdb useSize failed');
+        assert(matchesStatus(localResidueSize), 'localdb residueSize failed');
+
+        var localDelDbResult = await db.delDB(localDbName);
+        track('all-nonworker:localdb:delDB:done', localDelDbResult);
+        assert(matchesStatus(localDelDbResult), 'localdb delDB failed');
+
+        var sqlDbName = 'browser_all_api_sql_' + Date.now();
+        var sqlApp = runtime.createDB();
+        sqlApp.config.model = 'normal';
+        sqlApp.addMiddle(getRuntime('webdbMiddleParseSql').default());
+        var sqlDb = runtime.appStart(sqlApp);
+        assert(sqlDb.switchOrigin('localdb') === true, 'sql switchOrigin(localdb) failed');
+        var sqlInitResult = await sqlDb.initDB({
+          dname: sqlDbName,
+          tables: [
+            {
+              name: 'users',
+              fields: [{ name: 'id' }, { name: 'name' }, { name: 'age' }]
+            }
+          ]
+        });
+        var sqlInsertResult = await sqlDb.insert({
+          into: 'users',
+          values: [
+            { id: 1, name: 'Alice', age: 18 },
+            { id: 2, name: 'Bob', age: 26 }
+          ]
+        });
+        var localSqlResult = await sqlDb.sql('select id, name from users where age > 20');
+        track('all-nonworker:localdb:sql:done', {
+          init: sqlInitResult,
+          insert: sqlInsertResult,
+          query: localSqlResult
+        });
+        assert(matchesStatus(sqlInitResult), 'localdb sql initDB failed');
+        assert(matchesStatus(sqlInsertResult), 'localdb sql insert failed');
+        assert(matchesStatus(localSqlResult), 'localdb sql failed');
+        assert(localSqlResult.result.length === 1, 'localdb sql verification failed');
+        var sqlDelDbResult = await sqlDb.delDB(sqlDbName);
+        track('all-nonworker:localdb:sql:delDB:done', sqlDelDbResult);
+        assert(matchesStatus(sqlDelDbResult), 'localdb sql delDB failed');
+
+        assert(
+          getRuntime('webdbchain') &&
+            getRuntime('webdbchain').default &&
+            typeof getRuntime('webdbchain').default.start === 'function',
+          'chain global bundle missing'
+        );
+        var chainDbName = 'browser_all_api_chain_' + Date.now();
+        var chainApp = runtime.createDB();
+        chainApp.config.model = 'normal';
+        var chainDb = runtime.appStart(chainApp);
+        assert(chainDb.switchOrigin('localdb') === true, 'chain switchOrigin(localdb) failed');
+        var chainInitResult = await chainDb.initDB({
+          dname: chainDbName,
+          tables: [
+            {
+              name: 'users',
+              fields: [{ name: 'id' }, { name: 'name' }, { name: 'age' }]
+            }
+          ]
+        });
+        assert(matchesStatus(chainInitResult), 'chain initDB failed');
+        var chain = getRuntime('webdbchain').default.start(chainDb);
+        await chain.insert('users').add({ id: 3, name: 'ChainUser', age: 20 }).end();
+        await chain.update('users').set({ age: 21 }).where('id', 3).end();
+        var chainResult = await chain.select('users').where('id', 3).end();
+        await chain.del('users').where('id', 3).end();
+        var chainDelDbResult = await chainDb.delDB(chainDbName);
+        track('all-nonworker:localdb:chain:done', {
+          select: chainResult,
+          delDB: chainDelDbResult
+        });
+        assert(matchesStatus(chainResult), 'localdb chain select failed');
+        assert(chainResult.result[0].age === 21, 'localdb chain verification failed');
+        assert(matchesStatus(chainDelDbResult), 'localdb chain delDB failed');
+
+        return {
+          manager: {
+            name: db.name,
+            accept: db.accept,
+            stores: stores
+          },
+          indexeddb: {
+            createDB: indexedCreateResult,
+            createTable: [indexedCreateKv],
+            alterTable: indexedAlterResult,
+            dropTable: indexedDropResult,
+            useSize: indexedUseSize,
+            residueSize: indexedResidueSize
+          },
+          localdb: {
+            createDB: localCreateResult,
+            get: localGetResult,
+            sql: localSqlResult,
+            chain: chainResult,
+            useSize: localUseSize,
+            residueSize: localResidueSize
+          }
+        };
+      }
+
+      async function runDeepObjectScenarioForStore(storeName) {
+        var dbName = 'browser_deep_object_' + storeName + '_' + Date.now();
+        var db = await setupScenarioDb(storeName, dbName, false);
+        try {
+          track('deep-object:' + storeName + ':where:or:start');
+          var orResult = await runWithStep(
+            'deep-object:' + storeName + ':select:or',
+            function () {
+              return db.select({
+                from: 'users',
+                where: [
+                  {
+                    status: { attr: '=', value: 'active' },
+                    flag: { attr: '=', value: false }
+                  },
+                  {
+                    age: { attr: '<', value: 18 }
+                  }
+                ]
+              });
+            }
+          );
+          assertMatchesStatus(orResult, storeName + ' where OR failed');
+          assertIds(orResult.result, [1, 3, 4], storeName + ' where OR mismatch');
+
+          var andResult = await runWithStep(
+            'deep-object:' + storeName + ':select:and',
+            function () {
+              return db.select({
+                from: 'users',
+                where: [
+                  {
+                    status: { attr: '=', value: 'active' },
+                    age: { attr: '>', value: 20 }
+                  }
+                ]
+              });
+            }
+          );
+          assertMatchesStatus(andResult, storeName + ' where AND failed');
+          assertIds(andResult.result, [3], storeName + ' where AND mismatch');
+
+          var zeroFalseResult = await runWithStep(
+            'deep-object:' + storeName + ':select:zero-false',
+            function () {
+              return db.select({
+                from: 'users',
+                where: [
+                  {
+                    score: { attr: '=', value: 0 },
+                    flag: { attr: '=', value: false }
+                  }
+                ]
+              });
+            }
+          );
+          assertMatchesStatus(
+            zeroFalseResult,
+            storeName + ' where zero/false failed'
+          );
+          assertIds(
+            zeroFalseResult.result,
+            [1, 4],
+            storeName + ' where zero/false mismatch'
+          );
+
+          var inResult = await runWithStep(
+            'deep-object:' + storeName + ':select:in',
+            function () {
+              return db.select({
+                from: 'users',
+                where: [
+                  {
+                    status: { attr: 'in', value: ['active', 'draft'] }
+                  }
+                ]
+              });
+            }
+          );
+          assertMatchesStatus(inResult, storeName + ' where in failed');
+          assertIds(inResult.result, [1, 3, 4], storeName + ' where in mismatch');
+
+          var betweenResult = await runWithStep(
+            'deep-object:' + storeName + ':select:between',
+            function () {
+              return db.select({
+                from: 'users',
+                where: [
+                  {
+                    age: { attr: 'between', value: [18, 22] }
+                  }
+                ]
+              });
+            }
+          );
+          assertMatchesStatus(betweenResult, storeName + ' where between failed');
+          assertIds(
+            betweenResult.result,
+            [1, 2],
+            storeName + ' where between mismatch'
+          );
+
+          var likeResult = await runWithStep(
+            'deep-object:' + storeName + ':select:like',
+            function () {
+              return db.select({
+                from: 'users',
+                where: [
+                  {
+                    name: { attr: 'like', value: 'ali' }
+                  }
+                ]
+              });
+            }
+          );
+          assertMatchesStatus(likeResult, storeName + ' where like failed');
+          assertIds(likeResult.result, [1], storeName + ' where like mismatch');
+
+          track('deep-object:' + storeName + ':join:start');
+          var rawJoinResult = await db.select({
+            from: 'users',
+            where: [
+              {
+                status: { attr: '=', value: 'archived' }
+              }
+            ],
+            join: [
+              {
+                name: 'profiles',
+                type: 'inner join',
+                on: [
+                  {
+                    'users.id': { attr: '=', value: 'profiles.userId' }
+                  }
+                ]
+              }
+            ]
+          });
+          assertMatchesStatus(rawJoinResult, storeName + ' raw join failed');
+          assert(rawJoinResult.result.length === 1, storeName + ' raw join length mismatch');
+          assert(
+            rawJoinResult.result[0].name === 'bob',
+            storeName + ' raw join base field mismatch'
+          );
+          assert(
+            rawJoinResult.result[0]['profiles.name'] === 'bob-profile',
+            storeName + ' raw join duplicate field rename mismatch'
+          );
+
+          var joinAliasResult = await db.select({
+            from: 'users',
+            where: [
+              {
+                status: { attr: '=', value: 'archived' }
+              }
+            ],
+            fields: [
+              { name: 'id', as: 'userId' },
+              { name: 'name', as: 'userName' },
+              { name: 'profiles.id', as: 'profileId' },
+              { name: 'profiles.name', as: 'profileName' }
+            ],
+            join: [
+              {
+                name: 'profiles',
+                type: 'inner join',
+                on: [
+                  {
+                    'users.id': { attr: '=', value: 'profiles.userId' }
+                  }
+                ]
+              }
+            ]
+          });
+          assertMatchesStatus(joinAliasResult, storeName + ' join alias failed');
+          assertRowsEqual(
+            joinAliasResult.result,
+            [
+              {
+                userId: 2,
+                userName: 'bob',
+                profileId: 101,
+                profileName: 'bob-profile'
+              }
+            ],
+            ['userId', 'userName', 'profileId', 'profileName'],
+            storeName + ' join alias mismatch'
+          );
+
+          var leftJoinResult = await db.select({
+            from: 'users',
+            fields: [
+              { name: 'id', as: 'userId' },
+              { name: 'name', as: 'userName' },
+              { name: 'profiles.id', as: 'profileId' },
+              { name: 'profiles.name', as: 'profileName' }
+            ],
+            join: [
+              {
+                name: 'profiles',
+                type: 'left join',
+                on: [
+                  {
+                    'users.id': { attr: '=', value: 'profiles.userId' }
+                  }
+                ]
+              }
+            ]
+          });
+          assertMatchesStatus(leftJoinResult, storeName + ' left join failed');
+          assertRowsEqual(
+            leftJoinResult.result.filter(function (row) {
+              return row.userId === 3 || row.userId === 4;
+            }),
+            [
+              {
+                userId: 3,
+                userName: 'carol',
+                profileId: 102,
+                profileName: 'carol-profile'
+              },
+              {
+                userId: 4,
+                userName: 'dave',
+                profileId: undefined,
+                profileName: undefined
+              }
+            ],
+            ['userId', 'userName', 'profileId', 'profileName'],
+            storeName + ' left join mismatch'
+          );
+
+          var rightJoinResult = await db.select({
+            from: 'users',
+            fields: [
+              { name: 'id', as: 'userId' },
+              { name: 'name', as: 'userName' },
+              { name: 'profiles.id', as: 'profileId' },
+              { name: 'profiles.userId', as: 'profileUserId' },
+              { name: 'profiles.name', as: 'profileName' }
+            ],
+            join: [
+              {
+                name: 'profiles',
+                type: 'right join',
+                on: [
+                  {
+                    'users.id': { attr: '=', value: 'profiles.userId' }
+                  }
+                ]
+              }
+            ]
+          });
+          assertMatchesStatus(rightJoinResult, storeName + ' right join failed');
+          var rightJoinGhost = rightJoinResult.result.filter(function (row) {
+            return row.profileId === 103;
+          })[0];
+          assert(rightJoinGhost, storeName + ' right join ghost row missing');
+          assert(
+            typeof rightJoinGhost.userId === 'undefined' &&
+              rightJoinGhost.profileUserId === 999,
+            storeName + ' right join unmatched row mismatch'
+          );
+
+          track('deep-object:' + storeName + ':mutations:start');
+          var updateResult = await db.update({
+            from: 'users',
+            set: {
+              status: 'zero-target'
+            },
+            where: [
+              {
+                score: { attr: '=', value: 0 },
+                flag: { attr: '=', value: false }
+              }
+            ]
+          });
+          assertMatchesStatus(updateResult, storeName + ' update where failed');
+          var afterUpdate = await db.select({
+            from: 'users',
+            where: [
+              {
+                status: { attr: '=', value: 'zero-target' }
+              }
+            ]
+          });
+          assertMatchesStatus(
+            afterUpdate,
+            storeName + ' update verification select failed'
+          );
+          assertIds(afterUpdate.result, [1, 4], storeName + ' update where mismatch');
+
+          var deleteResult = await db.del({
+            from: 'users',
+            where: [
+              {
+                name: { attr: 'like', value: 'car' }
+              },
+              {
+                id: { attr: '=', value: 4 }
+              }
+            ]
+          });
+          assertMatchesStatus(deleteResult, storeName + ' delete where failed');
+          var afterDelete = await db.select({ from: 'users' });
+          assertMatchesStatus(
+            afterDelete,
+            storeName + ' delete verification select failed'
+          );
+          assertIds(afterDelete.result, [1, 2], storeName + ' delete where mismatch');
+
+          track('deep-object:' + storeName + ':invalid:start');
+          var invalidSelect = await expectFailure(
+            storeName + ' invalid select',
+            function () {
+              return db.select({});
+            }
+          );
+          var invalidInsert = await expectFailure(
+            storeName + ' invalid insert',
+            function () {
+              return db.insert({
+                into: 'users',
+                values: []
+              });
+            }
+          );
+          var invalidUpdate = await expectFailure(
+            storeName + ' invalid update',
+            function () {
+              return db.update({
+                from: 'users'
+              });
+            }
+          );
+          var invalidDelete = await expectFailure(
+            storeName + ' invalid delete',
+            function () {
+              return db.del({});
+            }
+          );
+
+          return {
+            where: {
+              orIds: mapIds(orResult.result),
+              andIds: mapIds(andResult.result),
+              zeroFalseIds: mapIds(zeroFalseResult.result),
+              inIds: mapIds(inResult.result),
+              betweenIds: mapIds(betweenResult.result),
+              likeIds: mapIds(likeResult.result)
+            },
+            join: {
+              alias: normalizeRows(joinAliasResult.result, [
+                'userId',
+                'userName',
+                'profileId',
+                'profileName'
+              ]),
+              leftTail: normalizeRows(
+                leftJoinResult.result.filter(function (row) {
+                  return row.userId === 3 || row.userId === 4;
+                }),
+                ['userId', 'userName', 'profileId', 'profileName']
+              ),
+              rightGhost: pickRow(rightJoinGhost, [
+                'userId',
+                'userName',
+                'profileId',
+                'profileUserId',
+                'profileName'
+              ])
+            },
+            mutations: {
+              updatedIds: mapIds(afterUpdate.result),
+              remainingIds: mapIds(afterDelete.result)
+            },
+            invalid: {
+              select: invalidSelect.mode,
+              insert: invalidInsert.mode,
+              update: invalidUpdate.mode,
+              del: invalidDelete.mode
+            }
+          };
+        } finally {
+          await cleanupScenarioDb(storeName, db, dbName);
+        }
+      }
+
+      async function runDeepWhereOrScenarioForStore(storeName) {
+        var dbName = 'browser_deep_where_or_' + storeName + '_' + Date.now();
+        var db = await setupScenarioDb(storeName, dbName, false);
+        try {
+          track('deep-where-or:' + storeName + ':start');
+          var orResult = await runWithStep(
+            'deep-where-or:' + storeName + ':select:or',
+            function () {
+              return db.select({
+                from: 'users',
+                where: [
+                  {
+                    status: { attr: '=', value: 'active' },
+                    flag: { attr: '=', value: false }
+                  },
+                  {
+                    age: { attr: '<', value: 18 }
+                  }
+                ]
+              });
+            }
+          );
+          assertMatchesStatus(orResult, storeName + ' deep where or failed');
+          assertIds(
+            orResult.result,
+            [1, 3, 4],
+            storeName + ' deep where or mismatch'
+          );
+          return {
+            ids: mapIds(orResult.result)
+          };
+        } finally {
+          await cleanupScenarioDb(storeName, db, dbName);
+        }
+      }
+
+      async function runDeepWhereSuiteScenarioForStore(storeName) {
+        var dbName = 'browser_deep_where_suite_' + storeName + '_' + Date.now();
+        var db = await setupScenarioDb(storeName, dbName, false);
+        try {
+          var andResult = await runWithStep(
+            'deep-where-suite:' + storeName + ':select:and',
+            function () {
+              return db.select({
+                from: 'users',
+                where: [
+                  {
+                    status: { attr: '=', value: 'active' },
+                    age: { attr: '>', value: 20 }
+                  }
+                ]
+              });
+            }
+          );
+          assertMatchesStatus(andResult, storeName + ' where suite AND failed');
+          assertIds(andResult.result, [3], storeName + ' where suite AND mismatch');
+
+          var zeroFalseResult = await runWithStep(
+            'deep-where-suite:' + storeName + ':select:zero-false',
+            function () {
+              return db.select({
+                from: 'users',
+                where: [
+                  {
+                    score: { attr: '=', value: 0 },
+                    flag: { attr: '=', value: false }
+                  }
+                ]
+              });
+            }
+          );
+          assertMatchesStatus(
+            zeroFalseResult,
+            storeName + ' where suite zero/false failed'
+          );
+          assertIds(
+            zeroFalseResult.result,
+            [1, 4],
+            storeName + ' where suite zero/false mismatch'
+          );
+
+          var inResult = await runWithStep(
+            'deep-where-suite:' + storeName + ':select:in',
+            function () {
+              return db.select({
+                from: 'users',
+                where: [
+                  {
+                    status: { attr: 'in', value: ['active', 'draft'] }
+                  }
+                ]
+              });
+            }
+          );
+          assertMatchesStatus(inResult, storeName + ' where suite in failed');
+          assertIds(inResult.result, [1, 3, 4], storeName + ' where suite in mismatch');
+
+          var betweenResult = await runWithStep(
+            'deep-where-suite:' + storeName + ':select:between',
+            function () {
+              return db.select({
+                from: 'users',
+                where: [
+                  {
+                    age: { attr: 'between', value: [18, 22] }
+                  }
+                ]
+              });
+            }
+          );
+          assertMatchesStatus(
+            betweenResult,
+            storeName + ' where suite between failed'
+          );
+          assertIds(
+            betweenResult.result,
+            [1, 2],
+            storeName + ' where suite between mismatch'
+          );
+
+          var likeResult = await runWithStep(
+            'deep-where-suite:' + storeName + ':select:like',
+            function () {
+              return db.select({
+                from: 'users',
+                where: [
+                  {
+                    name: { attr: 'like', value: 'ali' }
+                  }
+                ]
+              });
+            }
+          );
+          assertMatchesStatus(likeResult, storeName + ' where suite like failed');
+          assertIds(likeResult.result, [1], storeName + ' where suite like mismatch');
+
+          return {
+            andIds: mapIds(andResult.result),
+            zeroFalseIds: mapIds(zeroFalseResult.result),
+            inIds: mapIds(inResult.result),
+            betweenIds: mapIds(betweenResult.result),
+            likeIds: mapIds(likeResult.result)
+          };
+        } finally {
+          await cleanupScenarioDb(storeName, db, dbName);
+        }
+      }
+
+      async function runDeepJoinSuiteScenarioForStore(storeName) {
+        var dbName = 'browser_deep_join_suite_' + storeName + '_' + Date.now();
+        var db = await setupScenarioDb(storeName, dbName, false);
+        try {
+          var rawJoinResult = await runWithStep(
+            'deep-join-suite:' + storeName + ':raw-join',
+            function () {
+              return db.select({
+                from: 'users',
+                where: [
+                  {
+                    status: { attr: '=', value: 'archived' }
+                  }
+                ],
+                join: [
+                  {
+                    name: 'profiles',
+                    type: 'inner join',
+                    on: [
+                      {
+                        'users.id': { attr: '=', value: 'profiles.userId' }
+                      }
+                    ]
+                  }
+                ]
+              });
+            }
+          );
+          assertMatchesStatus(rawJoinResult, storeName + ' raw join failed');
+          assert(rawJoinResult.result.length === 1, storeName + ' raw join length mismatch');
+          assert(rawJoinResult.result[0].name === 'bob', storeName + ' raw join base field mismatch');
+          assert(
+            rawJoinResult.result[0]['profiles.name'] === 'bob-profile',
+            storeName + ' raw join duplicate field rename mismatch'
+          );
+
+          var joinAliasResult = await runWithStep(
+            'deep-join-suite:' + storeName + ':join-alias',
+            function () {
+              return db.select({
+                from: 'users',
+                where: [
+                  {
+                    status: { attr: '=', value: 'archived' }
+                  }
+                ],
+                fields: [
+                  { key: 'id', alias: 'userId' },
+                  { key: 'name', alias: 'userName' },
+                  { key: 'profiles.name', alias: 'profileName' }
+                ],
+                join: [
+                  {
+                    name: 'profiles',
+                    type: 'inner join',
+                    on: [
+                      {
+                        'users.id': { attr: '=', value: 'profiles.userId' }
+                      }
+                    ]
+                  }
+                ]
+              });
+            }
+          );
+          assertMatchesStatus(joinAliasResult, storeName + ' join alias failed');
+          assertIds(joinAliasResult.result, [2], storeName + ' join alias mismatch');
+
+          return {
+            raw: normalizeRows(rawJoinResult.result, [
+              'id',
+              'name',
+              'profiles.name'
+            ]),
+            alias: normalizeRows(joinAliasResult.result, [
+              'userId',
+              'userName',
+              'profileName'
+            ])
+          };
+        } finally {
+          await cleanupScenarioDb(storeName, db, dbName);
+        }
+      }
+
+      async function runDeepMutationSuiteScenarioForStore(storeName) {
+        var dbName = 'browser_deep_mutation_suite_' + storeName + '_' + Date.now();
+        var db = await setupScenarioDb(storeName, dbName, false);
+        try {
+          await delay(100);
+          var updateResult = await runWithStep(
+            'deep-mutation-suite:' + storeName + ':update',
+            function () {
+              return db.update({
+                from: 'users',
+                set: {
+                  status: 'zero-target'
+                },
+                where: [
+                  {
+                    score: { attr: '=', value: 0 },
+                    flag: { attr: '=', value: false }
+                  }
+                ]
+              });
+            }
+          );
+          assertMatchesStatus(updateResult, storeName + ' update where failed');
+          var afterUpdate = await db.select({
+            from: 'users',
+            where: [
+              {
+                status: { attr: '=', value: 'zero-target' }
+              }
+            ]
+          });
+          assertMatchesStatus(afterUpdate, storeName + ' update verification select failed');
+          assertIds(afterUpdate.result, [1, 4], storeName + ' update where mismatch');
+
+          var deleteResult = await runWithStep(
+            'deep-mutation-suite:' + storeName + ':delete',
+            function () {
+              return db.del({
+                from: 'users',
+                where: [
+                  {
+                    name: { attr: 'like', value: 'car' }
+                  },
+                  {
+                    id: { attr: '=', value: 4 }
+                  }
+                ]
+              });
+            }
+          );
+          assertMatchesStatus(deleteResult, storeName + ' delete where failed');
+          var afterDelete = await db.select({ from: 'users' });
+          assertMatchesStatus(afterDelete, storeName + ' delete verification select failed');
+          assertIds(afterDelete.result, [1, 2], storeName + ' delete where mismatch');
+
+          return {
+            updatedIds: mapIds(afterUpdate.result),
+            remainingIds: mapIds(afterDelete.result)
+          };
+        } finally {
+          await cleanupScenarioDb(storeName, db, dbName);
+        }
+      }
+
+      async function runDeepInitRaceScenarioForStore(storeName, waitMs) {
+        var dbName =
+          'browser_deep_init_race_' +
+          storeName +
+          '_' +
+          waitMs +
+          '_' +
+          Date.now();
+        var db = await setupScenarioDb(storeName, dbName, false);
+        try {
+          if (waitMs > 0) {
+            await delay(waitMs);
+          }
+          var updateResult = await runWithStep(
+            'deep-init-race:' + storeName + ':update:' + waitMs,
+            function () {
+              return db.update({
+                from: 'users',
+                set: {
+                  status: 'race-probe'
+                },
+                where: [
+                  {
+                    score: { attr: '=', value: 0 },
+                    flag: { attr: '=', value: false }
+                  }
+                ]
+              });
+            }
+          );
+          assertMatchesStatus(updateResult, storeName + ' init race update failed');
+          var afterUpdate = await runWithStep(
+            'deep-init-race:' + storeName + ':verify:' + waitMs,
+            function () {
+              return db.select({
+                from: 'users',
+                where: [
+                  {
+                    status: { attr: '=', value: 'race-probe' }
+                  }
+                ]
+              });
+            }
+          );
+          assertMatchesStatus(
+            afterUpdate,
+            storeName + ' init race verification select failed'
+          );
+          assertIds(
+            afterUpdate.result,
+            [1, 4],
+            storeName + ' init race updated ids mismatch'
+          );
+          return {
+            waitMs: waitMs,
+            updatedIds: mapIds(afterUpdate.result)
+          };
+        } finally {
+          await cleanupScenarioDb(storeName, db, dbName);
+        }
+      }
+
+      async function runDeepSqlScenarioForStore(storeName) {
+        var dbName = 'browser_deep_sql_' + storeName + '_' + Date.now();
+        var db = await setupScenarioDb(storeName, dbName, true);
+        try {
+          track('deep-sql:' + storeName + ':select:start');
+          var inResult = await runWithStep(
+            'deep-sql:' + storeName + ':sql:select-in',
+            function () {
+              return db.sql(
+                "select id as userId, name as userName from users where status in ('active','draft')"
+              );
+            }
+          );
+          assertMatchesStatus(inResult, storeName + ' sql in query failed');
+          assertRowsEqual(
+            inResult.result,
+            [
+              { userId: 1, userName: 'alice' },
+              { userId: 3, userName: 'carol' },
+              { userId: 4, userName: 'dave' }
+            ],
+            ['userId', 'userName'],
+            storeName + ' sql in query mismatch'
+          );
+
+          track('deep-sql:' + storeName + ':null:start');
+          var nullResult = await runWithStep(
+            'deep-sql:' + storeName + ':sql:is-null',
+            function () {
+              return db.sql('select id, name from users where deletedAt is null');
+            }
+          );
+          assertMatchesStatus(nullResult, storeName + ' sql is null failed');
+          assertRowsEqual(
+            nullResult.result,
+            [
+              { id: 1, name: 'alice' },
+              { id: 2, name: 'bob' },
+              { id: 4, name: 'dave' }
+            ],
+            ['id', 'name'],
+            storeName + ' sql is null mismatch'
+          );
+
+          track('deep-sql:' + storeName + ':object-join:start');
+          var objectJoinResult = await runWithStep(
+            'deep-sql:' + storeName + ':object:left-join',
+            function () {
+              return db.select({
+                from: 'users',
+                fields: [
+                  { name: 'id', as: 'userId' },
+                  { name: 'profiles.id', as: 'profileId' }
+                ],
+                join: [
+                  {
+                    name: 'profiles',
+                    type: 'left join',
+                    on: [
+                      {
+                        'users.id': { attr: '=', value: 'profiles.userId' }
+                      }
+                    ]
+                  }
+                ]
+              });
+            }
+          );
+          assertMatchesStatus(
+            objectJoinResult,
+            storeName + ' object join before sql join failed'
+          );
+
+          track('deep-sql:' + storeName + ':join:start');
+          var joinResult = await runWithStep(
+            'deep-sql:' + storeName + ':sql:left-join',
+            function () {
+              return db.sql(
+                'select id as userId, profiles.id as profileId from users left join profiles on users.id = profiles.userId'
+              );
+            }
+          );
+          assertMatchesStatus(joinResult, storeName + ' sql join failed');
+          assertRowsEqual(
+            joinResult.result.filter(function (row) {
+              return row.userId === 3 || row.userId === 4;
+            }),
+            [
+              { userId: 3, profileId: 102 },
+              { userId: 4, profileId: undefined }
+            ],
+            ['userId', 'profileId'],
+            storeName +
+              ' sql join mismatch' +
+              '\nobject join tail: ' +
+              rowsToDebugString(
+                objectJoinResult.result.filter(function (row) {
+                  return row.userId === 3 || row.userId === 4;
+                }),
+                ['userId', 'profileId']
+              ) +
+              '\nsql join full: ' +
+              rowsToDebugString(joinResult.result, ['userId', 'profileId'])
+          );
+
+          track('deep-sql:' + storeName + ':update:start');
+          var updateResult = await runWithStep(
+            'deep-sql:' + storeName + ':sql:update',
+            function () {
+              return db.sql(
+                "update users set status = 'done' where status = 'draft' or status = 'archived'"
+              );
+            }
+          );
+          assertMatchesStatus(updateResult, storeName + ' sql update failed');
+          var afterUpdate = await runWithStep(
+            'deep-sql:' + storeName + ':verify:update',
+            function () {
+              return db.select({
+                from: 'users',
+                where: [
+                  {
+                    status: { attr: '=', value: 'done' }
+                  }
+                ]
+              });
+            }
+          );
+          assertMatchesStatus(
+            afterUpdate,
+            storeName + ' sql update verification failed'
+          );
+          assertIds(
+            afterUpdate.result,
+            [2, 4],
+            storeName + ' sql update ids mismatch'
+          );
+
+          track('deep-sql:' + storeName + ':delete:start');
+          var deleteResult = await runWithStep(
+            'deep-sql:' + storeName + ':sql:delete',
+            function () {
+              return db.sql(
+                "delete from users where status = 'done' or deletedAt is not null"
+              );
+            }
+          );
+          assertMatchesStatus(deleteResult, storeName + ' sql delete failed');
+          var afterDelete = await runWithStep(
+            'deep-sql:' + storeName + ':verify:delete',
+            function () {
+              return db.select({ from: 'users' });
+            }
+          );
+          assertMatchesStatus(
+            afterDelete,
+            storeName + ' sql delete verification failed'
+          );
+          assertIds(
+            afterDelete.result,
+            [1],
+            storeName + ' sql delete remaining mismatch'
+          );
+
+          return {
+            selectIds: mapIds(inResult.result, 'userId'),
+            nullIds: mapIds(nullResult.result),
+            joinTail: normalizeRows(
+              joinResult.result.filter(function (row) {
+                return row.userId === 3 || row.userId === 4;
+              }),
+              ['userId', 'profileId']
+            ),
+            updatedIds: mapIds(afterUpdate.result),
+            remainingIds: mapIds(afterDelete.result)
+          };
+        } finally {
+          await cleanupScenarioDb(storeName, db, dbName);
+        }
+      }
+
+      async function runDeepDdlScenarioForStore(storeName) {
+        var dbName = 'browser_deep_ddl_' + storeName + '_' + Date.now();
+        var db = createDbManager({ storeName: storeName });
+        try {
+          if (storeName === 'indexeddb') {
+            await deleteDatabase(dbName);
+          } else {
+            localStorage.removeItem(dbName);
+          }
+          track('deep-ddl:' + storeName + ':init:start');
+          var initResult = await db.createDB({
+            dname: dbName,
+            version: 1,
+            tables: [
+              {
+                name: 'users',
+                primaryKey: 'id',
+                fields: makeFields(['id', 'name'])
+              }
+            ]
+          });
+          assertMatchesStatus(initResult, storeName + ' ddl createDB failed');
+          assert(
+            initResult.result.version === 1,
+            storeName + ' ddl initial version mismatch'
+          );
+
+          track('deep-ddl:' + storeName + ':createTable:start');
+          var createTableResult = await db
+            .createTable({
+              name: 'events',
+              primaryKey: 'id',
+              fields: makeFields(['id', 'type'])
+            })
+            .catch(function (error) {
+              throw error;
+            });
+          track('deep-ddl:' + storeName + ':createTable:done', createTableResult);
+          assertMatchesStatus(
+            createTableResult,
+            storeName + ' ddl createTable failed'
+          );
+          assert(
+            createTableResult.result.version === 2,
+            storeName +
+              ' ddl createTable version mismatch, actual: ' +
+              JSON.stringify(createTableResult.result)
+          );
+
+          var duplicateCreate = await expectFailure(
+            storeName + ' duplicate createTable',
+            function () {
+              return db.createTable({
+                name: 'events',
+                primaryKey: 'id',
+                fields: makeFields(['id', 'type'])
+              });
+            }
+          );
+          track(
+            'deep-ddl:' + storeName + ':duplicateCreate:done',
+            duplicateCreate
+          );
+
+          track('deep-ddl:' + storeName + ':alter:start');
+          var alterResult = await db.alterTable({
+            name: 'users',
+            actions: [
+              {
+                action: 'add',
+                field: { name: 'nickname' }
+              }
+            ]
+          });
+          track('deep-ddl:' + storeName + ':alter:done', alterResult);
+          assertMatchesStatus(alterResult, storeName + ' ddl alterTable failed');
+          assert(
+            alterResult.result.version === 3,
+            storeName +
+              ' ddl alterTable version mismatch, actual: ' +
+              JSON.stringify(alterResult.result)
+          );
+
+          track('deep-ddl:' + storeName + ':insertAfterAlter:start');
+          var insertAfterAlter = await db.insert({
+            into: 'users',
+            values: [{ id: 1, name: 'alice', nickname: 'ali' }]
+          });
+          track(
+            'deep-ddl:' + storeName + ':insertAfterAlter:done',
+            insertAfterAlter
+          );
+          assertMatchesStatus(
+            insertAfterAlter,
+            storeName + ' ddl insert after alter failed'
+          );
+          var selectAfterAlter = await db.select({
+            from: 'users',
+            where: [{ id: { attr: '=', value: 1 } }]
+          });
+          track(
+            'deep-ddl:' + storeName + ':selectAfterAlter:done',
+            selectAfterAlter
+          );
+          assertMatchesStatus(
+            selectAfterAlter,
+            storeName + ' ddl select after alter failed'
+          );
+          assert(
+            selectAfterAlter.result[0].nickname === 'ali',
+            storeName + ' ddl insert/select after alter mismatch'
+          );
+
+          var alterMissing = await expectFailure(
+            storeName + ' alter missing table',
+            function () {
+              return db.alterTable({
+                name: 'missing_table',
+                actions: [
+                  {
+                    action: 'add',
+                    field: { name: 'x' }
+                  }
+                ]
+              });
+            }
+          );
+          track('deep-ddl:' + storeName + ':alterMissing:done', alterMissing);
+
+          track('deep-ddl:' + storeName + ':drop:start');
+          var dropResult = await db.dropTable('events');
+          track('deep-ddl:' + storeName + ':drop:done', dropResult);
+          assertMatchesStatus(dropResult, storeName + ' ddl dropTable failed');
+          assert(
+            dropResult.result.version === 4,
+            storeName +
+              ' ddl dropTable version mismatch, actual: ' +
+              JSON.stringify(dropResult.result)
+          );
+
+          track('deep-ddl:' + storeName + ':recreate:start');
+          var recreateResult = await db.createTable({
+            name: 'events',
+            primaryKey: 'id',
+            fields: makeFields(['id', 'type', 'payload'])
+          });
+          track('deep-ddl:' + storeName + ':recreate:done', recreateResult);
+          assertMatchesStatus(
+            recreateResult,
+            storeName + ' ddl recreateTable failed'
+          );
+          assert(
+            recreateResult.result.version === 5,
+            storeName +
+              ' ddl recreateTable version mismatch, actual: ' +
+              JSON.stringify(recreateResult.result)
+          );
+
+          var dropMissing = await expectFailure(
+            storeName + ' drop missing table',
+            function () {
+              return db.dropTable('missing_table');
+            }
+          );
+          track('deep-ddl:' + storeName + ':dropMissing:done', dropMissing);
+
+          return {
+            versions: [
+              initResult.result.version,
+              createTableResult.result.version,
+              alterResult.result.version,
+              dropResult.result.version,
+              recreateResult.result.version
+            ],
+            failures: {
+              duplicateCreate: duplicateCreate.mode,
+              alterMissing: alterMissing.mode,
+              dropMissing: dropMissing.mode
+            }
+          };
+        } finally {
+          await cleanupScenarioDb(storeName, db, dbName);
+        }
+      }
+
+      async function runAllNonWorkerDeep() {
+        var indexedObject = await runDeepObjectScenarioForStore('indexeddb');
+        var localObject = await runDeepObjectScenarioForStore('localdb');
+        assert(
+          JSON.stringify(indexedObject) === JSON.stringify(localObject),
+          'object deep scenario consistency mismatch'
+        );
+
+        var indexedSql = await runDeepSqlScenarioForStore('indexeddb');
+        var localSql = await runDeepSqlScenarioForStore('localdb');
+        assert(
+          JSON.stringify(indexedSql) === JSON.stringify(localSql),
+          'sql deep scenario consistency mismatch'
+        );
+
+        var indexedDdl = await runDeepDdlScenarioForStore('indexeddb');
+        var localDdl = await runDeepDdlScenarioForStore('localdb');
+        assert(
+          JSON.stringify(indexedDdl) === JSON.stringify(localDdl),
+          'ddl deep scenario consistency mismatch'
+        );
+
+        return {
+          object: {
+            indexeddb: indexedObject,
+            localdb: localObject
+          },
+          sql: {
+            indexeddb: indexedSql,
+            localdb: localSql
+          },
+          ddl: {
+            indexeddb: indexedDdl,
+            localdb: localDdl
+          }
+        };
+      }
+
+      async function runWorkerMode() {
+        var dbName = 'browser_worker_' + Date.now();
+        track('worker:dbName:ready', { dbName: dbName });
+
+        var runtime = getRuntime('dswda');
+        assert(runtime && runtime.createDB, 'dswda global bundle missing');
+        track('worker:runtime:ready');
+        var app = runtime.createDB();
+        app.config.model = 'worker';
+        var db = runtime.appStart(app);
+        track('worker:appStart:done');
+
+        track('worker:initDB:start');
+        var initResult = await db.initDB({
+          dname: dbName,
+          version: 1,
+          tables: [
+            {
+              name: 'users',
+              primaryKey: 'id',
+              fields: [
+                { name: 'id' },
+                { name: 'name' }
+              ]
+            }
+          ]
+        });
+        track('worker:initDB:done', initResult);
+        assert(matchesStatus(initResult), 'worker initDB failed');
+
+        track('worker:insert:start');
+        var insertResult = await db.insert({
+          into: 'users',
+          values: [{ id: 1, name: 'WorkerUser' }]
+        });
+        track('worker:insert:done', insertResult);
+        assert(matchesStatus(insertResult), 'worker insert failed');
+
+        track('worker:select:start');
+        var selectResult = await db.select({ from: 'users' });
+        track('worker:select:done', selectResult);
+        assert(matchesStatus(selectResult), 'worker select failed');
+        assert(selectResult.result.length === 1, 'worker result mismatch');
+
+        app.config.model = 'normal';
+        track('worker:model:reset');
+        track('worker:delDB:start');
+        await db.delDB(dbName);
+        track('worker:delDB:done');
+        return {
+          selected: selectResult.result
+        };
+      }
+
+      async function runBundleProbe() {
+        return {
+          href: window.location.href,
+          scriptEvents: scriptEvents,
+          fallbackEvents: fallbackEvents,
+          directGlobals: directGlobals,
+          currentGlobals: snapshotGlobals()
+        };
+      }
+
+      async function main() {
+        var caseMap = {
+          probe: ['browser:bundle-probe', runBundleProbe],
+          'all-nonworker': ['browser:all-nonworker-api', runAllNonWorkerApis],
+          'all-nonworker-deep': [
+            'browser:all-nonworker-deep',
+            runAllNonWorkerDeep
+          ],
+          'deep-object-indexeddb': [
+            'browser:deep-object-indexeddb',
+            function () {
+              return runDeepObjectScenarioForStore('indexeddb');
+            }
+          ],
+          'deep-object-localdb': [
+            'browser:deep-object-localdb',
+            function () {
+              return runDeepObjectScenarioForStore('localdb');
+            }
+          ],
+          'deep-where-or-indexeddb': [
+            'browser:deep-where-or-indexeddb',
+            function () {
+              return runDeepWhereOrScenarioForStore('indexeddb');
+            }
+          ],
+          'deep-where-or-localdb': [
+            'browser:deep-where-or-localdb',
+            function () {
+              return runDeepWhereOrScenarioForStore('localdb');
+            }
+          ],
+          'deep-where-suite-indexeddb': [
+            'browser:deep-where-suite-indexeddb',
+            function () {
+              return runDeepWhereSuiteScenarioForStore('indexeddb');
+            }
+          ],
+          'deep-join-suite-indexeddb': [
+            'browser:deep-join-suite-indexeddb',
+            function () {
+              return runDeepJoinSuiteScenarioForStore('indexeddb');
+            }
+          ],
+          'deep-mutation-suite-indexeddb': [
+            'browser:deep-mutation-suite-indexeddb',
+            function () {
+              return runDeepMutationSuiteScenarioForStore('indexeddb');
+            }
+          ],
+          'deep-init-race-indexeddb': [
+            'browser:deep-init-race-indexeddb',
+            function () {
+              return runDeepInitRaceScenarioForStore('indexeddb', 0);
+            }
+          ],
+          'deep-init-race-indexeddb-delayed': [
+            'browser:deep-init-race-indexeddb-delayed',
+            function () {
+              return runDeepInitRaceScenarioForStore('indexeddb', 100);
+            }
+          ],
+          'deep-sql-indexeddb': [
+            'browser:deep-sql-indexeddb',
+            function () {
+              return runDeepSqlScenarioForStore('indexeddb');
+            }
+          ],
+          'deep-sql-localdb': [
+            'browser:deep-sql-localdb',
+            function () {
+              return runDeepSqlScenarioForStore('localdb');
+            }
+          ],
+          'deep-ddl-indexeddb': [
+            'browser:deep-ddl-indexeddb',
+            function () {
+              return runDeepDdlScenarioForStore('indexeddb');
+            }
+          ],
+          'deep-ddl-localdb': [
+            'browser:deep-ddl-localdb',
+            function () {
+              return runDeepDdlScenarioForStore('localdb');
+            }
+          ],
+          indexeddb: ['browser:indexeddb-crud', runIndexedDbCrud],
+          localdb: ['browser:localdb-crud', runLocalDbCrud],
+          sql: ['browser:sql-middleware', runSqlMiddleware],
+          chain: ['browser:chain-api', runChainApi],
+          worker: ['browser:worker-mode', runWorkerMode]
+        };
+        var search = new URLSearchParams(window.location.search);
+        var selectedCase = search.get('case');
+        var enableModuleShim = search.get('shim') === 'module';
+        var enableEvalFallback = search.get('fallback') === 'eval';
+
+        resultNode.textContent = 'started';
+        installIndexedDbProbe();
+        if (enableModuleShim) {
+          globalThis.module = globalThis.module || { exports: {} };
+        }
+        await loadExternalScripts();
+        directGlobals = snapshotGlobals();
+        if (enableEvalFallback) {
+          await ensureFallbackGlobals();
+        }
+
+        if (selectedCase) {
+          var single = caseMap[selectedCase];
+          assert(single, 'Unknown browser smoke case: ' + selectedCase);
+          await runCase(single[0], single[1]);
+        } else {
+          await runCase('browser:indexeddb-crud', runIndexedDbCrud);
+          await runCase('browser:localdb-crud', runLocalDbCrud);
+          await runCase('browser:sql-middleware', runSqlMiddleware);
+          await runCase('browser:chain-api', runChainApi);
+          await runCase('browser:worker-mode', runWorkerMode);
+        }
+
+        await delay(50);
+        var payload = {
+          ok: results.every(function (item) {
+            return item.status === 'pass';
+          }),
+          results: results
+        };
+        await reportResult(payload);
+        setResult(payload);
+      }
+
+      main().catch(function (error) {
+        var payload = {
+          ok: false,
+          fatal: toErrorMessage(error),
+          results: results
+        };
+        setResult(payload);
+        reportResult(payload);
+      });
+    })();
+  </script>
+</body>
+</html>

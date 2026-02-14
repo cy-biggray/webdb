@@ -32,7 +32,7 @@ export type CustomCursor = {
   cursorValue?: CursorValue;
   tempTable?: TempTable;
   cursor?: IDBCursorWithValue;
-  violatingValue?: CursorValue; // 不合法的数据。 rg: right join判断条件时，虽然简单查询条件不满足，但是仍然要返回当前行的合并数据
+  violatingValue?: CursorValue; // 不合法的数据�?rg: right join判断条件时，虽然简单查询条件不满足，但是仍然要返回当前行的合并数据
 };
 
 export type CursorValidator = (cursor: CustomCursor) => Promise<CursorResult>;
@@ -64,11 +64,12 @@ export function clearStore(store: IDBObjectStore) {
  */
 export function openStore(
   name: string,
-  model: IDBTransactionMode = IDBTransactionMode.READONLY
+  model: IDBTransactionMode = IDBTransactionMode.READONLY,
+  db?: IDBDatabase | null
 ): Promise<IDBObjectStore> {
   return promise((res, rej) => {
     if (!name) rej();
-    createTra(name, model)
+    createTra(name, model, db)
       .then(transition => {
         const objectStore: IDBObjectStore = transition.objectStore(name);
         res(objectStore);
@@ -142,51 +143,60 @@ export function openCursor(
     };
 
     cursorResult.onerror = function (event) {
+      // #endregion
       rej(event);
     };
     cursorResult.onsuccess = async function onSuccess(event: Event) {
-      const cursor: IDBCursorWithValue = (event?.target as IDBRequest)?.result;
-      if (!cursor) {
+      try {
+        const cursor: IDBCursorWithValue = (event?.target as IDBRequest)
+          ?.result;
+        // #endregion
+        if (!cursor) {
+          customCursor.tempTable = tempTable;
+
+          // left join 结束时这里仍然保存的是逐行累积的原始记录数组，可安全回收到 cursorValue�?
+          customCursor.cursorValue = result as CursorRecordList;
+
+          if (isLeftJoin(joinType)) {
+            result = await validateCursorData(customCursor);
+          }
+
+          res(result);
+          return;
+        }
+        if (!tempTable.size()) {
+          const store = getStoreByCursor(cursor);
+
+          customCursor.cursor = cursor;
+          if (store) {
+            customCursor.tableName = store.name;
+            tempTable.add({
+              name: store.name,
+              fields: domStringListToArray(store.indexNames)
+            });
+          }
+        }
+
         customCursor.tempTable = tempTable;
 
-        // left join 结束时这里仍然保存的是逐行累积的原始记录数组，可安全回收到 cursorValue。
-        customCursor.cursorValue = result as CursorRecordList;
-
         if (isLeftJoin(joinType)) {
-          result = await validateCursorData(customCursor);
+          result.push(cursor.value as CursorRecord);
+          cursor.continue();
+          return;
         }
 
-        res(result);
-        return;
-      }
-      if (!tempTable.size()) {
-        const store = getStoreByCursor(cursor);
+        customCursor.cursorValue = cursor.value as CursorRecord;
 
-        customCursor.cursor = cursor;
-        if (store) {
-          customCursor.tableName = store.name;
-          tempTable.add({
-            name: store.name,
-            fields: domStringListToArray(store.indexNames)
-          });
+        // #endregion
+        const data = await validateCursorData(customCursor);
+        if (getLength(data)) {
+          result = result.concat(data);
         }
-      }
-
-      customCursor.tempTable = tempTable;
-
-      if (isLeftJoin(joinType)) {
-        result.push(cursor.value as CursorRecord);
         cursor.continue();
-        return;
+      } catch (error) {
+        // #endregion
+        rej(error);
       }
-
-      customCursor.cursorValue = cursor.value as CursorRecord;
-
-      const data = await validateCursorData(customCursor);
-      if (getLength(data)) {
-        result = result.concat(data);
-      }
-      cursor.continue();
     };
   };
   return promise(cb);

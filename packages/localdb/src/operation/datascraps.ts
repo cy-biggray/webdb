@@ -31,10 +31,38 @@ export function processFields(
       }
       if (hasOwn(meta, key)) {
         result[fieldObject[key].as || fieldObject[key].name] = meta[key];
+        continue;
+      }
+      const fallbackKey = getFallbackFieldKey(meta, key);
+      if (fallbackKey) {
+        result[fieldObject[key].as || fieldObject[key].name] =
+          meta[fallbackKey];
       }
     }
     return result;
   }
+}
+
+function getFallbackFieldKey(
+  meta: QueryRecord,
+  key: string
+): string | undefined {
+  const dotIndex = key.lastIndexOf('.');
+  if (dotIndex < 0) {
+    return undefined;
+  }
+  const tablePrefix = key.slice(0, dotIndex + 1);
+  const hasPrefixedField = Object.keys(meta).some(metaKey =>
+    metaKey.startsWith(tablePrefix)
+  );
+  if (!hasPrefixedField) {
+    return undefined;
+  }
+  const fallbackKey = key.slice(dotIndex + 1);
+  if (!fallbackKey || !hasOwn(meta, fallbackKey)) {
+    return undefined;
+  }
+  return fallbackKey;
 }
 
 function isFieldMeta(meta: Field | string): meta is Field {

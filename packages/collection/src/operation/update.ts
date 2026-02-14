@@ -14,6 +14,7 @@ export function processUpdateLogic(store: IDBObjectStore, option: UpdateType) {
   function updateData(cursor: CustomCursor) {
     return promise(async res => {
       const set = option.set;
+      // #endregion
       if (!hasCursorValue(cursor) || !isCursorRecord(cursor.cursorValue)) {
         return res([]);
       }
@@ -34,6 +35,7 @@ export function processUpdateLogic(store: IDBObjectStore, option: UpdateType) {
     cursor: CustomCursor,
     WhereRaw: WhereRaw[]
   ): Promise<CursorResult> {
+    // #endregion
     if (!cursor) return [];
 
     if (WhereRaw.length) {
@@ -56,5 +58,6 @@ export function processUpdateLogic(store: IDBObjectStore, option: UpdateType) {
     undefined,
     updateScheduler
   );
+  // #endregion
   return whereInstance.execute();
 }

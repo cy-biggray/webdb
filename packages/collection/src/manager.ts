@@ -1,25 +1,27 @@
 import {
   ChangeStructureType,
+  IDBTransactionMode,
   InnerDatabase,
   Table,
   TableFieldMeta,
-  TableFieldType,
-  WhereField
+  TableFieldType
 } from '@dswda/types';
 import { __internalDatabase, __internalDatabaseTable } from './common/config';
-import { del, insert } from './operation';
 import DataManager, {
   DataManager as DataManagerConstructor
 } from './dataManager';
+import { addStoreList } from './definition/collect';
+import { openStore } from './definition/store';
 
 export default DataManager;
 
 export { DataManagerConstructor as DataManager };
 
-let innerDB: IDBDatabase;
+let innerDB: IDBDatabase | null = null;
 
 function setInnerDB(db: IDBDatabase) {
   innerDB = db;
+  return db;
 }
 
 type IDBDatabaseMeta = {
@@ -40,14 +42,24 @@ async function databases(): Promise<Array<{ name: string; version: number }>> {
   if (!dbFactory.databases) {
     return [];
   }
-
-  const result = await dbFactory.databases();
-  return result.map(info => {
-    return {
-      name: info.name!,
-      version: info.version!
-    };
-  });
+  try {
+    // `indexedDB.databases()` 在部分浏览器/无头环境下可能长时间不返回，
+    // 结构库探测失败时退回空列表，避免阻塞真实建库流程。
+    const result = await Promise.race([
+      dbFactory.databases(),
+      new Promise<IDBDatabaseMeta[]>(resolve => {
+        setTimeout(() => resolve([]), 1000);
+      })
+    ]);
+    return result.map(info => {
+      return {
+        name: info.name!,
+        version: info.version!
+      };
+    });
+  } catch (error) {
+    return [];
+  }
 }
 
 async function databaseNames(): Promise<Array<string>> {
@@ -101,8 +113,9 @@ async function updateStructure<T = Array<Table>>(
   tables: T,
   action: UpdateStructureAction
 ) {
-  const dm = DataManager;
-  dm.switchDB(innerDB);
+  if (!innerDB) {
+    throw new Error('inner database is not ready');
+  }
   switch (action) {
     case UpdateStructureAction.INSERT:
       await insertDataForInnerDatabase(
@@ -117,33 +130,57 @@ async function updateStructure<T = Array<Table>>(
       );
       break;
   }
-  dm.switchDB();
 }
 
 async function deleteDataForInnerDatabase(databaseName: string, name: string) {
-  const result = await del({
-    from: 'databases',
-    where: [
-      {
-        tableName: {
-          attr: WhereField.EQUAL,
-          value: name
-        }
+  const store = await openStore(
+    'databases',
+    IDBTransactionMode.READWRITE,
+    innerDB
+  );
+  return new Promise<number>((resolve, reject) => {
+    let deletedCount = 0;
+    const request = store.openCursor();
+    request.onerror = function (event) {
+      reject(event);
+    };
+    request.onsuccess = function (event) {
+      const cursor = (event.target as IDBRequest<IDBCursorWithValue | null>)
+        .result;
+      if (!cursor) {
+        resolve(deletedCount);
+        return;
       }
-    ]
+      const value = cursor.value as {
+        databaseName?: string;
+        databases?: string;
+        tableName?: string;
+      };
+      const currentDatabaseName = value.databaseName || value.databases;
+      if (currentDatabaseName === databaseName && value.tableName === name) {
+        const deleteRequest = cursor.delete();
+        deleteRequest.onsuccess = function () {
+          deletedCount += 1;
+          cursor.continue();
+        };
+        deleteRequest.onerror = reject;
+        return;
+      }
+      cursor.continue();
+    };
   });
-  return result;
 }
 async function insertDataForInnerDatabase(
   databaseName: string,
   tables: Array<Table>
 ) {
   const tableInfos = createInnerTable(databaseName, tables);
-  const result = await insert({
-    into: 'databases',
-    values: tableInfos
-  });
-  return result;
+  const store = await openStore(
+    'databases',
+    IDBTransactionMode.READWRITE,
+    innerDB
+  );
+  return addStoreList(store, tableInfos);
 }
 
 function createInnerTable(databaseName: string, tables: Array<Table>) {

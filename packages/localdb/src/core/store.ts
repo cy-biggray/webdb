@@ -1,5 +1,6 @@
 import { Table, TableFieldMeta } from '@dswda/types';
-import { error, hasOwn } from '@dswda/shared';
+import { error, hasOwn, isObject } from '@dswda/shared';
+import { CoreDataTables } from './types';
 import DatabaseFactoryInterface from './DatabaseFactoryInterface';
 
 export function createStore(
@@ -14,10 +15,11 @@ export function createStore(
   if (!this.value) {
     this.value = { tables: {}, version: 1 };
   }
-  let { tables: storeTables } = this.value || {};
-  if (!storeTables) {
-    storeTables = {};
-  }
+  const currentTables = this.tables();
+  const storeTables: CoreDataTables =
+    currentTables && isObject(currentTables)
+      ? { ...currentTables }
+      : ({} as CoreDataTables);
 
   for (let index = 0; index < tables.length; index++) {
     const table = tables[index];
