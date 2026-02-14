@@ -155,19 +155,14 @@ class DatabaseFactory implements DatabaseFactoryInterface {
       // 需要提示？
       return true;
     }
-    let { fields } = result;
+    const { fields } = result;
     if (!fields) return false;
-    const fieldNameM = new Map();
-    fieldNames.forEach(meta => fieldNameM.set(meta.name, meta));
-    const newField = [];
-    for (let len = fields.length - 1; len >= 0; len--) {
-      const field = fields[len];
-      if (fieldNameM.has(field.name)) {
-        continue;
+    fieldNames.forEach(meta => {
+      if (!meta.name || hasOwn(fields, meta.name)) {
+        return;
       }
-      newField.push(fieldNameM.get(field.name));
-    }
-    fields = fields.concat(newField);
+      fields[meta.name] = JSON.stringify(meta.name);
+    });
   }
 
   deleteFields(tableName: string, fieldNames: Array<string>) {
@@ -182,14 +177,12 @@ class DatabaseFactory implements DatabaseFactoryInterface {
     }
     const { fields } = result;
     if (!fields) return false;
-    const fieldNameM = new Map();
-    fieldNames.forEach(name => fieldNameM.set(name, name));
-    for (let len = fields.length - 1; len >= 0; len--) {
-      const field = fields[len];
-      if (fieldNameM.has(field.name)) {
-        fields.splice(len, 1);
+    fieldNames.forEach(name => {
+      if (!hasOwn(fields, name)) {
+        return;
       }
-    }
+      delete fields[name];
+    });
   }
 
   insert(tableName: string, values: Array<Record<string, any>>) {

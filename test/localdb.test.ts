@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { ResultCode } from '../packages/types/src';
+import { AlterTableType, ResultCode } from '../packages/types/src';
 import type { StorageFactoryInterface } from '../packages/localdb/src/core/storage';
 import {
   expectBasicCrudBehavior,
@@ -85,6 +85,8 @@ async function createLocalStore(storage = new MemoryStorage()) {
 describe('localdb store', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
+    vi.stubGlobal('__VERSION__', 'test');
+    vi.stubGlobal('__DEV__', false);
   });
 
   it('initializes a database and runs basic CRUD operations', async () => {
@@ -128,5 +130,38 @@ describe('localdb store', () => {
         }
       ]
     });
+  });
+
+  it('applies alterTable add actions to localdb schema', async () => {
+    const db = await createLocalStore();
+    await db.initDB({
+      dname: 'alter_db',
+      tables: [
+        {
+          name: 'users',
+          fields: [{ name: 'id' }, { name: 'name' }]
+        }
+      ]
+    });
+
+    const alterResult = await db.alterTable({
+      name: 'users',
+      actions: [
+        {
+          action: AlterTableType.ADD,
+          field: { name: 'email' }
+        }
+      ]
+    });
+
+    expect(alterResult).toMatchObject({
+      type: ResultCode.SUCCESS,
+      result: {
+        databaseName: 'alter_db'
+      }
+    });
+
+    const userTable = db.core.db.getTable('users');
+    expect(Object.keys(userTable?.fields || {})).toContain('email');
   });
 });

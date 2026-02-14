@@ -283,7 +283,7 @@ class LocalStore implements AbstractDB {
         let preVersion = version || this.core.db.version() || 0;
         this.openDb(this.core.db.databaseName, ++preVersion, {
           type: ChangeStructureType.ALTER_TABLE,
-          source: table.name
+          source: table
         })
           .then(async res => {
             const result = res.result;

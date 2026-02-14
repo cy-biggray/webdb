@@ -118,8 +118,8 @@ class Core implements CoreDefine {
     return true;
   }
 
-  hasVersion(databaseName: string) {
-    const version = this.getDatabaseVersion(databaseName);
+  async hasVersion(databaseName: string) {
+    const version = await this.getDatabaseVersion(databaseName);
     if (version === null || version === undefined) {
       return true;
     }
@@ -237,7 +237,7 @@ class Core implements CoreDefine {
           // 不传入版本号，使用当前的database的版本号。如果存储的数据异常，则给默认0.
           version = getVersion();
         }
-        if (!this.hasVersion(name)) {
+        if (!(await this.hasVersion(name))) {
           // 新打开的(如果认为的修改version，这时候打开的database数据会被重置)
           await this.initializesDatabaseData(name, version);
           callSuccess(this.db.value);
