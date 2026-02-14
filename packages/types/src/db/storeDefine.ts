@@ -44,9 +44,9 @@ export interface BaseResult<R = unknown> {
 }
 
 /** @public */
-export interface ResultDDL extends BaseResult<unknown> {
-  data: ResultData<unknown>;
-  success: (options?: unknown) => void;
+export interface ResultDDL<R = unknown> extends BaseResult<R> {
+  data: ResultData<R>;
+  success: (options?: R) => void;
 }
 
 /** @public */

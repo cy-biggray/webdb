@@ -53,8 +53,14 @@ export const supportEstimate = !!(
 
 export type OpenDatabase = {
   upgrade: boolean;
-  result: any;
+  result: unknown;
 };
+
+type OpenDbArgs = [
+  name: string,
+  version?: number,
+  source?: OpenDBSource<unknown>
+];
 
 function changeStructureForInit(tables: DOMStringList, source: Array<Table>) {
   if (!tables || !tables.length) {
@@ -220,11 +226,12 @@ class Collection extends AbstractDB {
     });
   }
 
-  async openDbs(list: Array<Array<any>>) {
-    const results = [];
+  async openDbs(
+    list: Array<OpenDbArgs>
+  ): Promise<Array<ResultData<OpenDBSuccess>>> {
+    const results: Array<ResultData<OpenDBSuccess>> = [];
     for (let index = 0; index < list.length; index++) {
       const param = list[index];
-      // @ts-ignore
       const result = await this.openDb(...param);
       results.push(result);
     }
@@ -242,77 +249,81 @@ class Collection extends AbstractDB {
       WaitUpgrade: WaitUpgrade.NONE,
       done: false
     };
-    return resultCB(ResultType.DDL, callBackOptions => {
-      const idbOpenRequest = (dbReq = indexedDB.open(name, version));
-      defineListener(doneOptions, 'WaitUpgrade', WaitUpgrade.NONE, {
-        set(value) {
-          if (value & WaitUpgrade.DONE && doneOptions.done) {
-            done();
+    return resultCB<ResultDDL<OpenDBSuccess>>(
+      ResultType.DDL,
+      callBackOptions => {
+        const idbOpenRequest = (dbReq = indexedDB.open(name, version));
+        defineListener(doneOptions, 'WaitUpgrade', WaitUpgrade.NONE, {
+          set(value) {
+            if (value & WaitUpgrade.DONE && doneOptions.done) {
+              done();
+            }
           }
-        }
-      });
-
-      function done() {
-        callBackOptions.success({
-          upgrade: !!(doneOptions.WaitUpgrade & WaitUpgrade.DONE),
-          databaseName: get(
-            idbOpenRequest,
-            'result.name',
-            DataManager.db?.name
-          ),
-          version: get(
-            idbOpenRequest,
-            'result.result.version',
-            DataManager.dbVersion()
-          )
         });
-      }
 
-      idbOpenRequest.onupgradeneeded = function (event: IDBVersionChangeEvent) {
-        doneOptions.WaitUpgrade |= WaitUpgrade.WAIT;
-        if (isInnerType(source?.type)) {
-          setInnerDB(idbOpenRequest.result);
+        function done() {
+          callBackOptions.success({
+            upgrade: !!(doneOptions.WaitUpgrade & WaitUpgrade.DONE),
+            databaseName: get(
+              idbOpenRequest,
+              'result.name',
+              DataManager.db?.name
+            ),
+            version: get(
+              idbOpenRequest,
+              'result.result.version',
+              DataManager.dbVersion()
+            )
+          });
         }
-        // 这儿的错误直接冒泡到上面。 如果捕获错误的话，会直接升级成功。当升级失败时，由开发者处理
-        changeStructure<S>(event, source);
 
-        doneOptions.WaitUpgrade |= WaitUpgrade.DONE;
-
-        return true;
-      };
-
-      idbOpenRequest.onerror = function (event: Event) {
-        const message =
-          (event.target as IDBOpenDBRequest)?.error?.message ||
-          'An error occurred opening the database. Procedure';
-        callBackOptions.error({ event, message });
-      };
-
-      idbOpenRequest.onblocked = function (event: Event) {
-        errHandle('An error occurred opening db', event);
-        const message =
-          (event.target as IDBOpenDBRequest)?.error?.message ||
-          'The request has not finished.';
-        callBackOptions.error({ event, message });
-      };
-
-      // 合并两个 onsuccess 处理程序的逻辑
-      idbOpenRequest.onsuccess = function () {
-        // 1. 根据 source 类型设置正确的数据库实例
-        if (source) {
-          if (!isInnerType(source.type)) {
-            DataManager.setDB(idbOpenRequest.result);
-          } else {
+        idbOpenRequest.onupgradeneeded = function (
+          event: IDBVersionChangeEvent
+        ) {
+          doneOptions.WaitUpgrade |= WaitUpgrade.WAIT;
+          if (isInnerType(source?.type)) {
             setInnerDB(idbOpenRequest.result);
           }
-        }
+          // 这儿的错误直接冒泡到上面。 如果捕获错误的话，会直接升级成功。当升级失败时，由开发者处理
+          changeStructure<S>(event, source);
 
-        // 2. 设置结果并标记完成
-        callBackOptions.data.result = DataManager.setDB(dbReq.result);
-        doneOptions.done = true;
-        done();
-      };
-    });
+          doneOptions.WaitUpgrade |= WaitUpgrade.DONE;
+
+          return true;
+        };
+
+        idbOpenRequest.onerror = function (event: Event) {
+          const message =
+            (event.target as IDBOpenDBRequest)?.error?.message ||
+            'An error occurred opening the database. Procedure';
+          callBackOptions.error({ event, message });
+        };
+
+        idbOpenRequest.onblocked = function (event: Event) {
+          errHandle('An error occurred opening db', event);
+          const message =
+            (event.target as IDBOpenDBRequest)?.error?.message ||
+            'The request has not finished.';
+          callBackOptions.error({ event, message });
+        };
+
+        // 合并两个 onsuccess 处理程序的逻辑
+        idbOpenRequest.onsuccess = function () {
+          // 1. 根据 source 类型设置正确的数据库实例
+          if (source) {
+            if (!isInnerType(source.type)) {
+              DataManager.setDB(idbOpenRequest.result);
+            } else {
+              setInnerDB(idbOpenRequest.result);
+            }
+          }
+
+          // 2. 设置结果并标记完成
+          doneOptions.done = true;
+          done();
+        };
+      }
+    );
   }
 
   useSize() {
@@ -445,7 +456,7 @@ class Collection extends AbstractDB {
         source: table
       })
         .then(async res => {
-          const result = res.result as OpenDBSuccess;
+          const result = res.result;
           await updateStructure(
             result.databaseName,
             [table],
@@ -486,7 +497,7 @@ class Collection extends AbstractDB {
         source: tableName
       })
         .then(async res => {
-          const result = res.result as OpenDBSuccess;
+          const result = res.result;
           await updateStructure<string>(
             result.databaseName,
             tableName,
@@ -521,7 +532,7 @@ class Collection extends AbstractDB {
         source: table
       })
         .then(async res => {
-          const result = res.result as OpenDBSuccess;
+          const result = res.result;
           callBackOptions.success(result);
         })
         .catch(data => {

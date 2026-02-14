@@ -11,6 +11,12 @@ import { clone, hasOwn, isFunction, isObject } from './utils';
 import { promise, promiseNoop } from './promise';
 import { noop } from './noop';
 
+type ResultContainer<R = unknown> = {
+  data: ResultData<R>;
+  error: <P>(options?: P, ...resetParam: Array<unknown>) => void;
+  promise: Promise<unknown>;
+};
+
 const resultDDL: ResultDDL = {
   data: {
     type: ResultCode.SUCCESS,
@@ -58,15 +64,18 @@ export function resultFactory(type: ResultType): ResultCollect {
 }
 
 // @modifyeResult
-export const resultCB = <T extends ResultCollect = ResultDDL>(
+export const resultCB = <T extends ResultContainer = ResultDDL>(
   type: ResultType,
   fn: (prm: T) => void
 ): Promise<T['data']> => {
   if (!isFunction(fn)) return promiseNoop();
-  const result = resultFactory(type) as T;
+  const result = resultFactory(type) as unknown as T;
+  const successResult = result as T & {
+    success: (data?: T['data']['result']) => void;
+  };
 
   return promise<T['data']>((res, rej) => {
-    result.success = function (data: T['data']['result']) {
+    successResult.success = function (data: T['data']['result']) {
       // data && (result.data.result = data);
       if (data) {
         // 没有数据时，可能直接赋值了。 tip: callBackOptions.data.result = 111;

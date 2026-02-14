@@ -137,6 +137,12 @@ function changeStructureForInit(
   core.createStore(tables);
 }
 
+type OpenDbArgs = [
+  name: string,
+  version?: number,
+  source?: OpenDBSource<unknown>
+];
+
 class LocalStore implements AbstractDB {
   accept: AcceptType = AcceptType.STORE;
   core: Core;
@@ -177,7 +183,7 @@ class LocalStore implements AbstractDB {
         source: table
       })
         .then(async res => {
-          const result = res.result as OpenDBSuccess;
+          const result = res.result;
           await this.openInnerDB();
           await updateStructure(
             this.core,
@@ -216,7 +222,7 @@ class LocalStore implements AbstractDB {
         source: tableName
       })
         .then(async res => {
-          const result = res.result as OpenDBSuccess;
+          const result = res.result;
           await this.openInnerDB();
           await updateStructure<string>(
             this.core,
@@ -249,7 +255,7 @@ class LocalStore implements AbstractDB {
         source: table.name
       })
         .then(async res => {
-          const result = res.result as OpenDBSuccess;
+          const result = res.result;
           callBackOptions.success(result);
         })
         .catch(data => {
@@ -264,38 +270,40 @@ class LocalStore implements AbstractDB {
       WaitUpgrade: WaitUpgrade.DONE,
       done: false
     };
-    return resultCB(ResultType.DDL, async callBackOptions => {
-      const idbOpenRequest = await this.core.open(name, version);
-      function done() {
-        callBackOptions.success({
-          upgrade: !!(doneOptions.WaitUpgrade & WaitUpgrade.DONE),
-          databaseName: idbOpenRequest.databaseName!,
-          version: idbOpenRequest.version!
-        });
-      }
-      idbOpenRequest.onupgradeneeded = function (event: CoreUpGradeNeeded) {
-        doneOptions.WaitUpgrade |= WaitUpgrade.WAIT;
-        // 这儿的错误直接冒泡到上面。如果捕获错误的话，会直接升级成功。当升级失败时，由开发者处理
-        changeStructure<S>(event, source, core);
-        doneOptions.WaitUpgrade |= WaitUpgrade.DONE;
-        return true;
-      };
-      idbOpenRequest.onerror = function (event: CoreError) {
-        const message =
-          (event.target as Storage)?.error?.message ||
-          'An error occurred opening the database. Procedure';
-        callBackOptions.error({ event, message });
-      };
-      idbOpenRequest.onsuccess = function (event: CoreSuccess) {
-        if (isInnerType(source?.type)) {
-          setInnerDB(event.target.db);
-        } else {
-          dbManager.setDB(event.target.db);
+    return resultCB<ResultDDL<OpenDBSuccess>>(
+      ResultType.DDL,
+      async callBackOptions => {
+        const idbOpenRequest = await this.core.open(name, version);
+        function done() {
+          callBackOptions.success({
+            upgrade: !!(doneOptions.WaitUpgrade & WaitUpgrade.DONE),
+            databaseName: idbOpenRequest.databaseName!,
+            version: idbOpenRequest.version!
+          });
         }
-        callBackOptions.data.result = event.result;
-        done();
-      };
-    });
+        idbOpenRequest.onupgradeneeded = function (event: CoreUpGradeNeeded) {
+          doneOptions.WaitUpgrade |= WaitUpgrade.WAIT;
+          // 这儿的错误直接冒泡到上面。如果捕获错误的话，会直接升级成功。当升级失败时，由开发者处理
+          changeStructure<S>(event, source, core);
+          doneOptions.WaitUpgrade |= WaitUpgrade.DONE;
+          return true;
+        };
+        idbOpenRequest.onerror = function (event: CoreError) {
+          const message =
+            (event.target as Storage)?.error?.message ||
+            'An error occurred opening the database. Procedure';
+          callBackOptions.error({ event, message });
+        };
+        idbOpenRequest.onsuccess = function (event: CoreSuccess) {
+          if (isInnerType(source?.type)) {
+            setInnerDB(event.target.db);
+          } else {
+            dbManager.setDB(event.target.db);
+          }
+          done();
+        };
+      }
+    );
   }
 
   async openInnerDB() {
@@ -475,11 +483,12 @@ class LocalStore implements AbstractDB {
     return this.supportMethods().indexOf(name) > -1;
   }
 
-  async openDbs(list: Array<Array<any>>) {
-    const results = [];
+  async openDbs(
+    list: Array<OpenDbArgs>
+  ): Promise<Array<ResultData<OpenDBSuccess>>> {
+    const results: Array<ResultData<OpenDBSuccess>> = [];
     for (let index = 0; index < list.length; index++) {
       const param = list[index];
-      // @ts-ignore
       const result = await this.openDb(...param);
       results.push(result);
     }
