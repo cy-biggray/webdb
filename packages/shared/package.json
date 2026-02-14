@@ -48,12 +48,15 @@
   },
   "files": [
     "index.js",
-    "dist"
+    "bin",
+    "dist/shared*"
   ],
   "publishConfig": {
     "access": "public"
   },
-  "dependencies": {},
+  "dependencies": {
+    "@dswda/types": "workspace:^"
+  },
   "devDependencies": {
     "@dswda/service-utils": "workspace:^"
   }

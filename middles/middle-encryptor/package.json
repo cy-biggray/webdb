@@ -27,7 +27,7 @@
       "cjs",
       "global"
     ],
-    "independent":true
+    "independent": true
   },
   "publishConfig": {
     "access": "public"
@@ -42,6 +42,6 @@
   "author": "lvxiaohui",
   "license": "MIT",
   "dependencies": {
-    "@dswda/shared":"workspace:^"
+    "@dswda/shared": "workspace:^"
   }
 }

@@ -1,7 +1,7 @@
 {
   "name": "@dswda/middle-transform-sql",
   "version": "1.0.0",
-  "private":true,
+  "private": true,
   "description": "dswda middleware",
   "main": "index.js",
   "types": "dist/middle-transform-sql.d.ts",
@@ -28,7 +28,7 @@
       "cjs",
       "global"
     ],
-    "independent":true
+    "independent": true
   },
   "publishConfig": {
     "access": "public"
@@ -40,6 +40,6 @@
   "author": "lvxiaohui",
   "license": "MIT",
   "dependencies": {
-    "@dswda/shared":"workspace:^"
+    "@dswda/shared": "workspace:^"
   }
 }

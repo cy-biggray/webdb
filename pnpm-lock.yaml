@@ -170,8 +170,8 @@ importers:
         version: 4.18.1
     devDependencies:
       '@dswda/service-utils':
-        specifier: 1.0.0
-        version: 1.0.0(rollup@4.62.0)
+        specifier: workspace:^
+        version: link:../../compiler/service-utils
 
   compiler/parser:
     dependencies:
@@ -182,8 +182,8 @@ importers:
         specifier: ^7.25.6
         version: 7.29.7
       '@dswda/shared':
-        specifier: 1.0.55
-        version: 1.0.55
+        specifier: workspace:^
+        version: link:../../packages/shared
       '@types/node':
         specifier: ^22.5.5
         version: 22.19.21
@@ -204,11 +204,11 @@ importers:
         version: 4.2.0
     devDependencies:
       '@dswda/pffe':
-        specifier: 1.0.12
-        version: 1.0.12
+        specifier: workspace:^
+        version: link:../pffe
       '@dswda/service-utils':
-        specifier: 1.0.0
-        version: 1.0.0(rollup@4.62.0)
+        specifier: workspace:^
+        version: link:../service-utils
       terser:
         specifier: ^5.36.0
         version: 5.48.0
@@ -228,8 +228,8 @@ importers:
         specifier: ^7.25.6
         version: 7.29.7
       '@dswda/shared':
-        specifier: 1.0.55
-        version: 1.0.55
+        specifier: workspace:^
+        version: link:../../packages/shared
       '@types/lodash':
         specifier: ^4.17.9
         version: 4.17.24
@@ -253,8 +253,8 @@ importers:
         specifier: ^7.25.6
         version: 7.29.7
       '@dswda/service-utils':
-        specifier: 1.0.0
-        version: 1.0.0(rollup@4.62.0)
+        specifier: workspace:^
+        version: link:../service-utils
       '@types/node':
         specifier: ^22.7.4
         version: 22.19.21
@@ -310,21 +310,27 @@ importers:
   packages/collection:
     dependencies:
       '@dswda/shared':
-        specifier: 1.0.55
-        version: 1.0.55
+        specifier: workspace:^
+        version: link:../shared
+      '@dswda/types':
+        specifier: workspace:^
+        version: link:../types
 
   packages/core:
     dependencies:
       '@dswda/shared':
-        specifier: 1.0.55
-        version: 1.0.55
+        specifier: workspace:^
+        version: link:../shared
+      '@dswda/types':
+        specifier: workspace:^
+        version: link:../types
     devDependencies:
       '@dswda/collection':
-        specifier: 1.0.55
-        version: 1.0.55
+        specifier: workspace:^
+        version: link:../collection
       '@dswda/localdb':
-        specifier: 1.0.55
-        version: 1.0.55
+        specifier: workspace:^
+        version: link:../localdb
       '@dswda/middle-parse-sql':
         specifier: workspace:^
         version: link:../../middles/middle-parse-sql
@@ -335,20 +341,26 @@ importers:
         specifier: workspace:^
         version: link:../../plugins/chain
       '@dswda/core':
-        specifier: 1.0.55
-        version: 1.0.55
+        specifier: workspace:^
+        version: link:../core
       '@dswda/shared':
-        specifier: 1.0.55
-        version: 1.0.55
+        specifier: workspace:^
+        version: link:../shared
 
   packages/localdb:
     dependencies:
       '@dswda/shared':
-        specifier: 1.0.55
-        version: 1.0.55
+        specifier: workspace:^
+        version: link:../shared
+      '@dswda/types':
+        specifier: workspace:^
+        version: link:../types
 
   packages/shared:
     dependencies:
+      '@dswda/types':
+        specifier: workspace:^
+        version: link:../types
       minimist:
         specifier: ^1.2.6
         version: 1.2.8
@@ -364,6 +376,12 @@ importers:
       '@dswda/core':
         specifier: workspace:^
         version: link:../../packages/core
+      '@dswda/shared':
+        specifier: workspace:^
+        version: link:../../packages/shared
+      '@dswda/types':
+        specifier: workspace:^
+        version: link:../../packages/types
 
 packages:
   '@babel/code-frame@7.29.7':
@@ -1300,49 +1318,6 @@ packages:
         tarball: https://registry.npmjs.org/@babel/types/-/types-7.29.7.tgz
       }
     engines: { node: '>=6.9.0' }
-
-  '@dswda/collection@1.0.55':
-    resolution:
-      {
-        integrity: sha512-etTuEsfwpgzXwPHGJi7+8zBrVXPXvLNQjbsPLHR83UFhAWvr70a0+Wr+8VjpN22GUkwnJEigzSi2zSibUYmMJQ==,
-        tarball: https://registry.npmjs.org/@dswda/collection/-/collection-1.0.55.tgz
-      }
-
-  '@dswda/core@1.0.55':
-    resolution:
-      {
-        integrity: sha512-kML+u1DhY/39698sKRTgiB04kDXuPJvq99SsSVoHPp0wMA+LM3QNwt83OMY+Yng92IzTwHvLQhQUNDD7EzhzyQ==,
-        tarball: https://registry.npmjs.org/@dswda/core/-/core-1.0.55.tgz
-      }
-
-  '@dswda/localdb@1.0.55':
-    resolution:
-      {
-        integrity: sha512-aZIvqtUQEX5MkyVaJ5sOoBr3HPpESsfZqImNp8UBnZE+6LC4zl1UO2TpsGRU0McZ6qD7qxUP+GaWNpJgWcZvbg==,
-        tarball: https://registry.npmjs.org/@dswda/localdb/-/localdb-1.0.55.tgz
-      }
-
-  '@dswda/pffe@1.0.12':
-    resolution:
-      {
-        integrity: sha512-4T9uTj/Fn6/6AhDCpNZDezHpZsUEvgHDRWPPVpxtP+f2yeanYbI+oImrkOWrQCDM4ZzcVdpyFtofywEhoGgovw==,
-        tarball: https://registry.npmjs.org/@dswda/pffe/-/pffe-1.0.12.tgz
-      }
-    hasBin: true
-
-  '@dswda/service-utils@1.0.0':
-    resolution:
-      {
-        integrity: sha512-jvmNzjFln42PB1MwuTTwZAzT19ZpRknfSZ++I28ImnS+3X6KJpVxgdaRsIfHuIWE+KWsGOlJRBWrQ67rWb5q0Q==,
-        tarball: https://registry.npmjs.org/@dswda/service-utils/-/service-utils-1.0.0.tgz
-      }
-
-  '@dswda/shared@1.0.55':
-    resolution:
-      {
-        integrity: sha512-g1MRaMch1eeptfVcJLhrcC27UVqzjHILViuAAJbYtxzKXVGU4qbyrMYdbLFlkSy3qEz6Mw/avK55eq3TzKD8rA==,
-        tarball: https://registry.npmjs.org/@dswda/shared/-/shared-1.0.55.tgz
-      }
 
   '@emnapi/core@1.10.0':
     resolution:
@@ -7495,48 +7470,6 @@ snapshots:
     dependencies:
       '@babel/helper-string-parser': 7.29.7
       '@babel/helper-validator-identifier': 7.29.7
-
-  '@dswda/collection@1.0.55':
-    dependencies:
-      '@dswda/core': 1.0.55
-      '@dswda/shared': 1.0.55
-
-  '@dswda/core@1.0.55':
-    dependencies:
-      '@dswda/collection': 1.0.55
-      '@dswda/localdb': 1.0.55
-      '@dswda/shared': 1.0.55
-      sqlite-parser: 1.0.1
-
-  '@dswda/localdb@1.0.55':
-    dependencies:
-      '@dswda/core': 1.0.55
-
-  '@dswda/pffe@1.0.12':
-    dependencies:
-      '@babel/parser': 7.29.7
-      '@babel/traverse': 7.29.7
-      '@dswda/shared': 1.0.55
-      '@types/lodash': 4.17.24
-      '@types/pegjs': 0.10.6
-      chalk: 4.1.2
-      enquirer: 2.4.1
-      lodash: 4.18.1
-      peggy: 4.2.0
-    transitivePeerDependencies:
-      - supports-color
-
-  '@dswda/service-utils@1.0.0(rollup@4.62.0)':
-    dependencies:
-      '@rollup/pluginutils': 5.4.0(rollup@4.62.0)
-      chalk: 4.1.2
-      js-yaml: 4.2.0
-    transitivePeerDependencies:
-      - rollup
-
-  '@dswda/shared@1.0.55':
-    dependencies:
-      '@dswda/core': 1.0.55
 
   '@emnapi/core@1.10.0':
     dependencies:

@@ -7,7 +7,7 @@
   "module": "dist/middle-parse-sql.esm-bundler.js",
   "unpkg": "dist/middle-parse-sql.global.js",
   "scripts": {
-    "parser-cli":"dswda-parser-cli"
+    "parser-cli": "dswda-parser-cli"
   },
   "files": [
     "index.js",
@@ -30,7 +30,7 @@
       "cjs",
       "global"
     ],
-    "independent":true
+    "independent": true
   },
   "publishConfig": {
     "access": "public"
@@ -42,8 +42,8 @@
   "author": "lvxiaohui",
   "license": "MIT",
   "dependencies": {
-    "@dswda/shared":"workspace:^",
-    "@dswda/parser":"workspace:^",
-    "sqlite-parser":"^1.0.1"
+    "@dswda/shared": "workspace:^",
+    "@dswda/parser": "workspace:^",
+    "sqlite-parser": "^1.0.1"
   }
 }

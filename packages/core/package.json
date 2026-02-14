@@ -49,11 +49,12 @@
     "dist"
   ],
   "devDependencies": {
-    "@dswda/collection": "1.0.55",
-    "@dswda/localdb": "1.0.55",
+    "@dswda/collection": "workspace:^",
+    "@dswda/localdb": "workspace:^",
     "@dswda/middle-parse-sql": "workspace:^"
   },
   "dependencies": {
-    "@dswda/shared": "1.0.55"
+    "@dswda/shared": "workspace:^",
+    "@dswda/types": "workspace:^"
   }
 }

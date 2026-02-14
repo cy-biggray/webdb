@@ -23,6 +23,16 @@ npm i dswda
 npm i @dswda/middle-parse-sql
 ```
 
+如果你要按包使用能力，可以按需安装：
+
+```bash
+npm i dswda
+npm i @dswda/middle-parse-sql
+```
+
+- `dswda`：默认推荐安装入口，包含主 API 与默认使用方式
+- `@dswda/middle-parse-sql`：需要 `db.sql()` 时安装并注册
+
 ## 30 秒上手
 
 ```ts
@@ -117,6 +127,16 @@ console.log(result);
 db.switchOrigin('localdb');
 ```
 
+## Worker 使用
+
+如果你希望把部分存储执行放到 Worker 中，可以在浏览器支持 Worker 的前提下启用对应能力。
+
+- Worker 更适合较重的查询或希望减少主线程阻塞的场景
+- 不同浏览器对 Worker、IndexedDB 和 Blob URL 的支持存在差异
+- 如果你的运行环境不支持 Worker，建议先以非 Worker 模式接入
+
+`dswda` 的 Worker 能力属于浏览器端增强能力，不要求所有项目默认开启。
+
 ## SQL 支持范围
 
 当前 parser 已支持常见 SQL 子集：
@@ -128,6 +148,13 @@ db.switchOrigin('localdb');
 - `LIKE` / `IN` / `BETWEEN` / `IS NULL`
 
 它的定位是浏览器端对象存储方案，不是通用数据库系统，也不追求完整数据库方言兼容。
+
+## 限制说明
+
+- `SQL` 支持的是面向浏览器存储场景的常用子集，不等同于完整数据库方言
+- `indexeddb`、`localdb` 和 `worker` 能力都受浏览器环境约束
+- `localdb` 基于 Web Storage，更适合轻量数据或兼容兜底场景
+- 如果你依赖复杂事务、服务端并发控制或完整 SQL 方言，这个项目不适合作为替代品
 
 ## 返回结果
 
@@ -180,6 +207,13 @@ npm test
 npm run parser
 npm run build
 ```
+
+## 发布与本地开发
+
+- 仓库使用 `pnpm workspace` 组织多包开发，根目录见 [pnpm-workspace.yaml](./pnpm-workspace.yaml)
+- 正式发布使用仓库脚本统一处理版本与依赖改写，而不是建议在子包目录直接裸 `npm publish`
+- `scripts/release.js` 会在发布前更新目标包版本，并同步改写内部 `@dswda/*` 依赖为真实版本号
+- 日常本地开发优先使用 workspace 工作流；发布产物再交给发布脚本收口
 
 ## 许可证
 

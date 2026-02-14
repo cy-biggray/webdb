@@ -34,8 +34,6 @@ const versionInCrements = [
 ];
 
 const inc = i => semver.inc(curVersion, i, preId);
-// eslint-disable-next-line no-useless-escape
-const depReg = /^\^?\@dswda/im;
 
 let m = args.m;
 const independent = args.independent || false;
@@ -56,6 +54,100 @@ function getModulePackages(moduleName) {
     return findModuleSource(moduleName);
   }
   return { source: modulePackage.split(','), path: modulePath };
+}
+
+function getPackageDeps(pkg = {}) {
+  return Object.keys(pkg.dependencies || {});
+}
+
+function getSelectedReleasePackages() {
+  const selectedPackages = [];
+  for (let index = 0; index < m.length; index++) {
+    const moduleName = m[index];
+    const moduleSource = getModulePackages(moduleName);
+    if (!moduleSource || !moduleSource.source) {
+      log(chalk.red(`module not found ${moduleName}`));
+      continue;
+    }
+    const { source, path: modulePath } = moduleSource;
+    for (let idx = 0; idx < source.length; idx++) {
+      const packageName = source[idx];
+      const packagePath = resolve(modulePath, packageName);
+      selectedPackages.push({
+        moduleName,
+        packageName,
+        packagePath,
+        pkgPath: resolve(packagePath, 'package.json')
+      });
+    }
+  }
+  return selectedPackages;
+}
+
+async function sortPackagesForPublish() {
+  const selectedPackages = getSelectedReleasePackages();
+  const selectedMap = new Map();
+  const indegreeMap = new Map();
+  const nextMap = new Map();
+
+  for (let index = 0; index < selectedPackages.length; index++) {
+    const info = selectedPackages[index];
+    const pkg = await readJsonFile(info.pkgPath);
+    if (!pkg) {
+      message(`package.json not found: ${info.pkgPath}`, STATUS.ERROR);
+      process.exit(1);
+    }
+    const releaseInfo = Object.assign({}, info, { pkg });
+    selectedMap.set(pkg.name, releaseInfo);
+    indegreeMap.set(pkg.name, 0);
+    nextMap.set(pkg.name, []);
+  }
+
+  for (const [pkgName, info] of selectedMap) {
+    const deps = getPackageDeps(info.pkg);
+    for (let index = 0; index < deps.length; index++) {
+      const depName = deps[index];
+      if (!selectedMap.has(depName)) continue;
+      nextMap.get(depName).push(pkgName);
+      indegreeMap.set(pkgName, indegreeMap.get(pkgName) + 1);
+    }
+  }
+
+  const ordered = [];
+  const pending = [];
+  for (const [pkgName, count] of indegreeMap) {
+    if (count === 0) {
+      pending.push(pkgName);
+    }
+  }
+
+  while (pending.length) {
+    const pkgName = pending.shift();
+    ordered.push(selectedMap.get(pkgName));
+    const nextList = nextMap.get(pkgName) || [];
+    for (let index = 0; index < nextList.length; index++) {
+      const nextPkgName = nextList[index];
+      const nextCount = indegreeMap.get(nextPkgName) - 1;
+      indegreeMap.set(nextPkgName, nextCount);
+      if (nextCount === 0) {
+        pending.push(nextPkgName);
+      }
+    }
+  }
+
+  if (ordered.length !== selectedMap.size) {
+    const remain = [];
+    for (const [pkgName, count] of indegreeMap) {
+      if (count > 0) remain.push(pkgName);
+    }
+    message(
+      `publish package dependency graph has cycle: ${remain.join(', ')}`,
+      STATUS.ERROR
+    );
+    process.exit(1);
+  }
+
+  return ordered;
 }
 
 function createReleaseList() {
@@ -100,62 +192,27 @@ async function chooseVersion() {
   return selectVersion;
 }
 
-function checkDepVersion(depName = '', version) {
-  if (!depName) return '';
-  if (!depReg.test(depName)) return '';
-  const moduleMap = moduleInfo.map;
-  if (!moduleMap) return '';
-  const info = moduleMap[depName];
-  if (!info) {
-    message(`No ${depName} package infomation found`, STATUS.ERROR);
-    process.exit(1);
+async function getWorktreeStatus() {
+  const status = await exec('git status --porcelain=v1');
+  if (!status) {
+    return [];
   }
-
-  if (independent) {
-    // 独立包。 依赖使用自己的版本。
-    if (!info.packageInfo) {
-      message(
-        `package ${depName} does not have a package.json file`,
-        STATUS.ERROR
-      );
-      process.exit(1);
-    }
-    return info.packageInfo.version;
-  }
-
-  // packages下的包版本号跟随主包一起升级
-  // 其他的子包使用他们的package.json下的版本号
-  // 第三方的包不处理
-  if (info.moduleName === 'packages') return version;
-  const packageInfo = info.packageInfo;
-  if (!packageInfo) {
-    message(`No ${depName} package package infomation found`, STATUS.ERROR);
-    process.exit(1);
-  }
-  // independent
-  return packageInfo.version;
+  return status
+    .split(/\r?\n/)
+    .map(line => line.trim())
+    .filter(Boolean);
 }
 
-function updateDeps(pkg, deps, version) {
-  if (!pkg || !version) return false;
-  if (!Array.isArray(deps)) {
-    deps = [deps];
+async function ensureCleanWorktree() {
+  const statusList = await getWorktreeStatus();
+  if (!statusList.length) {
+    return;
   }
-  for (let index = 0; index < deps.length; index++) {
-    const dep = deps[index];
-    const depContent = pkg[dep];
-    if (!depContent) continue;
-    for (const key in depContent) {
-      // if (depReg.test(key)) {
-      const checkVersion = checkDepVersion(key, version);
-      if (checkVersion) {
-        log(
-          chalk.yellow(`${pkg.name} -> ${depContent[key]} -> ${checkVersion}`)
-        );
-        depContent[key] = checkVersion;
-      }
-    }
-  }
+  message(
+    `release aborted: working tree is not clean.\n${statusList.join('\n')}`,
+    STATUS.ERROR
+  );
+  process.exit(1);
 }
 
 async function updatePackage(root, selectVersion) {
@@ -163,7 +220,6 @@ async function updatePackage(root, selectVersion) {
   const pkg = await readJsonFile(pkgPath);
   message(`\n update package version,package name: ${pkg.name}`);
   pkg.version = selectVersion;
-  updateDeps(pkg, ['devDependencies', 'dependencies'], selectVersion);
   await write(pkgPath, JSON.stringify(pkg, null, 2) + '\n');
 }
 
@@ -200,6 +256,7 @@ async function start() {
   }
   inputVersion = version;
 
+  await ensureCleanWorktree();
   await updateVersions(inputVersion);
   await moduleInstall();
   await buildModules();
@@ -215,10 +272,10 @@ start();
 
 async function updateVersions(selectVersion) {
   if (!independent) {
-    message('\n update global deps version');
+    message('\n update global package version');
     await updatePackage(resolve(__dirname, '..'), selectVersion);
   }
-  message('\n update modules deps version');
+  message('\n update modules package version');
   await updateModulePackage(selectVersion);
 }
 
@@ -257,9 +314,9 @@ async function updateGitChangeCode(selectVersion) {
   message('\n update file start');
 
   try {
-    const diff = await exec('git diff');
-    if (diff) {
-      await exec('git add .');
+    const statusList = await getWorktreeStatus();
+    if (statusList.length) {
+      await exec('git add -u');
       let command = `git commit -m 'feat: v${selectVersion}'`;
       if (independent) {
         const independentPackageName = args[m[0]];
@@ -300,9 +357,10 @@ async function publishPackage(rootPath) {
   if (!pkg || pkg.private) {
     return false;
   }
+  await exec('pnpm pack --dry-run');
   message(`publish ${pkg.name}`);
   try {
-    const result = await exec('npm publish --access public');
+    const result = await exec('pnpm publish --access public --no-git-checks');
     return result;
   } catch (error) {
     log(chalk.red(`publish packag ${pkg.name} fail`), error);
@@ -324,17 +382,13 @@ async function publishPackages(rootPath, packages, selectVersion) {
 
 async function publishModules(selectVersion) {
   message('\n publish modules start');
-  for (let index = 0; index < m.length; index++) {
-    const moduleName = m[index];
-    // const moduleSource = findModuleSource(moduleName);
-    const moduleSource = getModulePackages(moduleName);
-
-    if (!moduleSource || !moduleSource.source) {
-      log(chalk.red(`module not found ${moduleName}`));
-      continue;
-    }
-    const { source, path: modulePath } = moduleSource;
-    await publishPackages(modulePath, source, selectVersion);
+  const orderedPackages = await sortPackagesForPublish();
+  const curPath = process.cwd();
+  for (let index = 0; index < orderedPackages.length; index++) {
+    const info = orderedPackages[index];
+    await changeDirectory(info.packagePath);
+    await publishPackage(info.packagePath, selectVersion);
+    await changeDirectory(curPath);
   }
 }
 function checkIndependentCount() {

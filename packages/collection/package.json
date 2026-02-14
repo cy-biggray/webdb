@@ -46,6 +46,7 @@
     "dist"
   ],
   "dependencies": {
-    "@dswda/shared": "1.0.55"
+    "@dswda/shared": "workspace:^",
+    "@dswda/types": "workspace:^"
   }
 }

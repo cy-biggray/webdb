@@ -1,12 +1,11 @@
 {
   "name": "@dswda/types",
-  "version": "1.0.0",
+  "version": "1.0.55",
   "description": "common types",
   "main": "index.js",
   "module": "dist/types.esm-bundler-prod.js",
   "types": "dist/types.d.ts",
   "unpkg": "dist/types.global-prod.js",
-  "private": true,
   "exports": {
     ".": {
       "require": {
@@ -38,6 +37,9 @@
     "index.js",
     "dist"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "buildOptions": {
     "name": "dswdatypes",
     "types": true,
