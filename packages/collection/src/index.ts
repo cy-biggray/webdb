@@ -20,7 +20,11 @@ import {
   ResultDDL,
   InsertResult,
   UpdateResult,
-  DeleteResult
+  DeleteResult,
+  StorageSizeResult,
+  SqlResult,
+  TableMutationResult,
+  DatabaseDeleteResult
 } from '@dswda/types';
 import {
   resultCB,
@@ -224,10 +228,13 @@ class Collection extends AbstractDB {
     return this.supportMethods().indexOf(name) > -1;
   }
 
-  sql(sql: string): Promise<ResultData> {
-    return resultCB<ResultDDL>(ResultType.DDL, callBackOptions => {
-      callBackOptions.error('Method not implemented. sql: ' + sql);
-    });
+  sql<R = unknown>(sql: string): Promise<ResultData<SqlResult<R>>> {
+    return resultCB<ResultDDL<SqlResult<R>>>(
+      ResultType.DDL,
+      callBackOptions => {
+        callBackOptions.error('Method not implemented. sql: ' + sql);
+      }
+    );
   }
 
   async openDbs(
@@ -330,44 +337,53 @@ class Collection extends AbstractDB {
     );
   }
 
-  useSize() {
-    return resultCB(ResultType.DDL, async callBackOptions => {
-      if (!supportEstimate) {
-        callBackOptions.error(
-          'The current browser does not support storage statistics'
-        );
-        return;
+  useSize(): Promise<ResultData<StorageSizeResult>> {
+    return resultCB<ResultDDL<StorageSizeResult>>(
+      ResultType.DDL,
+      async callBackOptions => {
+        if (!supportEstimate) {
+          callBackOptions.error(
+            'The current browser does not support storage statistics'
+          );
+          return;
+        }
+        const { usage } = await navigator.storage.estimate();
+        callBackOptions.data.result = [formatUnits(usage!)];
+        callBackOptions.success();
       }
-      const { usage } = await navigator.storage.estimate();
-      callBackOptions.data.result = [formatUnits(usage!)];
-      callBackOptions.success();
-    });
+    );
   }
 
-  residueSize() {
-    return resultCB(ResultType.DDL, async callBackOptions => {
-      if (!supportEstimate) {
-        callBackOptions.error(
-          'The current browser does not support storage statistics'
-        );
-        return;
+  residueSize(): Promise<ResultData<StorageSizeResult>> {
+    return resultCB<ResultDDL<StorageSizeResult>>(
+      ResultType.DDL,
+      async callBackOptions => {
+        if (!supportEstimate) {
+          callBackOptions.error(
+            'The current browser does not support storage statistics'
+          );
+          return;
+        }
+        const { usage, quota } = await navigator.storage.estimate();
+        callBackOptions.data.result = [formatUnits(quota! - usage!)];
+        callBackOptions.success();
       }
-      const { usage, quota } = await navigator.storage.estimate();
-      callBackOptions.data.result = [formatUnits(quota! - usage!)];
-      callBackOptions.success();
-    });
+    );
   }
 
-  delDB(name: string) {
-    return resultCB(ResultType.DDL, callBackOptions => {
-      const delResult = indexedDB.deleteDatabase(name);
-      delResult.onerror = function (event) {
-        callBackOptions.error(event);
-      };
-      delResult.onsuccess = function () {
-        callBackOptions.success(true);
-      };
-    });
+  delDB(name: string): Promise<ResultData<DatabaseDeleteResult>> {
+    return resultCB<ResultDDL<DatabaseDeleteResult>>(
+      ResultType.DDL,
+      callBackOptions => {
+        const delResult = indexedDB.deleteDatabase(name);
+        delResult.onerror = function (event) {
+          callBackOptions.error(event);
+        };
+        delResult.onsuccess = function () {
+          callBackOptions.success(true);
+        };
+      }
+    );
   }
 
   /**
@@ -444,39 +460,45 @@ class Collection extends AbstractDB {
     return this.initDB(options);
   }
 
-  createTable(table: Table, version?: number) {
-    return resultCB(ResultType.DDL, async callBackOptions => {
-      if (this.isConn()) {
-        DataManager.closeDB();
-      }
-      const db = DataManager.db;
-      const has = db?.objectStoreNames.contains(table.name);
-      if (has) {
-        callBackOptions.error({
-          message: `store ${table.name} already exists`
-        });
-        return;
-      }
-      let preVersion = version || DataManager.db?.version || 0;
-      this.openDb(DataManager.dbName(), ++preVersion, {
-        type: ChangeStructureType.CREATE_TABLE,
-        source: table
-      })
-        .then(async res => {
-          const result = res.result;
-          await updateStructure(
-            result.databaseName,
-            [table],
-            UpdateStructureAction.INSERT
-          ).catch(data => {
+  createTable(
+    table: Table,
+    version?: number
+  ): Promise<ResultData<TableMutationResult>> {
+    return resultCB<ResultDDL<TableMutationResult>>(
+      ResultType.DDL,
+      async callBackOptions => {
+        if (this.isConn()) {
+          DataManager.closeDB();
+        }
+        const db = DataManager.db;
+        const has = db?.objectStoreNames.contains(table.name);
+        if (has) {
+          callBackOptions.error({
+            message: `store ${table.name} already exists`
+          });
+          return;
+        }
+        let preVersion = version || DataManager.db?.version || 0;
+        this.openDb(DataManager.dbName(), ++preVersion, {
+          type: ChangeStructureType.CREATE_TABLE,
+          source: table
+        })
+          .then(async res => {
+            const result = res.result;
+            await updateStructure(
+              result.databaseName,
+              [table],
+              UpdateStructureAction.INSERT
+            ).catch(data => {
+              callBackOptions.error(data?.result);
+            });
+            callBackOptions.success(result);
+          })
+          .catch(data => {
             callBackOptions.error(data?.result);
           });
-          callBackOptions.success(result);
-        })
-        .catch(data => {
-          callBackOptions.error(data?.result);
-        });
-    });
+      }
+    );
   }
 
   /**
@@ -485,67 +507,79 @@ class Collection extends AbstractDB {
    * @param version
    * @returns  new version
    */
-  dropTable(tableName: string, version?: number) {
-    return resultCB(ResultType.DDL, async callBackOptions => {
-      if (this.isConn()) {
-        DataManager.closeDB();
-      }
-      const db = DataManager.db;
-      const has = db?.objectStoreNames.contains(tableName);
-      if (!has) {
-        callBackOptions.error({
-          message: `No store found, store name: ${tableName}`
-        });
-        return;
-      }
-      let preVersion = version || DataManager.db?.version || 0;
-      this.openDb(DataManager.dbName(), ++preVersion, {
-        type: ChangeStructureType.DROP_TABLE,
-        source: tableName
-      })
-        .then(async res => {
-          const result = res.result;
-          await updateStructure<string>(
-            result.databaseName,
-            tableName,
-            UpdateStructureAction.DELETE
-          ).catch(data => {
+  dropTable(
+    tableName: string,
+    version?: number
+  ): Promise<ResultData<TableMutationResult>> {
+    return resultCB<ResultDDL<TableMutationResult>>(
+      ResultType.DDL,
+      async callBackOptions => {
+        if (this.isConn()) {
+          DataManager.closeDB();
+        }
+        const db = DataManager.db;
+        const has = db?.objectStoreNames.contains(tableName);
+        if (!has) {
+          callBackOptions.error({
+            message: `No store found, store name: ${tableName}`
+          });
+          return;
+        }
+        let preVersion = version || DataManager.db?.version || 0;
+        this.openDb(DataManager.dbName(), ++preVersion, {
+          type: ChangeStructureType.DROP_TABLE,
+          source: tableName
+        })
+          .then(async res => {
+            const result = res.result;
+            await updateStructure<string>(
+              result.databaseName,
+              tableName,
+              UpdateStructureAction.DELETE
+            ).catch(data => {
+              callBackOptions.error(data?.result);
+            });
+            callBackOptions.success(result);
+          })
+          .catch(data => {
             callBackOptions.error(data?.result);
           });
-          callBackOptions.success(result);
-        })
-        .catch(data => {
-          callBackOptions.error(data?.result);
-        });
-    });
+      }
+    );
   }
 
-  alterTable(table: AlterTable, version?: number) {
-    return resultCB(ResultType.DDL, async callBackOptions => {
-      if (this.isConn()) {
-        DataManager.closeDB();
-      }
-      const db = DataManager.db;
-      const has = db?.objectStoreNames.contains(table.name);
-      if (!has) {
-        callBackOptions.error({
-          message: `No store found, store name: ${table.name}`
-        });
-        return;
-      }
-      let preVersion = version || DataManager.db?.version || 0;
-      this.openDb(DataManager.dbName(), ++preVersion, {
-        type: ChangeStructureType.ALTER_TABLE,
-        source: table
-      })
-        .then(async res => {
-          const result = res.result;
-          callBackOptions.success(result);
+  alterTable(
+    table: AlterTable,
+    version?: number
+  ): Promise<ResultData<TableMutationResult>> {
+    return resultCB<ResultDDL<TableMutationResult>>(
+      ResultType.DDL,
+      async callBackOptions => {
+        if (this.isConn()) {
+          DataManager.closeDB();
+        }
+        const db = DataManager.db;
+        const has = db?.objectStoreNames.contains(table.name);
+        if (!has) {
+          callBackOptions.error({
+            message: `No store found, store name: ${table.name}`
+          });
+          return;
+        }
+        let preVersion = version || DataManager.db?.version || 0;
+        this.openDb(DataManager.dbName(), ++preVersion, {
+          type: ChangeStructureType.ALTER_TABLE,
+          source: table
         })
-        .catch(data => {
-          callBackOptions.error(data?.result);
-        });
-    });
+          .then(async res => {
+            const result = res.result;
+            callBackOptions.success(result);
+          })
+          .catch(data => {
+            callBackOptions.error(data?.result);
+          });
+      }
+    );
   }
 
   isSupportMethod(methodName: string): boolean {

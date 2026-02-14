@@ -30,7 +30,11 @@ import {
   QueryResult,
   InsertResult,
   UpdateResult,
-  DeleteResult
+  DeleteResult,
+  StorageSizeResult,
+  SqlResult,
+  TableMutationResult,
+  DatabaseDeleteResult
 } from '@dswda/types';
 
 import { def, initWorker, objectIterator, promiseReject } from '@dswda/shared';
@@ -167,22 +171,43 @@ export function createQueryManager(
      * 创建表
      * 注意：必须升级版本号，如果不传 version 则自动 +1
      */
-    async createTable(table: Table, version?: number) {
-      return exec(SupportCapacity.CREATE_TABLE, table, version);
+    async createTable(
+      table: Table,
+      version?: number
+    ): Promise<ResultData<TableMutationResult>> {
+      return exec<TableMutationResult>(
+        SupportCapacity.CREATE_TABLE,
+        table,
+        version
+      );
     },
 
     /**
      * 删除表
      */
-    async dropTable(tableName: string, version?: number) {
-      return exec(SupportCapacity.DROP_TABLE, tableName, version);
+    async dropTable(
+      tableName: string,
+      version?: number
+    ): Promise<ResultData<TableMutationResult>> {
+      return exec<TableMutationResult>(
+        SupportCapacity.DROP_TABLE,
+        tableName,
+        version
+      );
     },
 
     /**
      * 修改表结构
      */
-    async alterTable(table: AlterTable, version?: number) {
-      return exec(SupportCapacity.ALTER_TABLE, table, version);
+    async alterTable(
+      table: AlterTable,
+      version?: number
+    ): Promise<ResultData<TableMutationResult>> {
+      return exec<TableMutationResult>(
+        SupportCapacity.ALTER_TABLE,
+        table,
+        version
+      );
     },
 
     // DML/DQL 操作
@@ -190,8 +215,8 @@ export function createQueryManager(
      * 执行 SQL 语句
      * 注意：需要配合 @dswda/middle-parse-sql 中间件使用
      */
-    async sql(sql: string) {
-      return exec(SupportCapacity.SQL, sql);
+    async sql<R = unknown>(sql: string): Promise<ResultData<SqlResult<R>>> {
+      return exec<SqlResult<R>>(SupportCapacity.SQL, sql);
     },
 
     /**
@@ -270,17 +295,17 @@ export function createQueryManager(
     createDB,
     initDB,
 
-    async delDB(name: string) {
-      return exec(SupportCapacity.DEL_DB, name);
+    async delDB(name: string): Promise<ResultData<DatabaseDeleteResult>> {
+      return exec<DatabaseDeleteResult>(SupportCapacity.DEL_DB, name);
     },
 
     // 存储统计
-    async useSize() {
-      return exec(SupportCapacity.USE_SIZE);
+    async useSize(): Promise<ResultData<StorageSizeResult>> {
+      return exec<StorageSizeResult>(SupportCapacity.USE_SIZE);
     },
 
-    async residueSize() {
-      return exec(SupportCapacity.RESUDUE_SIZE);
+    async residueSize(): Promise<ResultData<StorageSizeResult>> {
+      return exec<StorageSizeResult>(SupportCapacity.RESUDUE_SIZE);
     },
 
     // 存储管理

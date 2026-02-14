@@ -1,5 +1,5 @@
 import { formatUnits, promiseReject, promiseResolve } from '@dswda/shared';
-import { UseSize } from './types';
+import type { StorageSize } from '@dswda/types';
 
 export interface AsyncStorage {
   readonly length: number;
@@ -13,8 +13,8 @@ export interface AsyncStorage {
 
 // export interface StorageFactoryInterface extends Storage {
 export interface StorageFactoryInterface extends AsyncStorage {
-  useSize(): Promise<UseSize>;
-  residueSize(): Promise<UseSize>;
+  useSize(): Promise<StorageSize>;
+  residueSize(): Promise<StorageSize>;
 }
 
 export const supportEstimate = !!(

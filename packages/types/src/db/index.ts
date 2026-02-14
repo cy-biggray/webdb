@@ -125,10 +125,29 @@ export type OpenDBSuccess<S = IDBDatabase> = {
 };
 
 /** @public */
+export type TableMutationResult<S = IDBDatabase> = OpenDBSuccess<S>;
+
+/** @public */
+export type StorageSize = {
+  unit: string;
+  value: number;
+};
+
+/** @public */
+export type StorageSizeResult = Array<StorageSize>;
+
+/** @public */
+export type SqlResult<R = unknown> = R;
+
+/** @public */
+export type DatabaseDeleteResult = boolean;
+
+/** @public */
 export abstract class API extends AbstractDatabaseOptional {
   // [key: string]: any;
   abstract get(name: string): Promise<any>;
   abstract set(name: string, v: InsertTypeMeta): Promise<any>;
+  abstract delDB(name: string): Promise<ResultData<DatabaseDeleteResult>>;
   abstract createDB(options: DataBaseInfo): Promise<ResultData<OpenDBSuccess>>;
   abstract createDB(
     db: string,

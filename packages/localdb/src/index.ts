@@ -20,7 +20,11 @@ import {
   InsertResult,
   UpdateResult,
   DeleteResult,
-  WaitUpgrade
+  WaitUpgrade,
+  StorageSizeResult,
+  SqlResult,
+  TableMutationResult,
+  DatabaseDeleteResult
 } from '@dswda/types';
 import { isString, promise, promiseResolve, resultCB } from '@dswda/shared';
 
@@ -155,54 +159,66 @@ class LocalStore implements AbstractDB {
     dbManager.unitCore(this.core);
   }
 
-  sql(sql: string): Promise<ResultData> {
-    return resultCB<ResultDDL>(ResultType.DDL, callBackOptions => {
-      callBackOptions.error('Method not implemented. sql: ' + sql);
-    });
+  sql<R = unknown>(sql: string): Promise<ResultData<SqlResult<R>>> {
+    return resultCB<ResultDDL<SqlResult<R>>>(
+      ResultType.DDL,
+      callBackOptions => {
+        callBackOptions.error('Method not implemented. sql: ' + sql);
+      }
+    );
   }
 
-  delDB(name: string) {
-    return resultCB<ResultDDL>(ResultType.DDL, callBackOptions => {
-      const delResult = this.core.deleteDatabase(name);
-      callBackOptions.success(delResult);
-    });
+  delDB(name: string): Promise<ResultData<DatabaseDeleteResult>> {
+    return resultCB<ResultDDL<DatabaseDeleteResult>>(
+      ResultType.DDL,
+      callBackOptions => {
+        const delResult = this.core.deleteDatabase(name);
+        callBackOptions.success(delResult);
+      }
+    );
   }
 
   createDB(options: DataBase): Promise<ResultData<OpenDBSuccess>> {
     return this.initDB(options);
   }
 
-  createTable(table: Table, version?: number) {
-    return resultCB<ResultDDL>(ResultType.DDL, async callBackOptions => {
-      const has = this.core.db.hasStore(table.name);
-      if (has) {
-        callBackOptions.error({
-          message: `store ${table.name} already exists`
-        });
-        return;
-      }
-      let preVersion = version || this.core.db.version() || 0;
-      this.openDb(this.core.db.databaseName, ++preVersion, {
-        type: ChangeStructureType.CREATE_TABLE,
-        source: table
-      })
-        .then(async res => {
-          const result = res.result;
-          await this.openInnerDB();
-          await updateStructure(
-            this.core,
-            result.databaseName,
-            [table],
-            UpdateStructureAction.INSERT
-          ).catch(data => {
+  createTable(
+    table: Table,
+    version?: number
+  ): Promise<ResultData<TableMutationResult>> {
+    return resultCB<ResultDDL<TableMutationResult>>(
+      ResultType.DDL,
+      async callBackOptions => {
+        const has = this.core.db.hasStore(table.name);
+        if (has) {
+          callBackOptions.error({
+            message: `store ${table.name} already exists`
+          });
+          return;
+        }
+        let preVersion = version || this.core.db.version() || 0;
+        this.openDb(this.core.db.databaseName, ++preVersion, {
+          type: ChangeStructureType.CREATE_TABLE,
+          source: table
+        })
+          .then(async res => {
+            const result = res.result;
+            await this.openInnerDB();
+            await updateStructure(
+              this.core,
+              result.databaseName,
+              [table],
+              UpdateStructureAction.INSERT
+            ).catch(data => {
+              callBackOptions.error(data?.result);
+            });
+            callBackOptions.success(result);
+          })
+          .catch(data => {
             callBackOptions.error(data?.result);
           });
-          callBackOptions.success(result);
-        })
-        .catch(data => {
-          callBackOptions.error(data?.result);
-        });
-    });
+      }
+    );
   }
 
   /**
@@ -211,61 +227,73 @@ class LocalStore implements AbstractDB {
    * @param version
    * @returns  new version
    */
-  dropTable(tableName: string, version?: number) {
-    return resultCB(ResultType.DDL, async callBackOptions => {
-      const has = this.core.db.hasStore(tableName);
-      if (!has) {
-        callBackOptions.error({
-          message: `No store found, store name: ${tableName}`
-        });
-        return;
-      }
-      let preVersion: number = version || this.core.db.version() || 0;
-      this.openDb(this.core.db.databaseName, ++preVersion, {
-        type: ChangeStructureType.DROP_TABLE,
-        source: tableName
-      })
-        .then(async res => {
-          const result = res.result;
-          await this.openInnerDB();
-          await updateStructure<string>(
-            this.core,
-            result.databaseName,
-            tableName,
-            UpdateStructureAction.DELETE
-          ).catch(data => {
+  dropTable(
+    tableName: string,
+    version?: number
+  ): Promise<ResultData<TableMutationResult>> {
+    return resultCB<ResultDDL<TableMutationResult>>(
+      ResultType.DDL,
+      async callBackOptions => {
+        const has = this.core.db.hasStore(tableName);
+        if (!has) {
+          callBackOptions.error({
+            message: `No store found, store name: ${tableName}`
+          });
+          return;
+        }
+        let preVersion: number = version || this.core.db.version() || 0;
+        this.openDb(this.core.db.databaseName, ++preVersion, {
+          type: ChangeStructureType.DROP_TABLE,
+          source: tableName
+        })
+          .then(async res => {
+            const result = res.result;
+            await this.openInnerDB();
+            await updateStructure<string>(
+              this.core,
+              result.databaseName,
+              tableName,
+              UpdateStructureAction.DELETE
+            ).catch(data => {
+              callBackOptions.error(data?.result);
+            });
+            callBackOptions.success(result);
+          })
+          .catch(data => {
             callBackOptions.error(data?.result);
           });
-          callBackOptions.success(result);
-        })
-        .catch(data => {
-          callBackOptions.error(data?.result);
-        });
-    });
+      }
+    );
   }
 
-  alterTable(table: AlterTable, version?: number) {
-    return resultCB(ResultType.DDL, async callBackOptions => {
-      const has = this.core.db.hasStore(table.name);
-      if (!has) {
-        callBackOptions.error({
-          message: `No store found, store name: ${table.name}`
-        });
-        return;
-      }
-      let preVersion = version || this.core.db.version() || 0;
-      this.openDb(this.core.db.databaseName, ++preVersion, {
-        type: ChangeStructureType.ALTER_TABLE,
-        source: table.name
-      })
-        .then(async res => {
-          const result = res.result;
-          callBackOptions.success(result);
+  alterTable(
+    table: AlterTable,
+    version?: number
+  ): Promise<ResultData<TableMutationResult>> {
+    return resultCB<ResultDDL<TableMutationResult>>(
+      ResultType.DDL,
+      async callBackOptions => {
+        const has = this.core.db.hasStore(table.name);
+        if (!has) {
+          callBackOptions.error({
+            message: `No store found, store name: ${table.name}`
+          });
+          return;
+        }
+        let preVersion = version || this.core.db.version() || 0;
+        this.openDb(this.core.db.databaseName, ++preVersion, {
+          type: ChangeStructureType.ALTER_TABLE,
+          source: table.name
         })
-        .catch(data => {
-          callBackOptions.error(data?.result);
-        });
-    });
+          .then(async res => {
+            const result = res.result;
+            callBackOptions.success(result);
+          })
+          .catch(data => {
+            callBackOptions.error(data?.result);
+          });
+      }
+    );
   }
 
   openDb<S>(name: string, version?: number, source?: OpenDBSource<S>) {
@@ -439,32 +467,38 @@ class LocalStore implements AbstractDB {
     }
   }
 
-  useSize() {
-    return resultCB(ResultType.DDL, async callBackOptions => {
-      this.core.storage
-        .useSize()
-        .then(source => {
-          callBackOptions.data.result = [source];
-          callBackOptions.success();
-        })
-        .catch(err => {
-          callBackOptions.error(err);
-        });
-    });
+  useSize(): Promise<ResultData<StorageSizeResult>> {
+    return resultCB<ResultDDL<StorageSizeResult>>(
+      ResultType.DDL,
+      async callBackOptions => {
+        this.core.storage
+          .useSize()
+          .then(source => {
+            callBackOptions.data.result = [source];
+            callBackOptions.success();
+          })
+          .catch(err => {
+            callBackOptions.error(err);
+          });
+      }
+    );
   }
 
-  residueSize() {
-    return resultCB(ResultType.DDL, async callBackOptions => {
-      this.core.storage
-        .residueSize()
-        .then(source => {
-          callBackOptions.data.result = [source];
-          callBackOptions.success();
-        })
-        .catch(err => {
-          callBackOptions.error(err);
-        });
-    });
+  residueSize(): Promise<ResultData<StorageSizeResult>> {
+    return resultCB<ResultDDL<StorageSizeResult>>(
+      ResultType.DDL,
+      async callBackOptions => {
+        this.core.storage
+          .residueSize()
+          .then(source => {
+            callBackOptions.data.result = [source];
+            callBackOptions.success();
+          })
+          .catch(err => {
+            callBackOptions.error(err);
+          });
+      }
+    );
   }
 
   supportMethods(): Array<string> {

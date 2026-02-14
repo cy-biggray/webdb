@@ -12,7 +12,11 @@ import {
   InsertResult,
   UpdateResult,
   DeleteResult,
-  OpenDBSuccess
+  OpenDBSuccess,
+  StorageSizeResult,
+  SqlResult,
+  TableMutationResult,
+  DatabaseDeleteResult
 } from '../db';
 
 // kv结构的
@@ -51,7 +55,7 @@ export interface BaseDatabaseProper {
 // 必须实现
 /** @public */
 export interface DB extends Common, BaseDatabaseProper {
-  delDB(name: string): Promise<ResultData>;
+  delDB(name: string): Promise<ResultData<DatabaseDeleteResult>>;
   createDB(options: DataBase): Promise<ResultData<OpenDBSuccess>>;
   initDB(options: DataBase): Promise<ResultData<OpenDBSuccess>>;
   select(options: QueryOptions): Promise<ResultData<QueryResult>>;
@@ -66,9 +70,9 @@ export interface DB extends Common, BaseDatabaseProper {
 // 可选的
 /** @public */
 export interface DbOptional {
-  sql(sql: string): Promise<ResultData>;
-  useSize(): Promise<ResultData>;
-  residueSize(): Promise<ResultData>;
+  sql<R = unknown>(sql: string): Promise<ResultData<SqlResult<R>>>;
+  useSize(): Promise<ResultData<StorageSizeResult>>;
+  residueSize(): Promise<ResultData<StorageSizeResult>>;
 }
 
 // 必须要实现的抽象类
@@ -76,7 +80,7 @@ export interface DbOptional {
 export abstract class AbstractDB implements DB {
   abstract name: string;
   abstract accept: AcceptType;
-  abstract delDB(name: string): Promise<ResultData>;
+  abstract delDB(name: string): Promise<ResultData<DatabaseDeleteResult>>;
   abstract createDB(options: DataBase): Promise<ResultData<OpenDBSuccess>>;
   abstract initDB(options: DataBase): Promise<ResultData<OpenDBSuccess>>;
   abstract select(options: QueryOptions): Promise<ResultData<QueryResult>>;
@@ -84,16 +88,27 @@ export abstract class AbstractDB implements DB {
   abstract update(options: UpdateType): Promise<ResultData<UpdateResult>>;
   abstract del(options: DeleteType): Promise<ResultData<DeleteResult>>;
 
-  abstract createTable(table: Table, version?: number): Promise<ResultData>;
-  abstract alterTable(table: AlterTable, version?: number): Promise<ResultData>;
-  abstract dropTable(tableName: string, version?: number): Promise<ResultData>;
+  abstract createTable(
+    table: Table,
+    version?: number
+  ): Promise<ResultData<TableMutationResult>>;
+
+  abstract alterTable(
+    table: AlterTable,
+    version?: number
+  ): Promise<ResultData<TableMutationResult>>;
+
+  abstract dropTable(
+    tableName: string,
+    version?: number
+  ): Promise<ResultData<TableMutationResult>>;
 
   abstract supportMethods(): Array<string>;
   abstract existMethod(name: string): boolean;
   abstract isSupportMethod(name: string): boolean;
-  abstract sql(sql: string): Promise<ResultData>;
-  abstract useSize(): Promise<ResultData>;
-  abstract residueSize(): Promise<ResultData>;
+  abstract sql<R = unknown>(sql: string): Promise<ResultData<SqlResult<R>>>;
+  abstract useSize(): Promise<ResultData<StorageSizeResult>>;
+  abstract residueSize(): Promise<ResultData<StorageSizeResult>>;
 }
 
 /** @public */
@@ -101,9 +116,9 @@ export abstract class AbstractDatabaseOptional
   extends AbstractDB
   implements DB
 {
-  abstract sql(sql: string): Promise<ResultData>;
-  abstract useSize(): Promise<ResultData>;
-  abstract residueSize(): Promise<ResultData>;
+  abstract sql<R = unknown>(sql: string): Promise<ResultData<SqlResult<R>>>;
+  abstract useSize(): Promise<ResultData<StorageSizeResult>>;
+  abstract residueSize(): Promise<ResultData<StorageSizeResult>>;
   abstract storeNames?(): Array<string>;
   abstract switchOrigin?(storeName: string): boolean;
   currentStoreName?: string;
