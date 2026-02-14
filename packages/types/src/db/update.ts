@@ -1,9 +1,7 @@
 import { Where } from './where';
 
 /** @public */
-export type SetMeta = {
-  [key: string]: any;
-};
+export type SetMeta = Record<string, unknown>;
 
 /** @public */
 export interface UpdateType {

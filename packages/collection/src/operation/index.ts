@@ -19,7 +19,6 @@ import {
   ResultType,
   IDBTransactionMode,
   ReturnType,
-  ResultCollect,
   ResultDML,
   ResultDQL,
   RSA
@@ -95,7 +94,7 @@ export const insert = (insertOption: InsertType) => {
   });
 };
 
-function processDeleteAll(store: IDBObjectStore, cbData: ResultCollect) {
+function processDeleteAll(store: IDBObjectStore, cbData: ResultDML) {
   deleteAll(store)
     .then(res => {
       cbData?.success(res);

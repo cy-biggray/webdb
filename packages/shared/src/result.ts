@@ -60,10 +60,10 @@ export function resultFactory(type: ResultType): ResultCollect {
 // @modifyeResult
 export const resultCB = <T extends ResultCollect = ResultDDL>(
   type: ResultType,
-  fn: (prm: ResultCollect) => void
+  fn: (prm: T) => void
 ): Promise<T['data']> => {
   if (!isFunction(fn)) return promiseNoop();
-  const result: ResultCollect = resultFactory(type);
+  const result = resultFactory(type) as T;
 
   return promise<T['data']>((res, rej) => {
     result.success = function (data: T['data']['result']) {
@@ -75,7 +75,7 @@ export const resultCB = <T extends ResultCollect = ResultDDL>(
       }
       res(result.data);
     };
-    result.error = function <T>(data: T, ...reset: Array<any>) {
+    result.error = function <T>(data: T, ...reset: Array<unknown>) {
       result.data.result = data;
       result.data.type = -1;
 
@@ -89,18 +89,15 @@ export const resultCB = <T extends ResultCollect = ResultDDL>(
   });
 };
 
-function addExtraParam(
-  returnData: ResultData,
-  reset: Array<Record<string, any>>
-) {
+function addExtraParam(returnData: ResultData, reset: Array<unknown>) {
   if (!reset.length) return false;
   for (let index = 0; index < reset.length; index++) {
     const p = reset[index];
     if (!isObject(p)) continue;
-    add(p);
+    add(p as Record<string, unknown>);
   }
 
-  function add(p: Record<string, any>) {
+  function add(p: Record<string, unknown>) {
     for (const key in p) {
       if (!hasOwn(returnData, key)) {
         returnData[key] = p[key];

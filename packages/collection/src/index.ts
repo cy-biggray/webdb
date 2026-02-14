@@ -445,7 +445,7 @@ class Collection extends AbstractDB {
         source: table
       })
         .then(async res => {
-          const result: OpenDBSuccess = res.result;
+          const result = res.result as OpenDBSuccess;
           await updateStructure(
             result.databaseName,
             [table],
@@ -486,7 +486,7 @@ class Collection extends AbstractDB {
         source: tableName
       })
         .then(async res => {
-          const result: OpenDBSuccess = res.result;
+          const result = res.result as OpenDBSuccess;
           await updateStructure<string>(
             result.databaseName,
             tableName,
@@ -521,7 +521,7 @@ class Collection extends AbstractDB {
         source: table
       })
         .then(async res => {
-          const result: OpenDBSuccess = res.result;
+          const result = res.result as OpenDBSuccess;
           callBackOptions.success(result);
         })
         .catch(data => {

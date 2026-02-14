@@ -177,7 +177,7 @@ class LocalStore implements AbstractDB {
         source: table
       })
         .then(async res => {
-          const result: OpenDBSuccess = res.result;
+          const result = res.result as OpenDBSuccess;
           await this.openInnerDB();
           await updateStructure(
             this.core,
@@ -216,7 +216,7 @@ class LocalStore implements AbstractDB {
         source: tableName
       })
         .then(async res => {
-          const result: OpenDBSuccess = res.result;
+          const result = res.result as OpenDBSuccess;
           await this.openInnerDB();
           await updateStructure<string>(
             this.core,
@@ -249,7 +249,7 @@ class LocalStore implements AbstractDB {
         source: table.name
       })
         .then(async res => {
-          const result: OpenDBSuccess = res.result;
+          const result = res.result as OpenDBSuccess;
           callBackOptions.success(result);
         })
         .catch(data => {

@@ -9,6 +9,9 @@ export function createRange(obj: WhereMeta): IDBKeyRange | null {
 
   switch (attr) {
     case WhereField.BETWEEN:
+      if (!Array.isArray(value) || value.length !== 2) {
+        return null;
+      }
       keyRange = IDBKeyRange.bound(value[0], value[1], false, false);
       break;
     case WhereField.GREATER_THAN:

@@ -347,13 +347,13 @@ class Core implements CoreDefine {
     await this.flush();
   }
 
-  async insert(tableName: string, values: InsertTypeMeta) {
+  async insert(tableName: string, values: Array<InsertTypeMeta>) {
     if (!tableName || !values) {
       error('table name cannot be empty');
       return false;
     }
 
-    const insertData = [];
+    const insertData: Array<InsertTypeMeta> = [];
     for (const key in values) {
       if (!Object.prototype.hasOwnProperty.call(values, key)) {
         continue;

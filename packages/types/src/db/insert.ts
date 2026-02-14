@@ -1,7 +1,5 @@
 /** @public */
-export type InsertTypeMeta = {
-  [key: string]: any;
-};
+export type InsertTypeMeta = Record<string, unknown>;
 
 /** @public */
 export type InsertType = {

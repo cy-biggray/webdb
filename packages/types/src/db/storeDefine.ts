@@ -30,35 +30,38 @@ export enum ResultCode {
 }
 
 /** @public */
-export type ResultData<R = any> = {
+export type ResultData<R = unknown> = {
   type: ResultCode;
   result: R;
-  [key: string]: any;
+  [key: string]: unknown;
 };
 /** @public */
-export interface BaseResult {
-  data: ResultData;
-  // success: <P>(options?: P) => any;
-  error: <P>(options?: P, ...resetParam: Array<any>) => void;
-  promise: Promise<any>;
+export interface BaseResult<R = unknown> {
+  data: ResultData<R>;
+  // success: <P>(options?: P) => unknown;
+  error: <P>(options?: P, ...resetParam: Array<unknown>) => void;
+  promise: Promise<unknown>;
 }
 
 /** @public */
-export interface ResultDDL extends BaseResult {
-  data: ResultData<any>;
-  success: (options?: any) => void;
+export interface ResultDDL extends BaseResult<unknown> {
+  data: ResultData<unknown>;
+  success: (options?: unknown) => void;
 }
 
 /** @public */
-export interface ResultDML extends BaseResult {
-  data: ResultData<boolean>;
-  success: (options?: boolean) => void;
+export type DMLResult = boolean | Array<unknown>;
+
+/** @public */
+export interface ResultDML extends BaseResult<DMLResult> {
+  data: ResultData<DMLResult>;
+  success: (options?: DMLResult) => void;
 }
 
 /** @public */
-export interface ResultDQL extends BaseResult {
-  data: ResultData<Array<any>>;
-  success: (options?: Array<any>) => void;
+export interface ResultDQL extends BaseResult<Array<unknown>> {
+  data: ResultData<Array<unknown>>;
+  success: (options?: Array<unknown>) => void;
 }
 
 /** @public */

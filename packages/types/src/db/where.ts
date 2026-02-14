@@ -18,18 +18,18 @@ export enum WhereField {
 export type Operator = `${WhereField}`;
 
 /** @public */
-export type WhereUpleValue = {
+export type WhereUpleValue<T = unknown> = {
   attr: WhereField;
-  value: any;
+  value: T;
 };
 /** @public */
-export type WhereUple = Record<string, WhereUpleValue>;
+export type WhereUple<T = unknown> = Record<string, WhereUpleValue<T>>;
 
 /** @public */
-export type Where = Array<WhereUple>;
+export type Where<T = unknown> = Array<WhereUple<T>>;
 
 /** @public */
-export type WhereMeta = {
+export type WhereMeta<T = unknown> = {
   attr: WhereField;
-  value: any;
+  value: T;
 };

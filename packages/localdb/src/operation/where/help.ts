@@ -42,7 +42,6 @@ export const WhereUpleToRaw = (
     };
     joinKey(key, value);
     value.attr = whereUple[key].attr;
-    value.v = whereUple[key].value;
     computeVStoreValue(value, whereUple[key]);
     rawList.push(clone(value));
   }
@@ -53,15 +52,21 @@ export const WhereUpleToRaw = (
     }
   ) {
     info.attr = whereUpleValue.attr;
-    if (/\w+\.\w/i.test(whereUpleValue.value)) {
+    if (
+      typeof whereUpleValue.value === 'string' &&
+      /\w+\.\w/i.test(whereUpleValue.value)
+    ) {
       const keys = whereUpleValue.value.split('.');
       const vStore = keys.shift();
       const v = keys.shift();
-      info.v = v;
+      info.v = v || '';
       info.vStore = vStore;
       return info;
     }
-    if (/['"`]\w+['"`]/.test(whereUpleValue.value)) {
+    if (
+      typeof whereUpleValue.value === 'string' &&
+      /['"`]\w+['"`]/.test(whereUpleValue.value)
+    ) {
       info.vStore = '';
       info.v = '';
       info.originValue = whereUpleValue.value.replace(/['"`]/gim, '');
@@ -97,9 +102,11 @@ export const extractTheFirstValueOfWhere = (
     if (key) {
       value.k = key.split('.').pop()!;
       value.kStore = key.split('.').shift();
-      value.v = whereUple[key].value;
+      value.v = isString(whereUple[key].value)
+        ? (whereUple[key].value as string)
+        : '';
       value.vStore = isString(whereUple[key].value)
-        ? whereUple[key].value.split('.').shift()
+        ? (whereUple[key].value as string).split('.').shift()
         : '';
       del && delete whereUple[key];
       return value;
