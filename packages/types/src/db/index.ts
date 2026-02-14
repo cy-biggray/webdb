@@ -1,7 +1,7 @@
 import { AbstractDatabaseOptional } from '../implement';
 import { TableFieldType } from '../common';
 import { InsertTypeMeta } from './insert';
-import { ResultData } from './storeDefine';
+import { InsertResult, QueryResult, ResultData } from './storeDefine';
 
 /** @public */
 export interface TableFieldMeta {
@@ -143,10 +143,20 @@ export type SqlResult<R = unknown> = R;
 export type DatabaseDeleteResult = boolean;
 
 /** @public */
+export type KVGetResult<R = unknown> = R | null | undefined;
+
+/** @public */
+export type KVSetResult = boolean;
+
+/** @public */
 export abstract class API extends AbstractDatabaseOptional {
   // [key: string]: any;
-  abstract get(name: string): Promise<any>;
-  abstract set(name: string, v: InsertTypeMeta): Promise<any>;
+  abstract get(name: string): Promise<ResultData<QueryResult>>;
+  abstract set(
+    name: string,
+    v: InsertTypeMeta
+  ): Promise<ResultData<InsertResult>>;
+
   abstract delDB(name: string): Promise<ResultData<DatabaseDeleteResult>>;
   abstract createDB(options: DataBaseInfo): Promise<ResultData<OpenDBSuccess>>;
   abstract createDB(

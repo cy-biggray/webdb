@@ -16,15 +16,17 @@ import {
   StorageSizeResult,
   SqlResult,
   TableMutationResult,
-  DatabaseDeleteResult
+  DatabaseDeleteResult,
+  KVGetResult,
+  KVSetResult
 } from '../db';
 
 // kv结构的
 /** @public */
 export interface KVDB {
   name: string;
-  get(name: string): Promise<ResultData>;
-  set(k: string, v: any): Promise<ResultData>;
+  get<R = unknown>(name: string): Promise<ResultData<KVGetResult<R>>>;
+  set(k: string, v: unknown): Promise<ResultData<KVSetResult>>;
   clear(): void;
 }
 
@@ -39,8 +41,8 @@ export interface Common {
 /** @public */
 export abstract class AbstractKVDB implements Common {
   abstract name: string;
-  abstract get(name: string): Promise<ResultData>;
-  abstract set(k: string, v: any): Promise<ResultData>;
+  abstract get<R = unknown>(name: string): Promise<ResultData<KVGetResult<R>>>;
+  abstract set(k: string, v: unknown): Promise<ResultData<KVSetResult>>;
   abstract supportMethods(): Array<string>;
   abstract isSupportMethod(name: string): boolean;
   abstract clear(): void;

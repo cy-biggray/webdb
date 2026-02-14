@@ -6,6 +6,7 @@ import {
   SupportCapacity,
   type AlterTable,
   type DataBase,
+  type DatabaseDeleteResult,
   type DeleteResult,
   type DeleteType,
   type InsertResult,
@@ -14,7 +15,10 @@ import {
   type QueryResult,
   type QueryOptions,
   type ResultData,
+  type SqlResult,
+  type StorageSizeResult,
   type Table,
+  type TableMutationResult,
   type UpdateResult,
   type UpdateType
 } from '../packages/types/src';
@@ -35,6 +39,7 @@ class MemoryCoreStore extends AbstractDB {
     SupportCapacity.INSERT,
     SupportCapacity.UPDATE,
     SupportCapacity.DELETE,
+    SupportCapacity.DEL_DB,
     SupportCapacity.USE_SIZE
   ]);
 
@@ -49,7 +54,7 @@ class MemoryCoreStore extends AbstractDB {
     } as ResultData<R>);
   }
 
-  delDB(name: string) {
+  delDB(name: string): Promise<ResultData<DatabaseDeleteResult>> {
     return this.resolve(SupportCapacity.DEL_DB, [name]);
   }
 
@@ -77,15 +82,24 @@ class MemoryCoreStore extends AbstractDB {
     return this.resolve(SupportCapacity.DELETE, [options]);
   }
 
-  createTable(table: Table, version?: number) {
+  createTable(
+    table: Table,
+    version?: number
+  ): Promise<ResultData<TableMutationResult>> {
     return this.resolve(SupportCapacity.CREATE_TABLE, [table, version]);
   }
 
-  alterTable(table: AlterTable, version?: number) {
+  alterTable(
+    table: AlterTable,
+    version?: number
+  ): Promise<ResultData<TableMutationResult>> {
     return this.resolve(SupportCapacity.ALTER_TABLE, [table, version]);
   }
 
-  dropTable(tableName: string, version?: number) {
+  dropTable(
+    tableName: string,
+    version?: number
+  ): Promise<ResultData<TableMutationResult>> {
     return this.resolve(SupportCapacity.DROP_TABLE, [tableName, version]);
   }
 
@@ -101,15 +115,15 @@ class MemoryCoreStore extends AbstractDB {
     return this.supported.has(name);
   }
 
-  sql(sql: string) {
+  sql<R = unknown>(sql: string): Promise<ResultData<SqlResult<R>>> {
     return this.resolve(SupportCapacity.SQL, [sql]);
   }
 
-  useSize() {
+  useSize(): Promise<ResultData<StorageSizeResult>> {
     return this.resolve(SupportCapacity.USE_SIZE, []);
   }
 
-  residueSize() {
+  residueSize(): Promise<ResultData<StorageSizeResult>> {
     return this.resolve(SupportCapacity.RESUDUE_SIZE, []);
   }
 }
@@ -247,5 +261,34 @@ describe('core app', () => {
       'Method "select" not supported'
     );
     expect(store.calls).toEqual([]);
+  });
+
+  it('exposes get/set/delDB convenience methods with normalized payloads', async () => {
+    const { appStart, createAPP } = await import('../packages/core/src');
+    const app = createAPP();
+    const store = new MemoryCoreStore();
+
+    app.useStore(store);
+    app.setStore(store.name);
+
+    const db = appStart(app);
+    await db.get('users');
+    await db.set('users', { id: 1, name: 'Ada' });
+    await db.delDB('demo-db');
+
+    expect(store.calls).toEqual([
+      {
+        type: SupportCapacity.SELECT,
+        args: [{ from: 'users' }]
+      },
+      {
+        type: SupportCapacity.INSERT,
+        args: [{ into: 'users', values: [{ id: 1, name: 'Ada' }] }]
+      },
+      {
+        type: SupportCapacity.DEL_DB,
+        args: ['demo-db']
+      }
+    ]);
   });
 });

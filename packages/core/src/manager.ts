@@ -277,14 +277,17 @@ export function createQueryManager(
     /**
      * 获取表中所有数据
      */
-    async get(tableName: string) {
+    async get(tableName: string): Promise<ResultData<QueryResult>> {
       return this.select({ from: tableName });
     },
 
     /**
      * 向表中插入一条数据
      */
-    async set(tableName: string, value: InsertTypeMeta) {
+    async set(
+      tableName: string,
+      value: InsertTypeMeta
+    ): Promise<ResultData<InsertResult>> {
       return this.insert({
         into: tableName,
         values: [value]
