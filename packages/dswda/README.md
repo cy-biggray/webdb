@@ -80,7 +80,7 @@ console.log(result);
 - 统一 API：`initDB()`、`createDB()`、`select()`、`insert()`、`update()`、`del()`、`sql()`
 - 内置后端：`indexeddb`、`localdb`
 - 查询能力：`where`、`order`、`limit`、`groupBy`、`having`、`join`
-- 扩展能力：中间件、插件、自定义 store、链式 API
+- 扩展能力：中间件、插件、自定义 store、链式 API。当前内置 `@dswda/middle-parse-sql` 解析中间件。
 
 ## 返回结果
 
@@ -115,7 +115,22 @@ type ResultData<R> = {
 ## 仓库
 
 - 仓库主页：`dswda/webdb`
-- 根目录 README 提供完整使用说明和开发文档入口
+
+## 文档
+
+请参考项目根目录的完整文档：
+
+- [指南：介绍与核心概念](../../docs/guide/introduction.md)
+- [指南：快速上手](../../docs/guide/getting-started.md)
+- [指南：存储引擎](../../docs/guide/store-engines.md)
+- [API 参考：库表操作](../../docs/api/database.md)
+- [API 参考：数据查询](../../docs/api/query.md)
+- [API 参考：数据变更](../../docs/api/mutation.md)
+- [API 参考：链式 API](../../docs/api/chain.md)
+- [进阶：中间件机制](../../docs/advanced/middleware.md)
+- [进阶：SQL 解析中间件](../../docs/advanced/sql-parser.md)
+- [进阶：自定义 Store](../../docs/advanced/custom-store.md)
+- [项目：架构与开发](../../docs/project/architecture.md)
 
 ## 许可证
 

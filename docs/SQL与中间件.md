@@ -57,3 +57,5 @@ const result = await db.sql(
 - 适合在浏览器端统一接收 SQL 输入
 - 适合把 SQL 翻译到 `dswda` 的查询模型
 - 不适合拿来替代通用数据库的完整 SQL 方言支持
+
+> **注意：** 目前官方提供的中间件仅有 `@dswda/middle-parse-sql` (SQL解析)。像 SQL 反向转换 (`middle-transform-sql`)、日志、加密等中间件能力，您可以利用 `app.addMiddle()` 提供的标准中间件机制自行扩展实现。

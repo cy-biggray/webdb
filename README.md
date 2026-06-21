@@ -111,7 +111,7 @@ console.log(result);
 - 数据库与表结构：`initDB()`、`createDB()`、`createTable()`、`alterTable()`、`dropTable()`、`delDB()`
 - 数据操作：`select()`、`insert()`、`update()`、`del()`、`sql()`、`get()`、`set()`
 - 查询能力：`where`、`order`、`limit`、`groupBy`、`having`、`join`
-- 中间件与插件：SQL 解析、SQL 反向转换、日志、加密、解密
+- 中间件与插件：当前提供 SQL 解析中间件 (`@dswda/middle-parse-sql`)
 - 自定义扩展：自定义 store、自定义插件、链式 API
 
 ## 内置 store
@@ -151,10 +151,11 @@ db.switchOrigin('localdb');
 
 ## 限制说明
 
-- `SQL` 支持的是面向浏览器存储场景的常用子集，不等同于完整数据库方言
-- `indexeddb`、`localdb` 和 `worker` 能力都受浏览器环境约束
-- `localdb` 基于 Web Storage，更适合轻量数据或兼容兜底场景
-- 如果你依赖复杂事务、服务端并发控制或完整 SQL 方言，这个项目不适合作为替代品
+- `SQL` 支持的是面向浏览器存储场景的常用子集，不等同于完整数据库方言。
+- 官方目前仅提供 `middle-parse-sql` (SQL 解析) 中间件。
+- `indexeddb`、`localdb` 和 `worker` 能力都受浏览器环境约束。
+- `localdb` 基于 Web Storage，更适合轻量数据或兼容兜底场景。
+- 如果你依赖复杂事务、服务端并发控制或完整 SQL 方言，这个项目不适合作为替代品。
 
 ## 返回结果
 
@@ -177,12 +178,17 @@ type ResultData<R> = {
 
 ## 文档
 
-- [快速开始](./docs/快速开始.md)
-- [对象式 API 使用](./docs/对象式API使用.md)
-- [SQL 与中间件](./docs/SQL与中间件.md)
-- [链式 API 与扩展](./docs/链式API与扩展.md)
-- [自定义 Store](./docs/自定义Store.md)
-- [构建与开发](./docs/构建与开发.md)
+- [指南：介绍与核心概念](./docs/guide/introduction.md)
+- [指南：快速上手](./docs/guide/getting-started.md)
+- [指南：存储引擎](./docs/guide/store-engines.md)
+- [API 参考：库表操作](./docs/api/database.md)
+- [API 参考：数据查询](./docs/api/query.md)
+- [API 参考：数据变更](./docs/api/mutation.md)
+- [API 参考：链式 API](./docs/api/chain.md)
+- [进阶：中间件机制](./docs/advanced/middleware.md)
+- [进阶：SQL 解析中间件](./docs/advanced/sql-parser.md)
+- [进阶：自定义 Store](./docs/advanced/custom-store.md)
+- [项目：架构与开发](./docs/project/architecture.md)
 
 ## 仓库结构
 
