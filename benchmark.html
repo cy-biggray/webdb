@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>WebDB Benchmark</title>
+  <script src="./packages/dswda/dist/dswda.global.js"></script>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; }
+    button { padding: 10px 20px; font-size: 16px; cursor: pointer; background: #4CAF50; color: white; border: none; border-radius: 4px; }
+    button:disabled { background: #ccc; }
+    #log { background: #f4f4f4; padding: 15px; border-radius: 4px; white-space: pre-wrap; font-family: monospace; height: 400px; overflow-y: auto; }
+    .status { margin-bottom: 20px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>WebDB Performance Benchmark</h1>
+  <p>测试插入、索引查询、游标查询以及 Join 的性能表现。</p>
+  
+  <div class="status">
+    <label>测试数据量：</label>
+    <select id="dataSize">
+      <option value="1000">1,000 条</option>
+      <option value="10000" selected>10,000 条</option>
+      <option value="50000">50,000 条</option>
+    </select>
+    <button id="runBtn">开始测试</button>
+  </div>
+
+  <div id="log">等待测试...</div>
+
+  <script>
+    const logEl = document.getElementById('log');
+    function log(msg) {
+      console.log(msg);
+      logEl.innerHTML += msg + '\n';
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    async function runBenchmark() {
+      const btn = document.getElementById('runBtn');
+      const dataSize = parseInt(document.getElementById('dataSize').value, 10);
+      btn.disabled = true;
+      logEl.innerHTML = '';
+      log(`=== 开始测试 WebDB (数据量: ${dataSize}条) ===\n`);
+
+      try {
+        const { createDB, appStart } = dswda;
+
+        // 1. 初始化数据库
+        log('1. 初始化数据库...');
+        const app = createDB();
+        const db = appStart(app);
+        const dbName = 'benchmark_db_' + Date.now();
+        
+        await db.initDB({
+          dname: dbName,
+          version: 1,
+          tables: [
+            {
+              name: 'users',
+              primaryKey: 'id',
+              auto: false,
+              fields: [
+                { name: 'age', type: 'number' },
+                { name: 'departmentId', type: 'number' }
+              ]
+            },
+            {
+              name: 'departments',
+              primaryKey: 'id',
+              auto: false,
+              fields: [
+                { name: 'name', type: 'string' }
+              ]
+            }
+          ]
+        });
+
+        // 生成测试数据
+        const users = [];
+        for (let i = 1; i <= dataSize; i++) {
+          users.push({
+            id: i,
+            name: `User_${i}`,
+            age: 20 + (i % 40), // 20 to 59
+            departmentId: (i % 10) + 1, // 1 to 10
+            desc: 'A random description to add some payload size. '.repeat(5)
+          });
+        }
+        const departments = [];
+        for (let i = 1; i <= 10; i++) {
+          departments.push({
+            id: i,
+            name: `Dept_${i}`
+          });
+        }
+
+        // 2. 测试批量插入 (Insert)
+        log(`\n2. 插入 ${dataSize} 条用户数据...`);
+        let start = performance.now();
+        await db.insert({ into: 'users', values: users });
+        let end = performance.now();
+        log(`✅ 批量插入耗时: ${(end - start).toFixed(2)} ms`);
+
+        log(`\n   插入 10 条部门数据...`);
+        await db.insert({ into: 'departments', values: departments });
+
+        // 3. 测试普通查询 (age = 30)
+        log(`\n3. 测试普通查询 (age = 30)...`);
+        start = performance.now();
+        const indexResult = await db.select({
+          from: 'users',
+          where: [{ age: { attr: '=', value: 30 } }]
+        });
+        end = performance.now();
+        log(`✅ 普通查询耗时: ${(end - start).toFixed(2)} ms (查到 ${indexResult.result ? indexResult.result.length : 0} 条)`);
+
+        // 4. 测试内存游标查询 (Cursor/Memory Search - 复杂条件)
+        log(`\n4. 测试复杂查询 (降级为内存游标: name LIKE 'User_99%')...`);
+        start = performance.now();
+        const likeResult = await db.select({
+          from: 'users',
+          where: [{ name: { attr: 'like', value: 'User_99%' } }]
+        });
+        end = performance.now();
+        log(`✅ 复杂查询耗时: ${(end - start).toFixed(2)} ms (查到 ${likeResult.result ? likeResult.result.length : 0} 条)`);
+
+        // 5. 测试多表关联 (Join)
+        log(`\n5. 测试 Join 联表 (users left join departments)...`);
+        start = performance.now();
+        const joinResult = await db.select({
+          from: 'users',
+          join: [{
+            type: 'left join',
+            name: 'departments',
+            on: [{ 'users.departmentId': { attr: '=', value: 'departments.id' } }]
+          }]
+        });
+        end = performance.now();
+        log(`✅ Join 联表耗时: ${(end - start).toFixed(2)} ms (返回 ${joinResult.result ? joinResult.result.length : 0} 条)`);
+
+        log(`\n=== 测试完成 ===`);
+      } catch (err) {
+        log(`\n❌ 测试出错: ${err.message}`);
+        console.error(err);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    document.getElementById('runBtn').addEventListener('click', runBenchmark);
+  </script>
+</body>
+</html>
