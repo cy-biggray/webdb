@@ -178,10 +178,7 @@ function createConfig(format, output) {
     plugins.push(
       require('@rollup/plugin-terser')({
         output: {
-          comments: function (node, comment) {
-            // return new RegExp(workerCodeClosingNote).test(comment.value);
-            return comment.value;
-          }
+          comments: false
         },
         mangle: {
           reserved: [

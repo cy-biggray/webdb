@@ -237,6 +237,22 @@ async function transCode(filePath, workerPath, inlineSource) {
       source = source + workerSource;
     }
   }
+  
+  // 在注入前，对 Worker 源码进行压缩
+  try {
+    const { minify } = require('terser');
+    const minified = await minify(source, {
+      sourceMap: false,
+      mangle: true,
+      compress: true
+    });
+    if (minified && minified.code) {
+      source = minified.code;
+    }
+  } catch (err) {
+    console.warn('[Rollup Worker Plugin] Terser minify failed:', err);
+  }
+
   const code = generatorCode(source);
   return code;
 }
