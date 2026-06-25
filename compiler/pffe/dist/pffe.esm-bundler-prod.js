@@ -1497,7 +1497,6 @@ function Ce(e) {
       r < 0 ? (t.push(e), r) : (t.splice(r, 0, e), r)
     );
   }
-  // 移动后，parent 改变。
   return (
     (function (e) {
       var t = new Map();
@@ -1880,13 +1879,7 @@ var ze = (function () {
         value: function (e) {
           for (var t = 0; t < e.length; t++) {
             var n = e[t];
-            if ('rule_ref' !== n.type)
-              // if (!has(element, 'expression')) {
-              //   // 1. base type rule 2. catch rule 3. null rule
-              //   continue;
-              // }
-              // this.classificationAnalysis((element as ast.Labeled).expression);
-              this.classificationAnalysis(n);
+            if ('rule_ref' !== n.type) this.classificationAnalysis(n);
             else {
               if (this.dependenceMap.has(n.name)) continue;
               this.dependenceMap.set(n.name, n.name),
@@ -1900,13 +1893,7 @@ var ze = (function () {
         value: function (e) {
           for (var t = 0; t < e.length; t++) {
             var n = e[t];
-            if ('rule_ref' !== n.type)
-              // if (!has(alternative, 'expression')) {
-              //   // rule code | other
-              //   continue;
-              // }
-              // this.classificationAnalysis((alternative as ast.Action).expression);
-              this.classificationAnalysis(n);
+            if ('rule_ref' !== n.type) this.classificationAnalysis(n);
             else {
               if (this.dependenceMap.has(n.name)) continue;
               this.dependenceMap.set(n.name, n.name),
@@ -1925,11 +1912,9 @@ var ze = (function () {
                 !0)
             : r(e, 'expression')
             ? this.parseRuleExpression(e.expression)
-            : // ast.Choice
-            r(e, 'alternatives')
+            : r(e, 'alternatives')
             ? this.parseRuleAlternatives(e.alternatives)
-            : // ast.Sequence
-            r(e, 'elements')
+            : r(e, 'elements')
             ? this.parseRuleElements(e.elements)
             : void 0;
         }
@@ -1946,10 +1931,6 @@ var ze = (function () {
             );
           this.classificationAnalysis(e);
         }
-        /**
-         * 1. 检查依赖的rule是否是一个复合规则rule
-         * 2. 将rule加入到needCodeMap中
-         */
       },
       {
         key: 'checkRuleType',
@@ -1957,14 +1938,6 @@ var ze = (function () {
           this.handleFindRuleData(
             this.findRule(e),
             function (e) {
-              /**
-               * 1. 没有找到
-               *    eg:
-               *      test = test1111
-               *    但是 test1111 rule没有定义，并且没有import引入
-               *
-               * 2. importDepNeedCodeMap下的
-               */
               if (!e.size) return !1;
               var t,
                 n = Xe(e);
@@ -2004,14 +1977,12 @@ var ze = (function () {
             var o = t.get(e);
             if (o) return o;
           }
-          // 正常的graphQueue 排序.
           if (n) {
             var a = n.get(e);
             if (a) return a;
           }
           return r;
         }
-        // findRule方法的数据处理方法
       },
       {
         key: 'handleFindRuleData',
@@ -2143,16 +2114,13 @@ function Ye(e, t) {
   if (!e.parent) return '';
   var n = e.parent;
   if (n && n.length) {
-    // for (let index = 0; index < parents.length; index++) {
     for (var r = !1, o = n.length - 1; o >= 0; o--) {
-      var a = n[o],
-        i = s(a);
-      // parseParent(parentInfo);
-      i.needCode, u(i.importDepNeedCodeMap, a) && (r = !0);
+      var a = n[o];
+      i(u(a).importDepNeedCodeMap, a) && (r = !0);
     }
     return r;
   }
-  function u(e, n) {
+  function i(e, n) {
     var r = t[n.index];
     if (!r)
       throw new Error('In graph, the parent graph is not found '.concat(Se()));
@@ -2179,26 +2147,24 @@ function Ye(e, t) {
       })(r.importDepNeedCodeMap, e)
     );
   }
-  function s(t) {
-    for (var n = '', r = new Map(), o = t.import, a = 0; a < o.length; a++) {
-      var i = o[a],
-        u = new Map();
-      if (i.type !== ut.DEFAULT && i.type === ut.BINDING) {
+  function u(t) {
+    for (var n = new Map(), r = t.import, o = 0; o < r.length; o++) {
+      var a = r[o],
+        i = new Map();
+      if (a.type !== ut.DEFAULT && a.type === ut.BINDING) {
         if (!e.ruleCode) continue;
-        var s = e.ruleCode.get(i.binding);
-        // github.com/srTobi
-        if (!s) continue;
-        if (((n += s.code), u.set(s.ruleName, s), s.isBaseType)) {
-          r.set(i.binding, u);
+        var u = e.ruleCode.get(a.binding);
+        if (!u) continue;
+        if ((i.set(u.ruleName, u), u.isBaseType)) {
+          n.set(a.binding, i);
           continue;
         }
-        Je(e, i.binding, u), r.set(i.binding, u);
+        Je(e, a.binding, i), n.set(a.binding, i);
       }
     }
-    return { needCode: n, importDepNeedCodeMap: r };
+    return { importDepNeedCodeMap: n };
   }
 }
-// 解析rule依赖的代码
 function Je(e, t, n) {
   var r = e.grammar.rules;
   if (!r || !r.length) return '';
@@ -2280,18 +2246,14 @@ function tt(e, t) {
   return r;
 }
 function nt(e, t) {
-  // debugger;
   var n = t.outputFile,
     r = e[0],
     o = r.importDepNeedCodeMap;
   if (
     ((function (e) {
-      // const dependence = assert.dependencies;
-      // tip: 使用原始的grammar.imports. 因为dependencies可能被tree shake.
       var t = e.grammar.imports,
         n = e.code;
       if (!t || !t.length) return !0;
-      // tip: 理论上，所有的import都在最顶层
       var r = t.slice(-1).pop().location.end.offset;
       e.code = n.slice(r);
     })(r),
@@ -2361,7 +2323,6 @@ function rt(e, t) {
     if (n.isFile()) return p.unlinkSync(e), !0;
     if (!n.isDirectory()) return !0;
     try {
-      // @ts-ignore
       return l(e, { recursive: t }), !0;
     } catch (t) {
       throw new Error(
@@ -2409,15 +2370,10 @@ var it = 0,
   ut = (function (e) {
     return (e.DEFAULT = 'default'), (e.BINDING = 'binding'), e;
   })({});
-// 文件引入模块依赖
 function st(e) {
   return !!e && !!$e.has(e);
 }
-/**
- * @param modulePath 引入的模块路径
- * @param filePath 当前文件的路径
- * @returns 模块的绝对路径
- */ function pt(e, t) {
+function pt(e, t) {
   if (s(e)) return e;
   var n = a.dirname(t);
   return Ee(a.resolve(n, e));
@@ -2470,56 +2426,52 @@ function ft(e, t, n, r) {
       initializer: function (e) {
         return e;
       },
-      grammar_import:
-        // eslint-disable-next-line camelcase
-        function (e) {
-          var t,
-            n = e.from,
-            r = e.location,
-            o = e.what,
-            u = pt(n.module, s),
-            p = o.map(function (e) {
-              var t =
-                'import_binding_default' === e.type ? ut.DEFAULT : ut.BINDING;
-              // importFieldMap.set(meta.binding, { path: moduleAbsolutePath });
-              return l.set(e.binding, !1), { binding: e.binding, type: t };
-            });
-          if ((t = i.get(u)) > -1 && void 0 !== t) {
-            return (
-              (function (e, t) {
-                var n = e.what,
-                  r = e.whatMap;
-                if (!t.length) return !1;
-                for (var o = 0; o < t.length; o++) {
-                  var a = t[o],
-                    i = a.binding,
-                    u = a.type;
-                  if (!r.has(i)) return r.set(i, [u]), void n.push(a);
-                  s(a);
-                }
-                function s(e) {
-                  var t = e.binding,
-                    o = e.type,
-                    a = r.get(t);
-                  if (a.indexOf(o) > -1) return !1;
-                  a.push(o), n.push(e);
-                }
-              })(a[t], p),
-              e
-            );
-          }
-          var c = {
-            id: it++,
-            modulePath: n.module,
-            moduleAbsolutePath: u,
-            // path: enterFile,
-            path: s,
-            location: { start: r.start, end: r.end },
-            whatMap: ct(o),
-            what: p
-          };
-          a.push(c), i.set(u, a.length - 1);
-        },
+      grammar_import: function (e) {
+        var t,
+          n = e.from,
+          r = e.location,
+          o = e.what,
+          u = pt(n.module, s),
+          p = o.map(function (e) {
+            var t =
+              'import_binding_default' === e.type ? ut.DEFAULT : ut.BINDING;
+            return l.set(e.binding, !1), { binding: e.binding, type: t };
+          });
+        if ((t = i.get(u)) > -1 && void 0 !== t) {
+          return (
+            (function (e, t) {
+              var n = e.what,
+                r = e.whatMap;
+              if (!t.length) return !1;
+              for (var o = 0; o < t.length; o++) {
+                var a = t[o],
+                  i = a.binding,
+                  u = a.type;
+                if (!r.has(i)) return r.set(i, [u]), void n.push(a);
+                s(a);
+              }
+              function s(e) {
+                var t = e.binding,
+                  o = e.type,
+                  a = r.get(t);
+                if (a.indexOf(o) > -1) return !1;
+                a.push(o), n.push(e);
+              }
+            })(a[t], p),
+            e
+          );
+        }
+        var c = {
+          id: it++,
+          modulePath: n.module,
+          moduleAbsolutePath: u,
+          path: s,
+          location: { start: r.start, end: r.end },
+          whatMap: ct(o),
+          what: p
+        };
+        a.push(c), i.set(u, a.length - 1);
+      },
       rule: function (e, t) {
         var n = t.content,
           r = t.visitor;
@@ -2552,16 +2504,14 @@ function ft(e, t, n, r) {
           e
         );
       },
-      rule_ref:
-        // eslint-disable-next-line camelcase
-        function (e, t) {
-          var n = e.name,
-            r = t.rootRuleName,
-            o = t.rootRuleDependenceMap;
-          r && o && o.set(n, n);
-          if (!l.has(n)) return;
-          l.set(n, !0);
-        },
+      rule_ref: function (e, t) {
+        var n = e.name,
+          r = t.rootRuleName,
+          o = t.rootRuleDependenceMap;
+        r && o && o.set(n, n);
+        if (!l.has(n)) return;
+        l.set(n, !0);
+      },
       action: function (e, t) {
         var n = t.visitor;
         return n(e.expression, t), e;
@@ -2601,7 +2551,6 @@ function ft(e, t, n, r) {
     dependenciesMap: v.depMap,
     code: f,
     grammar: y,
-    // grammar中的imports没有tree shake. 请使用dependencies
     parent: n ? [n] : null,
     filePath: s,
     path: t,
@@ -2617,7 +2566,6 @@ function ht(e) {
       u = !0,
       s = pt(e.modulePath, e.path);
     if ((i = o.get(s))) {
-      // 存在graph
       var p = r[i.index];
       p.parent || (p.parent = []),
         p.parent.push(
@@ -2672,7 +2620,7 @@ function ht(e) {
           }),
           !n.length)
         )
-          return 1; // continue
+          return 1;
         for (var i = 0; i < n.length; i++) {
           var u = n[i],
             s = u.assert,
@@ -2701,7 +2649,6 @@ function dt(e, t, r) {
         }
     }
 }
-// export default pffe;
 module.exports = function (e) {
   var t = we(e);
   nt(

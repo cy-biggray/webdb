@@ -1,6 +1,6 @@
 {
   "name": "@dswda/pffe",
-  "version": "1.0.14",
+  "version": "1.0.15",
   "description": "merge tool for peg grammer files. peg fragment file engine.",
   "main": "index.js",
   "types": "dist/pffe.d.ts",

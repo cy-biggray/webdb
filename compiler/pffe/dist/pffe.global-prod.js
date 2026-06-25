@@ -99,14 +99,6 @@ var pffe = (function (exports, path, fs) {
     })(defineProperty$1);
   var _defineProperty = getDefaultExportFromCjs(defineProperty$1.exports),
     lodash = { exports: {} };
-  /**
-   * @license
-   * Lodash <https://lodash.com/>
-   * Copyright OpenJS Foundation and other contributors <https://openjsf.org/>
-   * Released under MIT license <https://lodash.com/license>
-   * Based on Underscore.js 1.8.3 <http://underscorejs.org/LICENSE>
-   * Copyright Jeremy Ashkenas, DocumentCloud and Investigative Reporters & Editors
-   */
   !(function (e, t) {
     (function () {
       var r,
@@ -20315,7 +20307,6 @@ var pffe = (function (exports, path, fs) {
     if (r.isFile()) return fs__default.default.unlinkSync(e), !0;
     if (!r.isDirectory()) return !0;
     try {
-      // @ts-ignore
       return fs.rmSync(e, { recursive: t }), !0;
     } catch (t) {
       throw new Error(
@@ -20357,7 +20348,6 @@ var pffe = (function (exports, path, fs) {
         s < 0 ? (t.push(e), s) : (t.splice(s, 0, e), s)
       );
     }
-    // 移动后，parent 改变。
     return sortDependence(t), t;
   }
   function sortDependence(e) {
@@ -27149,13 +27139,7 @@ var pffe = (function (exports, path, fs) {
           value: function (e) {
             for (var t = 0; t < e.length; t++) {
               var r = e[t];
-              if ('rule_ref' !== r.type)
-                // if (!has(element, 'expression')) {
-                //   // 1. base type rule 2. catch rule 3. null rule
-                //   continue;
-                // }
-                // this.classificationAnalysis((element as ast.Labeled).expression);
-                this.classificationAnalysis(r);
+              if ('rule_ref' !== r.type) this.classificationAnalysis(r);
               else {
                 if (this.dependenceMap.has(r.name)) continue;
                 this.dependenceMap.set(r.name, r.name),
@@ -27169,13 +27153,7 @@ var pffe = (function (exports, path, fs) {
           value: function (e) {
             for (var t = 0; t < e.length; t++) {
               var r = e[t];
-              if ('rule_ref' !== r.type)
-                // if (!has(alternative, 'expression')) {
-                //   // rule code | other
-                //   continue;
-                // }
-                // this.classificationAnalysis((alternative as ast.Action).expression);
-                this.classificationAnalysis(r);
+              if ('rule_ref' !== r.type) this.classificationAnalysis(r);
               else {
                 if (this.dependenceMap.has(r.name)) continue;
                 this.dependenceMap.set(r.name, r.name),
@@ -27194,11 +27172,9 @@ var pffe = (function (exports, path, fs) {
                   !0)
               : lodash.exports.has(e, 'expression')
               ? this.parseRuleExpression(e.expression)
-              : // ast.Choice
-              lodash.exports.has(e, 'alternatives')
+              : lodash.exports.has(e, 'alternatives')
               ? this.parseRuleAlternatives(e.alternatives)
-              : // ast.Sequence
-              lodash.exports.has(e, 'elements')
+              : lodash.exports.has(e, 'elements')
               ? this.parseRuleElements(e.elements)
               : void 0;
           }
@@ -27215,10 +27191,6 @@ var pffe = (function (exports, path, fs) {
               );
             this.classificationAnalysis(e);
           }
-          /**
-           * 1. 检查依赖的rule是否是一个复合规则rule
-           * 2. 将rule加入到needCodeMap中
-           */
         },
         {
           key: 'checkRuleType',
@@ -27226,14 +27198,6 @@ var pffe = (function (exports, path, fs) {
             this.handleFindRuleData(
               this.findRule(e),
               function (e) {
-                /**
-                 * 1. 没有找到
-                 *    eg:
-                 *      test = test1111
-                 *    但是 test1111 rule没有定义，并且没有import引入
-                 *
-                 * 2. importDepNeedCodeMap下的
-                 */
                 if (!e.size) return !1;
                 var t,
                   r = _createForOfIteratorHelper$2(e);
@@ -27274,14 +27238,12 @@ var pffe = (function (exports, path, fs) {
               var i = t.get(e);
               if (i) return i;
             }
-            // 正常的graphQueue 排序.
             if (r) {
               var n = r.get(e);
               if (n) return n;
             }
             return s;
           }
-          // findRule方法的数据处理方法
         },
         {
           key: 'handleFindRuleData',
@@ -27443,16 +27405,13 @@ var pffe = (function (exports, path, fs) {
     if (!e.parent) return '';
     var r = e.parent;
     if (r && r.length) {
-      // for (let index = 0; index < parents.length; index++) {
       for (var s = !1, i = r.length - 1; i >= 0; i--) {
-        var n = r[i],
-          a = c(n);
-        // parseParent(parentInfo);
-        a.needCode, o(a.importDepNeedCodeMap, n) && (s = !0);
+        var n = r[i];
+        a(o(n).importDepNeedCodeMap, n) && (s = !0);
       }
       return s;
     }
-    function o(e, r) {
+    function a(e, r) {
       var s = t[r.index];
       if (!s)
         throw new Error(
@@ -27463,29 +27422,27 @@ var pffe = (function (exports, path, fs) {
         updateImportDepNeedCodeMap(s.importDepNeedCodeMap, e)
       );
     }
-    function c(t) {
-      for (var r = '', s = new Map(), i = t.import, n = 0; n < i.length; n++) {
-        var a = i[n],
-          o = new Map();
+    function o(t) {
+      for (var r = new Map(), s = t.import, i = 0; i < s.length; i++) {
+        var n = s[i],
+          a = new Map();
         if (
-          a.type !== DependenceWhatType.DEFAULT &&
-          a.type === DependenceWhatType.BINDING
+          n.type !== DependenceWhatType.DEFAULT &&
+          n.type === DependenceWhatType.BINDING
         ) {
           if (!e.ruleCode) continue;
-          var c = e.ruleCode.get(a.binding);
-          // github.com/srTobi
-          if (!c) continue;
-          if (((r += c.code), o.set(c.ruleName, c), c.isBaseType)) {
-            s.set(a.binding, o);
+          var o = e.ruleCode.get(n.binding);
+          if (!o) continue;
+          if ((a.set(o.ruleName, o), o.isBaseType)) {
+            r.set(n.binding, a);
             continue;
           }
-          parseRuleDependence(e, a.binding, o), s.set(a.binding, o);
+          parseRuleDependence(e, n.binding, a), r.set(n.binding, a);
         }
       }
-      return { needCode: r, importDepNeedCodeMap: s };
+      return { importDepNeedCodeMap: r };
     }
   }
-  // 解析rule依赖的代码
   function parseRuleDependence(e, t, r) {
     var s = e.grammar.rules;
     if (!s || !s.length) return '';
@@ -27568,7 +27525,6 @@ var pffe = (function (exports, path, fs) {
     return s;
   }
   function seal(e, t) {
-    // debugger;
     var r = t.outputFile,
       s = e[0],
       i = s.importDepNeedCodeMap;
@@ -27576,12 +27532,9 @@ var pffe = (function (exports, path, fs) {
     mergeCode(s), write(s.code, r);
   }
   function deleteImport(e) {
-    // const dependence = assert.dependencies;
-    // tip: 使用原始的grammar.imports. 因为dependencies可能被tree shake.
     var t = e.grammar.imports,
       r = e.code;
     if (!t || !t.length) return !0;
-    // tip: 理论上，所有的import都在最顶层
     var s = t.slice(-1).pop().location.end.offset;
     e.code = r.slice(s);
   }
@@ -27701,15 +27654,10 @@ var pffe = (function (exports, path, fs) {
     DependenceWhatType = (function (e) {
       return (e.DEFAULT = 'default'), (e.BINDING = 'binding'), e;
     })({});
-  // 文件引入模块依赖
   function isBaseType(e) {
     return !!e && !!baseTypeMap.has(e);
   }
-  /**
-   * @param modulePath 引入的模块路径
-   * @param filePath 当前文件的路径
-   * @returns 模块的绝对路径
-   */ function createModuleAbsolutePath(e, t) {
+  function createModuleAbsolutePath(e, t) {
     if (path.isAbsolute(e)) return e;
     var r = path__default.default.dirname(t);
     return getAbsolutePath(path__default.default.resolve(r, e));
@@ -27780,37 +27728,33 @@ var pffe = (function (exports, path, fs) {
         initializer: function (e) {
           return e;
         },
-        grammar_import:
-          // eslint-disable-next-line camelcase
-          function (e) {
-            var t,
-              r = e.from,
-              s = e.location,
-              a = e.what,
-              c = createModuleAbsolutePath(r.module, o),
-              p = a.map(function (e) {
-                var t =
-                  'import_binding_default' === e.type
-                    ? DependenceWhatType.DEFAULT
-                    : DependenceWhatType.BINDING;
-                // importFieldMap.set(meta.binding, { path: moduleAbsolutePath });
-                return u.set(e.binding, !1), { binding: e.binding, type: t };
-              });
-            if ((t = n.get(c)) > -1 && void 0 !== t) {
-              return updateDependenceWhat(i[t], p), e;
-            }
-            var l = {
-              id: ID++,
-              modulePath: r.module,
-              moduleAbsolutePath: c,
-              // path: enterFile,
-              path: o,
-              location: { start: s.start, end: s.end },
-              whatMap: createDependenceWhat(a),
-              what: p
-            };
-            i.push(l), n.set(c, i.length - 1);
-          },
+        grammar_import: function (e) {
+          var t,
+            r = e.from,
+            s = e.location,
+            a = e.what,
+            c = createModuleAbsolutePath(r.module, o),
+            p = a.map(function (e) {
+              var t =
+                'import_binding_default' === e.type
+                  ? DependenceWhatType.DEFAULT
+                  : DependenceWhatType.BINDING;
+              return u.set(e.binding, !1), { binding: e.binding, type: t };
+            });
+          if ((t = n.get(c)) > -1 && void 0 !== t) {
+            return updateDependenceWhat(i[t], p), e;
+          }
+          var l = {
+            id: ID++,
+            modulePath: r.module,
+            moduleAbsolutePath: c,
+            path: o,
+            location: { start: s.start, end: s.end },
+            whatMap: createDependenceWhat(a),
+            what: p
+          };
+          i.push(l), n.set(c, i.length - 1);
+        },
         rule: function (e, t) {
           var r = t.content,
             s = t.visitor;
@@ -27843,16 +27787,14 @@ var pffe = (function (exports, path, fs) {
             e
           );
         },
-        rule_ref:
-          // eslint-disable-next-line camelcase
-          function (e, t) {
-            var r = e.name,
-              s = t.rootRuleName,
-              i = t.rootRuleDependenceMap;
-            s && i && i.set(r, r);
-            if (!u.has(r)) return;
-            u.set(r, !0);
-          },
+        rule_ref: function (e, t) {
+          var r = e.name,
+            s = t.rootRuleName,
+            i = t.rootRuleDependenceMap;
+          s && i && i.set(r, r);
+          if (!u.has(r)) return;
+          u.set(r, !0);
+        },
         action: function (e, t) {
           var r = t.visitor;
           return r(e.expression, t), e;
@@ -27866,7 +27808,6 @@ var pffe = (function (exports, path, fs) {
       dependenciesMap: f.depMap,
       code: p,
       grammar: d,
-      // grammar中的imports没有tree shake. 请使用dependencies
       parent: r ? [r] : null,
       filePath: o,
       path: t,
@@ -27889,7 +27830,6 @@ var pffe = (function (exports, path, fs) {
                   a = !0,
                   o = createModuleAbsolutePath(e.modulePath, e.path);
                 if ((n = s.get(o))) {
-                  // 存在graph
                   var c = r[n.index];
                   c.parent || (c.parent = []),
                     c.parent.push(
@@ -27935,7 +27875,7 @@ var pffe = (function (exports, path, fs) {
             }),
             !i.length)
           )
-            return 1; // continue
+            return 1;
           for (var n = 0; n < i.length; n++) {
             var a = i[n],
               o = a.assert,
@@ -27968,7 +27908,6 @@ var pffe = (function (exports, path, fs) {
     var t = normalizeOptions(e);
     seal(translate(sortGraph(createGraph(t.inputFile))), t);
   }
-  // export default pffe;
   return (
     (module.exports = pffe),
     (exports.DependenceWhatType = DependenceWhatType),

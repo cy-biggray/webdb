@@ -36814,9 +36814,8 @@ ${''.padEnd(indent)} | ${''.padEnd(s.column - 1)}${''.padEnd(hatLen, '^')}`;
     for (var index = parents.length - 1; index >= 0; index--) {
       var parentInfo = parents[index];
       // parseParent(parentInfo);
-      var _parseParentImportFie = parseParentImportField(parentInfo);
-      _parseParentImportFie.needCode;
-      var importDepNeedCodeMap = _parseParentImportFie.importDepNeedCodeMap;
+      var _parseParentImportFie = parseParentImportField(parentInfo),
+        importDepNeedCodeMap = _parseParentImportFie.importDepNeedCodeMap;
       if (updateParentNeedCode(importDepNeedCodeMap, parentInfo)) {
         updated = true;
       }
@@ -36838,7 +36837,6 @@ ${''.padEnd(indent)} | ${''.padEnd(s.column - 1)}${''.padEnd(hatLen, '^')}`;
       );
     }
     function parseParentImportField(parent) {
-      var needCode = '';
       var importDepNeedCodeMap = new Map();
       var parentImport = parent['import'];
       for (var _index = 0; _index < parentImport.length; _index++) {
@@ -36853,7 +36851,6 @@ ${''.padEnd(indent)} | ${''.padEnd(s.column - 1)}${''.padEnd(hatLen, '^')}`;
           var content = assert.ruleCode.get(pIm.binding);
           // github.com/srTobi
           if (!content) continue;
-          needCode += content.code;
           needCodeMap.set(content.ruleName, content);
           if (content.isBaseType) {
             importDepNeedCodeMap.set(pIm.binding, needCodeMap);
@@ -36864,7 +36861,6 @@ ${''.padEnd(indent)} | ${''.padEnd(s.column - 1)}${''.padEnd(hatLen, '^')}`;
         }
       }
       return {
-        needCode: needCode,
         importDepNeedCodeMap: importDepNeedCodeMap
       };
     }
