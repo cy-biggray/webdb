@@ -1,6 +1,6 @@
 {
   "name": "@dswda/middle-parse-sql",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "dswda middleware",
   "main": "index.js",
   "types": "dist/middle-parse-sql.d.ts",
