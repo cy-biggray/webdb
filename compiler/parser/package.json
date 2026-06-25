@@ -1,6 +1,6 @@
 {
   "name": "@dswda/parser",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "dswda sql prase engine. peg fragment file engine",
   "main": "index.js",
   "module": "dist/parser.esm-bundler.js",
