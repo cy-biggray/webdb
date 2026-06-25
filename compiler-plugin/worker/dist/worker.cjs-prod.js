@@ -99,7 +99,6 @@ var x = { exports: {} },
   (function (e) {
     var t = w.exports;
     function n() {
-      /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE */
       var r,
         i,
         o = 'function' == typeof Symbol ? Symbol : {},
@@ -2005,13 +2004,6 @@ var V = {},
 })(K);
 var H = '3.1.10';
 !(function (e) {
-  /**
-   * @file Embedded JavaScript templating engine. {@link http://ejs.co}
-   * @author Matthew Eernisse <mde@fleegix.org>
-   * @author Tiancheng "Timothy" Gu <timothygu99@gmail.com>
-   * @project EJS
-   * @license {@link http://www.apache.org/licenses/LICENSE-2.0 Apache License, Version 2.0}
-   */
   var t = c.default,
     n = l.default,
     r = K,
@@ -7006,12 +6998,12 @@ var xi = function (e) {
     (String.prototype.matchAll,
     function (e) {
       return RegExp('\\s*new\\s+'.concat(e, '\\(\\)\\s*'), 'g');
-    });
-const vi = '__worker_code_storage__';
-var ki = {
+    }),
+  vi = '__worker_code_storage__',
+  ki = {
     STATUS: { SUCCESS: 'success', ERROR: 'error', WARNING: 'warning' },
     workerCodeName: vi,
-    workerCodeClosingNote: `// ${vi} note!!!`,
+    workerCodeClosingNote: '// '.concat(vi, ' note!!!'),
     workerDefaultUrlName: '__worker_default_url__',
     workerCreateFunctionParam: '__worker_create_function_param_url'
   },
@@ -7117,42 +7109,65 @@ function Qi() {
   return (
     (Qi = d(
       E.mark(function e(t, n, r) {
-        var i, o, s, a;
-        return E.wrap(function (e) {
-          for (;;)
-            switch ((e.prev = e.next)) {
-              case 0:
-                if ('string' != typeof r || !r.length) {
-                  e.next = 1;
+        var i, o, s, a, l, c, u, h;
+        return E.wrap(
+          function (e) {
+            for (;;)
+              switch ((e.prev = e.next)) {
+                case 0:
+                  if ('string' != typeof r || !r.length) {
+                    e.next = 1;
+                    break;
+                  }
+                  (u = r), (e.next = 3);
                   break;
-                }
-                (a = r), (e.next = 3);
-                break;
-              case 1:
-                return (e.next = 2), ji(t);
-              case 2:
-                a = e.sent;
-              case 3:
-                if ((i = a)) {
-                  e.next = 4;
+                case 1:
+                  return (e.next = 2), ji(t);
+                case 2:
+                  u = e.sent;
+                case 3:
+                  if ((i = u)) {
+                    e.next = 4;
+                    break;
+                  }
+                  return e.abrupt('return', !1);
+                case 4:
+                  if (!n) {
+                    e.next = 6;
+                    break;
+                  }
+                  return (e.next = 5), ji(n);
+                case 5:
+                  (o = e.sent) && (i += o);
+                case 6:
+                  return (
+                    (e.prev = 6),
+                    (s = require('terser')),
+                    (a = s.minify),
+                    (e.next = 7),
+                    a(i, { sourceMap: !1, mangle: !0, compress: !0 })
+                  );
+                case 7:
+                  (l = e.sent) && l.code && (i = l.code), (e.next = 9);
                   break;
-                }
-                return e.abrupt('return', !1);
-              case 4:
-                if (!n) {
-                  e.next = 6;
-                  break;
-                }
-                return (e.next = 5), ji(n);
-              case 5:
-                (o = e.sent) && (i += o);
-              case 6:
-                return (s = eo(i)), e.abrupt('return', s);
-              case 7:
-              case 'end':
-                return e.stop();
-            }
-        }, e);
+                case 8:
+                  (e.prev = 8),
+                    (h = e.catch(6)),
+                    console.warn(
+                      '[Rollup Worker Plugin] Terser minify failed:',
+                      h
+                    );
+                case 9:
+                  return (c = eo(i)), e.abrupt('return', c);
+                case 10:
+                case 'end':
+                  return e.stop();
+              }
+          },
+          e,
+          null,
+          [[6, 8]]
+        );
       })
     )),
     Qi.apply(this, arguments)

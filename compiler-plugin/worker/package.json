@@ -1,6 +1,6 @@
 {
   "name": "@dswda/rollup-plugin-worker",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "rollup use we worker",
   "main": "dist/worker.cjs-prod.js",
   "scripts": {

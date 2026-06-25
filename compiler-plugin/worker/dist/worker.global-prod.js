@@ -98,7 +98,6 @@ var dswdaRolluppluginWorker = (function (t, e, n, r, i) {
     (function (t) {
       var e = m.exports;
       function n() {
-        /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE */
         var r,
           i,
           o = 'function' == typeof Symbol ? Symbol : {},
@@ -498,14 +497,7 @@ var dswdaRolluppluginWorker = (function (t, e, n, r, i) {
       : Function('r', 'regeneratorRuntime = r')(E);
   }
   var C = { exports: {} };
-  /**
-   * @license
-   * Lodash <https://lodash.com/>
-   * Copyright OpenJS Foundation and other contributors <https://openjsf.org/>
-   * Released under MIT license <https://lodash.com/license>
-   * Based on Underscore.js 1.8.3 <http://underscorejs.org/LICENSE>
-   * Copyright Jeremy Ashkenas, DocumentCloud and Investigative Reporters & Editors
-   */ !(function (t, e) {
+  !(function (t, e) {
     (function () {
       var n,
         r = 'Expected a function',
@@ -6889,13 +6881,6 @@ var dswdaRolluppluginWorker = (function (t, e, n, r, i) {
   })(Y);
   var X = '3.1.10';
   !(function (t) {
-    /**
-     * @file Embedded JavaScript templating engine. {@link http://ejs.co}
-     * @author Matthew Eernisse <mde@fleegix.org>
-     * @author Tiancheng "Timothy" Gu <timothygu99@gmail.com>
-     * @project EJS
-     * @license {@link http://www.apache.org/licenses/LICENSE-2.0 Apache License, Version 2.0}
-     */
     var e = s.default,
       n = u.default,
       r = Y,
@@ -13795,12 +13780,12 @@ var dswdaRolluppluginWorker = (function (t, e, n, r, i) {
       (String.prototype.matchAll,
       function (t) {
         return RegExp('\\s*new\\s+'.concat(t, '\\(\\)\\s*'), 'g');
-      });
-  const Eo = '__worker_code_storage__';
-  var So = {
+      }),
+    Eo = '__worker_code_storage__',
+    So = {
       STATUS: { SUCCESS: 'success', ERROR: 'error', WARNING: 'warning' },
       workerCodeName: Eo,
-      workerCodeClosingNote: `// ${Eo} note!!!`,
+      workerCodeClosingNote: '// '.concat(Eo, ' note!!!'),
       workerDefaultUrlName: '__worker_default_url__',
       workerCreateFunctionParam: '__worker_create_function_param_url'
     },
@@ -13906,42 +13891,65 @@ var dswdaRolluppluginWorker = (function (t, e, n, r, i) {
     return (
       (ru = f(
         S.mark(function t(e, n, r) {
-          var i, o, u, s;
-          return S.wrap(function (t) {
-            for (;;)
-              switch ((t.prev = t.next)) {
-                case 0:
-                  if ('string' != typeof r || !r.length) {
-                    t.next = 1;
+          var i, o, u, s, a, c, l, f;
+          return S.wrap(
+            function (t) {
+              for (;;)
+                switch ((t.prev = t.next)) {
+                  case 0:
+                    if ('string' != typeof r || !r.length) {
+                      t.next = 1;
+                      break;
+                    }
+                    (l = r), (t.next = 3);
                     break;
-                  }
-                  (s = r), (t.next = 3);
-                  break;
-                case 1:
-                  return (t.next = 2), Lo(e);
-                case 2:
-                  s = t.sent;
-                case 3:
-                  if ((i = s)) {
-                    t.next = 4;
+                  case 1:
+                    return (t.next = 2), Lo(e);
+                  case 2:
+                    l = t.sent;
+                  case 3:
+                    if ((i = l)) {
+                      t.next = 4;
+                      break;
+                    }
+                    return t.abrupt('return', !1);
+                  case 4:
+                    if (!n) {
+                      t.next = 6;
+                      break;
+                    }
+                    return (t.next = 5), Lo(n);
+                  case 5:
+                    (o = t.sent) && (i += o);
+                  case 6:
+                    return (
+                      (t.prev = 6),
+                      (u = require('terser')),
+                      (s = u.minify),
+                      (t.next = 7),
+                      s(i, { sourceMap: !1, mangle: !0, compress: !0 })
+                    );
+                  case 7:
+                    (a = t.sent) && a.code && (i = a.code), (t.next = 9);
                     break;
-                  }
-                  return t.abrupt('return', !1);
-                case 4:
-                  if (!n) {
-                    t.next = 6;
-                    break;
-                  }
-                  return (t.next = 5), Lo(n);
-                case 5:
-                  (o = t.sent) && (i += o);
-                case 6:
-                  return (u = iu(i)), t.abrupt('return', u);
-                case 7:
-                case 'end':
-                  return t.stop();
-              }
-          }, t);
+                  case 8:
+                    (t.prev = 8),
+                      (f = t.catch(6)),
+                      console.warn(
+                        '[Rollup Worker Plugin] Terser minify failed:',
+                        f
+                      );
+                  case 9:
+                    return (c = iu(i)), t.abrupt('return', c);
+                  case 10:
+                  case 'end':
+                    return t.stop();
+                }
+            },
+            t,
+            null,
+            [[6, 8]]
+          );
         })
       )),
       ru.apply(this, arguments)

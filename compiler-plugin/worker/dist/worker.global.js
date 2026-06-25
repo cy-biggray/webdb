@@ -19044,20 +19044,20 @@ var dswdaRolluppluginWorker = (function (
     serializeBuffer: serializeBuffer
   };
 
-  const STATUS = {
+  var STATUS = {
     SUCCESS: 'success',
     ERROR: 'error',
     WARNING: 'warning'
   };
-  const workerCodeName$1 = '__worker_code_storage__';
-  const workerCodeClosingNote$1 = `// ${workerCodeName$1} note!!!`;
-  const workerDefaultUrlName = `__worker_default_url__`;
-  const workerCreateFunctionParam$1 = '__worker_create_function_param_url';
+  var workerCodeName$1 = '__worker_code_storage__';
+  var workerCodeClosingNote$1 = '// '.concat(workerCodeName$1, ' note!!!');
+  var workerDefaultUrlName = '__worker_default_url__';
+  var workerCreateFunctionParam$1 = '__worker_create_function_param_url';
   var constants = {
-    STATUS,
+    STATUS: STATUS,
     workerCodeName: workerCodeName$1,
     workerCodeClosingNote: workerCodeClosingNote$1,
-    workerDefaultUrlName,
+    workerDefaultUrlName: workerDefaultUrlName,
     workerCreateFunctionParam: workerCreateFunctionParam$1
   };
 
@@ -19407,52 +19407,80 @@ var dswdaRolluppluginWorker = (function (
   function _transCode() {
     _transCode = _asyncToGenerator(
       regenerator.mark(function _callee4(filePath, workerPath, inlineSource) {
-        var source, workerSource, code, _t;
-        return regenerator.wrap(function (_context4) {
-          while (1)
-            switch ((_context4.prev = _context4.next)) {
-              case 0:
-                if (
-                  !(typeof inlineSource === 'string' && inlineSource.length)
-                ) {
-                  _context4.next = 1;
+        var source, workerSource, _require, minify, minified, code, _t, _t2;
+        return regenerator.wrap(
+          function (_context4) {
+            while (1)
+              switch ((_context4.prev = _context4.next)) {
+                case 0:
+                  if (
+                    !(typeof inlineSource === 'string' && inlineSource.length)
+                  ) {
+                    _context4.next = 1;
+                    break;
+                  }
+                  _t = inlineSource;
+                  _context4.next = 3;
                   break;
-                }
-                _t = inlineSource;
-                _context4.next = 3;
-                break;
-              case 1:
-                _context4.next = 2;
-                return readFile(filePath);
-              case 2:
-                _t = _context4.sent;
-              case 3:
-                source = _t;
-                if (source) {
-                  _context4.next = 4;
+                case 1:
+                  _context4.next = 2;
+                  return readFile(filePath);
+                case 2:
+                  _t = _context4.sent;
+                case 3:
+                  source = _t;
+                  if (source) {
+                    _context4.next = 4;
+                    break;
+                  }
+                  return _context4.abrupt('return', false);
+                case 4:
+                  if (!workerPath) {
+                    _context4.next = 6;
+                    break;
+                  }
+                  _context4.next = 5;
+                  return readFile(workerPath);
+                case 5:
+                  workerSource = _context4.sent;
+                  if (workerSource) {
+                    source = source + workerSource;
+                  }
+                case 6:
+                  _context4.prev = 6;
+                  (_require = require('terser')), (minify = _require.minify);
+                  _context4.next = 7;
+                  return minify(source, {
+                    sourceMap: false,
+                    mangle: true,
+                    compress: true
+                  });
+                case 7:
+                  minified = _context4.sent;
+                  if (minified && minified.code) {
+                    source = minified.code;
+                  }
+                  _context4.next = 9;
                   break;
-                }
-                return _context4.abrupt('return', false);
-              case 4:
-                if (!workerPath) {
-                  _context4.next = 6;
-                  break;
-                }
-                _context4.next = 5;
-                return readFile(workerPath);
-              case 5:
-                workerSource = _context4.sent;
-                if (workerSource) {
-                  source = source + workerSource;
-                }
-              case 6:
-                code = generatorCode(source);
-                return _context4.abrupt('return', code);
-              case 7:
-              case 'end':
-                return _context4.stop();
-            }
-        }, _callee4);
+                case 8:
+                  _context4.prev = 8;
+                  _t2 = _context4['catch'](6);
+                  console.warn(
+                    '[Rollup Worker Plugin] Terser minify failed:',
+                    _t2
+                  );
+                case 9:
+                  code = generatorCode(source);
+                  return _context4.abrupt('return', code);
+                case 10:
+                case 'end':
+                  return _context4.stop();
+              }
+          },
+          _callee4,
+          null,
+          [[6, 8]]
+        );
       })
     );
     return _transCode.apply(this, arguments);
