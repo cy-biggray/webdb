@@ -317,10 +317,10 @@ async function updateGitChangeCode(selectVersion) {
     const statusList = await getWorktreeStatus();
     if (statusList.length) {
       await exec('git add -u');
-      let command = `git commit -m 'feat: v${selectVersion}'`;
+      let command = `git commit -m "feat: v${selectVersion}"`;
       if (independent) {
         const independentPackageName = args[m[0]];
-        command = `git commit -m 'release: v${selectVersion} independent package name: ${independentPackageName}'`;
+        command = `git commit -m "release: v${selectVersion} independent package name: ${independentPackageName}"`;
       }
       execSync(command);
       // todo...
