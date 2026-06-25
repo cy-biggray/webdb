@@ -1,6 +1,6 @@
 {
   "name": "@dswda/chain",
-  "version": "1.0.0",
+  "version": "1.0.56",
   "description": "dswda chain api",
   "main": "index.js",
   "module": "dist/chain.esm-bundler.js",
