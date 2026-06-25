@@ -1,6 +1,6 @@
 {
   "name": "@dswda/localdb",
-  "version": "1.0.55",
+  "version": "1.0.57",
   "main": "index.js",
   "module": "dist/localdb.esm-bundler.js",
   "types": "dist/localdb.d.ts",

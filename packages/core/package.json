@@ -1,6 +1,6 @@
 {
   "name": "@dswda/core",
-  "version": "1.0.55",
+  "version": "1.0.57",
   "main": "index.js",
   "module": "dist/core.esm-bundler.js",
   "unpkg": "dist/core.global-prod.js",

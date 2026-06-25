@@ -1,6 +1,6 @@
 {
   "name": "dswda",
-  "version": "1.0.55",
+  "version": "1.0.57",
   "main": "index.js",
   "module": "dist/dswda.esm-bundler.js",
   "unpkg": "dist/dswda.global-prod.js",

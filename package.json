@@ -1,7 +1,7 @@
 {
   "name": "dswda",
   "private": true,
-  "version": "1.0.56",
+  "version": "1.0.57",
   "description": "Web data storage solution",
   "scripts": {
     "dev": "node scripts/dev.js  -s dswda",
