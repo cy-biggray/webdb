@@ -43,8 +43,10 @@
     "pre-commit": "node scripts/check-partial-staged.js && lint-staged"
   },
   "engines": {
-    "node": ">=18.12.0"
+    "node": ">=18.12.0",
+    "pnpm": ">=10.26.0"
   },
+  "packageManager": "pnpm@10.26.0",
   "devDependencies": {
     "@babel/core": "^7.25.2",
     "@babel/plugin-proposal-optional-chaining": "^7.21.0",
